@@ -24,6 +24,7 @@
 
 ## 开发与辅助材料
 
+- [DharmaGate 3D 社交用户画像深度研究](3d/social-persona-research.zh-CN.md) · 四类画像、方言和跨语言参与、一手来源及真人试点方案。
 - [45 项 backlog](backlog.md) · [CSV](backlog.csv) · [JSON](backlog.json)：稳定 DG 编号、依赖、责任角色、交付与验收；状态为待现状对账的建议计划，不自动创建 Issues。
 - [架构 Mermaid 源文件](architecture.mmd) · [架构图](assets/architecture.png)
 - [来源与权利矩阵](source-rights-matrix.md)
