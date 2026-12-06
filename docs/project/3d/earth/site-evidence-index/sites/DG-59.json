@@ -1,0 +1,317 @@
+{
+  "id": "DG-59",
+  "names": {
+    "zh": "庆尚南道梁山·通度寺",
+    "en": "Yangsan · Tongdosa"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-59",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "通度寺 · 片区图",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Tongdosa · Area map",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "measurements": [
+        {
+          "feature": "lower-platform-average-width",
+          "metres": 9.6,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "lower-platform-average-height",
+          "metres": 0.97,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "upper-platform-average-width",
+          "metres": 7,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "upper-platform-average-height",
+          "metres": 0.41,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "reliquary-with-pedestal",
+          "metres": 1.76,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "overall-platform-and-reliquary",
+          "metres": 3.142,
+          "sourceId": "jung-tongdosa-platform",
+          "type": "institution-reported"
+        }
+      ],
+      "position": {
+        "latitude": 35.488055555555555,
+        "longitude": 129.06555555555556,
+        "sourceId": "UNESCO-WHC-1562-maps"
+      },
+      "map": {
+        "zh": "UNESCO 地图的 1562-001 分项为通度寺，参考点为北纬35°29′17″、东经129°03′56″。",
+        "en": "UNESCO component 1562-001 identifies Tongdosa at 35°29′17″ N, 129°03′56″ E.",
+        "sources": [
+          "UNESCO-WHC-1562-maps"
+        ]
+      },
+      "terrain": {
+        "zh": "寺方介绍入寺桥和松林。遗产边界图可查寺院用地，坡度和台阶高差待测。",
+        "en": "The temple describes a bridge and pine grove on the approach. The heritage map identifies the property. Grades and step rises await survey.",
+        "sources": [
+          "tongdosa-official",
+          "UNESCO-WHC-1562-maps"
+        ]
+      },
+      "path": {
+        "zh": "桥通往松林，再抵寺内殿院。各门之间的实走距离与无障碍线路待核。",
+        "en": "The bridge leads into the pine grove on the temple approach. Gate-to-gate distances and step-free routing require verification.",
+        "sources": [
+          "tongdosa-official"
+        ]
+      },
+      "outline": {
+        "zh": "大雄殿邻金刚戒坛，戒坛与佛舍利传统相关。佛塔观察点需保留戒坛与殿堂的区别。",
+        "en": "The main hall adjoins the Diamond Precept Platform associated with the Buddha’s relics. The stupa observation distinguishes the reliquary on the platform from the hall.",
+        "sources": [
+          "tongdosa-official",
+          "tongdosa-reliquary"
+        ]
+      },
+      "height": {
+        "zh": "Jung（2016）列下层方台平均宽9.6米、高0.97米，上层平均宽7米、高0.41米；钟形舍利塔连座高1.76米，整体约3.142米。殿顶与门楼高度仍待测。",
+        "en": "Jung (2016) reports a lower tier averaging 9.6 m wide and 0.97 m high, an upper tier 7 m wide and 0.41 m high, and a bell and pedestal 1.76 m high. The whole measures about 3.142 m. Hall roof and gate heights remain unmeasured.",
+        "sources": [
+          "jung-tongdosa-platform"
+        ]
+      },
+      "access": {
+        "zh": "寺方公开介绍桥、松林和殿堂；戒坛用于受戒。进入戒坛或参加仪式的条件应向寺方确认。",
+        "en": "The temple describes the bridge, grove and halls. The platform serves ordinations. Confirm entry or ceremonial participation with the temple.",
+        "sources": [
+          "tongdosa-official"
+        ]
+      }
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-59?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 35.488055555555555,
+      "longitude": 129.06555555555556,
+      "sourceId": "UNESCO-WHC-1562-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-1562-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Sansa, Buddhist Mountain Monasteries in Korea · 1562-001 Tongdosa",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1562/maps/"
+      },
+      {
+        "id": "jung-tongdosa-platform",
+        "institution": "Ghichul Jung · University of Kansas (2016)",
+        "title": "The Diamond Ordination Platform of Tongdosa · The Diamond Ordination Platform Today",
+        "kind": "archaeological-record",
+        "href": "https://kuscholarworks.ku.edu/bitstreams/7d918d44-3d63-4a65-8475-5674d6247112/download",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "tongdosa-reliquary",
+        "institution": "Korea Heritage Service",
+        "title": "Daeungjeon Hall and Ordination Platform of Tongdosa Temple, Yangsan",
+        "kind": "heritage-record",
+        "href": "https://www.heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1113802900000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "tongdosa-official",
+        "institution": "Tongdosa Temple",
+        "title": "Tongdosa · temple introduction",
+        "kind": "monastery-official",
+        "href": "https://www.tongdosa.or.kr/eng/",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "平台尺寸属模型，精确部署、实地开放及真人未验证。",
+    "previousDevelopmentNote": "R79 山门和舍利塔各有独立背景出处，经文原行定位和返回姿态可回放，另验证过门、三级石阶和栏外观塔。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-59/reading/en.json",
+    "localWalkModel": {
+      "id": "DG-59",
+      "sourceId": "UNESCO-WHC-1562-maps",
+      "orientation": [
+        "沿文字路线依次辨认山门与前庭，再阅读佛塔观察点。机构地图中的地点编号为 1562-001。",
+        "Read the sequence of gates and forecourts before the stupa observation. The institutional map identifies Tongdosa as component 1562-001."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "tongdosa-courts.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-59/physical.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-59.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-59/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-59?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-59?lang=zh",
+        "status": 200,
+        "title": "庆尚南道梁山·通度寺",
+        "directoryTarget": "/monastery/earth/sites/DG-59?lang=zh#first-walk",
+        "primaryLabel": "DG-59 · 庆尚南道梁山·通度寺 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-59/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-59/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 75524,
+            "sha256": "35be2b8e51447052a60568ca48e64d0faad606205cdfd99864799aa8e387468c"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1562/maps/",
+          "https://kuscholarworks.ku.edu/bitstreams/7d918d44-3d63-4a65-8475-5674d6247112/download",
+          "https://www.heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1113802900000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
+          "https://www.tongdosa.or.kr/eng/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "通度寺 · 片区图",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-59?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-59?lang=en",
+        "status": 200,
+        "title": "Yangsan · Tongdosa",
+        "directoryTarget": "/monastery/earth/sites/DG-59?lang=en#first-walk",
+        "primaryLabel": "DG-59 · Yangsan · Tongdosa · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-59/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-59/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 75524,
+            "sha256": "35be2b8e51447052a60568ca48e64d0faad606205cdfd99864799aa8e387468c"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1562/maps/",
+          "https://kuscholarworks.ku.edu/bitstreams/7d918d44-3d63-4a65-8475-5674d6247112/download",
+          "https://www.heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1113802900000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
+          "https://www.tongdosa.or.kr/eng/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Tongdosa · Area map",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

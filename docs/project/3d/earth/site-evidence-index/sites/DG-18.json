@@ -1,0 +1,191 @@
+{
+  "id": "DG-18",
+  "names": {
+    "zh": "重庆大足·宝顶山石刻",
+    "en": "Dazu · Baodingshan rock carvings"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-18",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "大佛湾 · 两龛细读",
+        "第11号 · 释迦涅槃圣迹图",
+        "第15号 · 父母恩重经变相",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Great Buddha Bend · Two carvings in detail",
+        "No. 11 · Śākyamuni entering nirvana",
+        "No. 15 · Scenes of parental kindness",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-18?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 29.75,
+      "longitude": 105.78333333333333,
+      "sourceId": "UNESCO-WHC-912-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-912",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Dazu Rock Carvings",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/912/"
+      },
+      {
+        "id": "UNESCO-WHC-912-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Property coordinates · Baodingshan",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/912/maps/"
+      },
+      {
+        "id": "dazu-niches",
+        "institution": "重庆市大足区人民政府",
+        "title": "宝顶山第11号龛与第15号龛等造像介绍",
+        "kind": "heritage-record",
+        "href": "https://www.dazu.gov.cn/rsdz/dzwh/dzsk/dzx/201809/t20180919_6856201.html"
+      },
+      {
+        "id": "dazu-panorama",
+        "institution": "大足石刻研究院",
+        "title": "数字博物馆 · 全景大足",
+        "kind": "visitor-guide",
+        "href": "https://www.dzskyjy.cn/web/column/col5008981.html"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "外站全景渲染、本地实景授权与现场通行待核。",
+    "previousDevelopmentNote": "R82 大佛湾第11龛与第15龛双语导览，研究院全景链接及 T0684 读回原龛。",
+    "previousDevelopmentEvidence": "R82 tools/cloud-practice/baselines/development-r82/site-DG-18/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r82",
+        "records": [
+          "tools/cloud-practice/baselines/development-r82/site-DG-18/browser.json",
+          "tools/cloud-practice/baselines/development-r82/site-DG-18/scope.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-18?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-18?lang=zh",
+        "status": 200,
+        "title": "重庆大足·宝顶山石刻",
+        "directoryTarget": "/monastery/earth/sites/DG-18?lang=zh#site-title",
+        "primaryLabel": "DG-18 · 重庆大足·宝顶山石刻 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "在大足，造像顺着陡峭山坡展开。九至十三世纪的石刻把宗教图像与日常生活题材刻在崖面上。本条以宝顶山为入口，遗产资料覆盖大足石刻群。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/912/",
+          "https://whc.unesco.org/en/list/912/maps/",
+          "https://www.dazu.gov.cn/rsdz/dzwh/dzsk/dzx/201809/t20180919_6856201.html",
+          "https://www.dzskyjy.cn/web/column/col5008981.html"
+        ],
+        "headings": [
+          "线上开放范围",
+          "大佛湾 · 两龛细读",
+          "第11号 · 释迦涅槃圣迹图",
+          "第15号 · 父母恩重经变相",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-18?lang=zh&reading=parental-kindness#dazu-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-18?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-18?lang=en",
+        "status": 200,
+        "title": "Dazu · Baodingshan rock carvings",
+        "directoryTarget": "/monastery/earth/sites/DG-18?lang=en#site-title",
+        "primaryLabel": "DG-18 · Dazu · Baodingshan rock carvings · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "At Dazu, cliffs became surfaces for carving between the ninth and thirteenth centuries. Religious figures share the rock faces with scenes of everyday life. This entry starts at Baodingshan within the wider Dazu rock-carving landscape.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/912/",
+          "https://whc.unesco.org/en/list/912/maps/",
+          "https://www.dazu.gov.cn/rsdz/dzwh/dzsk/dzx/201809/t20180919_6856201.html",
+          "https://www.dzskyjy.cn/web/column/col5008981.html"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Great Buddha Bend · Two carvings in detail",
+          "No. 11 · Śākyamuni entering nirvana",
+          "No. 15 · Scenes of parental kindness",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-18?lang=en&reading=parental-kindness#dazu-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "shomangyo-traditional-attribution",
+    "recordId": "nijl-200019041",
+    "workReference": "T2185",
+    "relation": "traditionally_attributed_to",
+    "target": "聖徳太子",
+    "targetType": "person",
+    "dispute": "contested",
+    "scope": "《胜鬘经义疏》的作品署名传统。国立国会图书馆的书目指四天王寺会本，该条著录不直接证明国文学研究资料馆所藏本的作者。",
+    "sources": [
+      {
+        "institution": "国立国会図書館",
+        "title": "勝鬘経義疏：四天王寺会本",
+        "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000001240693",
+        "position": "该版本书目著录圣德太子御撰。"
+      },
+      {
+        "institution": "浄土宗",
+        "title": "新纂浄土宗大辞典・三経義疏",
+        "url": "https://jodoshuzensho.jp/daijiten/index.php/三経義疏",
+        "position": "词条记述三经义疏的传统署名，并指出圣德太子亲撰说缺乏积极证据。"
+      }
+    ]
+  },
+  {
+    "id": "shomangyo-reported-lecture",
+    "recordId": "nijl-200019041",
+    "workReference": "T2185",
+    "relation": "contextual_report_about_underlying_sutra",
+    "target": "推古十四年七月・聖徳太子による勝鬘経講説の記述",
+    "targetType": "reported_event",
+    "dispute": "reported_in_source",
+    "scope": "日本文化财资料所述《日本书纪》的讲经记载。所讲为《胜鬘经》，此记录不能确定其注疏的作者或成书年代。",
+    "sources": [
+      {
+        "institution": "文化庁",
+        "title": "国指定文化財等データベース・絹本著色聖徳太子勝鬘経講讃図",
+        "url": "https://kunishitei.bunka.go.jp/heritage/detail/201/00011559",
+        "position": "以《日本书纪》关于推古十四年七月讲经的记载说明画像所绘题材。"
+      }
+    ]
+  },
+  {
+    "id": "shomangyo-jodoshu-reference",
+    "recordId": "nijl-200019041",
+    "workReference": "T2185",
+    "relation": "covered_by_tradition_reference",
+    "target": "浄土宗",
+    "targetType": "tradition",
+    "dispute": "scope_limited_to_reference",
+    "scope": "净土宗辞典收录与论述的范围。此边仅索引一种具名的参考视角，不判定作品或作者的宗派归属。",
+    "sources": [
+      {
+        "institution": "浄土宗",
+        "title": "西村玲・新纂浄土宗大辞典「三経義疏」",
+        "url": "https://jodoshuzensho.jp/daijiten/index.php/三経義疏",
+        "position": "西村玲所撰词条合述三部义疏，列有《胜鬘经义疏》一卷。"
+      }
+    ]
+  }
+]

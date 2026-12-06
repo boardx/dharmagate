@@ -1,0 +1,176 @@
+{
+  "id": "DG-41",
+  "names": {
+    "zh": "夜丰颂·Wat Pa Tam Wua",
+    "en": "Mae Hong Son · Wat Pa Tam Wua"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-41",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "Wat Pa Tam Wua 的林居修学",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Forest practice at Wat Pa Tam Wua",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-41?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 19.5292117,
+      "longitude": 98.0816168,
+      "sourceId": "tam-wua-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "tam-wua-history",
+        "institution": "Wat Pa Tam Wua",
+        "title": "About Wat Pa Tam Wua · forest monastery",
+        "kind": "monastery-official",
+        "href": "https://www.wattamwua.com/about/"
+      },
+      {
+        "id": "tam-wua-contact",
+        "institution": "Wat Pa Tam Wua",
+        "title": "Contact · Ban Mae Suya · visitor directions",
+        "kind": "monastery-official",
+        "href": "https://www.wattamwua.com/contact/"
+      },
+      {
+        "id": "tam-wua-map",
+        "institution": "Wat Pa Tam Wua · Google Maps",
+        "title": "Get directions · monastery-published destination",
+        "kind": "map-reference",
+        "href": "https://www.google.com/maps/dir/?api=1&destination=19.5292117,98.0816168"
+      },
+      {
+        "id": "tam-wua-rules",
+        "institution": "Wat Pa Tam Wua",
+        "title": "Monastery rules · cave area",
+        "kind": "monastery-official",
+        "href": "https://www.wattamwua.com/rules/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 寺院官网导航目的地与洞区通行说明，念处经MN10:8.1读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-41/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-41/browser.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-41/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-41/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-41?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-41?lang=zh",
+        "status": 200,
+        "title": "夜丰颂·Wat Pa Tam Wua",
+        "directoryTarget": "/monastery/earth/sites/DG-41?lang=zh#site-title",
+        "primaryLabel": "DG-41 · 夜丰颂·Wat Pa Tam Wua · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.wattamwua.com/about/",
+          "https://www.wattamwua.com/contact/",
+          "https://www.google.com/maps/dir/?api=1&destination=19.5292117,98.0816168",
+          "https://www.wattamwua.com/rules/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "Wat Pa Tam Wua 的林居修学",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-41?lang=zh&reading=comprehension#tam-wua-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-41?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-41?lang=en",
+        "status": 200,
+        "title": "Mae Hong Son · Wat Pa Tam Wua",
+        "directoryTarget": "/monastery/earth/sites/DG-41?lang=en#site-title",
+        "primaryLabel": "DG-41 · Mae Hong Son · Wat Pa Tam Wua · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.wattamwua.com/about/",
+          "https://www.wattamwua.com/contact/",
+          "https://www.google.com/maps/dir/?api=1&destination=19.5292117,98.0816168",
+          "https://www.wattamwua.com/rules/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Forest practice at Wat Pa Tam Wua",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-41?lang=en&reading=comprehension#tam-wua-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

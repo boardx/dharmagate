@@ -1,0 +1,158 @@
+{
+  "id": "DG-27",
+  "names": {
+    "zh": "北方邦·拘尸那罗涅槃寺",
+    "en": "Kushinagar · Mahaparinirvana Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-27",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "涅槃寺内的卧佛与寺外的主塔",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "The reclining Buddha and the main stupa at Kushinagar",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-27?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 26.739155556,
+      "longitude": 83.890525,
+      "sourceId": "kushinagar-nma"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "kushinagar-district",
+        "institution": "District Kushinagar · Government of Uttar Pradesh",
+        "title": "Mahanirvana Stupa · reclining image at the temple",
+        "kind": "heritage-record",
+        "href": "https://kushinagar.nic.in/tourist-place/mahanirvana-stupa/"
+      },
+      {
+        "id": "kushinagar-nma",
+        "institution": "National Monuments Authority · Government of India",
+        "title": "Buddhist Remains at Kasia · Chapter III · monument locations",
+        "kind": "map-reference",
+        "href": "https://www.nma.gov.in/showfile.php?lang=1&level=2&lid=1741&ls_id=1428&nma_type=0"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 拘尸那罗寺院、主塔及邻近遗迹的范围与资料核对，DN16原段对读。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-27/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-27/browser.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-27/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-27/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-27?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-27?lang=zh",
+        "status": 200,
+        "title": "北方邦·拘尸那罗涅槃寺",
+        "directoryTarget": "/monastery/earth/sites/DG-27?lang=zh#site-title",
+        "primaryLabel": "DG-27 · 北方邦·拘尸那罗涅槃寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://kushinagar.nic.in/tourist-place/mahanirvana-stupa/",
+          "https://www.nma.gov.in/showfile.php?lang=1&level=2&lid=1741&ls_id=1428&nma_type=0"
+        ],
+        "headings": [
+          "线上开放范围",
+          "涅槃寺内的卧佛与寺外的主塔",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-27?lang=zh&reading=final-instruction#kushinagar-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-27?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-27?lang=en",
+        "status": 200,
+        "title": "Kushinagar · Mahaparinirvana Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-27?lang=en#site-title",
+        "primaryLabel": "DG-27 · Kushinagar · Mahaparinirvana Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://kushinagar.nic.in/tourist-place/mahanirvana-stupa/",
+          "https://www.nma.gov.in/showfile.php?lang=1&level=2&lid=1741&ls_id=1428&nma_type=0"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "The reclining Buddha and the main stupa at Kushinagar",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-27?lang=en&reading=final-instruction#kushinagar-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

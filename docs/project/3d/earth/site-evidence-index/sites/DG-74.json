@@ -1,0 +1,180 @@
+{
+  "id": "DG-74",
+  "names": {
+    "zh": "不列颠哥伦比亚·Birken 森林寺",
+    "en": "British Columbia · Birken Forest Monastery"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-74",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从寺院出版目录读《慈经》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Reading the Mettā Sutta",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-74?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 50.43143,
+      "longitude": -120.18494,
+      "sourceId": "birken-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "birken-directions",
+        "institution": "Birken Forest Buddhist Monastery",
+        "title": "Getting Here · Smith Lake Forest Service Road",
+        "kind": "monastery-official",
+        "href": "https://birken.ca/getting-here/"
+      },
+      {
+        "id": "birken-day-visit",
+        "institution": "Birken Forest Buddhist Monastery",
+        "title": "Day Visits and Dānā Meal Offerings",
+        "kind": "visitor-guide",
+        "href": "https://birken.ca/visit/"
+      },
+      {
+        "id": "birken-osm",
+        "institution": "© OpenStreetMap contributors · via Mapcarta",
+        "title": "Birken Forest Buddhist Monastery · OpenStreetMap node 8051562795 (ODbL)",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/N8051562795"
+      },
+      {
+        "id": "birken-teachings",
+        "institution": "Birken Forest Buddhist Monastery",
+        "kind": "monastery-official",
+        "title": "Birken Dhamma Resources · Metta Sutta",
+        "href": "https://birken.ca/teachings/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 Birken森林寺既有日访边界与寺方出版目录对应，可逐段阅读慈经7、8偈。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-74/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-74/directory-record.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-74/en.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-74/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-74?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-74?lang=zh",
+        "status": 200,
+        "title": "不列颠哥伦比亚·Birken 森林寺",
+        "directoryTarget": "/monastery/earth/sites/DG-74?lang=zh#site-title",
+        "primaryLabel": "DG-74 · 不列颠哥伦比亚·Birken 森林寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Birken 森林寺（Sītavana）位于加拿大不列颠哥伦比亚省坎卢普斯以南。寺方指引将访客车道标在 Smith Lake Forest Service Road 的 6 至 7 公里牌之间。日访须提前与寺方确认开放日期。获准参访时请留在主路，通向僧舍的小径为住众专用。社区地图点标示寺院建筑，入口另见寺方指引。",
+        "archiveSourceLinks": [
+          "https://birken.ca/getting-here/",
+          "https://birken.ca/visit/",
+          "https://mapcarta.com/N8051562795",
+          "https://birken.ca/teachings/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从寺院出版目录读《慈经》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-74?lang=zh&reading=metta#birken-verses"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-74?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-74?lang=en",
+        "status": 200,
+        "title": "British Columbia · Birken Forest Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-74?lang=en#site-title",
+        "primaryLabel": "DG-74 · British Columbia · Birken Forest Monastery · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Birken Forest Buddhist Monastery (Sītavana) lies south of Kamloops in British Columbia, Canada. The monastery places its driveway between the 6 and 7 kilometre markers on Smith Lake Forest Service Road. Arrange a day visit ahead and check the dates offered. Visitors should stay on the main road. The paths to the cabins are private. The community map point marks the monastery building. Follow the monastery’s directions for the driveway.",
+        "archiveSourceLinks": [
+          "https://birken.ca/getting-here/",
+          "https://birken.ca/visit/",
+          "https://mapcarta.com/N8051562795",
+          "https://birken.ca/teachings/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Reading the Mettā Sutta",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-74?lang=en&reading=metta#birken-verses"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

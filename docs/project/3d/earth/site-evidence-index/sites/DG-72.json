@@ -1,0 +1,187 @@
+{
+  "id": "DG-72",
+  "names": {
+    "zh": "华盛顿州纽波特·舍卫寺 Sravasti Abbey",
+    "en": "Newport, Washington · Sravasti Abbey"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-72",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "纽波特舍卫寺 · 佛殿与学习",
+        "Country Lane 的寺院",
+        "佛殿用途与一项课程记录",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Sravasti Abbey · the Buddha Hall and study",
+        "The Abbey on Country Lane",
+        "The hall’s purpose and a documented course",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-72?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 48.07687,
+      "longitude": -117.14213,
+      "sourceId": "newport-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "newport-directions",
+        "kind": "visitor-guide",
+        "institution": "Sravasti Abbey",
+        "title": "Getting Here · Newport, Washington",
+        "href": "https://sravastiabbey.org/visit/getting-here/"
+      },
+      {
+        "id": "newport-hall",
+        "kind": "institutional-overview",
+        "institution": "Sravasti Abbey",
+        "title": "What is the Buddha Hall?",
+        "href": "https://sravastiabbey.org/giving/build-buddha-hall/what-is-the-buddha-hall/"
+      },
+      {
+        "id": "newport-study",
+        "kind": "institutional-overview",
+        "institution": "Sravasti Abbey",
+        "title": "December 2024 · Heart Sutra Course",
+        "href": "https://sravastiabbey.org/enews-december-2024/"
+      },
+      {
+        "id": "newport-map",
+        "kind": "institutional-overview",
+        "institution": "Washington State Department of Ecology · Pend Oreille County",
+        "title": "Sravasti Abbey Temple Addition · SEPA 202200225",
+        "href": "https://apps.ecology.wa.gov/separ/Main/SEPA/Record.aspx?SEPANumber=202200225"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 纽波特舍卫寺的参访地址和佛殿增建记录分列，经文与课程资料可读回原停点。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-72/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-72/browser.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-72/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-72?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-72?lang=zh",
+        "status": 200,
+        "title": "华盛顿州纽波特·舍卫寺 Sravasti Abbey",
+        "directoryTarget": "/monastery/earth/sites/DG-72?lang=zh#site-title",
+        "primaryLabel": "DG-72 · 华盛顿州纽波特·舍卫寺 Sravasti Abbey · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "舍卫寺位于美国华盛顿州东北部纽波特附近乡间。档案收录这座当代寺院。地图标记佛殿增建项目登记地点，参访地址另见寺方交通资料。",
+        "archiveSourceLinks": [
+          "https://sravastiabbey.org/visit/getting-here/",
+          "https://sravastiabbey.org/giving/build-buddha-hall/what-is-the-buddha-hall/",
+          "https://sravastiabbey.org/enews-december-2024/",
+          "https://apps.ecology.wa.gov/separ/Main/SEPA/Record.aspx?SEPANumber=202200225"
+        ],
+        "headings": [
+          "线上开放范围",
+          "纽波特舍卫寺 · 佛殿与学习",
+          "Country Lane 的寺院",
+          "佛殿用途与一项课程记录",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-72?lang=zh&reading=newport-heart#newport-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-72?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-72?lang=en",
+        "status": 200,
+        "title": "Newport, Washington · Sravasti Abbey",
+        "directoryTarget": "/monastery/earth/sites/DG-72?lang=en#site-title",
+        "primaryLabel": "DG-72 · Newport, Washington · Sravasti Abbey · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Sravasti Abbey is a contemporary monastery in the countryside near Newport, northeastern Washington. The map marks the registered temple addition site. Use the Abbey’s directions for the visitor address.",
+        "archiveSourceLinks": [
+          "https://sravastiabbey.org/visit/getting-here/",
+          "https://sravastiabbey.org/giving/build-buddha-hall/what-is-the-buddha-hall/",
+          "https://sravastiabbey.org/enews-december-2024/",
+          "https://apps.ecology.wa.gov/separ/Main/SEPA/Record.aspx?SEPANumber=202200225"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Sravasti Abbey · the Buddha Hall and study",
+          "The Abbey on Country Lane",
+          "The hall’s purpose and a documented course",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-72?lang=en&reading=newport-heart#newport-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

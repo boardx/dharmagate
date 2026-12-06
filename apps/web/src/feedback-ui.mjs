@@ -26,4 +26,24 @@ const status=el('p',null,form);status.setAttribute('role','status');
 const submit=el('button','提交反馈',form);submit.type='submit';const close=el('button','关闭',form);close.type='button';close.onclick=()=>dialog.close();trigger.onclick=()=>dialog.showModal();
 form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;status.textContent='正在提交…';try{const data=await api('',{title:title.value,description:description.value,category:category.value,page_path:location.pathname});status.textContent='感谢反馈，已提交审核。编号：'+data.id;form.reset();}catch(e){status.textContent=e.message;}finally{submit.disabled=false;}};
 })();`;
-export const adminHtml='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>反馈审核 · DharmaGate</title><style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:0 20px;color:#243d34}article{padding:20px;border:1px solid #ddd;border-radius:12px;margin:16px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}button,input,select{padding:10px;margin:6px}button{cursor:pointer}</style><body><script src="/feedback-widget.js" defer></script></body></html>';
+export const adminHtml='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>反馈审核 · DharmaGate</title><style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:0 20px;color:#243d34}article{padding:20px;border:1px solid #ddd;border-radius:12px;margin:16px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}button,input,select{padding:10px;margin:6px}button{cursor:pointer}</style><body><nav><a href="/admin">返回运营后台</a></nav><script src="/feedback-widget.js" defer></script></body></html>';
+
+
+export function feedbackAdminRecovery(unavailable,method='GET') {
+ const title = unavailable ? '暂时无法打开反馈审核' : '需要管理员权限';
+ const message = unavailable
+  ? '暂时无法核对账号权限。请稍后重试。'
+  : '请使用有反馈审核权限的账号登录，再返回审核页面。';
+ const action = unavailable
+  ? '<a href="/admin/feedback">重试</a>'
+  : '<a href="/zh/login">前往登录</a>';
+ return new Response(method==='HEAD'?null:`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · DharmaGate</title></head><body><main><h1>${title}</h1><p>${message}</p><p>${action}</p><p><a href="/zh">返回首页</a></p></main></body></html>`, {
+  status: unavailable ? 503 : 403,
+  headers: {
+   'Content-Type': 'text/html; charset=utf-8',
+   'Cache-Control': 'no-store',
+   'X-Content-Type-Options': 'nosniff',
+   'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  },
+ });
+}

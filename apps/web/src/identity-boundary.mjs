@@ -10,16 +10,21 @@ export function createIdentityBoundary({ readLegacySession, lookupMembership, cl
       if (typeof tenantId !== 'string' || !tenantId) return anonymous;
       const session = await readLegacySession(request);
       const expires = Date.parse(session?.expires);
-      if (!session?.user?.id || !Number.isFinite(expires) || expires <= clock()) return anonymous;
-      const membership = await lookupMembership(session.user.id, tenantId);
-      if (membership?.subjectId !== session.user.id || membership?.tenantId !== tenantId || !roles.has(membership?.role)) return anonymous;
-      const principal = Object.freeze({ authenticated: true, subjectId: session.user.id, tenantId, role: membership.role, expires });
+      const subjectId=session?.user?.id;
+      if (typeof subjectId!=='string' || !subjectId.trim() || !Number.isFinite(expires) || expires <= clock()) return anonymous;
+      const membership = await lookupMembership(subjectId, tenantId);
+      if (expires <= clock() || membership?.subjectId !== subjectId || membership?.tenantId !== tenantId || !roles.has(membership?.role)) return anonymous;
+      const principal = Object.freeze({ authenticated: true, subjectId, tenantId, role: membership.role, expires });
       issued.add(principal);
       return principal;
     },
     canReadPrivate(principal, resource) {
       return Boolean(principal && issued.has(principal) && principal.expires > clock() &&
         principal.tenantId === resource?.tenantId && principal.subjectId === resource?.ownerId);
+    },
+    canReviewCorrection(principal,{tenantId,submittedBy}={}) {
+      return Boolean(principal&&issued.has(principal)&&principal.expires>clock()&&principal.role==='reviewer'&&
+        principal.tenantId===tenantId&&(submittedBy===undefined||typeof submittedBy==='string'&&principal.subjectId!==submittedBy));
     },
     canApprovePublication(principal, submission) {
       return Boolean(principal && issued.has(principal) && principal.expires > clock() &&

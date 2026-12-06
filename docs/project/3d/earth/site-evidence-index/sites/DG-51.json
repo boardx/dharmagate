@@ -1,0 +1,188 @@
+{
+  "id": "DG-51",
+  "names": {
+    "zh": "光明山普觉禅寺",
+    "en": "Kong Meng San Phor Kark See Monastery"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-51",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "光明山参访与阅读",
+        "光明山路的寺院",
+        "大悲殿与《心经》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Visiting and reading at Bright Hill",
+        "The monastery on Bright Hill Road",
+        "The Hall of Great Compassion and the Heart Sutra",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-51?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 1.36124,
+      "longitude": 103.83627,
+      "sourceId": "brighthill-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "brighthill-visit",
+        "kind": "visitor-guide",
+        "institution": "Kong Meng San Phor Kark See Monastery",
+        "title": "Visit 参访寺院",
+        "href": "https://kmspks.org/visit/"
+      },
+      {
+        "id": "brighthill-hall",
+        "kind": "institutional-overview",
+        "institution": "Kong Meng San Phor Kark See Monastery",
+        "title": "Hall of Great Compassion 大悲殿",
+        "href": "https://kmspks.org/visit/temple-map/hall-of-great-compassion/"
+      },
+      {
+        "id": "brighthill-prayers",
+        "kind": "institutional-overview",
+        "institution": "Kong Meng San Phor Kark See Monastery",
+        "title": "Prayers 诵经祈福",
+        "href": "https://kmspks.org/services/prayers/"
+      },
+      {
+        "id": "brighthill-map",
+        "kind": "community-map",
+        "institution": "Mapcarta · OpenStreetMap contributors",
+        "title": "Kong Meng San Phor Kark See Monastery · OSM way 117041958",
+        "href": "https://mapcarta.com/W117041958"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 光明山普觉禅寺地图及大悲殿寺方说明，固定版心经读回原观察点。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-51/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-51/browser.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-51/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-51/replay.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-51?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-51?lang=zh",
+        "status": 200,
+        "title": "光明山普觉禅寺",
+        "directoryTarget": "/monastery/earth/sites/DG-51?lang=zh#site-title",
+        "primaryLabel": "DG-51 · 光明山普觉禅寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "光明山普觉禅寺位于新加坡光明山路 88 号。地图标记寺院范围，殿堂位置可另查寺方导览。",
+        "archiveSourceLinks": [
+          "https://kmspks.org/visit/",
+          "https://kmspks.org/visit/temple-map/hall-of-great-compassion/",
+          "https://kmspks.org/services/prayers/",
+          "https://mapcarta.com/W117041958"
+        ],
+        "headings": [
+          "线上开放范围",
+          "光明山参访与阅读",
+          "光明山路的寺院",
+          "大悲殿与《心经》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-51?lang=zh&reading=brighthill-heart#brighthill-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-51?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-51?lang=en",
+        "status": 200,
+        "title": "Kong Meng San Phor Kark See Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-51?lang=en#site-title",
+        "primaryLabel": "DG-51 · Kong Meng San Phor Kark See Monastery · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Kong Meng San Phor Kark See Monastery is at 88 Bright Hill Road, Singapore. The map marks the monastery grounds. Use the monastery guide to locate individual halls.",
+        "archiveSourceLinks": [
+          "https://kmspks.org/visit/",
+          "https://kmspks.org/visit/temple-map/hall-of-great-compassion/",
+          "https://kmspks.org/services/prayers/",
+          "https://mapcarta.com/W117041958"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Visiting and reading at Bright Hill",
+          "The monastery on Bright Hill Road",
+          "The Hall of Great Compassion and the Heart Sutra",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-51?lang=en&reading=brighthill-heart#brighthill-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

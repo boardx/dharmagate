@@ -1,0 +1,190 @@
+{
+  "id": "DG-13",
+  "names": {
+    "zh": "河北赵县·柏林禅寺",
+    "en": "Zhao County · Bailin Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-13",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "柏林禅寺 · 两站文字导览",
+        "真际禅师塔",
+        "普光明殿与近现代复建",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Bailin Monastery · two-stop text guide",
+        "Zhenji Chan Master Pagoda",
+        "Puguangming Hall and the modern rebuilding",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-13?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 37.74825,
+      "longitude": 114.77835,
+      "sourceId": "bailin-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "bailin-monastery",
+        "kind": "monastery-official",
+        "institution": "柏林禅寺",
+        "title": "柏林禅寺简介",
+        "href": "https://www.bailinsi.net/index.php/home/wsbl/wsblxq/type_id/5/id/42.html"
+      },
+      {
+        "id": "bailin-pagoda",
+        "kind": "heritage-record",
+        "institution": "赵县人民政府",
+        "title": "柏林寺塔",
+        "href": "https://www.zhaoxian.gov.cn/columns/7558c04f-250e-4c72-a91c-425e1b5a8a17/202306/26/c060d81a-02b8-4b5d-a9d1-07d50bd6cd7f.html"
+      },
+      {
+        "id": "bailin-register",
+        "kind": "institutional-inventory",
+        "institution": "河北省文物局",
+        "title": "河北省第一至八批全国重点文物保护单位名单 · 柏林寺塔",
+        "href": "https://wenwu.hebei.gov.cn/system/2023/10/16/030257946.shtml"
+      },
+      {
+        "id": "bailin-osm",
+        "kind": "community-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Bailin Monastery · OSM way 564844526",
+        "href": "https://mapcarta.com/W564844526"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "寺域参考点与现场准入、实测门位及高程待分层核对。",
+    "previousDevelopmentNote": "R83 柏林禅寺两站双语导览，按停点选读原文并返回。",
+    "previousDevelopmentEvidence": "R83 tools/cloud-practice/baselines/development-r83/site-DG-13/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r83",
+        "records": [
+          "tools/cloud-practice/baselines/development-r83/site-DG-13/browser.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-13/development.md",
+          "tools/cloud-practice/baselines/development-r83/site-DG-13/record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-13?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-13?lang=zh",
+        "status": 200,
+        "title": "河北赵县·柏林禅寺",
+        "directoryTarget": "/monastery/earth/sites/DG-13?lang=zh#site-title",
+        "primaryLabel": "DG-13 · 河北赵县·柏林禅寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "柏林禅寺位于河北赵县县城东南。寺方记载晚唐从谂禅师曾驻锡于此。两站文字导览分别介绍院内古塔与近现代复建的殿堂。",
+        "archiveSourceLinks": [
+          "https://www.bailinsi.net/index.php/home/wsbl/wsblxq/type_id/5/id/42.html",
+          "https://www.zhaoxian.gov.cn/columns/7558c04f-250e-4c72-a91c-425e1b5a8a17/202306/26/c060d81a-02b8-4b5d-a9d1-07d50bd6cd7f.html",
+          "https://wenwu.hebei.gov.cn/system/2023/10/16/030257946.shtml",
+          "https://mapcarta.com/W564844526"
+        ],
+        "headings": [
+          "线上开放范围",
+          "柏林禅寺 · 两站文字导览",
+          "真际禅师塔",
+          "普光明殿与近现代复建",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07",
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c15"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-13?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-13?lang=en",
+        "status": 200,
+        "title": "Zhao County · Bailin Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-13?lang=en#site-title",
+        "primaryLabel": "DG-13 · Zhao County · Bailin Temple · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Bailin Monastery lies in the southeast of the county seat of Zhao County, Hebei. The monastery records that Chan master Congshen lived here in the late Tang period. This guide distinguishes its historic pagoda from the halls of the modern rebuilding.",
+        "archiveSourceLinks": [
+          "https://www.bailinsi.net/index.php/home/wsbl/wsblxq/type_id/5/id/42.html",
+          "https://www.zhaoxian.gov.cn/columns/7558c04f-250e-4c72-a91c-425e1b5a8a17/202306/26/c060d81a-02b8-4b5d-a9d1-07d50bd6cd7f.html",
+          "https://wenwu.hebei.gov.cn/system/2023/10/16/030257946.shtml",
+          "https://mapcarta.com/W564844526"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Bailin Monastery · two-stop text guide",
+          "Zhenji Chan Master Pagoda",
+          "Puguangming Hall and the modern rebuilding",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07",
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c15"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

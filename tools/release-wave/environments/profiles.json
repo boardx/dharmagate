@@ -1,0 +1,26 @@
+{
+  "development": {
+    "worker": "dg-development-web",
+    "operations": "dg-development-operations",
+    "privateAssets": "dg-development-private-assets",
+    "publicAssets": "dg-development-public-assets",
+    "driver": "synthetic-memory",
+    "secretReferences": []
+  },
+  "test": {
+    "worker": "dg-test-web",
+    "operations": "dg-test-operations",
+    "privateAssets": "dg-test-private-assets",
+    "publicAssets": "dg-test-public-assets",
+    "driver": "synthetic-memory",
+    "secretReferences": []
+  },
+  "production": {
+    "worker": "dg-production-web",
+    "operations": "dg-production-operations",
+    "privateAssets": "dg-production-private-assets",
+    "publicAssets": "dg-production-public-assets",
+    "driver": "inventory-only",
+    "secretReferences": ["protected-environment:DG_RELEASE_CREDENTIAL"]
+  }
+}

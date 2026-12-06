@@ -1,0 +1,21 @@
+{
+  "scope":"本地开发使用的自撰目录说明和练习句。正文均为本次编写的样本文字，未引录经典、校注或现代译文。",
+  "records":[
+    {"id":"title","title":"維摩詰所說經 · 经名卡","text":"这张目录卡按书名定位；另有一张人名卡供交叉查询。","collection":"书目","language":"zh"},
+    {"id":"person","title":"譯者索引卡","text":"索引将人名鳩摩羅什放在独立字段旁，便于核对原有字形。","collection":"书目","language":"zh"},
+    {"id":"line","title":"段落练习甲","text":"晨光穿過竹簾，照見青瓷杯。翻页时请保留句末停顿。","collection":"练习","language":"zh","concept":"记录晨间光照"},
+    {"id":"line-b","title":"段落练习乙","text":"青瓷杯倒映窗格。画者把格线摹在页边。","collection":"练习","language":"zh"},
+    {"id":"en","title":"Morning light exercise","text":"The morning light crossed a bamboo screen.","collection":"练习","language":"en","concept":"记录晨间光照"}
+  ],
+  "queries":[
+    {"id":"title","kind":"经名","query":"維摩詰所說經","mode":"keyword","gold":["title"]},
+    {"id":"person","kind":"人名","query":"鳩摩羅什","mode":"keyword","gold":["person"]},
+    {"id":"phrase","kind":"练习正文原句","query":"晨光穿過竹簾照見青瓷杯","mode":"phrase","gold":["line"]},
+    {"id":"both","kind":"多相关段","query":"青瓷杯","mode":"phrase","gold":["line","line-b"]},
+    {"id":"hybrid","kind":"概念查询","query":"记录晨间光照","mode":"hybrid","gold":["line","en"]},
+    {"id":"filtered","kind":"带语言筛选的概念查询","query":"记录晨间光照","mode":"hybrid","language":"en","collection":"练习","gold":["en"]},
+    {"id":"unindexed-alias","kind":"未登记字形","query":"鸠摩罗什","mode":"phrase","gold":["person"]},
+    {"id":"zero","kind":"库外词","query":"鈷藍隕石","mode":"phrase","gold":[]},
+    {"id":"filtered-zero","kind":"筛选排除","query":"青瓷杯","mode":"phrase","collection":"书目","gold":[]}
+  ]
+}

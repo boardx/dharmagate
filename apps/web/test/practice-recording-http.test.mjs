@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createPracticeApplication} from '../src/practice/application.mjs';
 import {recordingAssets,recordingLicenses} from '../src/practice/recordings.generated.mjs';
 const publicRoot=new URL('../public/practice-audio/',import.meta.url),app=createPracticeApplication();
@@ -18,7 +19,7 @@ for(const item of recordingLicenses.recordings){
  });
  test('recording single, open-ended and suffix ranges are exact '+item.id,async()=>{
   const file=await readFile(new URL(item.file,publicRoot));
-  for(const [range,start,end]of [['bytes=0-1',0,1],['bytes=100-199',100,199],['bytes='+(file.length-4)+'-',file.length-4,file.length-1],['bytes=-5',file.length-5,file.length-1],['bytes=0-'+(file.length+100),0,file.length-1],['bytes=-'+(file.length+100),0,file.length-1]]){
+  for(const [range,start,end]of [['bytes=0-1',0,1],['bytes=100-199',100,199],['bytes='+(file.length-4)+'-',file.length-4,file.length-1],['bytes=-5',file.length-5,file.length-1],['bytes=4096-18446744073709551615',4096,file.length-1],['bytes=-18446744073709551615',0,file.length-1],['bytes=0-'+(file.length+100),0,file.length-1],['bytes=-'+(file.length+100),0,file.length-1]]){
    const response=await get(item.mediaUrl,{headers:{range}});assert.equal(response.status,206,range);assert.equal(response.headers.get('content-range'),`bytes ${start}-${end}/${file.length}`);assert.equal(response.headers.get('content-length'),String(end-start+1));assert.deepEqual(await body(response),new Uint8Array(file.subarray(start,end+1)),range);
   }
  });
@@ -28,6 +29,16 @@ for(const item of recordingLicenses.recordings){
  });
  test('recording validators preserve exact representations '+item.id,async()=>{
   const etag='"'+item.sha256+'"';for(const none of [etag,'W/'+etag,'*']){const response=await get(item.mediaUrl,{headers:{'if-none-match':none}});assert.equal(response.status,304);assert.equal((await body(response)).length,0)}
+  for(const method of ['GET','HEAD']){
+   for(const condition of [{ 'if-match':'"older"' },{ 'if-match':'W/'+etag },{ 'if-match':'"older"','if-none-match':etag }]){
+    const failed=await get(item.mediaUrl,{method,headers:{...condition,range:'bytes=0-1'}});
+    assert.equal(failed.status,412);assert.equal((await body(failed)).length,0);
+   }
+  }
+  for(const match of ['*',etag,'"other,version", '+etag]){
+   const agreed=await get(item.mediaUrl,{headers:{'if-match':match,range:'bytes=0-1'}});
+   assert.equal(agreed.status,206);assert.equal((await body(agreed)).length,2);
+  }
   const partial=await get(item.mediaUrl,{headers:{range:'bytes=0-1','if-range':etag}});assert.equal(partial.status,206);assert.equal((await body(partial)).length,2);
   const full=await get(item.mediaUrl,{headers:{range:'bytes=0-1','if-range':'"old"'}});assert.equal(full.status,200);assert.equal((await body(full)).length,item.bytes);
  });
@@ -49,7 +60,9 @@ test('practice CSP permits only same-origin media and connection, with previous 
  assert.match(csp,/style-src 'nonce-[a-f0-9]{32}'/);assert.ok(!csp.includes('https:')&&!csp.includes('*')&&!csp.includes('unsafe-inline'));
 });
 test('deterministic recording generator checks the reviewed manifest and actual files without private discovery',()=>{
- const result=spawnSync(process.execPath,['apps/web/src/practice/build-recordings.mjs','--check'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const summary=JSON.parse(result.stdout);assert.equal(summary.recordings,3);assert.equal(summary.bytes,401837);assert.equal(summary.humanAuditionVerified,false);
+ const generator=fileURLToPath(new URL('../src/practice/build-recordings.mjs',import.meta.url));
+ const result=spawnSync(process.execPath,[generator,'--check'],{encoding:'utf8'});
+ assert.equal(result.status,0,result.stderr);const summary=JSON.parse(result.stdout);assert.equal(summary.recordings,3);assert.equal(summary.bytes,401837);assert.equal(summary.humanAuditionVerified,false);
 });
 
 test('real loopback HTTP serves exact Safari probe/seek bytes and terminates cleanly',async()=>{

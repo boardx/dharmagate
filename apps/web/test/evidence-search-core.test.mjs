@@ -116,9 +116,23 @@ test('fabricated model evidence IDs/quotes are rejected and attempted compute st
 test('withdrawal during model generation or budget commit returns no stale answer', async () => {
   for (const hook of ['onGenerate', 'onCommit']) { const f = await fixture(); f.state[hook] = () => { f.sources.get('fixture-a').rights.status = 'withdrawn'; }; const r = await f.service.answer({ request: f.request, question: '每天阅读' }); assert.equal(r.status, 403); assert.equal(r.claims, undefined); assert.equal(f.state.charged.length, 1); }
 });
-test('model timeout is recoverable and settles budget without pretending the provider was cancelled physically', async () => {
-  const f = await fixture({ providerTimeoutMs: 30, modelProvider: { version: 'synthetic-timeout-v1', generate: () => new Promise(() => {}) } });
-  const r = await f.service.answer({ request: f.request, question: '每天阅读' }); assert.equal(r.status, 504); assert.equal(r.error, 'PROVIDER_TIMEOUT'); assert.equal(f.state.charged.length, 1);
+test('model timeout is recoverable and settles budget without pretending the provider was cancelled physically', async t => {
+  const started = Promise.withResolvers();
+  const f = await fixture({ providerTimeoutMs: 30, modelProvider: {
+    version: 'synthetic-timeout-v1',
+    generate() {
+      started.resolve();
+      return new Promise(() => {});
+    },
+  } });
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const answer = f.service.answer({ request: f.request, question: '每天阅读' });
+  await started.promise;
+  t.mock.timers.tick(30);
+  const r = await answer;
+  assert.equal(r.status, 504);
+  assert.equal(r.error, 'PROVIDER_TIMEOUT');
+  assert.equal(f.state.charged.length, 1);
 });
 test('budget refusal starts no model call and does not expose partial evidence', async () => {
   const f = await fixture(); f.state.budgetAllowed = false; const r = await f.service.answer({ request: f.request, question: '每天阅读' }); assert.equal(r.status, 429); assert.equal(f.state.modelCalls, 0); assert.equal(r.citations, undefined);
@@ -161,4 +175,71 @@ test('unscoped backends or providers that omit eligibility cannot activate hybri
 test('an attempted budget settlement failure is not retried or silently released', async () => {
   const f = await fixture(); f.state.onCommit = () => { throw Error('synthetic budget unavailable'); };
   const r = await f.service.answer({ request: f.request, question: '每天阅读' }); assert.equal(r.status, 503); assert.equal(r.claims, undefined); assert.equal(f.state.charged.length, 1); assert.equal(f.state.released, 0);
+});
+
+test('only verified source supplies scripture, page and quotation; a grounded response can narrow its conclusion',async()=>{
+  const f=await fixture();
+  f.state.draft={claims:[{text:'《虚构经》第九百页称：未核文字。',evidence:[{id:'E1',quote:'每天阅读'}]}]};
+  const result=await f.service.answer({request:f.request,question:'每天阅读'});
+  assert.ok(result.ok);
+  assert.doesNotMatch(JSON.stringify(result),/虚构经|第九百页|未核文字/);
+  assert.equal(result.claims[0].kind,'bounded-reading');
+  assert.equal(result.claims[0].evidence[0].quote,'每天阅读');
+  assert.ok(result.suggestion);
+  const g=await fixture();
+  g.state.draft={status:'insufficient',claims:[]};
+  const declined=await g.service.answer({request:g.request,question:'每天阅读'});
+  assert.equal(declined.kind,'no-evidence');assert.deepEqual(declined.citations,[]);
+  assert.equal(declined.modelVersion,'synthetic-model-v1');assert.equal(declined.indexVersion,g.repository.revision);
+});
+
+test('French diminutives fall back within eligible French sources after literal keyword misses', async () => {
+  const f = await fixture();
+  const add = async (id, language, text, materialType) => {
+    const record = f.sources.get(id);
+    Object.assign(record, {language, text, materialType, segmentSha256:await sha256(text)});
+  };
+  await add('fixture-a', 'fr-CA', 'Deux ballons près des maisons et des bâtons. Un son.', 'research');
+  await add('fixture-b', 'en', 'Maisons et bâtons.', 'research');
+  await add('fixture-private', 'fr-CA', 'Une maisonnette.', 'research');
+  await add('fixture-withdrawn', 'fr-CA', 'Une maisonnette.', 'research');
+  const repository = createLexicalRepository({records:[...f.sources.values()], revision:'variant-test',
+    readCurrent:async ({editionId})=>structuredClone(f.sources.get(editionId))});
+  const service = createEvidenceSearch({...f.config, repository});
+  const ids = async (query, filters={}) => (await service.search({request:f.request, query, filters})).items.map(x=>x.citation.editionId);
+  assert.deepEqual(await ids('ballonnet'), ['fixture-a']);
+  assert.deepEqual(await ids('BÂTONNETS'), ['fixture-a']);
+  assert.deepEqual(await ids('maisonnette'), ['fixture-a']);
+  assert.deepEqual(await ids('sonnet'), []);
+  assert.deepEqual(await ids('maisonnette', {language:'en'}), []);
+  assert.deepEqual(await ids('maisonnette', {materialType:'machine-translation'}), []);
+  f.acl.get(f.state.actor).add('fixture-private');
+  assert.deepEqual(await ids('maisonnette'), ['fixture-private']);
+  assert.deepEqual(await ids('maisonnettes'), ['fixture-private']);
+});
+
+test('a local model receives only evidence for the requested source location and literal',async()=>{
+  const f=await fixture({quoteLocation:text=>{
+    if(text.includes('第九页'))return ()=>false;
+    if(text.includes('甲版'))return citation=>citation.editionId==='fixture-a';
+    if(text.includes('乙版'))return citation=>citation.editionId==='fixture-b';
+    return null;
+  }});
+  for(const question of ['第九页有「每天阅读」吗','乙版有「每天阅读」吗','甲版有「每天阅读」及「不存在的字」吗']){
+    const result=await f.service.answer({request:f.request,question});
+    assert.equal(result.kind,'no-evidence',question);
+    assert.deepEqual(result.citations,[]);assert.deepEqual(result.claims,[]);assert.equal(result.modelVersion,null);
+  }
+  assert.equal(f.state.modelCalls,0);assert.equal(f.state.reservations,0);
+  const incomplete=await f.service.answer({request:f.request,question:'甲版包含「每天阅读」吗'});
+  assert.equal(incomplete.kind,'no-evidence');assert.deepEqual(incomplete.citations,[]);
+  assert.equal(incomplete.modelVersion,'synthetic-model-v1');
+  f.state.draft={claims:[{text:'development fixture',evidence:[{id:'E1',quote:'每天阅读'}]}]};
+  const result=await f.service.answer({request:f.request,question:'甲版有「每天阅读」吗'});
+  assert.equal(result.kind,'evidence-draft');
+  assert.deepEqual(result.citations.map(c=>c.editionId),['fixture-a']);
+  f.sources.get('fixture-a').rights.rag=false;
+  const denied=await f.service.answer({request:f.request,question:'甲版的「每天阅读」出自哪里'});
+  assert.equal(denied.kind,'no-evidence');assert.deepEqual(denied.citations,[]);
+  assert.equal(f.state.modelCalls,2);
 });

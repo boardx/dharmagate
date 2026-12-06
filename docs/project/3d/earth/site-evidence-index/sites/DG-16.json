@@ -1,0 +1,175 @@
+{
+  "id": "DG-16",
+  "names": {
+    "zh": "浙江奉化·雪窦山雪窦寺",
+    "en": "Mount Xuedou · Xuedou Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-16",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "资圣禅寺与寺后弥勒坐像",
+        "山中的雪窦寺",
+        "寺后的弥勒坐像",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Zisheng Chan Temple and the hillside Maitreya",
+        "Xuedou Temple on the mountain",
+        "The seated Maitreya behind the temple",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-16?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 29.68738,
+      "longitude": 121.21745,
+      "sourceId": "xuedou-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "xuedou-temple",
+        "institution": "浙江省佛教协会",
+        "title": "雪窦资圣禅寺",
+        "kind": "institutional-inventory",
+        "href": "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=065ebe7a-8bda-4d67-abfb-6d95082fa4ab&type=3"
+      },
+      {
+        "id": "xuedou-hillside",
+        "institution": "文化和旅游部",
+        "title": "宁波市溪口－滕头旅游景区",
+        "kind": "visitor-guide",
+        "href": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34883"
+      },
+      {
+        "id": "xuedou-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Xuedou Temple · OSM way 973905665",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W973905665"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场路线及精确门位、三维素材授权与生产版本真人体验待核。",
+    "previousDevelopmentNote": "R85 雪窦寺寺院及寺后弥勒像分列，T0452选读、地图和筛选回位。",
+    "previousDevelopmentEvidence": "R85 tools/cloud-practice/baselines/development-r85/site-DG-16/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r85",
+        "records": [
+          "tools/cloud-practice/baselines/development-r85/site-DG-16/browser.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-16/directory-record.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-16/map-browser.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-16?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-16?lang=zh",
+        "status": 200,
+        "title": "浙江奉化·雪窦山雪窦寺",
+        "directoryTarget": "/monastery/earth/sites/DG-16?lang=zh#site-title",
+        "primaryLabel": "DG-16 · 浙江奉化·雪窦山雪窦寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=065ebe7a-8bda-4d67-abfb-6d95082fa4ab&type=3",
+          "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34883",
+          "https://mapcarta.com/W973905665"
+        ],
+        "headings": [
+          "线上开放范围",
+          "资圣禅寺与寺后弥勒坐像",
+          "山中的雪窦寺",
+          "寺后的弥勒坐像",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-16?lang=zh&reading=maitreya-image#xuedou-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-16?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-16?lang=en",
+        "status": 200,
+        "title": "Mount Xuedou · Xuedou Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-16?lang=en#site-title",
+        "primaryLabel": "DG-16 · Mount Xuedou · Xuedou Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=065ebe7a-8bda-4d67-abfb-6d95082fa4ab&type=3",
+          "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34883",
+          "https://mapcarta.com/W973905665"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Zisheng Chan Temple and the hillside Maitreya",
+          "Xuedou Temple on the mountain",
+          "The seated Maitreya behind the temple",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-16?lang=en&reading=maitreya-image#xuedou-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

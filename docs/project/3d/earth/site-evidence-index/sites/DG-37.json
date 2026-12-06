@@ -1,0 +1,176 @@
+{
+  "id": "DG-37",
+  "names": {
+    "zh": "米提里加拉·Nissarana Vanaya",
+    "en": "Mitirigala · Nissarana Vanaya"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-37",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "米提里加拉林居寺院与山麓禅修中心",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "The Mitirigala forest monastery and its foothill retreat centre",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-37?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 6.99749,
+      "longitude": 80.17262,
+      "sourceId": "nissarana-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "nissarana-monastery",
+        "institution": "Mitirigala Nissarana Vanaya",
+        "title": "About Us · monastery history",
+        "kind": "monastery-official",
+        "href": "https://www.nissarana.lk/about-us/"
+      },
+      {
+        "id": "nissarana-centre",
+        "institution": "Mitirigala Nissarana Vanaya",
+        "title": "Meditate With Us · monastery and retreat centre",
+        "kind": "monastery-official",
+        "href": "https://www.nissarana.lk/meditate-with-us/"
+      },
+      {
+        "id": "nissarana-resources",
+        "institution": "Mitirigala Nissarana Vanaya",
+        "title": "Useful Resources · sitting, walking and daily activities",
+        "kind": "monastery-official",
+        "href": "https://www.nissarana.lk/meditate-with-us/useful-resources/"
+      },
+      {
+        "id": "nissarana-map",
+        "institution": "OpenStreetMap contributors · Mapcarta",
+        "title": "Nissaraṇa Forest Monastery · OSM node 1571683688",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/N1571683688"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 米提里加拉林居寺与山麓中心分别介绍，念处经MN10:6.1读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-37/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-37/browser.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-37/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-37/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-37?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-37?lang=zh",
+        "status": 200,
+        "title": "米提里加拉·Nissarana Vanaya",
+        "directoryTarget": "/monastery/earth/sites/DG-37?lang=zh#site-title",
+        "primaryLabel": "DG-37 · 米提里加拉·Nissarana Vanaya · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.nissarana.lk/about-us/",
+          "https://www.nissarana.lk/meditate-with-us/",
+          "https://www.nissarana.lk/meditate-with-us/useful-resources/",
+          "https://mapcarta.com/N1571683688"
+        ],
+        "headings": [
+          "线上开放范围",
+          "米提里加拉林居寺院与山麓禅修中心",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-37?lang=zh&reading=postures#nissarana-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-37?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-37?lang=en",
+        "status": 200,
+        "title": "Mitirigala · Nissarana Vanaya",
+        "directoryTarget": "/monastery/earth/sites/DG-37?lang=en#site-title",
+        "primaryLabel": "DG-37 · Mitirigala · Nissarana Vanaya · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.nissarana.lk/about-us/",
+          "https://www.nissarana.lk/meditate-with-us/",
+          "https://www.nissarana.lk/meditate-with-us/useful-resources/",
+          "https://mapcarta.com/N1571683688"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "The Mitirigala forest monastery and its foothill retreat centre",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-37?lang=en&reading=postures#nissarana-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

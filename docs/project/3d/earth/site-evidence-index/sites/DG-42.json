@@ -1,0 +1,171 @@
+{
+  "id": "DG-42",
+  "names": {
+    "zh": "大城·大城历史公园",
+    "en": "Ayutthaya · Historical Park"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-42",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从古都僧院遗址读《法句》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "A Pāli verse on monastic concord",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-42?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 14.34778,
+      "longitude": 100.56056,
+      "sourceId": "ayutthaya-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "ayutthaya-whc",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "heritage-record",
+        "title": "Historic City of Ayutthaya · property 576",
+        "href": "https://whc.unesco.org/en/list/576/"
+      },
+      {
+        "id": "ayutthaya-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "map-reference",
+        "title": "Historic City of Ayutthaya · listed location and adopted property map",
+        "href": "https://whc.unesco.org/en/list/576/maps/"
+      },
+      {
+        "id": "ayutthaya-thailand",
+        "institution": "Thailand Government Portal",
+        "kind": "visitor-guide",
+        "title": "Traveling to Cultural World Heritage Sites: Ayutthaya Historical City",
+        "href": "https://www.thailand.go.th/public/guide-book-detail/001_02_284"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 大城历史公园遗产范围与寺院遗址分列，巴利法句194读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-42/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-42/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-42/en.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-42/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-42?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-42?lang=zh",
+        "status": 200,
+        "title": "大城·大城历史公园",
+        "directoryTarget": "/monastery/earth/sites/DG-42?lang=zh#site-title",
+        "primaryLabel": "DG-42 · 大城·大城历史公园 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "泰国古都大城的王宫和僧院遗迹包括玛哈泰寺（Wat Mahathat）与帕席桑佩寺（Wat Phra Si Sanphet）。本档案介绍世界遗产第576号登记范围，界线见遗产图。泰国政府另列1997年扩大的国内保护区。地图标点代表登记遗产；两寺各自的入口与现场通行情况需另查。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/576/",
+          "https://whc.unesco.org/en/list/576/maps/",
+          "https://www.thailand.go.th/public/guide-book-detail/001_02_284"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从古都僧院遗址读《法句》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-42?lang=zh&reading=dhp-194#ayutthaya-verse"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-42?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-42?lang=en",
+        "status": 200,
+        "title": "Ayutthaya · Historical Park",
+        "directoryTarget": "/monastery/earth/sites/DG-42?lang=en#site-title",
+        "primaryLabel": "DG-42 · Ayutthaya · Historical Park · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Wat Mahathat and Wat Phra Si Sanphet stand among the palace and monastery remains of the former capital. This archive covers World Heritage property 576, whose boundary appears on the inscribed property map. The Thai government describes a wider national conservation area designated in 1997. The map pin locates the property. Consult local information for the two temples’ entrances and current access.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/576/",
+          "https://whc.unesco.org/en/list/576/maps/",
+          "https://www.thailand.go.th/public/guide-book-detail/001_02_284"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "A Pāli verse on monastic concord",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-42?lang=en&reading=dhp-194#ayutthaya-verse"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

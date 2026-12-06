@@ -1,0 +1,179 @@
+{
+  "id": "DG-19",
+  "names": {
+    "zh": "西藏拉萨·布达拉宫与大昭寺",
+    "en": "Lhasa · Potala Palace and Jokhang Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-19",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "在拉萨分别读两处遗产",
+        "布达拉宫 · 红山上的冬宫",
+        "大昭寺 · 单独列名的寺院",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Two places in the Lhasa heritage ensemble",
+        "Potala Palace on Red Mountain",
+        "Jokhang, a separately listed monastery",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-19?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-707",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Historic Ensemble of the Potala Palace, Lhasa",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/707/"
+      },
+      {
+        "id": "UNESCO-WHC-707-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Property coordinates · Potala Palace and Jokhang Temple",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/707/maps/"
+      },
+      {
+        "id": "lhasa-periodic-report",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Third-cycle periodic report · section II · geographical information",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/document/217143"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 拉萨两处遗产地点分列，保留大昭寺坐标核对说明与藏传心经译本读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-19/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-19/browser.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-19/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-19/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-19?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-19?lang=zh",
+        "status": 200,
+        "title": "西藏拉萨·布达拉宫与大昭寺",
+        "directoryTarget": "/monastery/earth/sites/DG-19?lang=zh#site-title",
+        "primaryLabel": "DG-19 · 西藏拉萨·布达拉宫与大昭寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "在拉萨河谷中央的红山上，红宫和白宫共同构成布达拉宫的主体。大昭寺是该遗产建筑群的另一处宗教中心。遗产档案还收录罗布林卡，本条聚焦布达拉宫与大昭寺。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/707/",
+          "https://whc.unesco.org/en/list/707/maps/",
+          "https://whc.unesco.org/document/217143"
+        ],
+        "headings": [
+          "线上开放范围",
+          "在拉萨分别读两处遗产",
+          "布达拉宫 · 红山上的冬宫",
+          "大昭寺 · 单独列名的寺院",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-19?lang=zh&reading=kangyur-heart#lhasa-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-19?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-19?lang=en",
+        "status": 200,
+        "title": "Lhasa · Potala Palace and Jokhang Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-19?lang=en#site-title",
+        "primaryLabel": "DG-19 · Lhasa · Potala Palace and Jokhang Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The Red and White Palaces rise together on Red Mountain in the Lhasa Valley. Jokhang Temple is a second religious centre in the same heritage ensemble. The listing also includes Norbulingka. This entry follows the Potala Palace and Jokhang.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/707/",
+          "https://whc.unesco.org/en/list/707/maps/",
+          "https://whc.unesco.org/document/217143"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Two places in the Lhasa heritage ensemble",
+          "Potala Palace on Red Mountain",
+          "Jokhang, a separately listed monastery",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-19?lang=en&reading=kangyur-heart#lhasa-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

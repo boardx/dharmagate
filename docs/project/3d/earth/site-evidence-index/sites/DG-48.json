@@ -1,0 +1,177 @@
+{
+  "id": "DG-48",
+  "names": {
+    "zh": "广宁·安子山",
+    "en": "Quảng Ninh · Yên Tử"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-48",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "安子山 · 从山中寺院读竹林禅",
+        "Chùa Lân · 1732-003",
+        "Hoa Yên · 1732-004",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Yên Tử · Mountain temples and the Bamboo Forest tradition",
+        "Chùa Lân · 1732-003",
+        "Hoa Yên · 1732-004",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-48?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 21.153116666666666,
+      "longitude": 106.71546944444445,
+      "sourceId": "yentu-components"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "yentu-heritage",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Yen Tu–Vinh Nghiem–Con Son, Kiep Bac · 1732",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/1732/"
+      },
+      {
+        "id": "yentu-components",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Hoa Yen Pagoda relic cluster · 1732-004",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1732/maps/"
+      },
+      {
+        "id": "yentu-verse",
+        "institution": "Viện Nghiên cứu Hán Nôm",
+        "title": "Tạp chí Hán Nôm 6 (91), 2008, pp. 3–9 · Trúc Lâm Yên Tử",
+        "kind": "institutional-inventory",
+        "href": "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-hai-bai-phu-nom-va-mot-so-bai-tho-chu-han-cua-duc-vua-tran-nhan-tong-1258-1308-tim-hieu-tu-tuong-506339"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 安子山两处组成地点分列，Hoa Yên地图点可通往原典阅读并返回。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-48/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-48/browser.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-48/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-48/map-browser.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-48/map.log",
+          "tools/cloud-practice/baselines/development-r86/site-DG-48/replay.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-48?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-48?lang=zh",
+        "status": 200,
+        "title": "广宁·安子山",
+        "directoryTarget": "/monastery/earth/sites/DG-48?lang=zh#site-title",
+        "primaryLabel": "DG-48 · 广宁·安子山 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1732/",
+          "https://whc.unesco.org/en/list/1732/maps/",
+          "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-hai-bai-phu-nom-va-mot-so-bai-tho-chu-han-cua-duc-vua-tran-nhan-tong-1258-1308-tim-hieu-tu-tuong-506339"
+        ],
+        "headings": [
+          "线上开放范围",
+          "安子山 · 从山中寺院读竹林禅",
+          "Chùa Lân · 1732-003",
+          "Hoa Yên · 1732-004",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-48?lang=zh&reading=bamboo-forest-verse#yentu-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-48?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-48?lang=en",
+        "status": 200,
+        "title": "Quảng Ninh · Yên Tử",
+        "directoryTarget": "/monastery/earth/sites/DG-48?lang=en#site-title",
+        "primaryLabel": "DG-48 · Quảng Ninh · Yên Tử · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1732/",
+          "https://whc.unesco.org/en/list/1732/maps/",
+          "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-hai-bai-phu-nom-va-mot-so-bai-tho-chu-han-cua-duc-vua-tran-nhan-tong-1258-1308-tim-hieu-tu-tuong-506339"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Yên Tử · Mountain temples and the Bamboo Forest tradition",
+          "Chùa Lân · 1732-003",
+          "Hoa Yên · 1732-004",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-48?lang=en&reading=bamboo-forest-verse#yentu-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

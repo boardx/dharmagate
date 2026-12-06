@@ -1,0 +1,316 @@
+{
+  "id": "DG-01",
+  "names": {
+    "zh": "四川峨眉山·报国寺至金顶",
+    "en": "Mount Emei · Baoguo Temple to the Golden Summit"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-01",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "选择步行片区",
+        "报国寺",
+        "万年寺",
+        "金顶华藏寺",
+        "第一人称初访",
+        "峨眉山 · 片区步道",
+        "山门通行样板",
+        "三寺文字导览",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Choose a walking area",
+        "Baoguo Temple",
+        "Wannian Temple",
+        "Huazang Temple at the Golden Summit",
+        "First-person visit",
+        "Mount Emei · Local walking path",
+        "Schematic gate passage",
+        "Three temple guides",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "position": {
+        "latitude": 29.5705,
+        "longitude": 103.44044,
+        "sourceId": "baoguo-map"
+      },
+      "map": {
+        "zh": "目录参考点取山麓报国寺；金顶、万年寺及整条步道另行定位。",
+        "en": "The directory point identifies Baoguo Temple in the foothills. The summit, Wannian Temple and trail need separate registration.",
+        "sources": [
+          "baoguo-map"
+        ]
+      },
+      "terrain": {
+        "zh": "发表的报国寺样线站列 530 米，采样表的经纬度为 103.44° E / 29.57° N。",
+        "en": "The published Baoguo sampling station is listed at 530 m, 103.44° E / 29.57° N.",
+        "sources": [
+          "emei-wang-transects"
+        ]
+      },
+      "path": {
+        "zh": "报国寺山麓、万年寺与金顶分片区导览；端点之间的实测路径待补。",
+        "en": "Baoguo, Wannian and the summit are separate guide areas. A surveyed alignment between them is pending.",
+        "sources": [
+          "UNESCO-WHC-779-maps"
+        ]
+      },
+      "outline": {
+        "zh": "山麓与金顶的门楼、台面只作场景示意。遗产地图可核对所在景区。",
+        "en": "Gate and platform forms are schematic. The heritage map identifies the scenic area.",
+        "sources": [
+          "UNESCO-WHC-779-maps"
+        ]
+      },
+      "height": {
+        "zh": "530 米为论文采样站高程。报国寺建筑、山门和金顶场景的竖向基准待核。",
+        "en": "The 530 m figure belongs to the study station. Vertical control for the temple, gate and summit scenes is unverified.",
+        "sources": [
+          "emei-wang-transects"
+        ]
+      },
+      "access": {
+        "zh": "遗产地图列出峨眉山景区。登山开放、山门入口及当日交通须另查景区公告。",
+        "en": "The heritage register identifies the Mount Emei scenic area. Trail access, entrances and transport require current park guidance.",
+        "sources": [
+          "UNESCO-WHC-779-maps"
+        ]
+      },
+      "measurements": [
+        {
+          "feature": "baoguo-transect-station-elevation",
+          "metres": 530,
+          "type": "published-field-study",
+          "sourceId": "emei-wang-transects"
+        }
+      ]
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-01?lang=zh#visit-areas",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 29.5705,
+      "longitude": 103.44044,
+      "sourceId": "baoguo-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-779-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/779/maps/"
+      },
+      {
+        "id": "emeishan-naming",
+        "institution": "峨眉山市人民政府",
+        "title": "峨眉山地情资料",
+        "kind": "naming",
+        "href": "https://www.emeishan.gov.cn/emss/dqzl/2c7ebb23701f4a39be93f77c0.html"
+      },
+      {
+        "id": "baoguo-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Baoguo Temple · OSM way 792902721",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W792902721",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "emei-wang-transects",
+        "institution": "Wang et al. · Amphibian & Reptile Conservation (2020)",
+        "title": "Amphibian diversity and conservation along an elevational gradient on Mount Emei · Appendix, sampling sites",
+        "kind": "map-reference",
+        "href": "https://zenodo.org/records/16822567/files/bhlpart383133.pdf?download=1",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "山麓与金顶为独立示意样段；未验证连续实景山路、精确生产版本或真人体验。",
+    "previousDevelopmentNote": "R79 三寺六处规划停点均可打开固定经文原行，返回保留观察点和语言。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-01/site-route.json",
+    "localWalkModel": {
+      "id": "DG-01",
+      "sourceId": "UNESCO-WHC-779-maps",
+      "orientation": [
+        "区分山麓林缘、万年寺附近的林道与金顶山脊。示意山门只作数字导向。",
+        "Distinguish the foothill forest edge, the wooded approach around Wannian and the summit ridge. The schematic gate serves as a digital landmark."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "first-visit.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/content-build.json",
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/development.md",
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/directory.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/previous-two-walks.json",
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/regression.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-01/site-route.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-01.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-01/record.json",
+      "tools/cloud-practice/baselines/development-r91/baoguo/en.json",
+      "tools/cloud-practice/baselines/development-r91/baoguo/scope.json",
+      "tools/cloud-practice/baselines/development-r91/baoguo/zh.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-01?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-01?lang=zh",
+        "status": 200,
+        "title": "四川峨眉山·报国寺至金顶",
+        "directoryTarget": "/monastery/earth/sites/DG-01?lang=zh#visit-areas",
+        "primaryLabel": "DG-01 · 四川峨眉山·报国寺至金顶 · 选择步行片区",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-01/first-walk.js?area=foothill"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-01/first-walk.js?area=foothill",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 74120,
+            "sha256": "bc5f278ae9c83acff858cae5e97d2b0589476ff9e3cd034cb250a11407ef0901"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/779/maps/",
+          "https://www.emeishan.gov.cn/emss/dqzl/2c7ebb23701f4a39be93f77c0.html",
+          "https://mapcarta.com/W792902721",
+          "https://zenodo.org/records/16822567/files/bhlpart383133.pdf?download=1"
+        ],
+        "headings": [
+          "线上开放范围",
+          "选择步行片区",
+          "报国寺",
+          "万年寺",
+          "金顶华藏寺",
+          "第一人称初访",
+          "峨眉山 · 片区步道",
+          "山门通行样板",
+          "三寺文字导览",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-01?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-01?lang=en",
+        "status": 200,
+        "title": "Mount Emei · Baoguo Temple to the Golden Summit",
+        "directoryTarget": "/monastery/earth/sites/DG-01?lang=en#visit-areas",
+        "primaryLabel": "DG-01 · Mount Emei · Baoguo Temple to the Golden Summit · Choose a walking area",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-01/first-walk.js?area=foothill"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-01/first-walk.js?area=foothill",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 74120,
+            "sha256": "bc5f278ae9c83acff858cae5e97d2b0589476ff9e3cd034cb250a11407ef0901"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/779/maps/",
+          "https://www.emeishan.gov.cn/emss/dqzl/2c7ebb23701f4a39be93f77c0.html",
+          "https://mapcarta.com/W792902721",
+          "https://zenodo.org/records/16822567/files/bhlpart383133.pdf?download=1"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Choose a walking area",
+          "Baoguo Temple",
+          "Wannian Temple",
+          "Huazang Temple at the Golden Summit",
+          "First-person visit",
+          "Mount Emei · Local walking path",
+          "Schematic gate passage",
+          "Three temple guides",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

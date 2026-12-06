@@ -1,0 +1,313 @@
+{
+  "id": "DG-24",
+  "names": {
+    "zh": "高雄大树·佛光山与佛陀纪念馆",
+    "en": "Dashu, Kaohsiung · Fo Guang Shan and Buddha Museum"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-24",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "佛陀纪念馆 · 片区图",
+        "佛光山寺与佛陀纪念馆",
+        "佛光山寺 · 大雄宝殿",
+        "佛陀纪念馆 · 成佛大道",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Buddha Museum · Area map",
+        "The monastery and the Buddha Museum",
+        "Fo Guang Shan Monastery · Main Shrine",
+        "Buddha Museum · central avenue",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "measurements": [
+        {
+          "feature": "seated-figure",
+          "metres": 50,
+          "sourceId": "fgsbmc-origin",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "figure-and-base",
+          "metres": 108,
+          "sourceId": "fgsbmc-origin",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "each-flanking-walkway",
+          "metres": 254,
+          "sourceId": "fgsbmc-origin",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "main-hall-height",
+          "metres": 50,
+          "sourceId": "fgsbmc-origin",
+          "type": "institution-reported"
+        }
+      ],
+      "position": {
+        "latitude": 22.75562,
+        "longitude": 120.44524,
+        "sourceId": "taiwan-buddha-museum"
+      },
+      "map": {
+        "zh": "台湾观光署的地点为高雄大树佛陀纪念馆。此点标识纪念馆，与旁边的佛光山寺区分。",
+        "en": "The tourism directory identifies the Buddha Museum in Dashu, Kaohsiung, separately from the neighbouring Fo Guang Shan Monastery.",
+        "sources": [
+          "taiwan-buddha-museum"
+        ]
+      },
+      "terrain": {
+        "zh": "馆方记载大照台有37级台阶。入口至展台的实测高差、踏步尺寸与坡度待补。",
+        "en": "The museum records 37 steps at the Grand Photo Terrace. Measured entrance-to-terrace elevations, tread dimensions and grades are pending.",
+        "sources": [
+          "fgsbmc-origin"
+        ]
+      },
+      "path": {
+        "zh": "从礼敬大厅经八塔、大照台和菩提广场至本馆。馆方记载南北长廊各254米，此数只适用于各自长廊。",
+        "en": "From the Front Hall the route passes the eight pagodas, Grand Photo Terrace and Bodhi Wisdom Concourse before the Main Hall. The museum gives 254 m for each flanking walkway.",
+        "sources": [
+          "fgsbmc-origin"
+        ]
+      },
+      "outline": {
+        "zh": "成佛大道两侧各四塔，大佛位于本馆之后。",
+        "en": "Four pagodas flank each side of the central avenue. The seated Buddha rises behind the Main Hall.",
+        "sources": [
+          "fgsbmc-origin"
+        ]
+      },
+      "height": {
+        "zh": "馆方公布坐佛像身50米、含基座总高108米；另列本馆高50米。各塔的立面尺寸和实测图待补。",
+        "en": "The museum gives 50 m for the seated figure and 108 m including its base. It separately reports a Main Hall height of 50 m. Dimensioned surveys of the avenue pagodas are pending.",
+        "sources": [
+          "fgsbmc-origin"
+        ]
+      },
+      "access": {
+        "zh": "馆方提供访客主题路线。开放展厅、活动和当日路线以纪念馆公告为准。",
+        "en": "The museum publishes themed visitor routes. Its notices govern current gallery openings, events and diversions.",
+        "sources": [
+          "fgsbmc-visit-route"
+        ]
+      }
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-24?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 22.75562,
+      "longitude": 120.44524,
+      "sourceId": "taiwan-buddha-museum"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "fgsbmc-visit-route",
+        "institution": "Fo Guang Shan Buddha Museum",
+        "title": "Visitor routes",
+        "kind": "visitor-guide",
+        "href": "https://www.fgsbmc.org.tw/en/visit-route-main.aspx"
+      },
+      {
+        "id": "taiwan-buddha-museum",
+        "institution": "Taiwan Tourism Administration",
+        "title": "Fo Guang Shan Buddha Museum · scenic spot directory",
+        "kind": "map-reference",
+        "href": "https://eng.taiwan.net.tw/m1.aspx?id=a12-00163&sno=0002016",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "fgsbmc-origin",
+        "institution": "Fo Guang Shan Buddha Museum",
+        "title": "Origin and architecture",
+        "kind": "monastery-official",
+        "href": "https://www.fgsbmc.org.tw/en/about-origin.aspx",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "寺区内部与展厅未建实景；生产版本、实体手机、真人体验未核。",
+    "previousDevelopmentNote": "R78 寺区与纪念馆范围分别注明，三处入口可进入固定版本心经并返回原地点及筛选，室外中轴可漫游。",
+    "previousDevelopmentEvidence": "R78 tools/cloud-practice/baselines/development-r78/site-DG-24/browser.json",
+    "localWalkModel": {
+      "id": "DG-24",
+      "sourceId": "fgsbmc-visit-route",
+      "orientation": [
+        "沿大道两侧的重复形态辨认中轴，在尽端眺望点查看博物馆访客路线。",
+        "Repeated forms on the two sides identify the avenue axis. At the outlook, compare the museum’s visitor routes."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "buddha-museum-axis.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r78",
+        "records": [
+          "tools/cloud-practice/baselines/development-r78/site-DG-24/browser.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-24/browser.log",
+          "tools/cloud-practice/baselines/development-r78/site-DG-24/integrated.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-24/node.log",
+          "tools/cloud-practice/baselines/development-r78/site-DG-24/source.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-24.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-24/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-24?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-24?lang=zh",
+        "status": 200,
+        "title": "高雄大树·佛光山与佛陀纪念馆",
+        "directoryTarget": "/monastery/earth/sites/DG-24?lang=zh#first-walk",
+        "primaryLabel": "DG-24 · 高雄大树·佛光山与佛陀纪念馆 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-24/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-24/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 96427,
+            "sha256": "f3fb6fe5834dc75bc3fa614609d2fb3d524109610971fd057bfdeffa1649af3f"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.fgsbmc.org.tw/en/visit-route-main.aspx",
+          "https://eng.taiwan.net.tw/m1.aspx?id=a12-00163&sno=0002016",
+          "https://www.fgsbmc.org.tw/en/about-origin.aspx"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "佛陀纪念馆 · 片区图",
+          "佛光山寺与佛陀纪念馆",
+          "佛光山寺 · 大雄宝殿",
+          "佛陀纪念馆 · 成佛大道",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-24?lang=zh&reading=heart-sutra#fgs-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-24?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-24?lang=en",
+        "status": 200,
+        "title": "Dashu, Kaohsiung · Fo Guang Shan and Buddha Museum",
+        "directoryTarget": "/monastery/earth/sites/DG-24?lang=en#first-walk",
+        "primaryLabel": "DG-24 · Dashu, Kaohsiung · Fo Guang Shan and Buddha Museum · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-24/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-24/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 96427,
+            "sha256": "f3fb6fe5834dc75bc3fa614609d2fb3d524109610971fd057bfdeffa1649af3f"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.fgsbmc.org.tw/en/visit-route-main.aspx",
+          "https://eng.taiwan.net.tw/m1.aspx?id=a12-00163&sno=0002016",
+          "https://www.fgsbmc.org.tw/en/about-origin.aspx"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Buddha Museum · Area map",
+          "The monastery and the Buddha Museum",
+          "Fo Guang Shan Monastery · Main Shrine",
+          "Buddha Museum · central avenue",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-24?lang=en&reading=heart-sutra#fgs-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

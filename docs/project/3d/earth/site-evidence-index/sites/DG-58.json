@@ -1,0 +1,187 @@
+{
+  "id": "DG-58",
+  "names": {
+    "zh": "庆尚南道陕川·海印寺",
+    "en": "Hapcheon · Haeinsa"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-58",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "海印寺 · 从藏经建筑到经文",
+        "寺院中的藏经板殿",
+        "高丽藏 K0020 ·《心经》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Haeinsa · from the depositories to a text",
+        "The depositories within the temple",
+        "Korean canon K0020 · Heart Sutra",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-58?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 35.801672,
+      "longitude": 128.098711,
+      "sourceId": "haeinsa-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "haeinsa-property",
+        "kind": "heritage-record",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Haeinsa Temple Janggyeong Panjeon · property 737",
+        "href": "https://whc.unesco.org/en/list/737/"
+      },
+      {
+        "id": "haeinsa-map",
+        "kind": "heritage-record",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Property 737 · coordinates and designated-site map",
+        "href": "https://whc.unesco.org/en/list/0737/maps/"
+      },
+      {
+        "id": "haeinsa-catalogue",
+        "kind": "institutional-overview",
+        "institution": "Academy of Buddhist Studies · Dongguk University",
+        "title": "K0020 般若波羅蜜多心經 · bibliographic record",
+        "href": "https://kabc.dongguk.edu/m/content/seoji?dataId=ABC_IT_K0020&itemId=ABC_IT"
+      },
+      {
+        "id": "haeinsa-lines",
+        "kind": "institutional-overview",
+        "institution": "Academy of Buddhist Studies · Dongguk University",
+        "title": "K0020 · text and folio locator",
+        "href": "https://kabc.dongguk.edu/m/content/view?dataId=ABC_IT_K0020_T_001"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 海印寺藏经板殿定位到对应遗产组成地，K0020书目连接固定大正藏。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-58/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-58/browser.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-58/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-58?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-58?lang=zh",
+        "status": 200,
+        "title": "庆尚南道陕川·海印寺",
+        "directoryTarget": "/monastery/earth/sites/DG-58?lang=zh#site-title",
+        "primaryLabel": "DG-58 · 庆尚南道陕川·海印寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "海印寺位于韩国庆尚南道陕川郡伽倻山。地图标注世界遗产藏经板殿，它位于寺内，保存高丽大藏经木版。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/737/",
+          "https://whc.unesco.org/en/list/0737/maps/",
+          "https://kabc.dongguk.edu/m/content/seoji?dataId=ABC_IT_K0020&itemId=ABC_IT",
+          "https://kabc.dongguk.edu/m/content/view?dataId=ABC_IT_K0020_T_001"
+        ],
+        "headings": [
+          "线上开放范围",
+          "海印寺 · 从藏经建筑到经文",
+          "寺院中的藏经板殿",
+          "高丽藏 K0020 ·《心经》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-58?lang=zh&reading=haeinsa-heart#haeinsa-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-58?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-58?lang=en",
+        "status": 200,
+        "title": "Hapcheon · Haeinsa",
+        "directoryTarget": "/monastery/earth/sites/DG-58?lang=en#site-title",
+        "primaryLabel": "DG-58 · Hapcheon · Haeinsa · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Haeinsa stands on Mount Gayasan in Hapcheon, South Korea. The map marks the World Heritage depositories within the temple, where the Tripitaka Koreana woodblocks are preserved.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/737/",
+          "https://whc.unesco.org/en/list/0737/maps/",
+          "https://kabc.dongguk.edu/m/content/seoji?dataId=ABC_IT_K0020&itemId=ABC_IT",
+          "https://kabc.dongguk.edu/m/content/view?dataId=ABC_IT_K0020_T_001"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Haeinsa · from the depositories to a text",
+          "The depositories within the temple",
+          "Korean canon K0020 · Heart Sutra",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-58?lang=en&reading=haeinsa-heart#haeinsa-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "id": "DG-79",
+  "names": {
+    "zh": "下哈特斯托克斯谷·Bodhinyanarama",
+    "en": "Stokes Valley, Lower Hutt · Bodhinyanarama"
+  },
+  "region": "oceania",
+  "design": {
+    "checklistId": "site:DG-79",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "斯托克斯谷的会堂与供养传统",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "The meeting hall and lay support in Stokes Valley",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-79?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "stokes-forest-sangha",
+        "institution": "Forest Sangha",
+        "title": "Bodhinyanarama · affiliated branch monastery",
+        "kind": "institutional-overview",
+        "href": "https://www.forestsangha.org/monasteries/bodhinyanarama"
+      },
+      {
+        "id": "stokes-cab",
+        "institution": "Citizens Advice Bureau New Zealand",
+        "title": "Bodhinyanarama Buddhist Monastery · community directory KB00008199",
+        "kind": "institutional-inventory",
+        "href": "https://www.cab.org.nz/community-directory/KB00008199"
+      },
+      {
+        "id": "stokes-teara",
+        "institution": "Te Ara · The Encyclopedia of New Zealand",
+        "title": "Bodhinyanarama monastery · Caren Wilton, 2011",
+        "kind": "heritage-record",
+        "href": "https://teara.govt.nz/en/photograph/28134/bodhinyanarama-monastery"
+      },
+      {
+        "id": "stokes-navigation",
+        "institution": "Waze",
+        "title": "Bodhinyanarama Buddhist Monastery · 17 Rakau Grove, Lower Hutt",
+        "kind": "community-map",
+        "href": "https://www.waze.com/live-map/directions/nz/wellington-region/lower-hutt/bodhinyanarama-buddhist-monastery?to=place.ChIJuaJsJuFUR20RI2_5TdFmzaA"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R90 斯托克斯谷会堂、供食资料与街道导航，法句224可回到原导览。",
+    "previousDevelopmentEvidence": "R90 tools/cloud-practice/baselines/development-r90/site-DG-79/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r90",
+        "records": [
+          "tools/cloud-practice/baselines/development-r90/site-DG-79/browser.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-79/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-79?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-79?lang=zh",
+        "status": 200,
+        "title": "下哈特斯托克斯谷·Bodhinyanarama",
+        "directoryTarget": "/monastery/earth/sites/DG-79?lang=zh#site-title",
+        "primaryLabel": "DG-79 · 下哈特斯托克斯谷·Bodhinyanarama · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Bodhinyanarama 是位于新西兰下哈特斯托克斯谷的森林寺院，地址为 17 Rakau Grove。Forest Sangha 将会堂和公共活动区列为节庆、聚会和静修的场所；林间僧舍供居住与独修。参访或留宿安排请通过所列机构联系寺方确认。",
+        "archiveSourceLinks": [
+          "https://www.forestsangha.org/monasteries/bodhinyanarama",
+          "https://www.cab.org.nz/community-directory/KB00008199",
+          "https://teara.govt.nz/en/photograph/28134/bodhinyanarama-monastery",
+          "https://www.waze.com/live-map/directions/nz/wellington-region/lower-hutt/bodhinyanarama-buddhist-monastery?to=place.ChIJuaJsJuFUR20RI2_5TdFmzaA"
+        ],
+        "headings": [
+          "线上开放范围",
+          "斯托克斯谷的会堂与供养传统",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-79?lang=zh&reading=giving#stokes-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-79?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-79?lang=en",
+        "status": 200,
+        "title": "Stokes Valley, Lower Hutt · Bodhinyanarama",
+        "directoryTarget": "/monastery/earth/sites/DG-79?lang=en#site-title",
+        "primaryLabel": "DG-79 · Stokes Valley, Lower Hutt · Bodhinyanarama · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Bodhinyanarama is a forest monastery at 17 Rakau Grove, Stokes Valley, Lower Hutt, New Zealand. Forest Sangha describes a public area and meeting hall for festivals, gatherings and retreats. The secluded forest lodgings serve residents on retreat. Use the listed contact details to confirm a visit or overnight stay with the monastery.",
+        "archiveSourceLinks": [
+          "https://www.forestsangha.org/monasteries/bodhinyanarama",
+          "https://www.cab.org.nz/community-directory/KB00008199",
+          "https://teara.govt.nz/en/photograph/28134/bodhinyanarama-monastery",
+          "https://www.waze.com/live-map/directions/nz/wellington-region/lower-hutt/bodhinyanarama-buddhist-monastery?to=place.ChIJuaJsJuFUR20RI2_5TdFmzaA"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "The meeting hall and lay support in Stokes Valley",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-79?lang=en&reading=giving#stokes-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

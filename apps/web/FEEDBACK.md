@@ -27,6 +27,8 @@ export default {
 };
 ```
 
+启用统一后台时，向 `createRouter(existingWorker, landingHtml, {operationsWorkbench, feedbackWorkbench})` 传入同一个 `createFeedbackWorker(...)` 实例，或者用该实例作为路由器的既有 Worker。后台的模块导航会按当前会话独立检查反馈审核权限、审核队列及入口。独立模块绑定覆盖审核页、客户端脚本与反馈 API。需要全站反馈控件时仍保留原 HTML 包装层。
+
 1. 创建专用 FEEDBACK_DB D1 绑定，仅对它执行 migrations/0001-feedback.sql，不迁移旧站数据库。
 2. 使用服务端 secret 配置 FEEDBACK_GITHUB_TOKEN，权限只需目标仓库 Issues 读写；FEEDBACK_GITHUB_REPOSITORY 为 boardx/dharmagate。不要提交凭据。
 3. 实现 readVerifiedExistingAdmin(request, env)，验证真实服务器会话和权威管理员成员资格，返回 {id} 或 null。每次请求检查权限，不能信任浏览器角色声明；现有 reviewer 角色不自动等于管理员。

@@ -1,0 +1,163 @@
+{
+  "id": "DG-12",
+  "names": {
+    "zh": "江西永修·云居山真如禅寺",
+    "en": "Mount Yunju · Zhenru Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-12",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-12?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 29.096806,
+      "longitude": 115.573892,
+      "sourceId": "yunju-dila"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "yunju-provincial-association",
+        "institution": "江西省佛教协会",
+        "title": "云居山真如禅寺",
+        "kind": "institutional-overview",
+        "href": "https://www.jxsfjxh.cn/a/1626119085310566401"
+      },
+      {
+        "id": "yunju-temple-landmarks",
+        "institution": "云居山真如禅寺",
+        "title": "巡礼真如",
+        "kind": "monastery-official",
+        "href": "https://yjsfj.pusa123.com/pusa/xlzr/"
+      },
+      {
+        "id": "yunju-dila",
+        "institution": "法鼓文理學院 · Dharma Drum Institute of Liberal Arts",
+        "kind": "institutional-inventory",
+        "title": "雲居寺（真如寺）· Yunju / Zhenru Temple · PL18914 · 寺址参考点 / temple reference point",
+        "href": "https://authority.dila.edu.tw/place/search.php?code=PL000000018914"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "地点资料覆盖寺区；精确坐标、现场通行及生产版真人体验待核。",
+    "previousDevelopmentNote": "R81 云居山赵州关、明月湖与农禅三站，双语经段选读后返回原停点。",
+    "previousDevelopmentEvidence": "R81 tools/cloud-practice/baselines/development-r81/site-DG-12/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r81",
+        "records": [
+          "tools/cloud-practice/baselines/development-r81/site-DG-12/browser.json",
+          "tools/cloud-practice/baselines/development-r81/site-DG-12/development.json",
+          "tools/cloud-practice/baselines/development-r81/site-DG-12/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-12?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-12?lang=zh",
+        "status": 200,
+        "title": "江西永修·云居山真如禅寺",
+        "directoryTarget": "/monastery/earth/sites/DG-12?lang=zh#site-title",
+        "primaryLabel": "DG-12 · 江西永修·云居山真如禅寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "真如禅寺在江西省永修县云居山，周山环围的开阔地素称“莲花城”。江西省佛教协会记述其近现代“农禅并重、冬参夏学”的家风。",
+        "archiveSourceLinks": [
+          "https://www.jxsfjxh.cn/a/1626119085310566401",
+          "https://yjsfj.pusa123.com/pusa/xlzr/",
+          "https://authority.dila.edu.tw/place/search.php?code=PL000000018914"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-12?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-12?lang=en",
+        "status": 200,
+        "title": "Mount Yunju · Zhenru Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-12?lang=en#site-title",
+        "primaryLabel": "DG-12 · Mount Yunju · Zhenru Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Zhenru Temple stands on Mount Yunju in Yongxiu County, Jiangxi. Peaks surround a level basin known as Lotus City. The Jiangxi Buddhist Association records the temple’s modern tradition of farm work, winter Chan practice and summer study.",
+        "archiveSourceLinks": [
+          "https://www.jxsfjxh.cn/a/1626119085310566401",
+          "https://yjsfj.pusa123.com/pusa/xlzr/",
+          "https://authority.dila.edu.tw/place/search.php?code=PL000000018914"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

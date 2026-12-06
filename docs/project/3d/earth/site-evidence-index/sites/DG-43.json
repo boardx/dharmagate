@@ -1,0 +1,178 @@
+{
+  "id": "DG-43",
+  "names": {
+    "zh": "曼德勒省·蒲甘塔林",
+    "en": "Mandalay Region · Bagan"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-43",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "蒲甘塔林 · 从河曲读到陶板",
+        "八个片区共享的一片宗教地景",
+        "阿难陀寺 · 在陶板上讲本生故事",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Bagan · From the river bend to a narrative plaque",
+        "Eight components of one sacred landscape",
+        "Ananda Temple · Birth stories in ceramic",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-43?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 21.148889,
+      "longitude": 94.884444,
+      "sourceId": "bagan-component-one"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "bagan-unesco",
+        "title": "Bagan",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/1588/"
+      },
+      {
+        "id": "bagan-component-one",
+        "title": "Bagan · Maps and components",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1588/maps/"
+      },
+      {
+        "id": "bagan-nomination",
+        "title": "Bagan · World Heritage Nomination Dossier",
+        "institution": "Republic of the Union of Myanmar",
+        "kind": "institutional-inventory",
+        "href": "https://whc.unesco.org/document/166328"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场路线及精确门位、三维素材授权与生产版本真人体验待核。",
+    "previousDevelopmentNote": "R85 蒲甘八片区遗产、伊洛瓦底江河曲与阿难陀寺本生陶板，巴利原文四行往返。",
+    "previousDevelopmentEvidence": "R85 tools/cloud-practice/baselines/development-r85/site-DG-43/replay.log",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r85",
+        "records": [
+          "tools/cloud-practice/baselines/development-r85/site-DG-43/directory-record.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-43/replay.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-43?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-43?lang=zh",
+        "status": 200,
+        "title": "曼德勒省·蒲甘塔林",
+        "directoryTarget": "/monastery/earth/sites/DG-43?lang=zh#site-title",
+        "primaryLabel": "DG-43 · 曼德勒省·蒲甘塔林 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "蒲甘塔林涵盖伊洛瓦底江畔的八个世界遗产片区。本站从河曲与阿难陀寺陶板两处观察；坐标指向第一片区参考点，进入具体寺院请另核入口。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1588/",
+          "https://whc.unesco.org/en/list/1588/maps/",
+          "https://whc.unesco.org/document/166328"
+        ],
+        "headings": [
+          "线上开放范围",
+          "蒲甘塔林 · 从河曲读到陶板",
+          "八个片区共享的一片宗教地景",
+          "阿难陀寺 · 在陶板上讲本生故事",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-43?lang=zh&reading=vessantara#bagan-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-43?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-43?lang=en",
+        "status": 200,
+        "title": "Mandalay Region · Bagan",
+        "directoryTarget": "/monastery/earth/sites/DG-43?lang=en#site-title",
+        "primaryLabel": "DG-43 · Mandalay Region · Bagan · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The Bagan property comprises eight World Heritage components beside the Ayeyarwady River. This guide explores the river landscape and the narrative plaques at Ananda. Its map marker locates Component 1; individual temple entrances require separate verification.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1588/",
+          "https://whc.unesco.org/en/list/1588/maps/",
+          "https://whc.unesco.org/document/166328"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Bagan · From the river bend to a narrative plaque",
+          "Eight components of one sacred landscape",
+          "Ananda Temple · Birth stories in ceramic",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-43?lang=en&reading=vessantara#bagan-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

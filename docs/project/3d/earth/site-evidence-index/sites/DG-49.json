@@ -1,0 +1,205 @@
+{
+  "id": "DG-49",
+  "names": {
+    "zh": "中爪哇马格朗·婆罗浮屠",
+    "en": "Magelang, Central Java · Borobudur"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-49",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "婆罗浮屠主寺观察路线",
+        "主寺与遗产组群",
+        "方形回廊中的善财参访",
+        "圆台上的镂空佛塔",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Observing the main temple at Borobudur",
+        "The main temple within the heritage complex",
+        "Sudhana’s search in the square galleries",
+        "The pierced stupas on the circular platforms",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-49?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": -7.607778055555555,
+      "longitude": 110.20386111111111,
+      "sourceId": "UNESCO-WHC-592-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "borobudur-relief-report",
+        "institution": "Republic of Indonesia · UNESCO World Heritage Centre",
+        "title": "Borobudur Temple Compounds report · Gandavyuha relief",
+        "kind": "institutional-overview",
+        "href": "https://whc.unesco.org/document/186919"
+      },
+      {
+        "id": "borobudur-restoration",
+        "institution": "UNESCO",
+        "title": "The Restoration of Borobudur · galleries and circular platforms",
+        "kind": "institutional-overview",
+        "href": "https://unesdoc.unesco.org/ark:/48223/pf0000143333"
+      },
+      {
+        "id": "UNESCO-WHC-592",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Borobudur Temple Compounds",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/592/"
+      },
+      {
+        "id": "UNESCO-WHC-592-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Maps of the Borobudur Temple Compounds",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/592/maps/"
+      },
+      {
+        "id": "borobudur-park-visit",
+        "institution": "PT Taman Wisata Candi Borobudur, Prambanan & Ratu Boko",
+        "title": "Borobudur Temple · Visitor and ticket information",
+        "kind": "visitor-guide",
+        "href": "https://ticket.borobudurpark.com/en/borobudur-temple/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 婆罗浮屠主寺组群、方形回廊与圆台分列，从浮雕走廊对读华严经后可回位。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-49/result.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-49/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-49/replay.log",
+          "tools/cloud-practice/baselines/development-r86/site-DG-49/result.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-49?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-49?lang=zh",
+        "status": 200,
+        "title": "中爪哇马格朗·婆罗浮屠",
+        "directoryTarget": "/monastery/earth/sites/DG-49?lang=zh#site-title",
+        "primaryLabel": "DG-49 · 中爪哇马格朗·婆罗浮屠 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "在中爪哇的婆罗浮屠主寺，方形台地向上过渡为环绕中央大塔的圆形平台，石砌栏壁上留有浮雕。此处介绍主寺的布局，遗产地图则标出整组寺庙的组成。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/document/186919",
+          "https://unesdoc.unesco.org/ark:/48223/pf0000143333",
+          "https://whc.unesco.org/en/list/592/",
+          "https://whc.unesco.org/en/list/592/maps/",
+          "https://ticket.borobudurpark.com/en/borobudur-temple/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "婆罗浮屠主寺观察路线",
+          "主寺与遗产组群",
+          "方形回廊中的善财参访",
+          "圆台上的镂空佛塔",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-49?lang=zh&reading=sudhana-question#boro-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-49?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-49?lang=en",
+        "status": 200,
+        "title": "Magelang, Central Java · Borobudur",
+        "directoryTarget": "/monastery/earth/sites/DG-49?lang=en#site-title",
+        "primaryLabel": "DG-49 · Magelang, Central Java · Borobudur · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "At the main monument of Borobudur in Central Java, square terraces give way to circular platforms around a summit stupa. Reliefs line the stone walls and balustrades. This description concerns the main temple. The heritage map identifies the components of the wider ensemble.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/document/186919",
+          "https://unesdoc.unesco.org/ark:/48223/pf0000143333",
+          "https://whc.unesco.org/en/list/592/",
+          "https://whc.unesco.org/en/list/592/maps/",
+          "https://ticket.borobudurpark.com/en/borobudur-temple/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Observing the main temple at Borobudur",
+          "The main temple within the heritage complex",
+          "Sudhana’s search in the square galleries",
+          "The pierced stupas on the circular platforms",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-49?lang=en&reading=sudhana-question#boro-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

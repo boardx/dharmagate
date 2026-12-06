@@ -1,0 +1,175 @@
+{
+  "id": "DG-54",
+  "names": {
+    "zh": "京都宇治·黄檗山万福寺",
+    "en": "Uji, Kyoto · Manpukuji"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-54",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "宇治万福寺 · 从三殿轴线到斋堂",
+        "沿中轴辨认三殿",
+        "斋堂前的开梆与云版",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Manpukuji in Uji · From the three halls to the refectory",
+        "Read the line of halls",
+        "The instruments outside the refectory",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-54?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 34.913888888888884,
+      "longitude": 135.8075,
+      "sourceId": "manpukuji-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "manpukuji-temple",
+        "institution": "黄檗宗大本山萬福寺",
+        "title": "萬福寺について",
+        "kind": "monastery-official",
+        "href": "https://www.obakusan.or.jp/"
+      },
+      {
+        "id": "manpukuji-layout",
+        "institution": "黄檗宗大本山萬福寺",
+        "title": "境内散策 · 伽藍・斎堂",
+        "kind": "visitor-guide",
+        "href": "https://www.obakusan.or.jp/see/"
+      },
+      {
+        "id": "manpukuji-map",
+        "institution": "Wikidata",
+        "title": "Manpuku-ji Temple, Uji · Q576318, P625",
+        "kind": "community-map",
+        "href": "https://www.wikidata.org/wiki/Q576318#P625"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 宇治万福寺三殿中轴、斋堂开梆与受食五观可从地图进入再返回。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-54/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-54/browser.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-54/directory-record.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-54/map-browser.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-54?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-54?lang=zh",
+        "status": 200,
+        "title": "京都宇治·黄檗山万福寺",
+        "directoryTarget": "/monastery/earth/sites/DG-54?lang=zh#site-title",
+        "primaryLabel": "DG-54 · 京都宇治·黄檗山万福寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.obakusan.or.jp/",
+          "https://www.obakusan.or.jp/see/",
+          "https://www.wikidata.org/wiki/Q576318#P625"
+        ],
+        "headings": [
+          "线上开放范围",
+          "宇治万福寺 · 从三殿轴线到斋堂",
+          "沿中轴辨认三殿",
+          "斋堂前的开梆与云版",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-54?lang=zh&reading=meal-reflection#manpukuji-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-54?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-54?lang=en",
+        "status": 200,
+        "title": "Uji, Kyoto · Manpukuji",
+        "directoryTarget": "/monastery/earth/sites/DG-54?lang=en#site-title",
+        "primaryLabel": "DG-54 · Uji, Kyoto · Manpukuji · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.obakusan.or.jp/",
+          "https://www.obakusan.or.jp/see/",
+          "https://www.wikidata.org/wiki/Q576318#P625"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Manpukuji in Uji · From the three halls to the refectory",
+          "Read the line of halls",
+          "The instruments outside the refectory",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-54?lang=en&reading=meal-reflection#manpukuji-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

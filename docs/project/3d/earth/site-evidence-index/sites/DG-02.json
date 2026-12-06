@@ -1,0 +1,167 @@
+{
+  "id": "DG-02",
+  "names": {
+    "zh": "浙江舟山普陀山·普济寺一带",
+    "en": "Mount Putuo, Zhoushan · Puji Temple area"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-02",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "普济寺与海印池",
+        "池前选读：《慈经》",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Puji Temple and Haiyin Pond",
+        "Pond-side reading · The Discourse on Love",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-02?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 29.987683,
+      "longitude": 122.382349,
+      "sourceId": "puji-dila"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "puji-zhejiang-association",
+        "institution": "浙江省佛教协会",
+        "title": "普陀山普济寺",
+        "kind": "institutional-inventory",
+        "href": "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=383decae-97dd-4d48-a23f-97377890b28b&type=3"
+      },
+      {
+        "id": "puji-haiyin-report",
+        "institution": "人民日报海外版",
+        "title": "普陀山普济寺 · 海印池",
+        "kind": "published-report",
+        "href": "https://paper.people.com.cn/rmrbhwb/html/2015-07/23/content_1590535.htm"
+      },
+      {
+        "id": "puji-dila",
+        "institution": "法鼓文理學院 · Dharma Drum Institute of Liberal Arts",
+        "kind": "institutional-inventory",
+        "title": "普濟寺 · Puji Temple · PL14059 · 寺址参考点 / temple reference point",
+        "href": "https://authority.dila.edu.tw/place/search.php?code=PL000000014059"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "省佛协页面直连超时，部分来源据索引；现场入口、开放与测绘待核。",
+    "previousDevelopmentNote": "R80 普济寺及海印池档案、双语慈经选读和返回；原创步行样板可原位恢复。",
+    "previousDevelopmentEvidence": "R80 tools/cloud-practice/baselines/development-r80/site-DG-02/putuo.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r80",
+        "records": [
+          "tools/cloud-practice/baselines/development-r80/site-DG-02/node.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-02/putuo.json",
+          "tools/cloud-practice/baselines/development-r80/site-DG-02/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-02?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-02?lang=zh",
+        "status": 200,
+        "title": "浙江舟山普陀山·普济寺一带",
+        "directoryTarget": "/monastery/earth/sites/DG-02?lang=zh#site-title",
+        "primaryLabel": "DG-02 · 浙江舟山普陀山·普济寺一带 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=383decae-97dd-4d48-a23f-97377890b28b&type=3",
+          "https://paper.people.com.cn/rmrbhwb/html/2015-07/23/content_1590535.htm",
+          "https://authority.dila.edu.tw/place/search.php?code=PL000000014059"
+        ],
+        "headings": [
+          "线上开放范围",
+          "普济寺与海印池",
+          "池前选读：《慈经》",
+          "资料与定位"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-02?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-02?lang=en",
+        "status": 200,
+        "title": "Mount Putuo, Zhoushan · Puji Temple area",
+        "directoryTarget": "/monastery/earth/sites/DG-02?lang=en#site-title",
+        "primaryLabel": "DG-02 · Mount Putuo, Zhoushan · Puji Temple area · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.zjfjxh.com/Public/NewsInfo.aspx?id=383decae-97dd-4d48-a23f-97377890b28b&type=3",
+          "https://paper.people.com.cn/rmrbhwb/html/2015-07/23/content_1590535.htm",
+          "https://authority.dila.edu.tw/place/search.php?code=PL000000014059"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Puji Temple and Haiyin Pond",
+          "Pond-side reading · The Discourse on Love",
+          "Sources and location"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

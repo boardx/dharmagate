@@ -1,0 +1,231 @@
+{
+  "id": "DG-56",
+  "names": {
+    "zh": "滋贺与京都交界·比叡山延历寺",
+    "en": "Shiga and Kyoto · Enryakuji on Mount Hiei"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-56",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "比叡山延历寺的三个区域",
+        "东塔 · 根本中堂",
+        "西塔 · 释迦堂",
+        "横川 · 四季讲堂",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Three districts of Enryakuji on Mount Hiei",
+        "Tōdō · Konpon Chūdō",
+        "Saitō · Shakadō",
+        "Yokawa · Shiki Kōdō",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-56?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 35.070683333333335,
+      "longitude": 135.84139444444446,
+      "sourceId": "UNESCO-WHC-688-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-688",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Historic Monuments of Ancient Kyoto",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/688/"
+      },
+      {
+        "id": "UNESCO-WHC-688-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Enryaku-ji · component 688-005",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/688/maps/"
+      },
+      {
+        "id": "hiei-areas",
+        "institution": "Hieizan Enryakuji",
+        "title": "Three districts and transport",
+        "kind": "monastery-official",
+        "href": "https://www.hieizan.or.jp/grounds/overview.html"
+      },
+      {
+        "id": "hiei-todo",
+        "institution": "Hieizan Enryakuji",
+        "title": "Tōdō · Konpon Chūdō",
+        "kind": "monastery-official",
+        "href": "https://www.hieizan.or.jp/grounds/toudou.html"
+      },
+      {
+        "id": "hiei-saito",
+        "institution": "Hieizan Enryakuji",
+        "title": "Saitō · Shakadō and walking conditions",
+        "kind": "monastery-official",
+        "href": "https://www.hieizan.or.jp/grounds/saitou.html"
+      },
+      {
+        "id": "hiei-yokawa",
+        "institution": "Hieizan Enryakuji",
+        "title": "Yokawa · Shiki Kōdō",
+        "kind": "monastery-official",
+        "href": "https://www.hieizan.or.jp/grounds/yokawa.html"
+      },
+      {
+        "id": "hiei-message",
+        "institution": "Hieizan Enryakuji",
+        "title": "2016 message · Never Despising Bodhisattva",
+        "kind": "monastery-official",
+        "href": "https://www.hieizan.or.jp/messages/2016.html"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 延历寺东塔、西塔和横川三个观察点及法华经选读，可返回原讲堂。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-56/result.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-56/directory-record.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-56/result.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-56?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-56?lang=zh",
+        "status": 200,
+        "title": "滋贺与京都交界·比叡山延历寺",
+        "directoryTarget": "/monastery/earth/sites/DG-56?lang=zh#site-title",
+        "primaryLabel": "DG-56 · 滋贺与京都交界·比叡山延历寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/688/",
+          "https://whc.unesco.org/en/list/688/maps/",
+          "https://www.hieizan.or.jp/grounds/overview.html",
+          "https://www.hieizan.or.jp/grounds/toudou.html",
+          "https://www.hieizan.or.jp/grounds/saitou.html",
+          "https://www.hieizan.or.jp/grounds/yokawa.html",
+          "https://www.hieizan.or.jp/messages/2016.html"
+        ],
+        "headings": [
+          "线上开放范围",
+          "比叡山延历寺的三个区域",
+          "东塔 · 根本中堂",
+          "西塔 · 释迦堂",
+          "横川 · 四季讲堂",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-56?lang=zh&reading=never-despising#hiei-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-56?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-56?lang=en",
+        "status": 200,
+        "title": "Shiga and Kyoto · Enryakuji on Mount Hiei",
+        "directoryTarget": "/monastery/earth/sites/DG-56?lang=en#site-title",
+        "primaryLabel": "DG-56 · Shiga and Kyoto · Enryakuji on Mount Hiei · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/688/",
+          "https://whc.unesco.org/en/list/688/maps/",
+          "https://www.hieizan.or.jp/grounds/overview.html",
+          "https://www.hieizan.or.jp/grounds/toudou.html",
+          "https://www.hieizan.or.jp/grounds/saitou.html",
+          "https://www.hieizan.or.jp/grounds/yokawa.html",
+          "https://www.hieizan.or.jp/messages/2016.html"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Three districts of Enryakuji on Mount Hiei",
+          "Tōdō · Konpon Chūdō",
+          "Saitō · Shakadō",
+          "Yokawa · Shiki Kōdō",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-56?lang=en&reading=never-despising#hiei-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [
+      {
+        "id": "hiei-todo-saito",
+        "kind": "published-walking-directions",
+        "from": [
+          "东塔区域",
+          "Tōdō district"
+        ],
+        "to": [
+          "西塔区域",
+          "Saitō district"
+        ],
+        "publishedMinutes": 20,
+        "source": "https://www.hieizan.or.jp/grounds/saitou.html",
+        "institution": "Hieizan Enryakuji",
+        "fieldSurvey": null
+      }
+    ],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "id": "DG-32",
+  "names": {
+    "zh": "蓝毗尼·摩耶夫人寺与国际寺院区",
+    "en": "Lumbini · Maya Devi Temple and the international monastic zone"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-32",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "蓝毗尼 · 两处文字导览",
+        "圣园 · 摩耶夫人寺",
+        "国际寺院区 · 东西两区",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Lumbini · two places to explore",
+        "Sacred Garden · Maya Devi Temple",
+        "International Monastic Zone · east and west",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-32?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 27.46889,
+      "longitude": 83.27611,
+      "sourceId": "UNESCO-WHC-666-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-666",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Lumbini, the Birthplace of the Lord Buddha",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/666/"
+      },
+      {
+        "id": "UNESCO-WHC-666-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Property coordinates · Lumbini birthplace property",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/666/maps/"
+      },
+      {
+        "id": "lumbini-trust-plan",
+        "institution": "Lumbini Development Trust",
+        "kind": "institutional-overview",
+        "title": "Lumbini · Sacred Garden and Monastic Zone",
+        "href": "https://lumbinidevtrust.gov.np/page/2_667f837e0eee3"
+      },
+      {
+        "id": "lumbini-trust-map",
+        "institution": "Lumbini Development Trust",
+        "kind": "map-reference",
+        "title": "Lumbini Tour Map · Master Plan Site Map",
+        "href": "https://lumbinidevtrust.gov.np/upload_file/files/post/1719639358_1560622720_Greater%20Lumbni%20English.pdf"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "遗产参考点不代表寺院区的入口，现场待核。",
+    "previousDevelopmentNote": "R83 蓝毗尼遗产圣园和现代国际寺院区分别标注，读巴利经段可返回原处。",
+    "previousDevelopmentEvidence": "R83 tools/cloud-practice/baselines/development-r83/site-DG-32/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r83",
+        "records": [
+          "tools/cloud-practice/baselines/development-r83/site-DG-32/browser.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-32/development.md",
+          "tools/cloud-practice/baselines/development-r83/site-DG-32/record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-32?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-32?lang=zh",
+        "status": 200,
+        "title": "蓝毗尼·摩耶夫人寺与国际寺院区",
+        "directoryTarget": "/monastery/earth/sites/DG-32?lang=zh#site-title",
+        "primaryLabel": "DG-32 · 蓝毗尼·摩耶夫人寺与国际寺院区 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "蓝毗尼的阿育王柱留下了古代朝圣的实物证据。遗产资料围绕与佛陀诞生传统相连的考古遗迹。现代国际寺院区的位置与分区另据蓝毗尼发展信托的总体规划图。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/666/",
+          "https://whc.unesco.org/en/list/666/maps/",
+          "https://lumbinidevtrust.gov.np/page/2_667f837e0eee3",
+          "https://lumbinidevtrust.gov.np/upload_file/files/post/1719639358_1560622720_Greater%20Lumbni%20English.pdf"
+        ],
+        "headings": [
+          "线上开放范围",
+          "蓝毗尼 · 两处文字导览",
+          "圣园 · 摩耶夫人寺",
+          "国际寺院区 · 东西两区",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-32?lang=zh&reading=nalaka-lumbini#lumbini-reading",
+          "/monastery/earth/sites/DG-32?lang=zh&reading=nalaka-monastic#lumbini-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-32?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-32?lang=en",
+        "status": 200,
+        "title": "Lumbini · Maya Devi Temple and the international monastic zone",
+        "directoryTarget": "/monastery/earth/sites/DG-32?lang=en#site-title",
+        "primaryLabel": "DG-32 · Lumbini · Maya Devi Temple and the international monastic zone · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Ashoka’s commemorative pillar at Lumbini bears witness to an early pilgrimage. The heritage source concerns archaeological remains associated with the Buddha’s birth. For the modern international monastic zone, the Development Trust provides a separate master plan and site map.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/666/",
+          "https://whc.unesco.org/en/list/666/maps/",
+          "https://lumbinidevtrust.gov.np/page/2_667f837e0eee3",
+          "https://lumbinidevtrust.gov.np/upload_file/files/post/1719639358_1560622720_Greater%20Lumbni%20English.pdf"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Lumbini · two places to explore",
+          "Sacred Garden · Maya Devi Temple",
+          "International Monastic Zone · east and west",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-32?lang=en&reading=nalaka-lumbini#lumbini-reading",
+          "/monastery/earth/sites/DG-32?lang=en&reading=nalaka-monastic#lumbini-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

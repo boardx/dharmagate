@@ -1,0 +1,174 @@
+{
+  "id": "DG-29",
+  "names": {
+    "zh": "北方邦·舍卫城祇园一带",
+    "en": "Shravasti · Jetavana area"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-29",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "舍卫城外的祇园",
+        "寺基与香室传统",
+        "西北部的塔与水池",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Jetavana outside the ancient city",
+        "Shrine foundations and the Fragrant Chamber tradition",
+        "The stupa and tank in the northwest",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-29?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 27.50855,
+      "longitude": 82.03904,
+      "sourceId": "jetavana-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "jetavana-asi",
+        "institution": "Archaeological Survey of India · Lucknow Circle",
+        "title": "Sravasti · Saheth and Maheth plan",
+        "kind": "archaeological-record",
+        "href": "https://asilucknowcircle.in/fancybox/pdf/Sravasti%20English.pdf"
+      },
+      {
+        "id": "jetavana-archaeology",
+        "institution": "Indira Gandhi National Centre for the Arts · ASI collection",
+        "title": "Śrāvasti · p. 77, Temple 2",
+        "kind": "archaeological-record",
+        "href": "https://ignca.gov.in/Asi_data/50352.pdf"
+      },
+      {
+        "id": "jetavana-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Jetavane park · OSM way 215248873",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W215248873"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "园区参考坐标非测量，内部和古代建筑原址仍待考证。",
+    "previousDevelopmentNote": "R82 舍卫城祇园两站、第二号寺比例图与原典读回，支持保留筛选。",
+    "previousDevelopmentEvidence": "R82 tools/cloud-practice/baselines/development-r82/site-DG-29/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r82",
+        "records": [
+          "tools/cloud-practice/baselines/development-r82/site-DG-29/browser.json",
+          "tools/cloud-practice/baselines/development-r82/site-DG-29/scope.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-29?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-29?lang=zh",
+        "status": 200,
+        "title": "北方邦·舍卫城祇园一带",
+        "directoryTarget": "/monastery/earth/sites/DG-29?lang=zh#site-title",
+        "primaryLabel": "DG-29 · 北方邦·舍卫城祇园一带 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://asilucknowcircle.in/fancybox/pdf/Sravasti%20English.pdf",
+          "https://ignca.gov.in/Asi_data/50352.pdf",
+          "https://mapcarta.com/W215248873"
+        ],
+        "headings": [
+          "线上开放范围",
+          "舍卫城外的祇园",
+          "寺基与香室传统",
+          "西北部的塔与水池",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-29?lang=zh&reading=jetas-grove#jetavana-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-29?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-29?lang=en",
+        "status": 200,
+        "title": "Shravasti · Jetavana area",
+        "directoryTarget": "/monastery/earth/sites/DG-29?lang=en#site-title",
+        "primaryLabel": "DG-29 · Shravasti · Jetavana area · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://asilucknowcircle.in/fancybox/pdf/Sravasti%20English.pdf",
+          "https://ignca.gov.in/Asi_data/50352.pdf",
+          "https://mapcarta.com/W215248873"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Jetavana outside the ancient city",
+          "Shrine foundations and the Fragrant Chamber tradition",
+          "The stupa and tank in the northwest",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-29?lang=en&reading=jetas-grove#jetavana-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

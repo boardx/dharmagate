@@ -1,0 +1,189 @@
+{
+  "id": "DG-40",
+  "names": {
+    "zh": "素叻他尼猜亚·解脱园国际禅修中心",
+    "en": "Chaiya, Surat Thani · Suan Mokkh International Dharma Hermitage"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-40",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "解脱园 · 国际中心参访与阅读",
+        "公路两侧的两个地点",
+        "课程主题 · 安般念",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Suan Mokkh · visiting and reading",
+        "Two places on opposite sides of the highway",
+        "Retreat subject · ānāpānasati",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-40?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 9.35394,
+      "longitude": 99.185,
+      "sourceId": "suan-hermitage-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "suan-travel",
+        "kind": "visitor-guide",
+        "institution": "Suan Mokkh International Dharma Hermitage",
+        "title": "Getting to Suan Mokkh",
+        "href": "https://www.suanmokkh-idh.org/idh-travel.html"
+      },
+      {
+        "id": "suan-study",
+        "kind": "institutional-overview",
+        "institution": "Suan Mokkh International Dharma Hermitage",
+        "title": "General information · Mindfulness with Breathing",
+        "href": "https://www.suanmokkh-idh.org/idh-general.html"
+      },
+      {
+        "id": "suan-registration",
+        "kind": "visitor-guide",
+        "institution": "Suan Mokkh International Dharma Hermitage",
+        "title": "Retreat registration",
+        "href": "https://www.suanmokkh-idh.org/idh-registration.html"
+      },
+      {
+        "id": "suan-hermitage-map",
+        "kind": "community-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Suan Mokkh International Meditation Retreat · OSM node 5494800821",
+        "href": "https://mapcarta.com/N5494800821"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场路线及精确门位、三维素材授权与生产版本真人体验待核。",
+    "previousDevelopmentNote": "R85 解脱园主寺与国际禅修中心分开定位，课程资料与MN118:15.2读回。",
+    "previousDevelopmentEvidence": "R85 tools/cloud-practice/baselines/development-r85/site-DG-40/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r85",
+        "records": [
+          "tools/cloud-practice/baselines/development-r85/site-DG-40/browser.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-40/directory-record.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-40/mn118.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-40/replay.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-40?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-40?lang=zh",
+        "status": 200,
+        "title": "素叻他尼猜亚·解脱园国际禅修中心",
+        "directoryTarget": "/monastery/earth/sites/DG-40?lang=zh#site-title",
+        "primaryLabel": "DG-40 · 素叻他尼猜亚·解脱园国际禅修中心 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "DG-40 收录泰国素叻他尼府猜亚的解脱园国际禅修中心。主寺 Wat Suan Mokkh 与英语禅修活动所在的中心分处公路两侧。",
+        "archiveSourceLinks": [
+          "https://www.suanmokkh-idh.org/idh-travel.html",
+          "https://www.suanmokkh-idh.org/idh-general.html",
+          "https://www.suanmokkh-idh.org/idh-registration.html",
+          "https://mapcarta.com/N5494800821"
+        ],
+        "headings": [
+          "线上开放范围",
+          "解脱园 · 国际中心参访与阅读",
+          "公路两侧的两个地点",
+          "课程主题 · 安般念",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-40?lang=zh&reading=suan-breathing#suan-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-40?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-40?lang=en",
+        "status": 200,
+        "title": "Chaiya, Surat Thani · Suan Mokkh International Dharma Hermitage",
+        "directoryTarget": "/monastery/earth/sites/DG-40?lang=en#site-title",
+        "primaryLabel": "DG-40 · Chaiya, Surat Thani · Suan Mokkh International Dharma Hermitage · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "This entry covers the Suan Mokkh International Dharma Hermitage in Chaiya, Surat Thani, Thailand. The main monastery, Wat Suan Mokkh, and the English-language retreat centre are on opposite sides of the highway.",
+        "archiveSourceLinks": [
+          "https://www.suanmokkh-idh.org/idh-travel.html",
+          "https://www.suanmokkh-idh.org/idh-general.html",
+          "https://www.suanmokkh-idh.org/idh-registration.html",
+          "https://mapcarta.com/N5494800821"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Suan Mokkh · visiting and reading",
+          "Two places on opposite sides of the highway",
+          "Retreat subject · ānāpānasati",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-40?lang=en&reading=suan-breathing#suan-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

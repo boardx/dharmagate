@@ -1,0 +1,36 @@
+{
+  "scope":"中英法采用开发短句。藏文样本仅为两条公开书名的目录学事实，保存来源链接。译文是 AI 为本测试生成的草稿，无双语专家校审。目标只核对已列版本、字面出处和类型；不用于评价翻译准确性。",
+  "records":[
+    {"id":"bo-toh19","language":"bo","catalogueId":"Toh 19","title":"འཕགས་པ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ་ཀཽ་ཤི་ཀ་ཞེས་བྱ་བ།","text":"འཕགས་པ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པ་ཀཽ་ཤི་ཀ་ཞེས་བྱ་བ།","kind":"catalogue-title","sourceURL":"https://84000.co/translation/3118dc1d-548d-4899-a484-22f3856ff575"},
+    {"id":"bo-toh21","language":"bo","catalogueId":"Toh 21","title":"བཅོམ་ལྡན་འདས་མ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་སྙིང་པོ།","text":"བཅོམ་ལྡན་འདས་མ་ཤེས་རབ་ཀྱི་ཕ་རོལ་ཏུ་ཕྱིན་པའི་སྙིང་པོ།","kind":"catalogue-title","sourceURL":"https://prajnaparamitahrdaya.wordpress.com/tibetan-texts/","catalogueURL":"https://84000.co/translation/toh21.pdf"},
+    {"id":"zh-tray","language":"zh","title":"蓝盘观察","text":"蓝色托盘上放着两枚木扣。","kind":"original"},
+    {"id":"zh-rain","language":"zh","title":"窗边记事","text":"雨点落在窗台，纸条依旧干燥。","kind":"original"},
+    {"id":"en-stair","language":"en","title":"Stairwell observation","text":"A brass bell hangs beside the stairwell.","kind":"original"},
+    {"id":"en-tray","language":"en","title":"Blue tray","text":"Two wooden buttons lie on the blue tray.","kind":"machine-translation","source":"zh-tray"},
+    {"id":"fr-garden","language":"fr","title":"Carnet du jardin","text":"Une étiquette jaune pend au cerisier.","kind":"original"},
+    {"id":"fr-tray","language":"fr","title":"Plateau bleu","text":"Deux boutons en bois reposent sur le plateau bleu.","kind":"machine-translation","source":"zh-tray"}
+  ],
+  "queries":[
+    {"language":"en","query":"brassbell","gold":[]},
+    {"language":"fr","query":"plateaubleu","gold":[]},
+    {"language":"fr","query":"PLATEAU BLEU","kind":"machine-translation","gold":["fr-tray"]},
+    {"language":"bo","query":"སྙིང་པོ","gold":["bo-toh21"]},
+    {"language":"bo","query":"ཀཽ་ཤི་ཀ","gold":["bo-toh19"]},
+    {"language":"bo","query":"སྙིང་པོ བཅོམ","gold":["bo-toh21"]},
+    {"language":"bo","query":"ཤེས་རབ","gold":["bo-toh19","bo-toh21"]},
+    {"language":"bo","query":"ཀེ","gold":[]},
+    {"language":"bo","query":"སྙིང་པོ","kind":"machine-translation","gold":[]},
+    {"language":"zh","query":"两枚木扣","gold":["zh-tray"]},
+    {"language":"zh","query":"窗台 雨点","gold":["zh-rain"]},
+    {"language":"zh","query":"紫铜齿轮","gold":[]},
+    {"language":"en","query":"brass bell","gold":["en-stair"]},
+    {"language":"en","query":"tray buttons","kind":"machine-translation","gold":["en-tray"]},
+    {"language":"en","query":"cerisier","gold":[]},
+    {"language":"en","query":"brass bell","kind":"machine-translation","gold":[]},
+    {"language":"fr","query":"étiquette jaune","gold":["fr-garden"]},
+    {"language":"fr","query":"plateau boutons","kind":"machine-translation","gold":["fr-tray"]},
+    {"language":"fr","query":"stairwell","gold":[]},
+    {"language":"fr","query":"boutonnet","gold":["fr-tray"],"note":"词形近似的探索查询，来源使用 boutons，本例仅有预期的相关资料。"}
+  ],
+  "withoutReference":[{"language":"bo","reason":"仅核书名字面检索。藏文正文、译文语义对齐和母语者相关性标注仍缺。"}]
+}

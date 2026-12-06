@@ -48,7 +48,7 @@ export async function createPublicCanonSearch({ admissions, readVerifiedUnit, re
       const line = doc.lines[n];
       if (!line || typeof line.id !== 'string' || !line.id.startsWith(id + ':') || lines.has(line.id) || typeof line.locator !== 'string' || typeof line.text !== 'string') deny(503, 'CANON_LINE_IDENTITY_MISMATCH');
       const page = pages.get(line.id);
-      const segment = Object.freeze({ editionId: id, segmentId: line.id, title: doc.title, text: line.text, language: 'zh', collection: id.match(/^[A-Z]+/)[0], version: pin.sourceCommit + ':' + pin.sourceSha256, sourceCommit: pin.sourceCommit, sourceSha256: pin.sourceSha256, segmentSha256: await sha256(line.text), locator: line.locator, sourceURL: origin + '/canon/zh/api/source/' + encodeURIComponent(id), readURL: '/canon/zh?unit=' + encodeURIComponent(id) + '&page=' + page + '#' + encodeURIComponent(line.id) });
+      const segment = Object.freeze({ editionId: id, segmentId: line.id, materialType:'canon', title: doc.title, text: line.text, language: 'zh', collection: id.match(/^[A-Z]+/)[0], version: pin.sourceCommit + ':' + pin.sourceSha256, sourceCommit: pin.sourceCommit, sourceSha256: pin.sourceSha256, segmentSha256: await sha256(line.text), locator: line.locator, sourceURL: origin + '/canon/zh/api/source/' + encodeURIComponent(id), readURL: '/canon/zh?unit=' + encodeURIComponent(id) + '&page=' + page + '#' + encodeURIComponent(line.id) });
       lines.set(line.id, segment); records.push(segment);
     }
     units.set(id, lines);

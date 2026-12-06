@@ -20,6 +20,7 @@ const background=createBackgroundAudio({catalogue:BACKGROUND_BY_ID});let backgro
 let audio=createPracticeAudio(),audioGeneration=0,tick=null,previousState='idle',lastInterval=0,cueReady=false,startGeneration=0,starting=false,soundWasPlaying=false,activeSession=null,pendingSession=store.read().activeSession,lastCheckpoint=-1,viewName='timer';
 const cueSchedule=createCueSchedule();let cueEvents=[];let cuePlan={startCue:'silent',intervalCue:'silent',endCue:'silent'},previewGeneration=0,playingSound=null,settingsOpener=null,cuePrepareGeneration=0,previewingCue=null,auditionCueId=null,previewCueId=null;
 let arrangementTabs=null;
+const selectedHistory=new Map();
 let historyPage=1,lastHistoryBrowse=null,importedScope=null;
 let importGeneration=0,importText=null,importPreview=null,importWorking=false,importContext=null,lastImportContext=null,lastImportedIds=[];
 const sectionIds={timerSettings:'timer-settings',progressLegend:'progress-legend',historyFilters:'history-filters',evidence:'evidence',modernThree:'modern-three',modernFive:'modern-five',cueEvents:'cue-events-panel'};
@@ -54,16 +55,36 @@ $('timer-dialog').addEventListener?.('close',()=>{previewGeneration++;if(preview
 $('native-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('UNSUPPORTED')}catch{say('当前浏览器未启用原生全屏；专注画布仍可正常使用。')}};document.addEventListener('fullscreenchange',()=>{$('native-fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏显示'});
 function stopSound(){previewGeneration++;if(previewingCue)$('cue-preview-status').textContent='预听已停止。';previewingCue=null;previewCueId=null;audio.stop();playingSound=null;auditionCueId=null;soundWasPlaying=false;$('sound-state').textContent='声音已停止';$('play-sound').textContent='播放声音';$('sound-quick').hidden=true;$('focus-audition').hidden=true;writeText('focus-audition-name','');updateSoundCards()}
 async function checkpoint(force=false){if(!activeSession||savingRecord||!store.read().activeOwned)return;const s=timer.snapshot();if(!['running','paused'].includes(s.state))return;const elapsed=Math.min(activeSession.plannedSeconds-1,Math.floor(s.meditationElapsedMs/1000)),bucket=Math.floor(elapsed/15);if(!force&&bucket===lastCheckpoint)return;lastCheckpoint=bucket;const record={...activeSession,elapsedSeconds:elapsed,preparationRemainingMs:Math.max(0,Math.floor(s.preparationRemainingMs)),cuePlan:{...cuePlan},state:s.state,updatedAt:Math.max(activeSession.startedAt,Date.now())};activeSession=record;try{await store.setActiveSession(record);storageFeedback()}catch{lastCheckpoint=-1;say('本次进度尚未保存；请先保留本页，结束后检查记录。','data-status')}}
-let dashboardMinute=null;
+let dashboardMinute=null,historyCalendar=null;
+function historyCalendarKey(){
+ const now=new Date(Date.now());
+ return now.toDateString()+' '+Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+function refreshHistoryClock(){
+ if(viewName!=='history'||dashboardMinute===Math.floor(Date.now()/60000))return;
+ if(historyCalendar!==historyCalendarKey())renderHistory();
+ else renderDashboard();
+}
 function renderDashboard(d=store.read()){dashboardMinute=Math.floor(Date.now()/60000);const panel=$('practice-dashboard');if(!panel)return;if(d.protectedData||d.conflict){panel.innerHTML='<h3 id="dashboard-heading">先确认本机记录</h3><p>本机数据需要确认，暂不计算实修统计。</p>';$('dashboard-start').disabled=true;$('dashboard-short').disabled=true;return}const model=practiceDashboard(d.history),oldDetails=panel.querySelector?.('.dashboard-data'),expanded=oldDetails?.open,hadFocus=oldDetails?.querySelector?.('summary')===document.activeElement&&!!document.activeElement;panel.innerHTML=dashboardHtml(model);const newDetails=panel.querySelector?.('.dashboard-data');if(newDetails){newDetails.open=!!expanded;if(hadFocus)newDetails.querySelector?.('summary')?.focus?.({preventScroll:true})}$('dashboard-start').disabled=false;$('dashboard-short').disabled=false;writeText('dashboard-recording-note',(d.recordHistory?'图表仅在本机计算，不上传练习记录。':'练习记录已关闭：可以继续静坐，新练习不会加入图表。')+(d.recordHistory&&d.activeSession?' 当前练习结束后才加入统计。':'')+(d.unsavedCount?' 含尚未保存的本页记录，请先处理保存提示。':''))}
-function renderHistory(){const d=storageFeedback(),list=$('history-list');renderDashboard(d);if(typeof list.replaceChildren!=='function')return;list.replaceChildren();$('history-empty').hidden=d.history.length>0;$('history-cap').hidden=!d.truncated;const total=d.history.reduce((n,r)=>n+r.elapsedSeconds,0);$('history-summary').textContent=d.history.length?`${d.history.length}次记录 · 累计实际静坐${secondsLabel(total)}。每一次都可以有不同的长度。`:'开始后会记录实际静坐时长，不包含准备、暂停或页面关闭后的时间。';
+function renderHistory(){historyCalendar=historyCalendarKey();const d=storageFeedback(),list=$('history-list');renderDashboard(d);if(typeof list.replaceChildren!=='function')return;list.replaceChildren();$('history-empty').hidden=d.history.length>0;$('history-cap').hidden=!d.truncated;const total=d.history.reduce((n,r)=>n+r.elapsedSeconds,0);$('history-summary').textContent=d.history.length?`${d.history.length}次记录 · 累计实际静坐${secondsLabel(total)}。每一次都可以有不同的长度。`:'开始后会记录实际静坐时长，不包含准备、暂停或页面关闭后的时间。';
  const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
  const filters=historyFilters(),scopeRows=importedScope?d.history.filter(r=>importedScope.has(r.id)):d.history,result=browseHistory(scopeRows,{...filters,page:historyPage});lastHistoryBrowse=result;historyPage=result.page;const stats=result.stats;
  writeText('history-range-stats',`筛选范围${stats.count}条 · 实际合计${secondsLabel(stats.elapsedSeconds)} · 完成${stats.completedCount}、提前结束${stats.endedCount}、中断${stats.interruptedCount}。统计覆盖全部筛选结果，不只当前页。`);
  $('history-filter-empty').hidden=!(d.history.length>0&&result.total===0);$('history-import-scope').hidden=!importedScope;$('history-filter-label').textContent=(Object.entries(filters).some(([k,v])=>k!=='sort'&&v!=='all')?'已筛选':importedScope?'本次恢复':'全部记录')+' · '+result.total+'条 · '+({newest:'由近到远',oldest:'由远到近',longest:'时长由长到短'})[filters.sort];
  $('history-page-position').textContent=`第${result.page}/${result.pageCount}页 · 第${result.from}–${result.to}条，共${result.total}条`;$('history-prev').disabled=result.page<=1;$('history-next').disabled=result.page>=result.pageCount;$('history-page-input').value=String(result.page);$('history-page-input').max=String(result.pageCount);$('history-page-input').setAttribute('aria-invalid','false');$('history-page-error').hidden=true;$('history-expand-page').disabled=!result.total;$('history-collapse-page').disabled=!result.total;
  const ordered=result.rowsPage,groups=filters.sort==='longest'?[{key:'sorted-duration',label:'按实际静坐时长排列',rows:ordered,elapsedSeconds:ordered.reduce((n,r)=>n+r.elapsedSeconds,0)}]:groupHistoryByDay(ordered,{preserveOrder:true});$('history-timezone').textContent='本机时区：'+new Intl.DateTimeFormat().resolvedOptions().timeZone+(filters.sort==='longest'?' · 当前按实际时长排序；日期见每条记录。':' · 按开始日期分组。');let ordinal=result.from-1;
- for(const group of groups){const section=make('section',undefined,'history-day'),heading=make('h3',group.label);heading.id='history-day-'+group.key;section.setAttribute('aria-labelledby',heading.id);const rows=make('ol',undefined,'history-rows');section.append(heading,make('p','本页'+group.rows.length+'次 · 实际静坐'+secondsLabel(group.elapsedSeconds),'small muted'),rows);for(const row of group.rows){const index=ordinal++,li=make('li',undefined,'history-row');li.id='history-row-'+row.id;const details=make('details'),summary=make('summary'),heading=make('span',outcomeNames[row.outcome]+' · 第'+(index+1)+'条'),time=make('time',dateLabel(row.startedAt));time.dateTime=new Date(row.startedAt).toISOString();heading.append(make('br'),time);summary.append(heading,make('span',secondsLabel(row.elapsedSeconds),'history-metric'));const detail=make('div',undefined,'history-detail');detail.append(make('p',`计划${secondsLabel(row.plannedSeconds)} · 实际${secondsLabel(row.elapsedSeconds)} · ${soundNames[row.sound]} · 最后播放的背景：${backgroundRecordName(row)}（播放器状态，不代表完整听完或实际听见）`),make('p',`${dateLabel(row.startedAt)}开始，${dateLabel(row.endedAt)}结束。`));const remove=make('button','删除这条记录');remove.type='button';remove.setAttribute('aria-label','删除第'+(index+1)+'条 · '+dateLabel(row.startedAt)+' · '+outcomeNames[row.outcome]+' · '+secondsLabel(row.elapsedSeconds));remove.onclick=async()=>{const position=ordered.findIndex(r=>r.id===row.id),next=ordered[position+1]?.id||ordered[position-1]?.id;await store.deleteSession(row.id);renderHistory();const target=next?document.getElementById('history-row-'+next)?.querySelector?.('summary'):$('history-page-position');(target||$('history-page-position')).focus?.();say(store.read().warning||'这条记录已从本机删除。','history-status')};const reuse=make('button','再用这段时长');reuse.type='button';reuse.setAttribute('aria-label','再用第'+(index+1)+'条的计划时长 · '+secondsLabel(row.plannedSeconds));reuse.disabled=reusableMinutes(row)===null;reuse.onclick=()=>reuseDuration(row);detail.append(make('p','仅采用计划时长；准备、声音和三个提示沿用当前安排，不自动开始。'),reuse,remove);details.append(summary,detail);li.append(details);rows.append(li)}list.append(section)}
+ for(const group of groups){const section=make('section',undefined,'history-day'),heading=make('h3',group.label);heading.id='history-day-'+group.key;section.setAttribute('aria-labelledby',heading.id);const rows=make('ol',undefined,'history-rows');section.append(heading,make('p','本页'+group.rows.length+'次 · 实际静坐'+secondsLabel(group.elapsedSeconds),'small muted'),rows);for(const row of group.rows){const index=ordinal++,li=make('li',undefined,'history-row');li.id='history-row-'+row.id;const details=make('details'),summary=make('summary'),heading=make('span',outcomeNames[row.outcome]+' · 第'+(index+1)+'条'),time=make('time',dateLabel(row.startedAt));time.dateTime=new Date(row.startedAt).toISOString();heading.append(make('br'),time);summary.append(heading,make('span',secondsLabel(row.elapsedSeconds),'history-metric'));const detail=make('div',undefined,'history-detail');detail.append(make('p',`计划${secondsLabel(row.plannedSeconds)} · 实际${secondsLabel(row.elapsedSeconds)} · ${soundNames[row.sound]} · 最后播放的背景：${backgroundRecordName(row)}（播放器状态，不代表完整听完或实际听见）`),make('p',`${dateLabel(row.startedAt)}开始，${dateLabel(row.endedAt)}结束。`));const selection=make('label',undefined,'check'),checkbox=make('input');
+ checkbox.type='checkbox';
+ checkbox.checked=selectedHistory.has(row.id);
+ checkbox.setAttribute('aria-label','选择导出第'+(index+1)+'条 · '+dateLabel(row.startedAt));
+ checkbox.onchange=()=>{
+  if(checkbox.checked)selectedHistory.set(row.id,row);
+  else selectedHistory.delete(row.id);
+  updateSelectionButton();
+ };
+ selection.append(checkbox,'选择导出');
+ detail.append(selection);
+ const remove=make('button','删除这条记录');remove.type='button';remove.setAttribute('aria-label','删除第'+(index+1)+'条 · '+dateLabel(row.startedAt)+' · '+outcomeNames[row.outcome]+' · '+secondsLabel(row.elapsedSeconds));remove.onclick=async()=>{const position=ordered.findIndex(r=>r.id===row.id),next=ordered[position+1]?.id||ordered[position-1]?.id;await store.deleteSession(row.id);renderHistory();const target=next?document.getElementById('history-row-'+next)?.querySelector?.('summary'):$('history-page-position');(target||$('history-page-position')).focus?.();say(store.read().warning||'这条记录已从本机删除。','history-status')};const reuse=make('button','再用这段时长');reuse.type='button';reuse.setAttribute('aria-label','再用第'+(index+1)+'条的计划时长 · '+secondsLabel(row.plannedSeconds));reuse.disabled=reusableMinutes(row)===null;reuse.onclick=()=>reuseDuration(row);detail.append(make('p','仅采用计划时长；准备、声音和三个提示沿用当前安排，不自动开始。'),reuse,remove);details.append(summary,detail);li.append(details);rows.append(li)}list.append(section)}
 }
 function historyFilters(){return Object.fromEntries(['period','outcome','duration','sound','sort'].map(key=>[key,$('history-'+key).value||(key==='sort'?'newest':'all')]))}
 async function persistBrowsePreferences(){try{await store.setPreferences({historyBrowse:{...historyFilters(),page:historyPage}});storageFeedback()}catch{say('浏览选择未保存，当前记录仍保留。','history-status')}}
@@ -75,12 +96,25 @@ async function historyMove(page){historyPage=page;renderHistory();$('history-pag
 $('history-prev').onclick=()=>historyMove(Math.max(1,historyPage-1));$('history-next').onclick=()=>historyMove(Math.min(lastHistoryBrowse?.pageCount||1,historyPage+1));
 $('history-go-page').onclick=()=>{const page=Number($('history-page-input').value),valid=Number.isInteger(page)&&page>=1&&page<=(lastHistoryBrowse?.pageCount||1);$('history-page-input').setAttribute('aria-invalid',String(!valid));$('history-page-error').hidden=valid;if(!valid){$('history-page-error').textContent='请输入1至'+(lastHistoryBrowse?.pageCount||1)+'之间的整数页码。';return}historyMove(page)};
 for(const [id,open]of [['history-expand-page',true],['history-collapse-page',false]])$(id).onclick=()=>{const nodes=document.querySelectorAll('#history-list .history-row details');for(const node of nodes)node.open=open;say((open?'已展开':'已收起')+'当前页'+nodes.length+'条详情；其他页保持不变。','history-status')};
-async function finishRecord(outcome,snapshot){if(!activeSession||savingRecord)return;savingRecord=true;const current=activeSession,record={id:current.id,startedAt:current.startedAt,endedAt:Math.max(current.startedAt,Date.now()),plannedSeconds:current.plannedSeconds,elapsedSeconds:Math.min(current.plannedSeconds,Math.floor(snapshot.meditationElapsedMs/1000)),outcome,practiceId:current.practiceId,sound:current.sound,...(Object.hasOwn(current,'backgroundId')?{backgroundId:current.backgroundId}:{})};if(outcome==='completed')record.elapsedSeconds=record.plannedSeconds;
- try{await store.addSession(record)}catch{say('记录尚未保存，请保留本页并导出或重试。','history-status')}finally{activeSession=null;lastCheckpoint=-1;store.releaseActive();savingRecord=false}
- $('session-summary').hidden=false;$('summary-title').textContent=outcome==='completed'?'这一段练习已完成。':outcome==='ended'?'这次先到这里。':'这段练习已记为中断。';$('summary-detail').textContent=`实际静坐${secondsLabel(record.elapsedSeconds)}，计划${secondsLabel(record.plannedSeconds)}。准备与暂停时间不计入。`;const d=store.read();$('summary-saved').textContent=d.warning||(d.recordHistory&&d.available?'已保存到当前浏览器的最近练习。':d.recordHistory?'本次仅保留在当前页面，尚未持久保存。':'本次未保存历史；你已关闭记录。');renderHistory();$('start').disabled=!validateDuration();
+async function finishRecord(outcome,snapshot){if(!activeSession||savingRecord)return;sampleAccountSitting(snapshot,true);savingRecord=true;const current=activeSession,record={id:current.id,startedAt:current.startedAt,endedAt:Math.max(current.startedAt,Date.now()),plannedSeconds:current.plannedSeconds,elapsedSeconds:Math.min(current.plannedSeconds,Math.floor(snapshot.meditationElapsedMs/1000)),outcome,practiceId:current.practiceId,sound:current.sound,...(Object.hasOwn(current,'backgroundId')?{backgroundId:current.backgroundId}:{})};if(outcome==='completed')record.elapsedSeconds=record.plannedSeconds;
+ let writeFailed=false;
+ try{await store.addSession(record)}catch{writeFailed=true}finally{activeSession=null;lastCheckpoint=-1;store.releaseActive();savingRecord=false}
+ $('session-summary').hidden=false;$('summary-title').textContent=outcome==='completed'?'这一段练习已完成。':outcome==='ended'?'这次先到这里。':'这段练习已记为中断。';$('summary-detail').textContent=`实际静坐${secondsLabel(record.elapsedSeconds)}，计划${secondsLabel(record.plannedSeconds)}。准备与暂停时间不计入。`;const d=store.read();
+ const saved=d.history.find(row=>row.id===record.id);
+ const matched=saved&&Object.entries(record).every(([key,value])=>saved[key]===value);
+ let message=d.warning;
+ if(!message){
+  if(!d.recordHistory)message='本次未保存历史；你已关闭记录。';
+  else if(writeFailed||!matched)message='未能核实本次记录已保存。请核对本机历史。';
+  else message=d.available?'已保存到当前浏览器的最近练习。':'本次仅保留在当前页面，尚未持久保存。';
+ }
+ $('summary-saved').textContent=message;renderHistory();$('start').disabled=!validateDuration();
 }
-function render(){if(viewName==='history'&&dashboardMinute!==Math.floor(Date.now()/60000))renderDashboard();renderAudioHealth();renderBackground();if(starting)return;if(previewingCue&&(audio.status().cuePlaying===false||audio.status().activeCueId!==previewCueId)){say('预听已结束。','cue-preview-status');previewingCue=null}const playing=auditionIsPlaying();document.body.dataset.soundPlaying=String(playing);if(playing)writeText('sound-state',soundNames[playingSound]+' · '+(audio.status().muted?'已静音':Number($('volume').value)===0?'播放进度中 · 音量为0':'正在试听'));if(soundWasPlaying&&!playing){$('sound-state').textContent='声音已结束';$('play-sound').textContent='播放声音';playingSound=null}soundWasPlaying=playing;$('sound-quick').hidden=!playing;$('sound-quick-label').textContent=playing?`${soundNames[playingSound]} · ${audio.status().muted?'已静音':Number($('volume').value)===0?'播放进度中 · 音量为0':'正在播放'}`:'';
- const s=timer.snapshot();const frozen=activeSession;const live=cueControls();writeText('focus-cue-description',`开始：${cueNames[(frozen?.cuePlan||live).startCue]}；间隔：${(frozen?.intervalMinutes??Number($('interval').value))===0?'本次无间隔提示（保留所选'+cueNames[(frozen?.cuePlan||live).intervalCue]+'）':cueNames[(frozen?.cuePlan||live).intervalCue]}；结束：${cueNames[(frozen?.cuePlan||live).endCue]}。准备${frozen?.preparationSeconds??Number($('preparation').value)}秒；间隔${frozen?.intervalMinutes??Number($('interval').value)}分钟。${frozen?'本次已冻结安排':'尚未开始，可在安排中调整'}。`);$('focus-audition').hidden=!playing;writeText('focus-audition-name',playing?`${soundNames[playingSound]} · ${audio.status().muted?'已静音':Number($('volume').value)===0?'音量为0':'播放中'}`:'');const seconds=Math.ceil(s.phaseRemainingMs/1000),display=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');if($('clock').textContent!==display)$('clock').textContent=display;$('clock').dataset.long=String(display.length>5);writeText('phase',s.state==='idle'?'准备好，再开始':s.state==='paused'?(s.phase==='preparation'?'准备已暂停':'静坐已暂停'):s.phase==='preparation'?'准备入坐':s.state==='finished'?'本次练习已结束':'安住当下');const progress=sittingProgress(s);$('timer-progress').value=progress;const progressDescription=`已计时${secondsLabel(Math.floor(s.meditationElapsedMs/1000))}，计划${secondsLabel(s.durationMs/1000)}，${Math.floor(progress*100)}%。准备及暂停不计入。`;if($('timer-progress').getAttribute('aria-valuetext')!==progressDescription)$('timer-progress').setAttribute('aria-valuetext',progressDescription);$('timer-sector-fill').setAttribute('d',sectorPath(progress));$('timer-ring').setAttribute('stroke-dasharray',`${(progress*100).toFixed(3)} 100`);$('focus-elapsed').textContent=s.state==='idle'?'本机记录 · 不上传':s.phase==='preparation'?'准备时间不计入静坐':`已静坐${secondsLabel(Math.floor(s.meditationElapsedMs/1000))}`;$('start').hidden=!['idle','finished'].includes(s.state);$('start').disabled=starting||savingRecord||!validateDuration();$('pause').hidden=s.state!=='running';$('resume').hidden=s.state!=='paused';$('end').hidden=!['running','paused'].includes(s.state);document.body.dataset.sessionState=s.state;$('start').textContent=Number($('preparation').value)>0?'开始准备':'开始静坐';$('active-plan-help').hidden=!['running','paused'].includes(s.state);$('initial-orientation').hidden=s.state!=='idle'||!!activeSession||!!pendingSession||!$('session-summary').hidden;writeText('sound-to-timer',activeSession?'返回正在进行的计时 →':'返回计时，保留声音选择 →');writeText('sound-selection-summary','已选'+soundNames[$('sound').value]+' · '+(playing?'当前'+soundNames[playingSound]+(audio.status().muted?'已静音':Number($('volume').value)===0?'音量为0':'播放中'):'未播放声景'));for(const e of document.querySelectorAll('[data-timer-config]'))e.disabled=['running','paused'].includes(s.state);for(const b of document.querySelectorAll('[data-preview-cue]')){b.disabled=['running','paused'].includes(s.state)||$(b.dataset.previewCue+'-cue').value==='silent';b.setAttribute('aria-disabled',String(b.disabled))}
+function sampleAccountSitting(snapshot,ending=false){
+ if(activeSession?.practiceId==='quiet-sitting')window.dgPracticeSittingSample?.(!ending&&!savingRecord&&snapshot.state==='running'&&snapshot.phase==='meditation',snapshot.meditationElapsedMs);
+}
+function render(){refreshHistoryClock();renderAudioHealth();renderBackground();if(starting)return;if(previewingCue&&(audio.status().cuePlaying===false||audio.status().activeCueId!==previewCueId)){say('预听已结束。','cue-preview-status');previewingCue=null}const playing=auditionIsPlaying();document.body.dataset.soundPlaying=String(playing);if(playing)writeText('sound-state',soundNames[playingSound]+' · '+(audio.status().muted?'已静音':Number($('volume').value)===0?'播放进度中 · 音量为0':'正在试听'));if(soundWasPlaying&&!playing){$('sound-state').textContent='声音已结束';$('play-sound').textContent='播放声音';playingSound=null}soundWasPlaying=playing;$('sound-quick').hidden=!playing;$('sound-quick-label').textContent=playing?`${soundNames[playingSound]} · ${audio.status().muted?'已静音':Number($('volume').value)===0?'播放进度中 · 音量为0':'正在播放'}`:'';
+ const s=timer.snapshot();sampleAccountSitting(s);const frozen=activeSession;const live=cueControls();writeText('focus-cue-description',`开始：${cueNames[(frozen?.cuePlan||live).startCue]}；间隔：${(frozen?.intervalMinutes??Number($('interval').value))===0?'本次无间隔提示（保留所选'+cueNames[(frozen?.cuePlan||live).intervalCue]+'）':cueNames[(frozen?.cuePlan||live).intervalCue]}；结束：${cueNames[(frozen?.cuePlan||live).endCue]}。准备${frozen?.preparationSeconds??Number($('preparation').value)}秒；间隔${frozen?.intervalMinutes??Number($('interval').value)}分钟。${frozen?'本次已冻结安排':'尚未开始，可在安排中调整'}。`);$('focus-audition').hidden=!playing;writeText('focus-audition-name',playing?`${soundNames[playingSound]} · ${audio.status().muted?'已静音':Number($('volume').value)===0?'音量为0':'播放中'}`:'');const seconds=Math.ceil(s.phaseRemainingMs/1000),display=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');if($('clock').textContent!==display)$('clock').textContent=display;$('clock').dataset.long=String(display.length>5);writeText('phase',s.state==='idle'?'准备好，再开始':s.state==='paused'?(s.phase==='preparation'?'准备已暂停':'静坐已暂停'):s.phase==='preparation'?'准备入坐':s.state==='finished'?'本次练习已结束':'安住当下');const progress=sittingProgress(s);$('timer-progress').value=progress;const progressDescription=`已计时${secondsLabel(Math.floor(s.meditationElapsedMs/1000))}，计划${secondsLabel(s.durationMs/1000)}，${Math.floor(progress*100)}%。准备及暂停不计入。`;if($('timer-progress').getAttribute('aria-valuetext')!==progressDescription)$('timer-progress').setAttribute('aria-valuetext',progressDescription);$('timer-sector-fill').setAttribute('d',sectorPath(progress));$('timer-ring').setAttribute('stroke-dasharray',`${(progress*100).toFixed(3)} 100`);$('focus-elapsed').textContent=s.state==='idle'?(window.dgPracticeSittingSample?'已开启账户静坐统计':'本机记录 · 不上传'):s.phase==='preparation'?'准备时间不计入静坐':`已静坐${secondsLabel(Math.floor(s.meditationElapsedMs/1000))}`;$('start').hidden=!['idle','finished'].includes(s.state);$('start').disabled=starting||savingRecord||!validateDuration();$('pause').hidden=s.state!=='running';$('resume').hidden=s.state!=='paused';$('end').hidden=!['running','paused'].includes(s.state);document.body.dataset.sessionState=s.state;$('start').textContent=Number($('preparation').value)>0?'开始准备':'开始静坐';$('active-plan-help').hidden=!['running','paused'].includes(s.state);$('initial-orientation').hidden=s.state!=='idle'||!!activeSession||!!pendingSession||!$('session-summary').hidden;writeText('sound-to-timer',activeSession?'返回正在进行的计时 →':'返回计时，保留声音选择 →');writeText('sound-selection-summary','已选'+soundNames[$('sound').value]+' · '+(playing?'当前'+soundNames[playingSound]+(audio.status().muted?'已静音':Number($('volume').value)===0?'音量为0':'播放中'):'未播放声景'));for(const e of document.querySelectorAll('[data-timer-config]'))e.disabled=['running','paused'].includes(s.state);for(const b of document.querySelectorAll('[data-preview-cue]')){b.disabled=['running','paused'].includes(s.state)||$(b.dataset.previewCue+'-cue').value==='silent';b.setAttribute('aria-disabled',String(b.disabled))}
  $('active-context').hidden=viewName==='timer'||!['running','paused'].includes(s.state);$('context-label').textContent=`${s.state==='paused'?'静坐已暂停':'静坐进行中'} · ${display}`;
  if(s.clockUncertain&&!clockWarningShown){clockWarningShown=true;cueReady=false;stopSound();cueSchedule.reset();cueSchedule.observe(s,{...cuePlan,audible:false});say('设备时间发生异常变化；已按最后确认进度暂停，不确定期间时间未计入，未补记完成。请确认后手动继续。')}
  const signals=cueSchedule.observe(s,{...cuePlan,audible:cueReady&&!document.hidden&&!s.clockUncertain});
@@ -103,16 +137,16 @@ for(const b of document.querySelectorAll('[data-preview-cue]'))b.onclick=async()
 $('stop-cue-preview').onclick=()=>{stopSound();say('所有声音已停止。','cue-preview-status')};
 for(const b of document.querySelectorAll('button[data-theme]'))b.onclick=async()=>{document.body.dataset.theme=b.dataset.theme;for(const x of document.querySelectorAll('button[data-theme]'))x.setAttribute('aria-pressed',String(x.dataset.theme===b.dataset.theme));await persistPreferences({theme:b.dataset.theme})};
 function importBusyReason(){return starting||savingRecord||activeSession||pendingSession||store.read().activeSession||store.read().unsavedCount||['running','paused'].includes(timer.snapshot().state)}
-function updateImportConfirmation(){const busy=Boolean(importBusyReason());$('confirm-import').disabled=importWorking||!importPreview||busy||!($('import-history').checked||$('import-settings').checked);$('import-history').disabled=importWorking;$('import-settings').disabled=importWorking;if(busy)say('请先结束或处理当前练习及待保存记录，再恢复备份。','import-status')}
+function updateImportConfirmation(){const busy=Boolean(importBusyReason());$('confirm-import').disabled=importWorking||!importPreview||busy||!($('import-history').checked||$('import-settings').checked);$('import-history').disabled=importWorking;$('import-settings').disabled=importWorking||!importPreview?.settings;if(busy)say('请先结束或处理当前练习及待保存记录，再恢复备份。','import-status')}
 function invalidateImport(){importGeneration++;store.invalidateBackupPreview();importPreview=null;importText=null;importWorking=false;$('backup-file').value='';$('backup-text').value='';$('open-backup-import').disabled=true;$('confirm-import').disabled=true;if($('import-dialog').open)$('import-dialog').close?.()}
-function importPreviewText(result){const p=result.summary;return `备份版本${p.sourceVersion}，含${p.sourceCount}条记录；当前未有${p.newCount}个ID，其中容量内可加入${p.importableCount}条。重复${p.duplicateCount}条、同ID内容冲突${p.conflictCount}个，均不覆盖现有记录；容量不足${p.capacitySkipped}条不加入。${p.sourceTruncated?'备份已标注曾达到容量上限，不代表终身完整记录。':''}${p.activeIgnored?'备份中的活动进度不恢复。':''}${p.unsavedIgnored?'待保存队列状态不恢复；其中合法历史仍按所选范围处理。':''}历史与设置均需你明确选择，现有记忆和记录开关保持不变。${result.scope==='memory-only'?'当前仅可恢复到本页内存，刷新后不会保留。':''}`}
+function importPreviewText(result){const p=result.summary;return `备份版本${p.sourceVersion}，含${p.sourceCount}条记录；当前未有${p.newCount}个ID，其中容量内可加入${p.importableCount}条。重复${p.duplicateCount}条、同ID内容冲突${p.conflictCount}个，均不覆盖现有记录；容量不足${p.capacitySkipped}条不加入。${p.sourceTruncated?'备份已标注曾达到容量上限，不代表终身完整记录。':''}${p.activeIgnored?'备份中的活动进度不恢复。':''}${p.unsavedIgnored?'待保存队列状态不恢复；其中合法历史仍按所选范围处理。':''}${result.settings?'历史与设置均需你明确选择。':'这份文件仅含所选历史。'}现有记忆和记录开关保持不变。${result.scope==='memory-only'?'当前仅可恢复到本页内存，刷新后不会保留。':''}`}
 function importSettingsDescription(p){const current=store.read().preferences,theme={paper:'纸色',white:'明亮',night:'夜读'},period={all:'全部日期',today:'今天','7d':'近7日','30d':'近30日'},outcome={all:'全部方式',completed:'已完成',ended:'提前结束',interrupted:'已中断'},duration={all:'全部时长',short:'不足5分钟',medium:'5至不足20分钟',long:'20分钟及以上'},sort={newest:'由近到远',oldest:'由远到近',longest:'实际时长从长到短'},names={timerSettings:'时长安排',progressLegend:'圆环图例',historyFilters:'历史筛选',evidence:'研究说明',modernThree:'3分钟观察',modernFive:'5分钟观察',cueEvents:'提示时刻'},b=p.historyBrowse;return `时长：当前${current.minutes} → 备份${p.minutes}分钟；准备${p.preparationSeconds}秒。\n外观：${theme[current.theme]} → ${theme[p.theme]}。声音：${soundNames[p.sound]}；原选音量${p.volume}%（本次先${Math.min(p.volume,25)}%）。百分比不表示分贝。\n提示：开始${cueNames[p.startCue]}，间隔${p.intervalMinutes?p.intervalMinutes+'分钟／'+cueNames[p.intervalCue]:'无'}，结束${cueNames[p.endCue]}。\n背景：${backgroundName(p.backgroundId)}；音量${p.backgroundVolume}%（恢复先${Math.min(p.backgroundVolume,25)}%）；${p.backgroundLoop?'整曲循环':'不循环'}。\n浏览：${period[b.period]}／${outcome[b.outcome]}／${duration[b.duration]}／${b.sound==='all'?'全部声音':soundNames[b.sound]}／${sort[b.sort]}，第${b.page}页（按实际结果夹紧）。\n区块：${Object.entries(p.sections).map(([key,open])=>(open?'展开':'收起')+names[key]).join('、')}。\n不会采用备份中的记忆或记录开关，不恢复运行、播放或全屏。`}
 function captureImportContext(){importContext={view:viewName,filters:historyFilters(),page:historyPage,scrollY:window.scrollY||0};$('import-result').hidden=true}
 async function prepareBackupText(text,token,origin,identity='备份文字'){if(token!==importGeneration||origin!==viewRevision)return;const result=await store.previewBackup(text);if(token!==importGeneration||origin!==viewRevision){store.invalidateBackupPreview(result.previewId);return}if(result.status!=='preview'){say('当前数据不能准备恢复，请先处理待存记录或本机数据保护提示。','backup-file-status');return}importText=text;importPreview=result;$('open-backup-import').disabled=false;say(identity+'已校验。请点预览，再明确选择恢复范围；内容不上传。','backup-file-status')}
 $('backup-file').onchange=async()=>{const file=$('backup-file').files?.[0];invalidateImport();if(!file)return;const token=++importGeneration,origin=viewRevision;captureImportContext();if(!Number.isInteger(file.size)||file.size<1||file.size>512000){say('请选择512KB以内的本应用JSON备份；未修改任何记录。','backup-file-status');return}try{await prepareBackupText(await file.text(),token,origin,(String(file.name||'本机备份').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,80))+'（'+file.size+'字节）')}catch{if(token===importGeneration)say('备份格式、版本或内容不受支持，未修改原数据。请选择本应用导出的JSON。','backup-file-status')}};
 $('validate-backup-text').onclick=async()=>{const text=$('backup-text').value;invalidateImport();const token=++importGeneration,origin=viewRevision;captureImportContext();if(!text.trim()){say('请先粘贴本应用的备份文字，原记录未修改。','backup-file-status');return}try{await prepareBackupText(text,token,origin)}catch{if(token===importGeneration)say('备份格式、大小或版本不受支持；未修改原数据。','backup-file-status')}};
 
-async function showImportPreview(){if(!importText||importWorking)return;const token=++importGeneration,origin=viewRevision,text=importText;importWorking=true;stopBackground('backup-preview');stopSound();try{const result=await store.previewBackup(text);if(token!==importGeneration||origin!==viewRevision){store.invalidateBackupPreview(result.previewId);return}if(result.status!=='preview'){importPreview=null;say('暂时不能恢复：请先处理待保存记录或本机数据保护提示。','backup-file-status');return}importPreview=result;$('import-summary').textContent=importPreviewText(result);$('import-settings-summary').textContent=importSettingsDescription(result.settings);$('import-settings-review').open=false;$('import-history').checked=false;$('import-settings').checked=false;$('import-status').textContent='';if(!$('import-dialog').open)$('import-dialog').showModal?.();$('cancel-import').focus?.()}catch{if(token===importGeneration)say('备份预览未完成，原数据保持不变。','backup-file-status')}finally{if(token===importGeneration){importWorking=false;updateImportConfirmation()}}}
+async function showImportPreview(){if(!importText||importWorking)return;const token=++importGeneration,origin=viewRevision,text=importText;importWorking=true;stopBackground('backup-preview');stopSound();try{const result=await store.previewBackup(text);if(token!==importGeneration||origin!==viewRevision){store.invalidateBackupPreview(result.previewId);return}if(result.status!=='preview'){importPreview=null;say('暂时不能恢复：请先处理待保存记录或本机数据保护提示。','backup-file-status');return}importPreview=result;$('import-summary').textContent=importPreviewText(result);$('import-settings-review').hidden=!result.settings;$('import-settings-summary').textContent=result.settings?importSettingsDescription(result.settings):'';$('import-settings-review').open=false;$('import-history').checked=false;$('import-settings').checked=false;$('import-status').textContent='';if(!$('import-dialog').open)$('import-dialog').showModal?.();$('cancel-import').focus?.()}catch{if(token===importGeneration)say('备份预览未完成，原数据保持不变。','backup-file-status')}finally{if(token===importGeneration){importWorking=false;updateImportConfirmation()}}}
 $('open-backup-import').onclick=showImportPreview;$('refresh-import-preview').onclick=showImportPreview;
 $('cancel-import').onclick=()=>{invalidateImport();say('已取消恢复，现有数据保持不变。','backup-file-status');$('backup-file').focus?.()};
 $('import-dialog').addEventListener?.('cancel',invalidateImport);$('import-dialog').addEventListener?.('close',()=>{if(!$('import-dialog').open&&importPreview)invalidateImport()});
@@ -133,19 +167,62 @@ $('clear-reflection').onclick=()=>{stopBackground('clear-reflection');$('reflect
 $('remember-preferences').onchange=async()=>{await store.setRemember($('remember-preferences').checked);storageFeedback();say(store.read().warning||($('remember-preferences').checked?'已在此设备开启选择记忆。':'已关闭选择记忆；历史记录开关保持不变。'),'data-status')};$('record-history').onchange=async()=>{await store.setHistoryEnabled($('record-history').checked);if(!activeSession&&!starting){pendingSession=store.read().activeSession;pendingUI()}storageFeedback();say(store.read().warning||($('record-history').checked?'之后的练习会保存在本机。':'不再新增历史。已有记录可单独清除。'),'data-status')};
 $('reset-preferences').onclick=async()=>{if(['running','paused'].includes(timer.snapshot().state)){say('请先结束当前练习，再恢复默认选择。','data-status');return}stopBackground('reset-preferences');stopSound();await store.resetPreferences();applyPreferences(store.read().preferences);importedScope=null;config();renderHistory();render();storageFeedback();say(store.read().warning||'已恢复全部默认选择，历史与记录开关保留。','data-status')};
 $('clear-history').onclick=()=>{$('confirm-clear-history').hidden=false;$('cancel-clear-history').hidden=false;$('clear-history').hidden=true};function cancelClear(){$('confirm-clear-history').hidden=true;$('cancel-clear-history').hidden=true;$('clear-history').hidden=false}$('cancel-clear-history').onclick=cancelClear;$('confirm-clear-history').onclick=async()=>{stopBackground('clear-history');await store.clearHistory();cancelClear();renderHistory();say(store.read().warning||'本机历史已清除。当前练习未结束，结束时仍按记录开关保存。','history-status')};
-let exportSnapshot=null,exportGeneration=0,exportFile=null;
+let exportSnapshot=null,exportGeneration=0,exportFile=null,exportRows=null;
+function updateSelectionButton(){
+ const button=$('export-selected-history');
+ button.disabled=!selectedHistory.size;
+ button.textContent=selectedHistory.size?'导出所选记录（'+selectedHistory.size+'）':'导出所选记录';
+}
+function currentExport(){return exportRows?store.exportSelected(exportRows):store.exportData()}
+function rejectSelection(){
+ invalidateExport();
+ selectedHistory.clear();
+ updateSelectionButton();
+ $('export-dialog').close?.();
+ renderHistory();
+ say('所选记录已更改、移除或暂不可读，请核对后重新选择。','history-status');
+}
 function clearPreparedExport(){exportFile?.revoke();exportFile=null;$('export-file-ready').hidden=true;$('export-download-link').hidden=true;$('export-download-link').removeAttribute('href');$('export-copy-text').value='';$('confirm-export').hidden=false;$('cancel-export').textContent='取消'}
-function invalidateExport(){exportGeneration++;clearPreparedExport();exportSnapshot=null;$('confirm-export').disabled=false}
+function invalidateExport(){exportGeneration++;clearPreparedExport();exportSnapshot=null;exportRows=null;$('confirm-export').disabled=false}
 function exportPreview(text){clearPreparedExport();exportSnapshot=text;$('confirm-export').disabled=false;$('export-summary').textContent=exportDescription(text,{formatDate:dateLabel})}
-$('export-history').onclick=async()=>{const origin=viewRevision,token=++exportGeneration;exportSnapshot=null;try{const fresh=await store.refresh();if(token!==exportGeneration||origin!==viewRevision||viewName!=='history')return;if(!fresh.refreshConfirmed||fresh.protectedData||fresh.conflict){say('未能确认可读的最新记录，未准备导出。请稍后重试。','history-status');return}exportPreview(store.exportData());$('export-dialog').showModal?.();$('cancel-export').focus?.()}catch{if(token===exportGeneration)say('暂时无法准备导出；原记录仍保留。','history-status')}};
-$('cancel-export').onclick=()=>{invalidateExport();$('export-dialog').close?.();$('export-history').focus?.()};
+async function openExport(records){
+ const origin=viewRevision,token=++exportGeneration;
+ exportRows=records;
+ exportSnapshot=null;
+ try{
+  const fresh=await store.refresh();
+  if(token!==exportGeneration||origin!==viewRevision||viewName!=='history')return;
+  if(!fresh.refreshConfirmed||fresh.protectedData||fresh.conflict){
+   say('未能确认可读的最新记录，未准备导出。请稍后重试。','history-status');
+   return;
+  }
+  const text=currentExport();
+  if(!text){rejectSelection();return}
+  exportPreview(text);
+  $('export-dialog').showModal?.();
+  $('cancel-export').focus?.();
+ }catch{if(token===exportGeneration)say('暂时无法准备导出；原记录仍保留。','history-status')}
+}
+$('export-history').onclick=()=>openExport(null);
+$('export-selected-history').onclick=()=>selectedHistory.size&&openExport([...selectedHistory.values()]);
+$('cancel-export').onclick=()=>{
+ const opener=exportRows?'export-selected-history':'export-history';
+ invalidateExport();
+ $('export-dialog').close?.();
+ $(opener).focus?.();
+};
 $('export-dialog').addEventListener?.('cancel',invalidateExport);
 $('export-dialog').addEventListener?.('close',()=>{if(!$('export-dialog').open&&exportSnapshot)invalidateExport()});
-$('confirm-export').onclick=async()=>{const token=exportGeneration,snapshot=exportSnapshot;if(!snapshot)return;$('confirm-export').disabled=true;try{const fresh=await store.refresh();if(token!==exportGeneration||snapshot!==exportSnapshot)return;if(!fresh.refreshConfirmed||fresh.protectedData||fresh.conflict){$('export-summary').textContent='未能确认最新记录，未生成文件。请重试；原预览不是最新记录的证明。';return}const latest=store.exportData();if(exportSnapshotKey(latest)!==exportSnapshotKey(snapshot)){exportGeneration++;exportPreview(latest);$('export-summary').textContent='记录或设置已变化，请重新核对后再点下载。'+$('export-summary').textContent;return}exportFile=preparePracticeExport(snapshot,{Blob,URL});$('export-file-ready').hidden=false;$('export-copy-text').value=snapshot;$('export-file-status').textContent='备份是准备时的记录与设置快照；之后的变化不包含，本页已知变化会使其失效。共'+exportFile.bytes+'字节。点击下载，或展开复制备份文字；不会自动下载或上传。';$('export-download-link').textContent='下载这份备份';$('export-download-link').href=exportFile.url||'';$('export-download-link').download=exportFile.filename;$('export-download-link').hidden=!exportFile.url;$('confirm-export').hidden=true;$('cancel-export').textContent='关闭';if(exportFile.url)$('export-download-link').focus?.();else $('export-copy-text').focus?.()}catch{if(token===exportGeneration)$('export-summary').textContent='导出未完成；请确认浏览器允许下载。'}finally{if(token===exportGeneration)$('confirm-export').disabled=false}};
+$('confirm-export').onclick=async()=>{const token=exportGeneration,snapshot=exportSnapshot;if(!snapshot)return;$('confirm-export').disabled=true;try{const fresh=await store.refresh();if(token!==exportGeneration||snapshot!==exportSnapshot)return;if(!fresh.refreshConfirmed||fresh.protectedData||fresh.conflict){$('export-summary').textContent='未能确认最新记录，未生成文件。请重试；原预览不是最新记录的证明。';return}const latest=currentExport();if(!latest){rejectSelection();return}if(exportSnapshotKey(latest)!==exportSnapshotKey(snapshot)){exportGeneration++;exportPreview(latest);$('export-summary').textContent='记录或设置已变化，请重新核对后再点下载。'+$('export-summary').textContent;return}exportFile=preparePracticeExport(snapshot,{Blob,URL});$('export-file-ready').hidden=false;$('export-copy-text').value=snapshot;$('export-file-status').textContent=(exportRows?'文件包含所选练习记录。':'备份是准备时的记录与设置快照；之后的变化不包含，本页已知变化会使其失效。')+'共'+exportFile.bytes+'字节。点击下载，或展开复制备份文字；不会自动下载或上传。';$('export-download-link').textContent='下载这份备份';$('export-download-link').href=exportFile.url||'';$('export-download-link').download=exportFile.filename;$('export-download-link').hidden=!exportFile.url;$('confirm-export').hidden=true;$('cancel-export').textContent='关闭';if(exportFile.url)$('export-download-link').focus?.();else $('export-copy-text').focus?.()}catch{if(token===exportGeneration)$('export-summary').textContent='导出未完成；请确认浏览器允许下载。'}finally{if(token===exportGeneration)$('confirm-export').disabled=false}};
 
-function stalePreparedExport(){if(!exportFile)return;exportGeneration++;exportPreview(store.exportData());$('export-summary').textContent='记录或设置已变化，原准备文件已失效。请重新核对并准备。'+$('export-summary').textContent;if($('export-dialog').open){$('confirm-export').focus?.();say('备份已失效，请重新准备。','export-file-status')}}
+function stalePreparedExport(){if(!exportFile)return;exportGeneration++;exportPreview(currentExport());$('export-summary').textContent='记录或设置已变化，原准备文件已失效。请重新核对并准备。'+$('export-summary').textContent;if($('export-dialog').open){$('confirm-export').focus?.();say('备份已失效，请重新准备。','export-file-status')}}
 $('export-download-link').onclick=()=>{if(exportFile?.url)say('已请求下载准备时的快照，请检查浏览器下载；这不表示已确认保存到设备。','export-file-status')};
-store.subscribe(()=>{if(exportFile&&exportSnapshotKey(store.exportData())!==exportSnapshotKey(exportSnapshot))stalePreparedExport()});
+store.subscribe(()=>{
+ if(!exportFile)return;
+ const latest=currentExport();
+ if(!latest){rejectSelection();return}
+ if(exportSnapshotKey(latest)!==exportSnapshotKey(exportSnapshot))stalePreparedExport();
+});
 
 function downloadLocal(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('backup-raw-data').onclick=()=>{try{const raw=store.rawBackup();if(typeof raw!=='string')throw Error('NO_BACKUP');downloadLocal(raw,'dharmagate-original-backup.json');say('已生成原始字节备份，不上传。备份可能含历史与时间信息，请妥善保管。','recovery-status')}catch{say('原始备份未生成，原数据仍保持不变。','recovery-status')}};
@@ -153,8 +230,81 @@ function cancelReset(){$('confirm-reset-protected').hidden=true;$('cancel-reset-
 $('reset-protected-data').onclick=()=>{if(activeSession||pendingSession){say('请先结束或处理当前练习，再重置数据。','recovery-status');return}$('confirm-reset-protected').hidden=false;$('cancel-reset-protected').hidden=false};$('cancel-reset-protected').onclick=cancelReset;
 $('confirm-reset-protected').onclick=async()=>{if(activeSession||pendingSession){say('当前仍有练习进度，未重置。','recovery-status');return}stopBackground('reset-data');await store.resetProtectedData();cancelReset();const d=storageFeedback();if(d.protectedData||d.conflict){say(d.warning||'未重置原数据。','recovery-status');return}applyPreferences(d.preferences);config();renderHistory();render();say('已按确认重置本机数据。原数据可使用此前下载的备份保留。','data-status')};
 function pendingUI(){$('resume-session').hidden=!pendingSession;if(pendingSession)$('resume-description').textContent=`${dateLabel(pendingSession.startedAt)}开始，已确认静坐${secondsLabel(pendingSession.elapsedSeconds)}，计划${secondsLabel(pendingSession.plannedSeconds)}。最后确认：${dateLabel(pendingSession.updatedAt)}；正常保存时约每15秒确认；写入失败或浏览器中断可能缺失更多。仅恢复最后确认进度，离开后不补记。${pendingSession.preparationRemainingMs>0?'尚余准备'+Math.ceil(pendingSession.preparationRemainingMs/1000)+'秒。':''}${pendingSession.legacyCuePlan||pendingSession.legacyPreparation?'旧进度缺少提示或准备信息，将保守静默恢复，不补记未知准备时间。':''}`}
-$('restore-session').onclick=async()=>{if(!pendingSession||starting||savingRecord)return;starting=true;try{if(!await store.acquireActive()){say('另一页面正在练习；没有接管或修改上次进度。');return}await store.refresh();const p=store.read().activeSession||(!store.read().atomicCoordination?pendingSession:null);if(!p){pendingSession=null;pendingUI();store.releaseActive();say('此进度已由其他页面处理，请重新查看历史。');return}stopBackground('restore-session');stopSound();for(const field of ['background-select','timer-background'])$(field).value=p.backgroundId&&BACKGROUND_BY_ID[p.backgroundId]?p.backgroundId:'none';backgroundSelection=$('background-select').value;timer.finish();$('duration').value=String(p.plannedSeconds/60);$('preparation').value=String(p.preparationSeconds);$('interval').value=String(p.intervalMinutes);cuePlan={...p.cuePlan};for(const key of ['startCue','intervalCue','endCue'])$(key.replace('Cue','-cue')).value=cuePlan[key];config();timer.restore({elapsedSeconds:p.elapsedSeconds,preparationRemainingMs:p.preparationRemainingMs});activeSession={...p,state:'paused',updatedAt:Math.max(p.startedAt,Date.now())};pendingSession=null;pendingUI();lastInterval=timer.snapshot().intervalsCompleted;cueReady=false;cueSchedule.reset();cueSchedule.observe(timer.snapshot(),{...cuePlan,audible:false});previousState='paused';await checkpoint(true);view('timer',true);$('timer-settings').open=false;say('已保留上次确认进度与提示安排，当前暂停；声音关闭。'+(p.legacyCuePlan||p.legacyPreparation?'旧进度缺少提示或准备信息，按静默／准备不补记恢复。':''))}catch{if(!activeSession)store.releaseActive();say('恢复未完成，未自动开始计时或播放。')}finally{starting=false;render()}};
-$('discard-session').onclick=async()=>{if(!pendingSession||savingRecord)return;if(!await store.acquireActive()){say('另一页面正在使用该进度，未结束其练习。');return}try{await store.refresh();const p=store.read().activeSession||(!store.read().atomicCoordination?pendingSession:null);if(p)await store.addSession({id:p.id,startedAt:p.startedAt,endedAt:Math.max(p.startedAt,p.updatedAt),plannedSeconds:p.plannedSeconds,elapsedSeconds:p.elapsedSeconds,outcome:'interrupted',practiceId:p.practiceId,sound:p.sound,...(Object.hasOwn(p,'backgroundId')?{backgroundId:p.backgroundId}:{})});pendingSession=null;pendingUI();renderHistory();say(store.read().warning||'已结束上次进度，并按当前记录开关处理。')}catch{say('上次进度未成功处理，请保留本页并重试。')}finally{store.releaseActive()}};
+async function readPendingCheckpoint(expected){
+ const state=await store.refresh();
+ if(!state.refreshConfirmed||(state.atomicCoordination&&!state.available)){
+  say(state.warning||'暂时无法核对练习进度，请重试。');
+  return null;
+ }
+ const current=state.activeSession||(!state.atomicCoordination?expected:null);
+ if(!current||current.id!==expected.id||current.startedAt!==expected.startedAt){
+  pendingSession=current;
+  pendingUI();
+  say(current?'其他页面已更换练习，请核对当前进度后重新选择。':'此进度已由其他页面处理，请重新查看历史。');
+  return null;
+ }
+ return current;
+}
+$('restore-session').onclick=async()=>{
+ if(!pendingSession||starting||savingRecord)return;
+ const expected=pendingSession;
+ starting=true;
+ try{
+  if(!await store.acquireActive()){
+   say('另一页面正在练习；没有接管或修改上次进度。');
+   return;
+  }
+  const p=await readPendingCheckpoint(expected);
+  if(!p){store.releaseActive();return}
+  stopBackground('restore-session');
+  stopSound();
+  for(const field of ['background-select','timer-background']){
+   $(field).value=p.backgroundId&&BACKGROUND_BY_ID[p.backgroundId]?p.backgroundId:'none';
+  }
+  backgroundSelection=$('background-select').value;
+  timer.finish();
+  $('duration').value=String(p.plannedSeconds/60);
+  $('preparation').value=String(p.preparationSeconds);
+  $('interval').value=String(p.intervalMinutes);
+  cuePlan={...p.cuePlan};
+  for(const key of ['startCue','intervalCue','endCue'])$(key.replace('Cue','-cue')).value=cuePlan[key];
+  config();
+  timer.restore({elapsedSeconds:p.elapsedSeconds,preparationRemainingMs:p.preparationRemainingMs});
+  activeSession={...p,state:'paused',updatedAt:Math.max(p.startedAt,Date.now())};
+  pendingSession=null;
+  pendingUI();
+  lastInterval=timer.snapshot().intervalsCompleted;
+  cueReady=false;
+  cueSchedule.reset();
+  cueSchedule.observe(timer.snapshot(),{...cuePlan,audible:false});
+  previousState='paused';
+  await checkpoint(true);
+  view('timer',true);
+  $('timer-settings').open=false;
+  say('已保留上次确认进度与提示安排，当前暂停；声音关闭。'+(p.legacyCuePlan||p.legacyPreparation?'旧进度缺少提示或准备信息，按静默／准备不补记恢复。':''));
+ }catch{
+  if(!activeSession)store.releaseActive();
+  say('恢复未完成，未自动开始计时或播放。');
+ }finally{starting=false;render()}
+};
+$('discard-session').onclick=async()=>{
+ if(!pendingSession||starting||savingRecord)return;
+ const expected=pendingSession;
+ savingRecord=true;
+ let owned=false;
+ try{
+  owned=await store.acquireActive();
+  if(!owned){say('另一页面正在使用该进度，未结束其练习。');return}
+  const p=await readPendingCheckpoint(expected);
+  if(!p)return;
+  const state=await store.addSession({id:p.id,startedAt:p.startedAt,endedAt:Math.max(p.startedAt,p.updatedAt),plannedSeconds:p.plannedSeconds,elapsedSeconds:p.elapsedSeconds,outcome:'interrupted',practiceId:p.practiceId,sound:p.sound,...(Object.hasOwn(p,'backgroundId')?{backgroundId:p.backgroundId}:{})});
+  if(!state.activeSession||state.unsavedCount)pendingSession=null;
+  pendingUI();
+  renderHistory();
+  say(state.warning||'已结束上次进度，并按当前记录开关处理。');
+ }catch{say('上次进度未成功处理，请保留本页并重试。')}
+ finally{if(owned)store.releaseActive();savingRecord=false}
+};
 $('retry-save-session').onclick=async()=>{try{await store.retryUnsaved();const d=storageFeedback();if(!activeSession){pendingSession=d.activeSession;pendingUI()}renderHistory();$('summary-saved').textContent=d.warning||(d.available?'本页待保存记录已保存。':'本页仍未持久保存。')}catch{say('重试未完成，记录仍在本页；可先导出。','history-status')}};
 $('export-unsaved-session').onclick=()=>{view('history',true);return $('export-history').onclick()};
 function cancelPending(){cuePrepareGeneration++;previewGeneration++;startGeneration++;audioGeneration++;starting=false;$('start').disabled=false;$('end').textContent='结束本次'}

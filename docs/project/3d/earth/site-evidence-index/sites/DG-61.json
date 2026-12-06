@@ -1,0 +1,290 @@
+{
+  "id": "DG-61",
+  "names": {
+    "zh": "多尔多涅与吉伦特一带·法国梅村",
+    "en": "Dordogne and Gironde · Plum Village"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-61",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "法国梅村 · 片区步道",
+        "法国梅村 · 三村关系图",
+        "下村 · 田缘与林边停点",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Plum Village France · Local walking path",
+        "Plum Village France · three-hamlet map",
+        "Lower Hamlet · field margin and woodland pause",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "position": {
+        "latitude": 44.7338,
+        "longitude": 0.31882,
+        "sourceId": "plum-lower-map"
+      },
+      "map": {
+        "zh": "下村甘露寺位于 Meyrac，所列点仅指下村。",
+        "en": "The point identifies Lower Hamlet at Meyrac.",
+        "sources": [
+          "plum-lower-map",
+          "plum-lower-centre"
+        ]
+      },
+      "terrain": {
+        "zh": "田缘场景为原创示意，田界和地面高程待测。",
+        "en": "The field-edge scene is an original interpretation. Field boundaries and ground elevations await survey.",
+        "sources": [
+          "plum-lower-centre"
+        ]
+      },
+      "path": {
+        "zh": "路线取下村为主题；上村、新村分别列在梅村目录。",
+        "en": "The route concerns Lower Hamlet. Upper and New Hamlets have separate centre records.",
+        "sources": [
+          "plum-village-hamlets"
+        ]
+      },
+      "outline": {
+        "zh": "寺方标识下村甘露寺；现有资料未给出步道旁建筑的立面图。",
+        "en": "The centre identifies Cam Lộ Temple. The route has no measured facade drawing.",
+        "sources": [
+          "plum-lower-centre"
+        ]
+      },
+      "height": {
+        "zh": "建筑高度、现场路宽与坡度待核。",
+        "en": "Building heights, path widths and grades await verification.",
+        "sources": [
+          "plum-lower-centre"
+        ]
+      },
+      "access": {
+        "zh": "访客可查下村中心页面与各村入口。",
+        "en": "Consult the Lower Hamlet centre page and the hamlet directory.",
+        "sources": [
+          "plum-lower-centre",
+          "plum-village-hamlets"
+        ]
+      },
+      "measurements": []
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-61?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 44.7338,
+      "longitude": 0.31882,
+      "sourceId": "plum-lower-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "plum-village-hamlets",
+        "institution": "Plum Village",
+        "title": "Our Hamlets",
+        "kind": "institutional-overview",
+        "href": "https://plumvillage.org/about/plum-village/hamlet"
+      },
+      {
+        "id": "plum-village-visiting",
+        "institution": "Plum Village",
+        "title": "About Plum Village Retreats",
+        "kind": "visitor-guide",
+        "href": "https://plumvillage.org/retreats/visiting-us"
+      },
+      {
+        "id": "plum-lower-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Plum Village – Lower Hamlet · OSM way 1056877391",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W1056877391",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "plum-lower-centre",
+        "institution": "Plum Village",
+        "title": "Lower Hamlet · Cam Lộ Temple",
+        "kind": "monastery-official",
+        "href": "https://plumvillage.org/practice-centre/plum-village-monastery/lower-hamlet",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "下村为示意步道，上村、新村为资料入口；未核生产版、实体设备和现场通行。",
+    "previousDevelopmentNote": "R79 梅村下村田边、林边两处停点可打开各自原行，关闭后恢复位置与朝向，退出回目录。上村与新村标出各自寺方资料。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-61/en.json",
+    "localWalkModel": {
+      "id": "DG-61",
+      "sourceId": "plum-village-hamlets",
+      "orientation": [
+        "本条步道取下村田缘为主题。上村和新村另有资料，应分别确认到访地点。",
+        "This path interprets a field edge near Lower Hamlet. Upper and New Hamlets have distinct visitor locations."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "plum-village-hamlets.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-61/development.md",
+          "tools/cloud-practice/baselines/development-r79/site-DG-61/en.json",
+          "tools/cloud-practice/baselines/development-r79/site-DG-61/final-regression.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-61/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-61.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-61/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-61?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-61?lang=zh",
+        "status": 200,
+        "title": "多尔多涅与吉伦特一带·法国梅村",
+        "directoryTarget": "/monastery/earth/sites/DG-61?lang=zh#first-walk",
+        "primaryLabel": "DG-61 · 多尔多涅与吉伦特一带·法国梅村 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-61/first-walk.js?area=walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-61/first-walk.js?area=walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 72768,
+            "sha256": "6878fd09f0d5c12c78241f400c6d466e077903e3fb5f6c1a36388055d7f1111d"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://plumvillage.org/about/plum-village/hamlet",
+          "https://plumvillage.org/retreats/visiting-us",
+          "https://mapcarta.com/W1056877391",
+          "https://plumvillage.org/practice-centre/plum-village-monastery/lower-hamlet"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "法国梅村 · 片区步道",
+          "法国梅村 · 三村关系图",
+          "下村 · 田缘与林边停点",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-61?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-61?lang=en",
+        "status": 200,
+        "title": "Dordogne and Gironde · Plum Village",
+        "directoryTarget": "/monastery/earth/sites/DG-61?lang=en#first-walk",
+        "primaryLabel": "DG-61 · Dordogne and Gironde · Plum Village · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-61/first-walk.js?area=walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-61/first-walk.js?area=walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 72768,
+            "sha256": "6878fd09f0d5c12c78241f400c6d466e077903e3fb5f6c1a36388055d7f1111d"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://plumvillage.org/about/plum-village/hamlet",
+          "https://plumvillage.org/retreats/visiting-us",
+          "https://mapcarta.com/W1056877391",
+          "https://plumvillage.org/practice-centre/plum-village-monastery/lower-hamlet"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Plum Village France · Local walking path",
+          "Plum Village France · three-hamlet map",
+          "Lower Hamlet · field margin and woodland pause",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

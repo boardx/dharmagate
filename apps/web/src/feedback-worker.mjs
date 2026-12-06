@@ -1,23 +1,28 @@
-import {feedbackScript,adminHtml} from './feedback-ui.mjs';
+import {feedbackScript,adminHtml,feedbackAdminRecovery} from './feedback-ui.mjs';
 const states=new Set(['pending','rejected','syncing','sync_failed','published']);
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 /** resolveAdmin MUST verify the existing server session and authoritative admin membership. */
 export function createFeedbackWorker(currentWorker,{store,github,resolveAdmin,rewriteHtml}) {
  if(!store||!github||typeof resolveAdmin!=='function')throw new TypeError('Feedback store, GitHub publisher and verified admin resolver required');
- return {async fetch(request,env,ctx){
+ return {feedbackAdmin:true,async fetch(request,env,ctx){
  const url=new URL(request.url),path=url.pathname;
  if(path==='/feedback-widget.js')return new Response(request.method==='HEAD'?null:feedbackScript,{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}});
  if(path==='/admin/feedback'||path==='/api/feedback'||path.startsWith('/api/feedback/')){
+ const adminPage=path==='/admin/feedback'&&['GET','HEAD'].includes(request.method);
  try{
  const submit=path==='/api/feedback'&&request.method==='POST';
  if(request.method==='POST'&&(request.headers.get('origin')!==url.origin||request.headers.get('sec-fetch-site')==='cross-site'))return json({error:'请求来源无效'},403);
  let actor;
- if(!submit){actor=await resolveAdmin(request,env);if(!actor?.id)return json({error:'需要管理员权限'},403);}
- if(path==='/admin/feedback'&&request.method==='GET')return new Response(adminHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"}});
+ if(!submit){actor=await resolveAdmin(request,env);if(!actor?.id)return adminPage?feedbackAdminRecovery(false,request.method):json({error:'需要管理员权限'},403);}
+ if(adminPage){
+   // Verify the actual queue before advertising a reachable module. No row leaves this probe.
+   if(typeof github.publish!=='function'||!(store.ready?await store.ready():Array.isArray(await store.list('pending',0))))throw Error('FEEDBACK_QUEUE_UNAVAILABLE');
+   if((await resolveAdmin(request,env))?.id!==actor.id)return feedbackAdminRecovery(false,request.method);
+   return new Response(request.method==='HEAD'?null:adminHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"}});}
  if(path==='/api/feedback'&&request.method==='GET'){
  const status=url.searchParams.get('status')||null,offset=Number(url.searchParams.get('offset')||0);
  if((status&&!states.has(status))||!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'筛选参数无效'},400);
- const rows=await store.list(status,offset);return json({items:rows.slice(0,50),hasMore:rows.length>50});}
+ const rows=await store.list(status,offset);if((await resolveAdmin(request,env))?.id!==actor.id)return json({error:'需要管理员权限'},403);return json({items:rows.slice(0,50),hasMore:rows.length>50});}
  if(request.method!=='POST')return json({error:'不支持的操作'},405);
  if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'需要 JSON 请求'},415);
  const reader=request.body?.getReader();let bytes=0,chunks=[];
@@ -43,7 +48,7 @@ export function createFeedbackWorker(currentWorker,{store,github,resolveAdmin,re
  if(!await store.claim(id,actor.id))return json({error:'反馈正在同步或已处理'},409);
  try{const issue=await github.publish(row);await store.published(id,issue);return json({status:'published',issue_url:issue.html_url});}
  catch{await store.failed(id);return json({error:'GitHub 同步失败，反馈已保留，可重试'},502);}
- }catch{return json({error:'服务暂时不可用，请稍后重试'},503);}
+ }catch{return adminPage?feedbackAdminRecovery(true,request.method):json({error:'服务暂时不可用，请稍后重试'},503);}
  }
  const response=await currentWorker.fetch(request,env,ctx);
  if(request.method!=='GET'||response.status!==200||!response.headers.get('content-type')?.includes('text/html')||request.headers.has('rsc')||request.headers.has('next-router-state-tree')||response.headers.get('content-disposition')?.includes('attachment'))return response;

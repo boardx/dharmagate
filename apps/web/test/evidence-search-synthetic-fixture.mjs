@@ -29,6 +29,8 @@ export async function fixture(options = {}) {
   const modelProvider = { version: 'synthetic-model-v1', async generate(input) { state.modelCalls++; state.lastModelEvidence = input.evidence; await state.onGenerate?.(); return state.draft ?? { claims: [{ text: '这是一条合成模型草稿，不是佛典。', evidence: [{ id: input.evidence[0].id, quote: input.evidence[0].text.slice(0, 8) }] }] }; } };
   const budget = { async reserve() { state.reservations++; return { allowed: state.budgetAllowed !== false, async commit(meta) { state.charged.push(meta.outcome); await state.onCommit?.(); }, async release() { state.released++; } }; } };
   const config = { enabled: true, repository, authorizeRequest, semanticProvider, modelProvider, budget, answerPolicy: async () => ({ allow: state.policyAllowed !== false, version: 'synthetic-policy-v1' }), ...options };
+  // Both default fixture adapters run entirely in this process.
+  for(const provider of [config.modelProvider,config.semanticProvider])if(provider)provider.processingLocation??='local';
   const service = createEvidenceSearch(config);
   const request = new Request('https://dharmagate.us/api/evidence-search/search');
   return { service, sources, state, repository, semanticProvider, modelProvider, authorizeRequest, request, config, acl };

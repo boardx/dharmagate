@@ -1,0 +1,177 @@
+{
+  "id": "DG-63",
+  "names": {
+    "zh": "赫特福德郡·阿玛拉瓦蒂寺",
+    "en": "Hertfordshire · Amaravati Buddhist Monastery"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-63",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "赫特福德郡的阿玛拉瓦蒂林居寺院",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Amaravati Buddhist Monastery in Hertfordshire",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-63?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 51.79221,
+      "longitude": -0.52152,
+      "sourceId": "amaravati-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "amaravati-visit",
+        "institution": "Amaravati Buddhist Monastery",
+        "title": "Visiting · temple, sala and retreat centre",
+        "kind": "monastery-official",
+        "href": "https://amaravati.org/visiting/"
+      },
+      {
+        "id": "amaravati-directions",
+        "institution": "Amaravati Buddhist Monastery",
+        "title": "Getting here · Great Gaddesden, Hertfordshire",
+        "kind": "visitor-guide",
+        "href": "https://amaravati.org/visiting/getting-here/"
+      },
+      {
+        "id": "amaravati-chant",
+        "institution": "Amaravati Buddhist Monastery",
+        "title": "Chanting · chants and reflections",
+        "kind": "monastery-official",
+        "href": "https://amaravati.org/teachings/chanting/"
+      },
+      {
+        "id": "amaravati-map",
+        "institution": "OpenStreetMap contributors · Mapcarta",
+        "title": "Amaravati Buddhist Monastery · OSM way 92085180",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W92085180"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 英国阿玛拉瓦蒂的佛殿与禅修中心分列，慈经巴利原文可返回筛选目录。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-63/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-63/browser.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-63/directory-record.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-63/registered-sources.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-63/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-63?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-63?lang=zh",
+        "status": 200,
+        "title": "赫特福德郡·阿玛拉瓦蒂寺",
+        "directoryTarget": "/monastery/earth/sites/DG-63?lang=zh#site-title",
+        "primaryLabel": "DG-63 · 赫特福德郡·阿玛拉瓦蒂寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://amaravati.org/visiting/",
+          "https://amaravati.org/visiting/getting-here/",
+          "https://amaravati.org/teachings/chanting/",
+          "https://mapcarta.com/W92085180"
+        ],
+        "headings": [
+          "线上开放范围",
+          "赫特福德郡的阿玛拉瓦蒂林居寺院",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-63?lang=zh&reading=metta#amaravati-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-63?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-63?lang=en",
+        "status": 200,
+        "title": "Hertfordshire · Amaravati Buddhist Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-63?lang=en#site-title",
+        "primaryLabel": "DG-63 · Hertfordshire · Amaravati Buddhist Monastery · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://amaravati.org/visiting/",
+          "https://amaravati.org/visiting/getting-here/",
+          "https://amaravati.org/teachings/chanting/",
+          "https://mapcarta.com/W92085180"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Amaravati Buddhist Monastery in Hertfordshire",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-63?lang=en&reading=metta#amaravati-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -84,3 +84,10 @@ test('HTTP provider absence is honest and synthetic draft endpoint is not presen
   const g = await fixture({ modelProvider: undefined }), app = createEvidenceSearchHandler({ enabled: true, service: g.service });
   const failed = await app.fetch(request('/api/evidence-search/answer', { question: '每天阅读' })); assert.equal(failed.status, 503); assert.equal((await failed.json()).error, 'MODEL_NOT_CONFIGURED');
 });
+
+test('hybrid choice is exposed only when the active service advertises scoped hybrid retrieval',async()=>{
+  const f=await setup();
+  assert.match(await (await f.app.fetch(new Request(base+SEARCH_PAGE_PATH))).text(),/<option value="hybrid">/);
+  const lexical=createEvidenceSearchHandler({enabled:true,service:{capabilities:{keyword:true,hybrid:false}}});
+  assert.doesNotMatch(await (await lexical.fetch(new Request(base+SEARCH_PAGE_PATH))).text(),/<option value="hybrid">/);
+});

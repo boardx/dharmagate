@@ -1,0 +1,271 @@
+{
+  "scope": "Development only. Fresh isolated aiohttp browser-test fixture process and actual WebSocket clients on IPv4 loopback, no browser or external service.",
+  "measuredAt": "2026-11-29T12:39:01.291682+00:00",
+  "python": "3.12.14",
+  "aiohttp": "3.14.5",
+  "percentileMethod": "Nearest rank; monotonic time at client application send to validated receipt, including sender echo.",
+  "historicalComparison": "Historical 48-connection service and raw run unavailable; no same-version comparison.",
+  "productionCapacity": null,
+  "sourceSha256": {
+    "measure_yard_capacity.py": "bf5400589fbda8c5cdb5af555f0496898ba09d7d6f3413cf9c587943077b9747",
+    "yard_room_fixture.py": "96ebe55ccc5935f11332bd8d5c894491ec855a2d69d78cce6c79251b69e31a5a",
+    "yard_social.py": "fe93ecfeb2ccd61497c3f63060118c48fd047441678f17c09a7c048905a0ee54"
+  },
+  "stages": [
+    {
+      "passed": true,
+      "actualParticipants": 48,
+      "perRoomCapacity": 24,
+      "roomCount": 2,
+      "simulatedOccupiedSlots": 0,
+      "hotRoom": {
+        "concurrentJoinRequests": 26,
+        "accepted": 24,
+        "full409": 2,
+        "rejectedVisitorsJoinedAlternate": 2,
+        "full409DuringSwap": 1,
+        "recoveredVacatedSlots": 2
+      },
+      "reconnect": {
+        "attempted": 2,
+        "upgraded": 2
+      },
+      "totalSentMessages": 144,
+      "totalUniqueReceipts": 3456,
+      "totalMissing": 0,
+      "sendToReceiptAllPhases": {
+        "samples": 3456,
+        "p95Ms": 12.27,
+        "maxMs": 12.865
+      },
+      "expectedUpgradeCount": 52,
+      "join200": {
+        "samples": 52,
+        "p95Ms": 4.192,
+        "maxMs": 4.229
+      },
+      "join409": {
+        "samples": 3,
+        "p95Ms": 4.495,
+        "maxMs": 4.495
+      },
+      "websocketHandshake": {
+        "samples": 52,
+        "p95Ms": 3.272,
+        "maxMs": 3.381
+      },
+      "membership": [
+        {
+          "phase": "all_joined",
+          "actualMembers": {
+            "first": 24,
+            "second": 24
+          },
+          "actualClientSnapshotsMatched": 48
+        },
+        {
+          "phase": "after_room_swap",
+          "actualMembers": {
+            "first": 24,
+            "second": 24
+          },
+          "actualClientSnapshotsMatched": 48
+        },
+        {
+          "phase": "after_reconnect",
+          "actualMembers": {
+            "first": 24,
+            "second": 24
+          },
+          "actualClientSnapshotsMatched": 48
+        }
+      ],
+      "phases": [
+        {
+          "phase": "all_joined",
+          "actualSenders": 48,
+          "sentMessages": 48,
+          "expectedDeliveries": 1152,
+          "uniqueReceipts": 1152,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1152,
+            "p95Ms": 12.33,
+            "maxMs": 12.538
+          }
+        },
+        {
+          "phase": "after_room_swap",
+          "actualSenders": 48,
+          "sentMessages": 48,
+          "expectedDeliveries": 1152,
+          "uniqueReceipts": 1152,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1152,
+            "p95Ms": 11.176,
+            "maxMs": 11.594
+          }
+        },
+        {
+          "phase": "after_reconnect",
+          "actualSenders": 48,
+          "sentMessages": 48,
+          "expectedDeliveries": 1152,
+          "uniqueReceipts": 1152,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1152,
+            "p95Ms": 12.454,
+            "maxMs": 12.865
+          }
+        }
+      ],
+      "duplicateReceipts": 0,
+      "crossRoomReceipts": 0,
+      "unexpectedMessages": 0,
+      "server": {
+        "httpStatuses": {
+          "200": 104,
+          "409": 3,
+          "101": 52
+        },
+        "unhandledErrors": 0,
+        "chatDeliveries": 3456,
+        "peakUpgradedSockets": 48,
+        "openAfterCleanup": 0,
+        "remainingMembers": 0,
+        "remainingReservations": 0
+      }
+    },
+    {
+      "passed": true,
+      "actualParticipants": 72,
+      "perRoomCapacity": 24,
+      "roomCount": 3,
+      "simulatedOccupiedSlots": 0,
+      "hotRoom": {
+        "concurrentJoinRequests": 26,
+        "accepted": 24,
+        "full409": 2,
+        "rejectedVisitorsJoinedAlternate": 2,
+        "full409DuringSwap": 1,
+        "recoveredVacatedSlots": 2
+      },
+      "reconnect": {
+        "attempted": 3,
+        "upgraded": 3
+      },
+      "totalSentMessages": 216,
+      "totalUniqueReceipts": 5184,
+      "totalMissing": 0,
+      "sendToReceiptAllPhases": {
+        "samples": 5184,
+        "p95Ms": 25.781,
+        "maxMs": 27.54
+      },
+      "expectedUpgradeCount": 77,
+      "join200": {
+        "samples": 77,
+        "p95Ms": 4.031,
+        "maxMs": 4.382
+      },
+      "join409": {
+        "samples": 3,
+        "p95Ms": 3.317,
+        "maxMs": 3.317
+      },
+      "websocketHandshake": {
+        "samples": 77,
+        "p95Ms": 3.296,
+        "maxMs": 3.493
+      },
+      "membership": [
+        {
+          "phase": "all_joined",
+          "actualMembers": {
+            "first": 24,
+            "second": 24,
+            "third": 24
+          },
+          "actualClientSnapshotsMatched": 72
+        },
+        {
+          "phase": "after_room_swap",
+          "actualMembers": {
+            "first": 24,
+            "second": 24,
+            "third": 24
+          },
+          "actualClientSnapshotsMatched": 72
+        },
+        {
+          "phase": "after_reconnect",
+          "actualMembers": {
+            "first": 24,
+            "second": 24,
+            "third": 24
+          },
+          "actualClientSnapshotsMatched": 72
+        }
+      ],
+      "phases": [
+        {
+          "phase": "all_joined",
+          "actualSenders": 72,
+          "sentMessages": 72,
+          "expectedDeliveries": 1728,
+          "uniqueReceipts": 1728,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1728,
+            "p95Ms": 24.968,
+            "maxMs": 25.837
+          }
+        },
+        {
+          "phase": "after_room_swap",
+          "actualSenders": 72,
+          "sentMessages": 72,
+          "expectedDeliveries": 1728,
+          "uniqueReceipts": 1728,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1728,
+            "p95Ms": 22.974,
+            "maxMs": 23.566
+          }
+        },
+        {
+          "phase": "after_reconnect",
+          "actualSenders": 72,
+          "sentMessages": 72,
+          "expectedDeliveries": 1728,
+          "uniqueReceipts": 1728,
+          "missing": 0,
+          "sendToReceipt": {
+            "samples": 1728,
+            "p95Ms": 27.105,
+            "maxMs": 27.54
+          }
+        }
+      ],
+      "duplicateReceipts": 0,
+      "crossRoomReceipts": 0,
+      "unexpectedMessages": 0,
+      "server": {
+        "httpStatuses": {
+          "200": 153,
+          "409": 3,
+          "101": 77
+        },
+        "unhandledErrors": 0,
+        "chatDeliveries": 5184,
+        "peakUpgradedSockets": 72,
+        "openAfterCleanup": 0,
+        "remainingMembers": 0,
+        "remainingReservations": 0
+      }
+    }
+  ]
+}

@@ -74,3 +74,23 @@ test('old embedded recordings and same-origin background modules remain availabl
  for(const [url,file]of [['/practice/background-audio.js','background-audio.mjs'],['/practice/background-catalogue.mjs','background-catalogue.mjs']]){const response=await app.fetch(request(url),{});assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),'text/javascript;charset=utf-8');assert.equal(await response.text(),await readFile(new URL('../src/practice/'+file,import.meta.url),'utf8'))}
  const csp=(await app.fetch(request('/practice/sounds'),{})).headers.get('content-security-policy');assert.ok(csp.includes("connect-src 'self'")&&csp.includes("media-src 'self'")&&!csp.includes('https:'));
 });
+
+test('R2 date conditions use the published second and return before the bucket body',async()=>{
+ const track=tracks[2];
+ for(const [condition,status] of [
+  [{'if-modified-since':'Sun, 08 Nov 2026 00:00:00 GMT'},304],
+  [{'if-modified-since':'Sunday, 08-Nov-26 00:00:00 GMT'},304],
+  [{'if-modified-since':'Sun Nov  8 00:00:00 2026'},304],
+  [{'if-unmodified-since':'Sat, 07 Nov 2026 23:59:59 GMT'},412],
+  [{'if-unmodified-since':'0000'},206],
+  [{'if-modified-since':'Tue, 31 Nov 2026 00:00:00 GMT'},206],
+  [{'if-none-match':'"different"','if-modified-since':'Sun, 08 Nov 2026 00:00:00 GMT'},206]
+ ]){
+  for(const method of ['GET','HEAD']){
+   const bucket=mockBucket(),response=await get(track,bucket,{method,headers:{range:'bytes=0-1',...condition}});
+   assert.equal(response.status,status===206&&method==='HEAD'?200:status);
+   assert.equal((await bytes(response)).length,status===206&&method==='GET'?2:0);
+   assert.deepEqual(bucket.calls.map(c=>c.method),status===206&&method==='GET'?['head','get']:['head']);
+  }
+ }
+});

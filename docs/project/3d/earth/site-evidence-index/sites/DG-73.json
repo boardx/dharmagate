@@ -1,0 +1,183 @@
+{
+  "id": "DG-73",
+  "names": {
+    "zh": "马萨诸塞州巴雷·内观禅修协会 IMS",
+    "en": "Barre, Massachusetts · Insight Meditation Society"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-73",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "巴雷内观禅修协会的两处中心",
+        "Retreat Center",
+        "Forest Refuge",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "The two Insight Meditation Society facilities in Barre",
+        "Retreat Center",
+        "Forest Refuge",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-73?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 42.451166666666666,
+      "longitude": -72.1245,
+      "sourceId": "ims-coordinates"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "ims-directions",
+        "institution": "Insight Meditation Society",
+        "title": "Getting Here · two Barre facilities",
+        "kind": "visitor-guide",
+        "href": "https://www.dharma.org/retreats/getting-here/"
+      },
+      {
+        "id": "ims-coordinates",
+        "institution": "Insight Meditation Society",
+        "title": "Directions to the Retreat Center and Forest Refuge · July 2021 · GPS",
+        "kind": "map-reference",
+        "href": "https://www.dharma.org/wp-content/uploads/IMS_directions_RC-FR_2021.pdf"
+      },
+      {
+        "id": "ims-retreat",
+        "institution": "Insight Meditation Society",
+        "title": "Retreat Center · silent insight and lovingkindness courses",
+        "kind": "institutional-overview",
+        "href": "https://www.dharma.org/retreats/retreat-center/"
+      },
+      {
+        "id": "ims-forest",
+        "institution": "Insight Meditation Society",
+        "title": "Forest Refuge · individual practice",
+        "kind": "institutional-overview",
+        "href": "https://www.dharma.org/retreats/forest-refuge/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 巴雷静修中心与森林中心各列地址和坐标，默认定位静修中心，慈经双语往返。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-73/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-73/browser.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-73/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-73?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-73?lang=zh",
+        "status": 200,
+        "title": "马萨诸塞州巴雷·内观禅修协会 IMS",
+        "directoryTarget": "/monastery/earth/sites/DG-73?lang=zh#site-title",
+        "primaryLabel": "DG-73 · 马萨诸塞州巴雷·内观禅修协会 IMS · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.dharma.org/retreats/getting-here/",
+          "https://www.dharma.org/wp-content/uploads/IMS_directions_RC-FR_2021.pdf",
+          "https://www.dharma.org/retreats/retreat-center/",
+          "https://www.dharma.org/retreats/forest-refuge/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "巴雷内观禅修协会的两处中心",
+          "Retreat Center",
+          "Forest Refuge",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-73?lang=zh&reading=goodwill#barre-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-73?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-73?lang=en",
+        "status": 200,
+        "title": "Barre, Massachusetts · Insight Meditation Society",
+        "directoryTarget": "/monastery/earth/sites/DG-73?lang=en#site-title",
+        "primaryLabel": "DG-73 · Barre, Massachusetts · Insight Meditation Society · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.dharma.org/retreats/getting-here/",
+          "https://www.dharma.org/wp-content/uploads/IMS_directions_RC-FR_2021.pdf",
+          "https://www.dharma.org/retreats/retreat-center/",
+          "https://www.dharma.org/retreats/forest-refuge/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "The two Insight Meditation Society facilities in Barre",
+          "Retreat Center",
+          "Forest Refuge",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-73?lang=en&reading=goodwill#barre-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

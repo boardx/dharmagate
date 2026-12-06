@@ -1,0 +1,235 @@
+{
+  "id": "DG-22",
+  "names": {
+    "zh": "香港大屿山·宝莲禅寺与昂坪",
+    "en": "Lantau Island · Po Lin Monastery and Ngong Ping"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-22",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-22?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "hk-polin-mukyue",
+        "institution": "香港民政事务总署 · Home Affairs Department",
+        "title": "Po Lin Monastery and The Big Buddha",
+        "kind": "visitor-guide",
+        "href": "https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Po+Lin+Monastery+and+The+Big+Buddha"
+      },
+      {
+        "id": "hk-wisdom-columns",
+        "institution": "香港旅游事务署 · Tourism Commission",
+        "title": "The Wisdom Path",
+        "kind": "institutional-overview",
+        "href": "https://www.tourism.gov.hk/wisdompath/en/index.html"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "中心范围可查；精确门位、真机及现场体验待核。",
+    "previousDevelopmentNote": "R82 三站区分寺院中轴、天坛大佛与心经简林，可读 T08n0251 指定行后返回原观察点。",
+    "previousDevelopmentEvidence": "R82 tools/cloud-practice/baselines/development-r82/site-DG-22/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r82",
+        "records": [
+          "tools/cloud-practice/baselines/development-r82/site-DG-22/browser.json",
+          "tools/cloud-practice/baselines/development-r82/site-DG-22/development.json",
+          "tools/cloud-practice/baselines/development-r82/site-DG-22/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-22?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-22?lang=zh",
+        "status": 200,
+        "title": "香港大屿山·宝莲禅寺与昂坪",
+        "directoryTarget": "/monastery/earth/sites/DG-22?lang=zh#site-title",
+        "primaryLabel": "DG-22 · 香港大屿山·宝莲禅寺与昂坪 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "宝莲禅寺在香港大屿山昂坪，天坛大佛位于寺前木鱼峰。心经简林是凤凰山山麓的户外木刻。此档案区分寺内殿堂、峰顶造像与邻近的书法景观。",
+        "archiveSourceLinks": [
+          "https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Po+Lin+Monastery+and+The+Big+Buddha",
+          "https://www.tourism.gov.hk/wisdompath/en/index.html"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-22?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-22?lang=en",
+        "status": 200,
+        "title": "Lantau Island · Po Lin Monastery and Ngong Ping",
+        "directoryTarget": "/monastery/earth/sites/DG-22?lang=en#site-title",
+        "primaryLabel": "DG-22 · Lantau Island · Po Lin Monastery and Ngong Ping · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Po Lin Monastery stands at Ngong Ping on Lantau Island. The Big Buddha sits on Mount Muk Yue in front of it. The nearby Wisdom Path is an outdoor calligraphy installation at the foot of Lantau Peak.",
+        "archiveSourceLinks": [
+          "https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Po+Lin+Monastery+and+The+Big+Buddha",
+          "https://www.tourism.gov.hk/wisdompath/en/index.html"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [
+      {
+        "id": "ngong-ping-village",
+        "kind": "publisher-gpx",
+        "name": [
+          "市集段",
+          "Village Section"
+        ],
+        "from": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "to": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "via": [
+          "心经简林、东山法门",
+          "Wisdom Path and Dong Shan Fa Mun"
+        ],
+        "distanceKm": 3.9,
+        "journey": "loop",
+        "institution": "AFCD · Hong Kong",
+        "source": "https://www.hiking.gov.hk/trail/info/id/WWVwemE2SGZGSmlTQWxUc2dQOHBkdz09",
+        "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28VillageSection%29.gpx",
+        "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+        "reuse": "external-link-only",
+        "fieldSurvey": null
+      },
+      {
+        "id": "ngong-ping-nei-lak-shan",
+        "kind": "publisher-gpx",
+        "name": [
+          "弥勒山段",
+          "Nei Lak Shan Section"
+        ],
+        "from": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "to": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "via": [
+          "心经简林、弥勒山郊游径",
+          "Wisdom Path and Nei Lak Shan Country Trail"
+        ],
+        "distanceKm": 6,
+        "journey": "loop",
+        "institution": "AFCD · Hong Kong",
+        "source": "https://www.hiking.gov.hk/trail/info/id/eXNxeEpiRVl4cXRidzFFZTg3VHE2dz09",
+        "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28NeiLakShanSection%29.gpx",
+        "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+        "reuse": "external-link-only",
+        "fieldSurvey": null
+      },
+      {
+        "id": "ngong-ping-lantau-peak",
+        "kind": "publisher-gpx",
+        "name": [
+          "凤凰山段",
+          "Lantau Peak Section"
+        ],
+        "from": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "to": [
+          "昂坪自然中心",
+          "Ngong Ping Nature Centre"
+        ],
+        "via": [
+          "凤凰山顶，原路返回",
+          "Lantau Peak summit and back"
+        ],
+        "distanceKm": 5.2,
+        "journey": "out-and-back",
+        "institution": "AFCD · Hong Kong",
+        "source": "https://www.hiking.gov.hk/trail/info/id/ZlNCMkhacU5vNm90ZzJLOENqOVhpQT09",
+        "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28LantauPeakSection%29.gpx",
+        "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+        "reuse": "external-link-only",
+        "fieldSurvey": null
+      }
+    ],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

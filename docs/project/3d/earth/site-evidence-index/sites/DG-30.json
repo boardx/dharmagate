@@ -1,0 +1,314 @@
+{
+  "id": "DG-30",
+  "names": {
+    "zh": "喜马偕尔邦·达兰萨拉麦克劳德甘杰与 Tushita",
+    "en": "McLeod Ganj, Dharamsala · Tushita Meditation Centre"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-30",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "Tushita 禅修中心 · 片区图",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Tushita Meditation Centre · Area map",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "measurements": [
+        {
+          "feature": "site-elevation",
+          "metres": 1888,
+          "sourceId": "tushita-travel",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "lama-yeshe-enlightenment-stupa-height",
+          "metres": 6,
+          "sourceId": "fpmt-tushita-stupa",
+          "type": "institution-reported"
+        }
+      ],
+      "position": {
+        "latitude": 32.24356,
+        "longitude": 76.32541,
+        "sourceId": "tushita-map"
+      },
+      "map": {
+        "zh": "社区地图地点为 Tushita 禅修中心，OSM 节点 4432744989。中心交通说明将其置于 Dharamkot 村旁。",
+        "en": "The community map identifies Tushita Meditation Centre as OSM node 4432744989. The centre places it beside Dharamkot village.",
+        "sources": [
+          "tushita-map",
+          "tushita-travel"
+        ]
+      },
+      "terrain": {
+        "zh": "中心记载其位于森林山坡，海拔1888米。此值指中心所在地，步道逐点高程待测。",
+        "en": "The centre describes a forested mountain slope at 1,888 m elevation. This is a site elevation. Individual path levels remain unmeasured.",
+        "sources": [
+          "tushita-travel"
+        ]
+      },
+      "path": {
+        "zh": "从麦克劳德甘杰上山至 Dharamkot 附近的中心。约443米为项目步道目标，实地中心线和长度待测。",
+        "en": "The approach climbs from McLeod Ganj to the centre near Dharamkot. About 443 m is the project path target. The on-site alignment and length await survey.",
+        "sources": [
+          "tushita-travel"
+        ]
+      },
+      "outline": {
+        "zh": "中心资料支持林中研修环境。课程空间的建筑足迹、屋顶与立面图待补。",
+        "en": "The centre documents a wooded setting for study and retreats. Building footprints, roof profiles and elevations of teaching spaces are pending.",
+        "sources": [
+          "tushita-travel",
+          "tushita-discipline"
+        ]
+      },
+      "height": {
+        "zh": "FPMT 在亚洲名录中记载，为喇嘛耶喜建于此处的觉悟塔高6米。中心资料另列多座纪念塔。禅堂屋脊、学习区建筑和门口净高仍待测。1888米为中心所在地海拔。",
+        "en": "FPMT records a height of 6 m for the Enlightenment Stupa built here for Lama Yeshe. The centre identifies several distinct stupas. The meditation hall ridge, study buildings and doorway clearances await survey. The centre’s site elevation is 1,888 m.",
+        "sources": [
+          "fpmt-tushita-stupa",
+          "tushita-stupas",
+          "tushita-travel"
+        ]
+      },
+      "access": {
+        "zh": "中心要求访客遵守修持纪律，团体课程和闭关空间依中心安排。",
+        "en": "Visitors must follow the centre’s rules of discipline. Access to courses and retreat spaces depends on the centre’s arrangements.",
+        "sources": [
+          "tushita-discipline"
+        ]
+      }
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-30?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 32.24356,
+      "longitude": 76.32541,
+      "sourceId": "tushita-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "tushita-travel",
+        "institution": "Tushita Meditation Centre",
+        "title": "Location & Travel Information",
+        "kind": "visitor-guide",
+        "href": "https://tushita.info/being-here/location-and-travel-information/"
+      },
+      {
+        "id": "tushita-heart-course",
+        "institution": "Tushita Meditation Centre",
+        "title": "The Heart Sutra · archived course",
+        "kind": "monastery-official",
+        "href": "https://tushita.info/events/the-heart-sutra/"
+      },
+      {
+        "id": "fpmt-tushita-stupa",
+        "institution": "Foundation for the Preservation of the Mahayana Tradition (FPMT)",
+        "title": "Tracking the Holy Objects for World Peace · Stupas · Asia · Dharamsala",
+        "kind": "institutional-inventory",
+        "href": "https://fpmt.org/fpmt/vast-vision/holy-objects-for-world-peace/",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "tushita-stupas",
+        "institution": "Tushita Meditation Centre",
+        "title": "Stupas at Tushita · Lama Yeshe’s Stupa",
+        "kind": "monastery-official",
+        "href": "https://tushita.info/about-us/stupas-at-tushita/",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "tushita-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Tushita Meditation Centre · OSM node 4432744989",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/N4432744989",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "tushita-discipline",
+        "institution": "Tushita Meditation Centre",
+        "title": "Rules of Discipline",
+        "kind": "visitor-guide",
+        "href": "https://tushita.info/being-here/rules-of-discipline/",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "模型长度仅对应数字路线；现场测绘、课程版本与生产真人验证待核。",
+    "previousDevelopmentNote": "R82 Tushita 林间数字路线完整往返及两处姿态恢复，中心资料与 CBETA 固定原文读回。",
+    "previousDevelopmentEvidence": "R82 tools/cloud-practice/baselines/development-r82/site-DG-30/full/walk.json",
+    "localWalkModel": {
+      "id": "DG-30",
+      "sourceId": "tushita-travel",
+      "orientation": [
+        "林间坡道通向研习与静修区的观察点。中心的交通资料描述抵达地点。",
+        "The hillside approach in the notes leads to the study and retreat observation. The centre’s travel information describes the arrival location."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "tushita-forest.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r82",
+        "records": [
+          "tools/cloud-practice/baselines/development-r82/site-DG-30/development.md"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-30.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-30/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-30?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-30?lang=zh",
+        "status": 200,
+        "title": "喜马偕尔邦·达兰萨拉麦克劳德甘杰与 Tushita",
+        "directoryTarget": "/monastery/earth/sites/DG-30?lang=zh#first-walk",
+        "primaryLabel": "DG-30 · 喜马偕尔邦·达兰萨拉麦克劳德甘杰与 Tushita · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-30/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-30/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 130816,
+            "sha256": "771aecdcf02a4ac6e388e246b12fc1350f8a8e622613838abce63b1823bcf3d3"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://tushita.info/being-here/location-and-travel-information/",
+          "https://tushita.info/events/the-heart-sutra/",
+          "https://fpmt.org/fpmt/vast-vision/holy-objects-for-world-peace/",
+          "https://tushita.info/about-us/stupas-at-tushita/",
+          "https://mapcarta.com/N4432744989",
+          "https://tushita.info/being-here/rules-of-discipline/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "Tushita 禅修中心 · 片区图",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-30?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-30?lang=en",
+        "status": 200,
+        "title": "McLeod Ganj, Dharamsala · Tushita Meditation Centre",
+        "directoryTarget": "/monastery/earth/sites/DG-30?lang=en#first-walk",
+        "primaryLabel": "DG-30 · McLeod Ganj, Dharamsala · Tushita Meditation Centre · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-30/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-30/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 130816,
+            "sha256": "771aecdcf02a4ac6e388e246b12fc1350f8a8e622613838abce63b1823bcf3d3"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://tushita.info/being-here/location-and-travel-information/",
+          "https://tushita.info/events/the-heart-sutra/",
+          "https://fpmt.org/fpmt/vast-vision/holy-objects-for-world-peace/",
+          "https://tushita.info/about-us/stupas-at-tushita/",
+          "https://mapcarta.com/N4432744989",
+          "https://tushita.info/being-here/rules-of-discipline/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Tushita Meditation Centre · Area map",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -31,3 +31,17 @@ The authority adapter must provide consistency sufficient for immediate withdraw
 ## Test and deployment boundaries
 
 Run `npm test` in this directory with Node 22+. The suite is offline, injects fake server sessions/memberships and an in-memory synthetic rights reader, and makes no cloud, email, AI, payment, database or Durable Object calls. No new Cloudflare product, paid compute or Cloudflare Stream is introduced. Real account integration, durable ledger, R2 validation, human rights clearance, negative tests against the deployed system and successful round-one deployment are still blockers.
+
+### DG-006 identity cutover
+
+Keep the current identity issuer and its immutable subject IDs. The application owner supplies the verified legacy session reader and an authoritative membership lookup scoped by tenant. The directory owner maps approved source roles to the existing member, editor and reviewer roles. An unknown or unmapped role has no access. Resolve the existing session on each protected request. Keep session issuance, revocation, login callbacks and the public reader on their existing routes.
+
+For an adapter or database transition, take a consistent read-only snapshot from each side at the same logical revision. Export only the fields below in the protected environment. Use immutable resource identifiers with their collection prefix. Exclude session cookies, emails and private resource content. The same subject may have different roles in different tenants.
+
+```json
+{"memberships":[{"tenant":"example","subject":"s1","role":"editor"}],"privateResources":[{"tenant":"example","resource":"note:n1","owner":"s1"}]}
+```
+
+Run `node tools/accounts/check-identity-cutover.mjs old.json candidate.json` from the repository root. The source and candidate must cover the same tenants and protected collections. Compare source counts with the authoritative database before interpreting the report. A nonzero exit identifies malformed inputs, unmatched owners, a changed role, missing or additional memberships or resources. Keep the old adapter active until the directory owner resolves differences.
+
+Test the candidate with two isolated members, one editor and an independent reviewer. Read a public item anonymously, deny both cross-account private reads, and keep a staged item private until independent review. After revoking the reviewer or expiring a session, repeat the protected request. For rollback, select the previous session and membership adapter against the same authoritative database. Recheck the snapshot and both owners' access before restoring normal traffic. Keep writes on the existing backend during comparison. This plan requires no account renumbering, membership promotion, password migration or email delivery.

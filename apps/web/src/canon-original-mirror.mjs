@@ -1,6 +1,20 @@
 // Bounded cache of the exact, licensed, immutable publisher sources. No user-supplied URLs or writes.
 let activeSourceBytes=0;
 const MAX_ACTIVE_SOURCE_BYTES=20_000_000; // Volatile public-transfer admission only; never holds a request, binding, stream or promise.
+// Each upstream transport shares only a deadline across cache misses in this isolate.
+const publisherRetryAt = new WeakMap();
+function pausePublisher(fetchSource, retryAfter, now) {
+ const seconds = /^\d+$/.test(retryAfter ?? '') ? Number(retryAfter) : NaN;
+ const deadline = Number.isFinite(seconds) ? now + seconds * 1000 : Date.parse(retryAfter);
+ const retryAt = Number.isSafeInteger(deadline) && deadline > now ? deadline : now + 30_000;
+ publisherRetryAt.set(fetchSource, Math.max(publisherRetryAt.get(fetchSource) ?? 0, retryAt));
+ return publisherBusy(fetchSource, now);
+}
+function publisherBusy(fetchSource, now) {
+ const error = new Error('PUBLISHER_BACKOFF');
+ error.retryAfter = Math.ceil((publisherRetryAt.get(fetchSource) - now) / 1000);
+ return error;
+}
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
 async function bytesOf(stream,size){if(!stream||!Number.isInteger(size)||size<1||size>32_000_000)throw Error('SOURCE_BOUND');const reader=stream.getReader(),chunks=[];let length=0;try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>size){await reader.cancel();throw Error('SOURCE_OVERFLOW')}chunks.push(value)}}finally{reader.releaseLock()}if(length!==size)throw Error('SOURCE_TRUNCATED');const bytes=new Uint8Array(length);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length}return bytes}
 export async function readVerifiedCanonOriginal({row,commit,read,fetchSource=globalThis.fetch,receiptOnly=false}){
@@ -17,8 +31,24 @@ export async function readVerifiedCanonOriginal({row,commit,read,fetchSource=glo
  let object=await read(key),bytes,fromCache=Boolean(object);
  if(object){if(object.size!==row.sourceBytes)throw Error('CACHED_SIZE');bytes=await bytesOf(object.body,row.sourceBytes)}else{
   if(typeof read.put!=='function')throw Error('CANON_STORE_REQUIRED');
+  const now = Date.now();
+  if (publisherRetryAt.get(fetchSource) > now) throw publisherBusy(fetchSource, now);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25_000);
-  try{const response=await fetchSource('https://raw.githubusercontent.com/cbeta-org/xml-p5/'+commit+'/'+row.sourcePath,{redirect:'manual',signal:controller.signal,headers:{Accept:'application/xml'}});if(!response.ok)throw Error('PUBLISHER_UNAVAILABLE');bytes=await bytesOf(response.body,row.sourceBytes)}finally{clearTimeout(timer)}
+  try {
+   const response=await fetchSource('https://raw.githubusercontent.com/cbeta-org/xml-p5/'+commit+'/'+row.sourcePath,{redirect:'manual',signal:controller.signal,headers:{Accept:'application/xml'}});
+   if (!response.ok) {
+    const pause = response.status === 429 || (response.status === 503 && response.headers.has('retry-after'));
+    const failure = pause ? pausePublisher(fetchSource, response.headers.get('retry-after'), Date.now()) : Error('PUBLISHER_UNAVAILABLE');
+    await response.body?.cancel();
+    throw failure;
+   }
+   bytes = await bytesOf(response.body, row.sourceBytes);
+  } catch (error) {
+   if (controller.signal.aborted || error?.name === 'TimeoutError') throw pausePublisher(fetchSource, null, Date.now());
+   throw error;
+  } finally {
+   clearTimeout(timer);
+  }
  }
  const sha256=hex(await crypto.subtle.digest('SHA-256',bytes));if(sha256!==row.rawSha256)throw Error('ORIGINAL_SHA256');
  const prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),blob=new Uint8Array(prefix.length+bytes.length);blob.set(prefix);blob.set(bytes,prefix.length);if(hex(await crypto.subtle.digest('SHA-1',blob))!==row.gitBlob)throw Error('ORIGINAL_GIT_BLOB');

@@ -1,0 +1,27 @@
+[
+  {
+    "collection": "SAT",
+    "id": "T2185",
+    "title": "勝鬘經義疏",
+    "editionLabel": "大正新脩大藏經・第56巻 No.2185",
+    "source": "https://21dzk.l.u-tokyo.ac.jp/SAT2018/T2185.html",
+    "candidateWorkReference": "T2185"
+  },
+  {
+    "collection": "SAT",
+    "id": "T2376",
+    "title": "顯戒論",
+    "editionLabel": "大正新脩大藏經・第74巻 No.2376",
+    "source": "https://21dzk.l.u-tokyo.ac.jp/SAT/ddb-sat2.php?mode=detail&s=&useid=2376_%2C01",
+    "candidateWorkReference": "T2376"
+  },
+  {
+    "collection": "NDL",
+    "id": "000001240693",
+    "persistentId": "info:ndljp/pid/12221356",
+    "title": "勝鬘経義疏：四天王寺会本",
+    "editionLabel": "四天王寺刊・1971年",
+    "source": "https://ndlsearch.ndl.go.jp/books/R100000002-I000001240693",
+    "candidateWorkReference": "T2185"
+  }
+]

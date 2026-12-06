@@ -63,3 +63,85 @@ for(const [label,oldResponse]of [['500',{ok:false,json:async()=>({})}],['invalid
  pending[1]({ok:true,json:async()=>({sourceUnits:1,workIdentifiers:1,filteredUnits:0,items:[]})});await new Promise(setImmediate);const current=get('status').textContent;pending[0](oldResponse);await new Promise(setImmediate);assert.equal(get('status').textContent,current);
  get('catalogue-search').onsubmit({preventDefault(){}});pending[2]({ok:false});await new Promise(setImmediate);assert.match(get('status').textContent,/暫不可用/,'current error must still be shown');
 });
+
+test('reader follows an encoded citation once and keeps the latest page when requests overlap', async () => {
+ const {runInNewContext} = await import('node:vm');
+ const script = await (await fixture().fetch('/canon/zh/client.js')).text();
+ const location = new URL('https://example.com/canon/zh?unit=T01n0001&page=1#T01n0001%3Aline1');
+ const nodes = new Map(), requests = new Map(), scrolled = [], focused = [];
+ function element() {
+   return {value:'', children:[], setAttribute(){},
+     append(...children){this.children.push(...children)},
+     replaceChildren(...children){this.children=children},
+     focus(){focused.push(this.id)},scrollIntoView(){scrolled.push(this.id)}};
+ }
+ function get(id) {
+   if (!nodes.has(id)) nodes.set(id, Object.assign(element(), {id}));
+   return nodes.get(id);
+ }
+ const manifest = {title:'合成资料', authors:[], publicationEligible:true, pages:[1,2,3].map(n=>({juan:String(n)}))};
+ const response = data => ({ok:true,json:async()=>data});
+ const fetch = async url => {
+   if (url.includes('/api/unit/')) return response(manifest);
+   return new Promise(resolve => requests.set(new URL(url,location).searchParams.get('page'),resolve));
+ };
+ function finish(page) {
+   requests.get(String(page))(response({lines:[{id:'T01n0001:line'+page,text:'合成片段'}],
+     annotations:[],qualityWarnings:[],juan:String(page),pageCount:3}));
+ }
+ runInNewContext(script, {document:{getElementById:get,createElement:element,createTextNode:text=>text},
+   location,history:{replaceState(_state,_title,path){location.href=new URL(path,location).href}},
+   URL,URLSearchParams,fetch});
+ await new Promise(setImmediate);
+ finish(1);
+ await new Promise(setImmediate);
+ assert.deepEqual(scrolled,['T01n0001:line1']);
+ assert.deepEqual(focused,['T01n0001:line1']);
+ get('next-page').onclick();
+ get('next-page').onclick();
+ finish(3);
+ await new Promise(setImmediate);
+ finish(2);
+ await new Promise(setImmediate);
+ assert.equal(get('reading').children[0].id,'T01n0001:line3');
+ assert.equal(location.searchParams.get('page'),'3');
+ assert.equal(focused.at(-1),'reading');
+ assert.equal(location.hash,'');
+ assert.deepEqual(scrolled,['T01n0001:line1','reading']);
+});
+
+test('an admitted search result opens its exact line through the composed reader and search worker', async () => {
+ const {createPublicCanonSearch} = await import('../src/evidence-search/canon-adapter.mjs');
+ const {createRetainedSearchWorker} = await import('../src/evidence-search/retained-worker.mjs');
+ const {readingModel} = await import('../src/tei-browser-reader.mjs');
+ const reader = fixture();
+ const edition = 'T01n0001';
+ const rawBytes = new Uint8Array(await (await reader.fetch('/canon/zh/api/source/'+edition)).arrayBuffer());
+ const page = await (await reader.fetch('/canon/zh/api/page/'+edition)).json();
+ const document = {id:edition,title:page.title,commit:page.commit,rawSha256:sha(rawBytes),aiTranslated:false,
+   lines:page.lines.map(line=>({...line,anchorIds:[],juan:page.juan,locator:line.id.split(':')[1]})),notes:[],toc:[]};
+ const pin = {id:edition,sourceCommit:page.commit,sourceSha256:document.rawSha256,
+   readingSha256:sha(JSON.stringify(readingModel(document))),publicationEligible:true};
+ const admittedSearch = await createPublicCanonSearch({admissions:[pin],indexRevision:'synthetic-integration',
+   readVerifiedUnit:async()=>({rawBytes,document}),
+   readRights:async()=>({...pin,status:'active',public:true,display:true,search:true,revision:'synthetic-grant'})});
+ const origin = 'https://dharmagate.us';
+ const worker = createRetainedSearchWorker({admittedSearch,currentWorker:{fetch(request){
+   const url=new URL(request.url);
+   return reader.fetch(url.pathname+url.search,request.method);
+ }}});
+ const response = await worker.fetch(new Request(origin+'/api/evidence-search/search',{method:'POST',
+   headers:{origin,'sec-fetch-site':'same-origin','content-type':'application/json','x-dg-evidence-request':'1'},
+   body:JSON.stringify({query:'如是我聞'})}));
+ assert.equal(response.status,200);
+ const {items}=await response.json();
+ assert.equal(items.length,1);
+ const {citation}=items[0],url=new URL(citation.readURL,origin);
+ assert.equal((await worker.fetch(new Request(url))).status,200);
+ const exactPage=await (await worker.fetch(new Request(origin+'/canon/zh/api/page/'+url.searchParams.get('unit')
+   +'?page='+url.searchParams.get('page')))).json();
+ const line=exactPage.lines.find(line=>line.id===decodeURIComponent(url.hash.slice(1)));
+ assert.equal(line.id,citation.segmentId);
+ assert.equal(line.text,'如是我聞');
+ assert.equal(exactPage.commit,pin.sourceCommit);
+});

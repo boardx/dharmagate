@@ -39,3 +39,44 @@ test('root mutations and RSC navigation remain on legacy', async () => {
     assert.equal(await router.fetch(new Request('https://example.invalid/', options), {}, {}), res);
   assert.equal(count, 3);
 });
+
+test('the original owner handles internal navigation on home aliases and opted-in world and admin entries', async () => {
+  const markers={
+    rsc:'1','next-router-state-tree':'tree','next-router-prefetch':'1',
+    'next-router-segment-prefetch':'/segment','next-action':'action','next-url':'/zh/library',
+    purpose:'prefetch','sec-purpose':'prefetch',upgrade:'websocket'
+  };
+  const env={},ctx={};
+  for(const path of ['/','/bodi','/bodi/','/world','/world/','/admin']){
+    for(const method of ['GET','HEAD']){
+      for(const [name,value] of Object.entries(markers)){
+        const req=new Request('https://example.invalid'+path+'?lang=en',{method,headers:{[name]:value}});
+        const original=new Response(null,{status:404,headers:{'cache-control':'private'}});
+        let calls=0;
+        const router=createRouter({fetch(received,bindings,execution){
+          calls++;assert.equal(received,req);assert.equal(bindings,env);assert.equal(execution,ctx);
+          return original;
+        }},'<main>Home</main>',{worldEntry:true,brandEntry:true,operationsWorkbench:{adminHome:true,fetch(){return new Response('admin home');}}});
+        assert.equal(await router.fetch(req,env,ctx),original,method+' '+path+' '+name);
+        assert.equal(calls,1);
+      }
+    }
+  }
+});
+
+test('legacy owners receive requests that explicitly exclude an HTML document',async()=>{
+  for(const path of ['/','/bodi','/bodi/','/world','/world/','/admin']){
+    for(const method of ['GET','HEAD']){
+      for(const accept of ['application/json','text/html;q=0, */*;q=1']){
+        const req=new Request('https://example.invalid'+path,{method,headers:{accept}});
+        const response=new Response(null,{status:404,headers:{vary:'Accept'}});
+        let calls=0;
+        const router=createRouter({fetch(received){
+          assert.equal(received,req);calls++;return response;
+        }},'new home',{worldEntry:true,operationsWorkbench:{adminHome:true,fetch(){return new Response('admin');}}});
+        assert.equal((await router.fetch(req,{},{}))===response,true,method+' '+path+' '+accept);
+        assert.equal(calls,1);
+      }
+    }
+  }
+});

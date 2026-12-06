@@ -1,0 +1,181 @@
+{
+  "id": "DG-08",
+  "names": {
+    "zh": "河南嵩山·少林寺与初祖庵",
+    "en": "Mount Song · Shaolin Temple and Chuzu Hermitage"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-08",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "常住院与初祖庵",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "The Kernel Compound and Chuzu Hermitage",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-08?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 34.50723888888889,
+      "longitude": 112.93551388888889,
+      "sourceId": "shaolin-nomination"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-1305-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Historic Monuments of Dengfeng · Shaolin architectural complex, component 1305-005",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1305/maps/"
+      },
+      {
+        "id": "shaolin-nomination",
+        "institution": "China · UNESCO World Heritage Centre",
+        "kind": "map-reference",
+        "title": "Dengfeng nomination dossier · Executive Summary, component 5",
+        "href": "https://whc.unesco.org/uploads/nominations/1305rev.pdf"
+      },
+      {
+        "id": "zhengzhou-chuzu",
+        "institution": "郑州市文物局",
+        "kind": "heritage-record",
+        "title": "登封 · 初祖庵",
+        "href": "https://wwj.zhengzhou.gov.cn/country/3175053.jhtml"
+      },
+      {
+        "id": "zhengzhou-shaolin",
+        "institution": "郑州市文物局",
+        "kind": "heritage-record",
+        "title": "登封 · 少林寺",
+        "href": "https://wwj.zhengzhou.gov.cn/country/3175039.jhtml"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "档案型条目，无逐站三维设计及现场测绘；生产版和真人未核。",
+    "previousDevelopmentNote": "R80 少林寺与初祖庵独立说明，地图以常住院为参考，金刚经固定原行双语读回。",
+    "previousDevelopmentEvidence": "R80 tools/cloud-practice/baselines/development-r80/site-DG-08/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r80",
+        "records": [
+          "tools/cloud-practice/baselines/development-r80/site-DG-08/en.json",
+          "tools/cloud-practice/baselines/development-r80/site-DG-08/integrated.json",
+          "tools/cloud-practice/baselines/development-r80/site-DG-08/node-test.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-08/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-08?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-08?lang=zh",
+        "status": 200,
+        "title": "河南嵩山·少林寺与初祖庵",
+        "directoryTarget": "/monastery/earth/sites/DG-08?lang=zh#site-title",
+        "primaryLabel": "DG-08 · 河南嵩山·少林寺与初祖庵 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "登封少林寺的常住院是寺院的主体建筑。初祖庵在常住院西北，是纪念达摩的寺庵，保存有宋代木构大殿。两处同属世界遗产“天地之中”历史建筑群的少林寺分项，塔林也列在该分项内。本站档案聚焦常住院与初祖庵。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1305/maps/",
+          "https://whc.unesco.org/uploads/nominations/1305rev.pdf",
+          "https://wwj.zhengzhou.gov.cn/country/3175053.jhtml",
+          "https://wwj.zhengzhou.gov.cn/country/3175039.jhtml"
+        ],
+        "headings": [
+          "线上开放范围",
+          "常住院与初祖庵",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0235&page=1#T08n0235%3A0748c20"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-08?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-08?lang=en",
+        "status": 200,
+        "title": "Mount Song · Shaolin Temple and Chuzu Hermitage",
+        "directoryTarget": "/monastery/earth/sites/DG-08?lang=en#site-title",
+        "primaryLabel": "DG-08 · Mount Song · Shaolin Temple and Chuzu Hermitage · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The Kernel Compound is the main precinct of Shaolin Temple in Dengfeng. To its northwest stands Chuzu Hermitage, a memorial to Bodhidharma with a surviving Song-dynasty timber hall. Both belong to the Shaolin component of the Dengfeng World Heritage property, which also includes the Pagoda Forest. This archive covers the main precinct and the hermitage.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1305/maps/",
+          "https://whc.unesco.org/uploads/nominations/1305rev.pdf",
+          "https://wwj.zhengzhou.gov.cn/country/3175053.jhtml",
+          "https://wwj.zhengzhou.gov.cn/country/3175039.jhtml"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "The Kernel Compound and Chuzu Hermitage",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0235&page=1#T08n0235%3A0748c20"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "id": "DG-44",
+  "names": {
+    "zh": "仰光·马哈希禅修中心",
+    "en": "Yangon · Mahasi Meditation Centre"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-44",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "仰光巴汉的马哈希禅修中心",
+        "中心的由来",
+        "内观修学与资料",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Mahasi Meditation Centre in Bahan, Yangon",
+        "How the centre began",
+        "Insight practice and teachings",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-44?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 16.81389,
+      "longitude": 96.15697,
+      "sourceId": "mahasi-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "mahasi-address",
+        "institution": "Regional Tourism Executive Committee · Yangon Region",
+        "title": "Meditation Tourism · Mahasi Meditation Center",
+        "kind": "visitor-guide",
+        "href": "https://travelyangon.com/meditation-wellness/"
+      },
+      {
+        "id": "mahasi-history",
+        "institution": "Mahasi Meditation Centre",
+        "title": "Mahasi Sayadaw",
+        "kind": "monastery-official",
+        "href": "https://www.mahasi.org.mm/mahasi-sayardaw"
+      },
+      {
+        "id": "mahasi-audio",
+        "institution": "Buddha Sasana Nuggaha Organization",
+        "title": "Mahasi Dhamma Podcast",
+        "kind": "monastery-official",
+        "href": "https://podcast.mahasi.org.mm/"
+      },
+      {
+        "id": "mahasi-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Mahasi Sasana Yeiktha · OSM node 4476533713",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/N4476533713"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场路线及精确门位、三维素材授权与生产版本真人体验待核。",
+    "previousDevelopmentNote": "R85 仰光马哈希禅修中心坐标、院史与内观教学，念处经选读和地图回位。",
+    "previousDevelopmentEvidence": "R85 tools/cloud-practice/baselines/development-r85/site-DG-44/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r85",
+        "records": [
+          "tools/cloud-practice/baselines/development-r85/site-DG-44/browser.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-44/directory-record.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-44/map-browser.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-44?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-44?lang=zh",
+        "status": 200,
+        "title": "仰光·马哈希禅修中心",
+        "directoryTarget": "/monastery/earth/sites/DG-44?lang=zh#site-title",
+        "primaryLabel": "DG-44 · 仰光·马哈希禅修中心 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://travelyangon.com/meditation-wellness/",
+          "https://www.mahasi.org.mm/mahasi-sayardaw",
+          "https://podcast.mahasi.org.mm/",
+          "https://mapcarta.com/N4476533713"
+        ],
+        "headings": [
+          "线上开放范围",
+          "仰光巴汉的马哈希禅修中心",
+          "中心的由来",
+          "内观修学与资料",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-44?lang=zh&reading=four-postures#mahasi-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-44?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-44?lang=en",
+        "status": 200,
+        "title": "Yangon · Mahasi Meditation Centre",
+        "directoryTarget": "/monastery/earth/sites/DG-44?lang=en#site-title",
+        "primaryLabel": "DG-44 · Yangon · Mahasi Meditation Centre · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://travelyangon.com/meditation-wellness/",
+          "https://www.mahasi.org.mm/mahasi-sayardaw",
+          "https://podcast.mahasi.org.mm/",
+          "https://mapcarta.com/N4476533713"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Mahasi Meditation Centre in Bahan, Yangon",
+          "How the centre began",
+          "Insight practice and teachings",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-44?lang=en&reading=four-postures#mahasi-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

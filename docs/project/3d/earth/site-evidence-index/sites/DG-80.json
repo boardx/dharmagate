@@ -1,0 +1,187 @@
+{
+  "id": "DG-80",
+  "names": {
+    "zh": "布龙克霍斯特斯普雷特·南华寺",
+    "en": "Bronkhorstspruit · Nan Hua Temple"
+  },
+  "region": "africa",
+  "design": {
+    "checklistId": "site:DG-80",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "南非南华寺 · 参访与布施",
+        "布龙克霍斯特斯普雷特的寺址",
+        "寺方如何说明布施",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Nan Hua Temple in South Africa · visiting and giving",
+        "The temple in Bronkhorstspruit",
+        "How the temple describes dāna",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-80?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": -25.82472222222222,
+      "longitude": 28.733055555555556,
+      "sourceId": "za-nanhua-wikidata"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "za-nanhua-contact",
+        "institution": "Fo Guang Shan Nan Hua Temple",
+        "title": "Contact Us · Nan Hua Temple",
+        "kind": "monastery-official",
+        "href": "https://www.nanhuatemple.org/contactus"
+      },
+      {
+        "id": "za-nanhua-visit",
+        "institution": "Fo Guang Shan Nan Hua Temple",
+        "title": "Visiting hours, temple tours and photography guidance",
+        "kind": "visitor-guide",
+        "href": "https://www.nanhuatemple.org/"
+      },
+      {
+        "id": "za-nanhua-wikidata",
+        "institution": "Wikidata",
+        "title": "Nan Hua Temple, South Africa · Q3218064, P625",
+        "kind": "community-map",
+        "href": "https://www.wikidata.org/wiki/Q3218064#P625"
+      },
+      {
+        "id": "za-nanhua-dana",
+        "institution": "Fo Guang Shan Nan Hua Temple",
+        "title": "About Us · Dāna and community outreach",
+        "kind": "monastery-official",
+        "href": "https://www.nanhuatemple.org/aboutus"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R90 南非南华寺寺方社区资料、布施导览与法句354逐段对读。",
+    "previousDevelopmentEvidence": "R90 tools/cloud-practice/baselines/development-r90/site-DG-80/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r90",
+        "records": [
+          "tools/cloud-practice/baselines/development-r90/site-DG-80/browser.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-80/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-80?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-80?lang=zh",
+        "status": 200,
+        "title": "布龙克霍斯特斯普雷特·南华寺",
+        "directoryTarget": "/monastery/earth/sites/DG-80?lang=zh#site-title",
+        "primaryLabel": "DG-80 · 布龙克霍斯特斯普雷特·南华寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "南非佛光山南华寺位于布龙克霍斯特斯普雷特的 27 Nan-Hua St。团体参访需提前预约，寺院导览在接待处集合。寺方请访客在殿堂和博物馆内停用相机。开放时间与假日安排见访客指引。地图采用社区记录的寺址参考点，寺门与建筑位置仍待实测。",
+        "archiveSourceLinks": [
+          "https://www.nanhuatemple.org/contactus",
+          "https://www.nanhuatemple.org/",
+          "https://www.wikidata.org/wiki/Q3218064#P625",
+          "https://www.nanhuatemple.org/aboutus"
+        ],
+        "headings": [
+          "线上开放范围",
+          "南非南华寺 · 参访与布施",
+          "布龙克霍斯特斯普雷特的寺址",
+          "寺方如何说明布施",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-80?lang=zh&reading=nanhuaZa-giving#nanhuaZa-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-80?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-80?lang=en",
+        "status": 200,
+        "title": "Bronkhorstspruit · Nan Hua Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-80?lang=en#site-title",
+        "primaryLabel": "DG-80 · Bronkhorstspruit · Nan Hua Temple · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Fo Guang Shan Nan Hua Temple is at 27 Nan-Hua St in Bronkhorstspruit, South Africa. Tours meet at reception, and groups book in advance. The temple asks visitors to put cameras away inside the shrines and museum. Check the visitor page for opening hours and holiday arrangements. The map uses a community reference point for the temple. Its gate and buildings await survey.",
+        "archiveSourceLinks": [
+          "https://www.nanhuatemple.org/contactus",
+          "https://www.nanhuatemple.org/",
+          "https://www.wikidata.org/wiki/Q3218064#P625",
+          "https://www.nanhuatemple.org/aboutus"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Nan Hua Temple in South Africa · visiting and giving",
+          "The temple in Bronkhorstspruit",
+          "How the temple describes dāna",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-80?lang=en&reading=nanhuaZa-giving#nanhuaZa-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

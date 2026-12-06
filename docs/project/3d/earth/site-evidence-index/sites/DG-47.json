@@ -1,0 +1,171 @@
+{
+  "id": "DG-47",
+  "names": {
+    "zh": "顺化·慈孝寺",
+    "en": "Huế · Từ Hiếu Pagoda"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-47",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从慈孝寺档案读观呼吸经",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Reading on mindfulness of breathing",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-47?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 16.43855,
+      "longitude": 107.57299,
+      "sourceId": "tuhieu-location"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "tuhieu-culture",
+        "institution": "Vietnam National Digital Cultural Data Repository",
+        "kind": "heritage-record",
+        "title": "Chùa Từ Hiếu · Huế",
+        "href": "https://dt.gov.vn/data/chua-tu-hieu"
+      },
+      {
+        "id": "tuhieu-plum",
+        "institution": "Plum Village",
+        "kind": "institutional-overview",
+        "title": "Thich Nhat Hanh · extended biography",
+        "href": "https://plumvillage.org/about/thich-nhat-hanh/biography/thich-nhat-hanh-full-biography"
+      },
+      {
+        "id": "tuhieu-location",
+        "institution": "Vietnam Pagodas",
+        "kind": "map-reference",
+        "title": "Từ Hiếu Pagoda · location",
+        "href": "https://www.vietnam-pagodas.com/en/chua/chua-tu-hieu"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 顺化慈孝寺资料与MN118三段原文互通，读后可回到祖庭档案及原筛选。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-47/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-47/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-47/en.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-47/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-47?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-47?lang=zh",
+        "status": 200,
+        "title": "顺化·慈孝寺",
+        "directoryTarget": "/monastery/earth/sites/DG-47?lang=zh#site-title",
+        "primaryLabel": "DG-47 · 顺化·慈孝寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "慈孝寺位于顺化水春坊的松林中。越南文化资料库将其开山追溯至1843年。梅村记载，一行禅师于1942年在这里随真寔禅师开始沙弥生活。地图点取自寺院地点目录，代表顺化这处祖庭。山门、殿堂以及当日开放区域请依现场指引辨认。",
+        "archiveSourceLinks": [
+          "https://dt.gov.vn/data/chua-tu-hieu",
+          "https://plumvillage.org/about/thich-nhat-hanh/biography/thich-nhat-hanh-full-biography",
+          "https://www.vietnam-pagodas.com/en/chua/chua-tu-hieu"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从慈孝寺档案读观呼吸经",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-47?lang=zh&reading=mn118-breath#tuhieu-passage"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-47?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-47?lang=en",
+        "status": 200,
+        "title": "Huế · Từ Hiếu Pagoda",
+        "directoryTarget": "/monastery/earth/sites/DG-47?lang=en#site-title",
+        "primaryLabel": "DG-47 · Huế · Từ Hiếu Pagoda · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Từ Hiếu stands in pine woods in Thủy Xuân, Huế. Vietnam’s cultural repository traces its foundation to 1843. Plum Village records that Thích Nhất Hạnh began his novice training here under Thích Chân Thật in 1942. The directory map pin locates this root temple in Huế. Consult on-site guidance for gates, halls and the areas open that day.",
+        "archiveSourceLinks": [
+          "https://dt.gov.vn/data/chua-tu-hieu",
+          "https://plumvillage.org/about/thich-nhat-hanh/biography/thich-nhat-hanh-full-biography",
+          "https://www.vietnam-pagodas.com/en/chua/chua-tu-hieu"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Reading on mindfulness of breathing",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-47?lang=en&reading=mn118-breath#tuhieu-passage"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

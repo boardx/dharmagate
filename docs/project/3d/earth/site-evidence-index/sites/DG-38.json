@@ -1,0 +1,171 @@
+{
+  "id": "DG-38",
+  "names": {
+    "zh": "清迈·乌蒙寺",
+    "en": "Chiang Mai · Wat Umong"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-38",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从山林寺院读一首巴利偈",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "A Pāli verse on secluded dwelling",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-38?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 18.7831,
+      "longitude": 98.95258,
+      "sourceId": "umong-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "umong-cmu",
+        "institution": "Chiang Mai University Library · Lanna and Northern Thai Information",
+        "kind": "heritage-record",
+        "title": "Mural at Wat Umong (Suan Phutthatham) · dc:171980",
+        "href": "https://cmudc.library.cmu.ac.th/frontend/Info/item/dc%3A171980?setlang=US"
+      },
+      {
+        "id": "umong-guide",
+        "institution": "Tourism Authority of Thailand",
+        "kind": "visitor-guide",
+        "title": "Discover Thainess · Chiang Mai / Wat Umong",
+        "href": "https://awmc.royalrain.go.th/awmc2024/pdf/thailand/Discover_Thainess.pdf"
+      },
+      {
+        "id": "umong-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Wat Umong (Suan Buddha Dhamma) · OSM node 1445519684",
+        "href": "https://mapcarta.com/N1445519684"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 区分清迈素贴乌蒙寺与老城同名寺，巴利法句185读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-38/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-38/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-38/en.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-38/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-38?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-38?lang=zh",
+        "status": 200,
+        "title": "清迈·乌蒙寺",
+        "directoryTarget": "/monastery/earth/sites/DG-38?lang=zh#site-title",
+        "primaryLabel": "DG-38 · 清迈·乌蒙寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "本档案收录清迈素贴区的乌蒙寺（Wat Umong Suan Phutthatham）。寺内的隧道保存有部分褪色的壁画，清迈大学图书馆为这里的壁画编有独立馆藏记录。地图标记对应寺院；隧道入口、壁画所在墙面及开放状况需在现场确认。清迈老城另有同名寺院。",
+        "archiveSourceLinks": [
+          "https://cmudc.library.cmu.ac.th/frontend/Info/item/dc%3A171980?setlang=US",
+          "https://awmc.royalrain.go.th/awmc2024/pdf/thailand/Discover_Thainess.pdf",
+          "https://mapcarta.com/N1445519684"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从山林寺院读一首巴利偈",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-38?lang=zh&reading=dhp-185#umong-verse"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-38?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-38?lang=en",
+        "status": 200,
+        "title": "Chiang Mai · Wat Umong",
+        "directoryTarget": "/monastery/earth/sites/DG-38?lang=en#site-title",
+        "primaryLabel": "DG-38 · Chiang Mai · Wat Umong · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "This record covers Wat Umong Suan Phutthatham in the Suthep area of Chiang Mai. Parts of the tunnel walls retain faded murals, documented in a collection record at Chiang Mai University Library. The map pin identifies the monastery. Confirm tunnel entrances, mural locations and access on site. A different Wat Umong stands in the Old City.",
+        "archiveSourceLinks": [
+          "https://cmudc.library.cmu.ac.th/frontend/Info/item/dc%3A171980?setlang=US",
+          "https://awmc.royalrain.go.th/awmc2024/pdf/thailand/Discover_Thainess.pdf",
+          "https://mapcarta.com/N1445519684"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "A Pāli verse on secluded dwelling",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-38?lang=en&reading=dhp-185#umong-verse"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

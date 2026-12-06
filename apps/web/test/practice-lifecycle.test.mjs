@@ -171,3 +171,117 @@ test('actual settings tabs retain selections and reopen the chosen panel without
 test('invalid duration returns from another tab to visible duration controls and opens the inner settings',async()=>{const f=await clientFixture({withArrangementTabs:true});await f.click('arr-tab-volume');f.get('timer-settings').open=false;f.get('duration').value='0';await f.click('start');assert.equal(f.get('arr-panel-duration').hidden,false);assert.equal(f.get('timer-settings').open,true);assert.equal(f.state().state,'idle')});
 test('switching away from reminder tab invalidates pending unlock and stops completed audition',async()=>{const f=await clientFixture({withArrangementTabs:true});await f.click('arr-tab-cues');f.get('start-cue').value='recorded-mokugyo';f.deferPrepare();const pending=f.click('preview-start');await f.settle();await f.click('arr-tab-volume');const before=f.engines[0].bells;f.pendingPrepare.shift()();await pending;assert.equal(f.engines[0].bells,before);assert.equal(f.state().state,'idle');f.deferPrepare(false);await f.click('arr-tab-cues');await f.click('preview-start');const stops=f.engines[0].stops;await f.click('arr-tab-duration');assert.ok(f.engines[0].stops>stops);assert.equal(f.store.read().history.length,0)});
 test('volume shortcut makes its panel visible before focusing the real control',async()=>{const f=await clientFixture({withArrangementTabs:true});await f.click('arr-tab-cues');await f.click('sound-volume-shortcut');assert.equal(f.get('arr-panel-volume').hidden,false);assert.equal(f.get('arr-tab-volume').getAttribute('aria-selected'),'true');assert.equal(f.get('volume').focused,true);assert.equal(f.state().state,'idle')});
+
+for(const action of ['restore-session','discard-session']){
+ test(action+' requires another choice when a different checkpoint replaced the displayed one',async()=>{
+  const storage={raw:null,getItem(){return this.raw},setItem(key,value){this.raw=value}};
+  const f=await clientFixture({storageHandle:storage});
+  await f.click('start');
+  await f.emitWindow('pagehide',{persisted:true});
+  await f.emitWindow('pageshow',{persisted:true});
+  const newer=JSON.parse(storage.raw);
+  newer.activeSession.id='replacement';
+  newer.activeSession.elapsedSeconds=15;
+  newer.activeSession.updatedAt+=15000;
+  storage.raw=JSON.stringify(newer);
+  const before=storage.raw;
+  await f.click(action);
+  assert.equal(storage.raw,before);
+  assert.equal(f.state().state,'idle');
+  assert.equal(f.store.read().activeOwned,false);
+  assert.match(f.get('practice-status').textContent,/更换练习/);
+  assert.equal(f.get('resume-session').hidden,false);
+  await f.click(action);
+  if(action==='restore-session'){
+   assert.equal(f.state().state,'paused');
+   assert.equal(f.state().meditationElapsedMs,15000);
+  }else{
+   assert.equal(f.store.read().activeSession,null);
+   assert.equal(f.store.read().history[0].id,'replacement');
+  }
+ });
+
+ test(action+' preserves the recovery prompt when the latest checkpoint cannot be read',async()=>{
+  const locks=gatedLocks(),f=await clientFixture({locksHandle:locks});
+  await f.click('start');
+  await f.emitWindow('pagehide',{persisted:true});
+  await f.emitWindow('pageshow',{persisted:true});
+  locks.denyNext();
+  await f.click(action);
+  assert.equal(f.state().state,'idle');
+  assert.equal(f.store.read().activeOwned,false);
+  assert.equal(f.get('resume-session').hidden,false);
+  assert.equal(f.store.read().history.length,0);
+  assert.match(f.get('practice-status').textContent,/锁不可用/);
+ });
+}
+
+function enableHistorySelection(f){
+ let checkboxes=[];
+ const list=f.get('history-list');
+ list.replaceChildren=()=>{checkboxes=[]};
+ list.append=()=>{};
+ const create=f.document.createElement;
+ f.document.createElement=tag=>{
+  const element=create(tag);
+  element.append=()=>{};
+  element.setAttribute=()=>{};
+  if(tag==='input')checkboxes.push(element);
+  return element;
+ };
+ return index=>{
+  const checkbox=checkboxes[index];
+  assert.ok(checkbox,'history row exposes its selection checkbox');
+  checkbox.checked=true;
+  checkbox.onchange();
+ };
+}
+const selectionRecord=id=>({id,startedAt:0,endedAt:60000,plannedSeconds:60,elapsedSeconds:60,outcome:'completed',practiceId:'quiet-sitting',sound:'silent'});
+
+test('selected rows export only chosen local history and restore idempotently without changing settings',async()=>{
+ const f=await clientFixture(),select=enableHistorySelection(f);
+ for(const id of ['A','B','C'])await f.store.addSession(selectionRecord(id));
+ await f.click('nav-history');
+ select(0);
+ select(2);
+ await f.click('export-selected-history');
+ await f.click('confirm-export');
+ const text=f.get('export-copy-text').value,subset=JSON.parse(text);
+ assert.deepEqual(Object.keys(subset).sort(),['exportedAt','history','kind','version']);
+ assert.deepEqual(subset.history.map(r=>r.id),['A','C']);
+ const dest=await clientFixture();
+ await dest.store.addSession({...selectionRecord('C'),sound:'bell'});
+ const preview=await dest.store.previewBackup(text);
+ assert.equal(preview.summary.conflictCount,1);
+ assert.equal(preview.settings,null);
+ const refused=await dest.store.commitBackup(preview.previewId,{settings:true});
+ assert.equal(refused.importResult.reason,'NO_SETTINGS');
+ const next=await dest.store.previewBackup(text);
+ assert.equal((await dest.store.commitBackup(next.previewId,{history:true})).importResult.importedCount,1);
+ const again=await dest.store.previewBackup(text);
+ assert.equal(again.summary.duplicateCount,1);
+ assert.equal(again.summary.conflictCount,1);
+ assert.equal((await dest.store.commitBackup(again.previewId,{history:true})).importResult.importedCount,0);
+ assert.equal(dest.store.read().history.find(r=>r.id==='C').sound,'bell');
+});
+
+test('selection export rejects a stale row on confirmation and revokes a prepared file after deletion',async()=>{
+ const f=await clientFixture(),select=enableHistorySelection(f);
+ await f.store.addSession(selectionRecord('A'));
+ await f.click('nav-history');
+ select(0);
+ await f.click('export-selected-history');
+ await f.store.deleteSession('A');
+ await f.store.addSession({...selectionRecord('A'),sound:'bell'});
+ await f.click('confirm-export');
+ assert.equal(f.blobs.length,0);
+ assert.match(f.get('history-status').textContent,/重新选择/);
+ select(0);
+ await f.click('export-selected-history');
+ await f.click('confirm-export');
+ assert.equal(f.blobs.length,1);
+ await f.store.deleteSession('A');
+ assert.equal(f.get('export-download-link').hidden,true);
+ assert.equal(f.get('export-copy-text').value,'');
+ assert.equal(f.revoked.length,1);
+});

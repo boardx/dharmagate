@@ -1,0 +1,198 @@
+{
+  "id": "DG-78",
+  "names": {
+    "zh": "新南威尔士伍伦贡·南天寺",
+    "en": "Wollongong, New South Wales · Nan Tien Temple"
+  },
+  "region": "oceania",
+  "design": {
+    "checklistId": "site:DG-78",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "从大悲殿观音像读千手千眼之愿",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "From the Front Shrine to the vow of a thousand hands and eyes",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-78?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": -34.46666666666667,
+      "longitude": 150.84861111111113,
+      "sourceId": "nantien-wikidata"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "nantien-about",
+        "institution": "Fo Guang Shan Nan Tien Temple",
+        "title": "Nan Tien Temple",
+        "kind": "monastery-official",
+        "href": "https://www.nantien.org.au/en/about-us/nan-tien-temple"
+      },
+      {
+        "id": "nantien-visit",
+        "institution": "Fo Guang Shan Nan Tien Temple",
+        "title": "Visit Us · address, access and opening hours",
+        "kind": "visitor-guide",
+        "href": "https://www.nantien.org.au/en/visit-us/"
+      },
+      {
+        "id": "nantien-plan",
+        "institution": "Fo Guang Shan Nan Tien Temple",
+        "title": "Temple Map · Main Shrine, Front Shrine and Pagoda",
+        "kind": "map-reference",
+        "href": "https://www.nantien.org.au/en/visit-us/temple-map"
+      },
+      {
+        "id": "nantien-wikidata",
+        "institution": "Wikidata",
+        "title": "Nan Tien Temple · Q713281, P625",
+        "kind": "community-map",
+        "href": "https://www.wikidata.org/wiki/Q713281#P625"
+      },
+      {
+        "id": "nantien-front",
+        "institution": "Fo Guang Shan Nan Tien Temple",
+        "kind": "monastery-official",
+        "title": "Front Shrine · Avalokitesvara Bodhisattva",
+        "href": "https://www.nantien.org.au/en/facility/front-shrine"
+      },
+      {
+        "id": "nantien-compassion",
+        "institution": "Fo Guang Shan Nan Tien Temple",
+        "kind": "monastery-official",
+        "title": "Great Compassion Repentance Dharma Service",
+        "href": "https://www.nantien.org.au/en/node/62"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R90 南天寺大悲殿观音像与大悲忏资料，选读T20n1060指定行。",
+    "previousDevelopmentEvidence": "R90 tools/cloud-practice/baselines/development-r90/site-DG-78/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r90",
+        "records": [
+          "tools/cloud-practice/baselines/development-r90/site-DG-78/directory-record.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-78/en.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-78/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-78?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-78?lang=zh",
+        "status": 200,
+        "title": "新南威尔士伍伦贡·南天寺",
+        "directoryTarget": "/monastery/earth/sites/DG-78?lang=zh#site-title",
+        "primaryLabel": "DG-78 · 新南威尔士伍伦贡·南天寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "南天寺位于伍伦贡南部的伯克利。寺方地图标出大雄宝殿、大悲殿和佛塔。寺院参访地址为 180 Berkeley Road，参访页另列 Nolan Street 后门及开放时间。地点参考点取自维基数据。该坐标条目未列引文，寺门位置与定位误差仍待测。",
+        "archiveSourceLinks": [
+          "https://www.nantien.org.au/en/about-us/nan-tien-temple",
+          "https://www.nantien.org.au/en/visit-us/",
+          "https://www.nantien.org.au/en/visit-us/temple-map",
+          "https://www.wikidata.org/wiki/Q713281#P625",
+          "https://www.nantien.org.au/en/facility/front-shrine",
+          "https://www.nantien.org.au/en/node/62"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "从大悲殿观音像读千手千眼之愿",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T20n1060&page=1#T20n1060%3A0106c05"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-78?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-78?lang=en",
+        "status": 200,
+        "title": "Wollongong, New South Wales · Nan Tien Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-78?lang=en#site-title",
+        "primaryLabel": "DG-78 · Wollongong, New South Wales · Nan Tien Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Nan Tien Temple is in Berkeley, south of Wollongong. The temple map identifies the Main Shrine, the Great Compassion Hall and the pagoda. The visitor page lists 180 Berkeley Road, a rear entrance on Nolan Street and current opening hours. The map marker uses a Wikidata reference point for the temple complex. The coordinate statement cites no reference. Gate position and survey accuracy remain unverified.",
+        "archiveSourceLinks": [
+          "https://www.nantien.org.au/en/about-us/nan-tien-temple",
+          "https://www.nantien.org.au/en/visit-us/",
+          "https://www.nantien.org.au/en/visit-us/temple-map",
+          "https://www.wikidata.org/wiki/Q713281#P625",
+          "https://www.nantien.org.au/en/facility/front-shrine",
+          "https://www.nantien.org.au/en/node/62"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "From the Front Shrine to the vow of a thousand hands and eyes",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T20n1060&page=1#T20n1060%3A0106c05"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

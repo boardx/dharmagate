@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>跨馆藏版本抽样复核</title>
+<style>body{max-width:56rem;margin:auto;padding:1.5rem;font:1rem/1.55 system-ui,sans-serif;color:#1d302b}fieldset{margin:1rem 0}label,small{display:block;margin:.5rem 0}select,input,textarea,button{max-width:100%;font:inherit}textarea{width:95%}article{border-left:3px solid #718773;padding:0 .8rem;overflow-wrap:anywhere}a{color:#205555}#status{font-weight:bold}</style>
+<h1>跨馆藏版本抽样复核</h1>
+<p>请分别核对两馆出处，再记录作品层或版本层的判断。无充分依据时可选「未知」。来源页面需要联网，工作页在本机处理复核记录。</p>
+<p id="scope"></p>
+<label>抽样记录对 <select id="pair"></select></label><div id="sources"></div>
+<form id="review">
+<label>判断层级 <select id="level"><option value="work">作品</option><option value="edition">版本</option></select></label>
+<p id="revision"></p>
+<details><summary>查看此层历史判断</summary><ul id="history"></ul></details>
+<fieldset><legend>本次判断</legend>
+<label>待复核的原判断 <select id="proposed" required></select></label>
+<label>复核结论 <select id="observed" required></select></label>
+<label>复核人 <input id="reviewer" required></label>
+<label>依据与理由 <textarea id="reason" required></textarea></label>
+<button type="submit">暂存此项</button></fieldset></form>
+<button id="export" disabled>导出审核记录 JSON</button><p id="status" role="status"></p>
+<p>切换记录或层级前请暂存。暂存后请导出再关闭。要继续修订，请以导出的文件作为 --reviews 重新生成工作页。复核人字段为自填署名。</p>
+<script id="data" type="application/json"><!-- REVIEW DATA --></script>
+<script>
+const data=JSON.parse(document.querySelector('#data').textContent);
+const $=id=>document.getElementById(id);
+const pending=new Map();
+const groups={shared_work_reference:'共享作品索引',distinct_work_references:'作品索引不同',unresolved_work_reference:'作品索引待定'};
+const judgments={same:'相同',different:'不同',unknown:'未知'};
+const option=(label,value)=>new Option(label,value);
+const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n;};
+const selected=()=>data.pairs[Number($('pair').value)];
+const level=()=>$('level').value;
+const draftKey=()=>JSON.stringify([selected().records,level()]);
+const counts=Object.entries(data.population).map(([hint,size])=>
+  groups[hint]+' '+data.pairs.filter(p=>p.workHint===hint).length+'/'+size);
+$('scope').textContent='抽样种子 '+data.seed+'。已选/候选记录对：'+counts.join('；');
+for(const [i,pair] of data.pairs.entries())$('pair').add(option(groups[pair.workHint]+' · '+pair.records.join(' ↔ '),i));
+for(const key of ['proposed','observed']){
+  $(key).add(option('请选择',''));
+  for(const [v,name] of Object.entries(judgments))$(key).add(option(name,v));
+}
+function show(){
+  const pair=selected();
+  if(!pair){$('review').hidden=true;$('status').textContent='当前馆藏没有跨机构候选对。';return;}
+  $('sources').replaceChildren();
+  for(const key of pair.records){
+    const r=data.records[key],box=node('article','');
+    box.append(node('h2',r.title),node('p',r.editionLabel),
+      node('p',[key,r.institution,r.sourceRecordId,r.persistentId].filter(Boolean).join(' · ')),
+      node('p','已登记影像 '+r.frameRecords+' 帧；本地已核完整电子原件：'+(r.originalText?.status==='verified'?'是':'未核实')));
+    if(r.versionNote)box.append(node('p','版本说明：'+r.versionNote));
+    if(r.originalText?.status==='verified')box.append(node('small','本地原件 SHA-256 '+r.originalText.sha256));
+    box.append(node('small','作品索引：'+(r.candidateWorkReference||'未确定')));
+    const url=URL.canParse(r.source)?new URL(r.source):null;
+    if(url&&['https:','http:'].includes(url.protocol)){
+      const link=node('a','打开此馆原始出处');link.href=url.href;link.target='_blank';link.rel='noreferrer noopener';box.append(link);
+    }
+    $('sources').append(box);
+  }
+  const history=pair.audits.filter(a=>a.level===level());
+  $('history').replaceChildren(...history.map(a=>node('li',a.reviewer+' · '+judgments[a.proposed]+' → '+judgments[a.observed]+' · '+a.reason+' · '+a.outcome)));
+  const previous=history.at(-1);
+  $('revision').textContent=previous?(previous.evidenceSha256===pair.evidenceSha256?'此层有既往判断。':'来源已变，需要核对当前馆藏记录。'):'此层尚无判断。';
+  const d=pending.get(draftKey());
+  for(const k of ['proposed','observed','reason','reviewer'])$(k).value=d?.[k]||'';
+}
+$('pair').onchange=show;$('level').onchange=show;
+$('review').onsubmit=event=>{
+  event.preventDefault();
+  const p=selected(),d={records:p.records,evidenceSha256:p.evidenceSha256,level:level()};
+  for(const k of ['proposed','observed','reviewer','reason']){
+    d[k]=$(k).value.trim();if(!d[k]){$(k).focus();return;}
+  }
+  if(p.currentAudits?.[level()])d.supersedes=p.currentAudits[level()];
+  pending.set(draftKey(),d);$('export').disabled=false;
+  $('status').textContent='待导出 '+pending.size+' 项。';
+};
+$('export').onclick=()=>{
+  const json=JSON.stringify([...data.history,...pending.values()],null,2)+'\n';
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='collection-reviews.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+show();
+</script></html>

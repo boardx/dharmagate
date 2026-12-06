@@ -1,0 +1,181 @@
+{
+  "id": "DG-67",
+  "names": {
+    "zh": "格拉纳达阿尔普哈拉·O Sel Ling",
+    "en": "Alpujarra, Granada · O Sel Ling"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-67",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "阿尔普哈拉山地 · O Sel Ling 的四处观察点",
+        "转经轮",
+        "佛塔",
+        "药师佛像",
+        "绿度母水池",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Four stops at O Sel Ling in the Alpujarra",
+        "Prayer wheel",
+        "Stupa",
+        "Medicine Buddha",
+        "Green Tara’s pond",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-67?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 36.93902,
+      "longitude": -3.38562,
+      "sourceId": "oseling-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "oseling-centre",
+        "institution": "O Sel Ling",
+        "title": "El centro",
+        "kind": "monastery-official",
+        "href": "https://oseling.com/el-centro/"
+      },
+      {
+        "id": "oseling-visit",
+        "institution": "O Sel Ling",
+        "title": "Visitar · Camino de peregrinación",
+        "kind": "visitor-guide",
+        "href": "https://oseling.com/visitar/"
+      },
+      {
+        "id": "oseling-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "O Sel Ling · OSM node 1430406596",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/es/N1430406596"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 O Sel Ling 四站次序取自中心指引，药师像对读药师经，地图点可回选。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-67/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-67/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-67?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-67?lang=zh",
+        "status": 200,
+        "title": "格拉纳达阿尔普哈拉·O Sel Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-67?lang=zh#site-title",
+        "primaryLabel": "DG-67 · 格拉纳达阿尔普哈拉·O Sel Ling · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://oseling.com/el-centro/",
+          "https://oseling.com/visitar/",
+          "https://mapcarta.com/es/N1430406596"
+        ],
+        "headings": [
+          "线上开放范围",
+          "阿尔普哈拉山地 · O Sel Ling 的四处观察点",
+          "转经轮",
+          "佛塔",
+          "药师佛像",
+          "绿度母水池",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-67?lang=zh&reading=medicine-buddha-vow#oseling-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-67?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-67?lang=en",
+        "status": 200,
+        "title": "Alpujarra, Granada · O Sel Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-67?lang=en#site-title",
+        "primaryLabel": "DG-67 · Alpujarra, Granada · O Sel Ling · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://oseling.com/el-centro/",
+          "https://oseling.com/visitar/",
+          "https://mapcarta.com/es/N1430406596"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Four stops at O Sel Ling in the Alpujarra",
+          "Prayer wheel",
+          "Stupa",
+          "Medicine Buddha",
+          "Green Tara’s pond",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-67?lang=en&reading=medicine-buddha-vow#oseling-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

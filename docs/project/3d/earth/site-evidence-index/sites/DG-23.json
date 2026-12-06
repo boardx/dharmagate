@@ -1,0 +1,274 @@
+{
+  "id": "DG-23",
+  "names": {
+    "zh": "新北金山·法鼓山",
+    "en": "Jinshan, New Taipei · Dharma Drum Mountain"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-23",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "法鼓山 · 片区图",
+        "法印路选读：《法句》第 277 偈",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Dharma Drum Mountain · Area map",
+        "Fayin Road reading · Dhammapada 277",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "position": {
+        "latitude": 25.239827,
+        "longitude": 121.61489,
+        "sourceId": "taiwan-ddm-location"
+      },
+      "map": {
+        "zh": "观光署景点 A12-00122 登记金山区法鼓路 555 号，经纬度为 121.61489 / 25.239827。",
+        "en": "The tourism record for No. 555, Fagu Road lists longitude 121.61489 and latitude 25.239827.",
+        "sources": [
+          "taiwan-ddm-location"
+        ]
+      },
+      "terrain": {
+        "zh": "园区在山坡；法印溪一带的坡面、断面及定位误差待测。",
+        "en": "The campus lies on a hillside. Slopes, cross-sections and positional accuracy along Fayin Creek await survey.",
+        "sources": [
+          "taiwan-ddm-location"
+        ]
+      },
+      "path": {
+        "zh": "园方记载法印路沿园区东侧溪流上行至教育园区。",
+        "en": "The campus describes an uphill route by the eastern creek to the education area.",
+        "sources": [
+          "ddm-fayin"
+        ]
+      },
+      "outline": {
+        "zh": "教育行政大楼与图书资讯馆见园方导览；立面与入口尺寸待核。",
+        "en": "The campus guide identifies the education administration building and library. Facade dimensions and entrances await verification.",
+        "sources": [
+          "ddm-fayin"
+        ]
+      },
+      "height": {
+        "zh": "景点坐标未提供单位为米的建筑量测或垂直基准。",
+        "en": "The location record gives no measured building dimensions or vertical datum.",
+        "sources": [
+          "taiwan-ddm-location"
+        ]
+      },
+      "access": {
+        "zh": "访客地址与交通信息见观光署景点资料。",
+        "en": "The tourism authority lists the visitor address and travel information.",
+        "sources": [
+          "taiwan-ddm-location"
+        ]
+      },
+      "measurements": []
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-23?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 25.239827,
+      "longitude": 121.61489,
+      "sourceId": "taiwan-ddm-location"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "ddm-campus-map",
+        "institution": "Dharma Drum Mountain",
+        "title": "Campus Map",
+        "kind": "map-reference",
+        "href": "https://www.dharmadrum.org/wcbe/portal_b8_cnt.php?btn=b8&folder_id=6"
+      },
+      {
+        "id": "ddm-fayin",
+        "institution": "法鼓山世界佛教教育園區",
+        "title": "法鼓山的溪流 · 法印路",
+        "kind": "monastery-official",
+        "href": "https://fagushan.ddm.org.tw/xmdoc/cont?sid=0L010694142094935479&xsmsid=0K359565063711046420"
+      },
+      {
+        "id": "taiwan-ddm-location",
+        "institution": "Taiwan Tourism Administration",
+        "title": "Dharma Drum Mountain · Scenic Spot A12-00122",
+        "kind": "map-reference",
+        "href": "https://eng.taiwan.net.tw/m1.aspx?id=A12-00122&sNo=0002016",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "坡度与位置为示意；生产版本、实体设备和真人验收未实测。",
+    "previousDevelopmentNote": "R78 目录已标明园区来源与法印路的范围；可在步道阅读法句经第277偈、原位继续并回到目录。",
+    "previousDevelopmentEvidence": "R78 tools/cloud-practice/baselines/development-r78/site-DG-23/sources.json",
+    "localWalkModel": {
+      "id": "DG-23",
+      "sourceId": "ddm-fayin",
+      "orientation": [
+        "园方记载法印路沿园区东侧法印溪上行，通往教育行政大楼、图书资讯馆和法鼓文理学院。步行样段呈现从山坡抵达教育区的相对顺序。",
+        "The campus describes Fayin Road leading upstream along the eastern stream toward the education administration building, library and Dharma Drum Institute of Liberal Arts. The walk follows this sequence from hillside to education area."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "dharma-drum-fayin.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r78",
+        "records": [
+          "tools/cloud-practice/baselines/development-r78/site-DG-23/browser.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-23/node.log",
+          "tools/cloud-practice/baselines/development-r78/site-DG-23/scope.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-23/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-23.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-23/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-23?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-23?lang=zh",
+        "status": 200,
+        "title": "新北金山·法鼓山",
+        "directoryTarget": "/monastery/earth/sites/DG-23?lang=zh#first-walk",
+        "primaryLabel": "DG-23 · 新北金山·法鼓山 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-23/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-23/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 77626,
+            "sha256": "5ade2a38df4ca728fc15b37e5a65ae204528a45a3772986bc78205bf88add573"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.dharmadrum.org/wcbe/portal_b8_cnt.php?btn=b8&folder_id=6",
+          "https://fagushan.ddm.org.tw/xmdoc/cont?sid=0L010694142094935479&xsmsid=0K359565063711046420",
+          "https://eng.taiwan.net.tw/m1.aspx?id=A12-00122&sNo=0002016"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "法鼓山 · 片区图",
+          "法印路选读：《法句》第 277 偈",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-23?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-23?lang=en",
+        "status": 200,
+        "title": "Jinshan, New Taipei · Dharma Drum Mountain",
+        "directoryTarget": "/monastery/earth/sites/DG-23?lang=en#first-walk",
+        "primaryLabel": "DG-23 · Jinshan, New Taipei · Dharma Drum Mountain · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-23/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-23/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 77626,
+            "sha256": "5ade2a38df4ca728fc15b37e5a65ae204528a45a3772986bc78205bf88add573"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.dharmadrum.org/wcbe/portal_b8_cnt.php?btn=b8&folder_id=6",
+          "https://fagushan.ddm.org.tw/xmdoc/cont?sid=0L010694142094935479&xsmsid=0K359565063711046420",
+          "https://eng.taiwan.net.tw/m1.aspx?id=A12-00122&sNo=0002016"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Dharma Drum Mountain · Area map",
+          "Fayin Road reading · Dhammapada 277",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "id": "DG-65",
+  "names": {
+    "zh": "柏林弗罗瑙·佛教之家",
+    "en": "Frohnau, Berlin · Buddhist House"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-65",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从佛教之家图书馆读巴利《法句》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "A Pāli verse on hearing the teaching",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-65?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 52.63569,
+      "longitude": 13.302834,
+      "sourceId": "frohnau-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "frohnau-history",
+        "institution": "Das Buddhistische Haus",
+        "kind": "institutional-overview",
+        "title": "Dr. Paul Dahlke’s contact with Buddhism",
+        "href": "https://das-buddhistische-haus.de/en/history/dr-paul-dahlke/dr-paul-dahlkes-contact-with-buddhism"
+      },
+      {
+        "id": "frohnau-berlin",
+        "institution": "Landesdenkmalamt Berlin",
+        "kind": "heritage-record",
+        "title": "Buddhistisches Haus · Denkmaldatenbank 09011909",
+        "href": "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09011909"
+      },
+      {
+        "id": "frohnau-map",
+        "institution": "Das Buddhistische Haus",
+        "kind": "map-reference",
+        "title": "City Map Frohnau · Edelhofdamm 54",
+        "href": "https://das-buddhistische-haus.de/en/information/city-map-frohnau"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 柏林佛教之家来源覆盖院史、文保编号和院方导航，法句182读经后回档。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-65/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-65/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-65?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-65?lang=zh",
+        "status": 200,
+        "title": "柏林弗罗瑙·佛教之家",
+        "directoryTarget": "/monastery/earth/sites/DG-65?lang=zh#site-title",
+        "primaryLabel": "DG-65 · 柏林弗罗瑙·佛教之家 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "柏林弗罗瑙的佛教之家由保罗·达尔克于1924年创办，主屋设有图书馆，旁边另建集会厅。1957年德国弘法会购得此处，设为有常住僧人的佛教精舍，与斯里兰卡僧团保持联系。地图采用佛教之家公布的 Edelhofdamm 54 导航点；图书馆、集会厅和弗罗瑙车站需另行辨认。",
+        "archiveSourceLinks": [
+          "https://das-buddhistische-haus.de/en/history/dr-paul-dahlke/dr-paul-dahlkes-contact-with-buddhism",
+          "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09011909",
+          "https://das-buddhistische-haus.de/en/information/city-map-frohnau"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从佛教之家图书馆读巴利《法句》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-65?lang=zh&reading=dhp-182#frohnau-verse"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-65?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-65?lang=en",
+        "status": 200,
+        "title": "Frohnau, Berlin · Buddhist House",
+        "directoryTarget": "/monastery/earth/sites/DG-65?lang=en#site-title",
+        "primaryLabel": "DG-65 · Frohnau, Berlin · Buddhist House · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Paul Dahlke established the Buddhist House in Frohnau in 1924, with a library in the main house and a separate meeting hall. In 1957 the German Dharmaduta Society acquired the property and established a vihāra with resident monks, including monks from Sri Lanka. The map uses the House’s own navigation point for Edelhofdamm 54. The library, meeting hall and Frohnau station have distinct locations.",
+        "archiveSourceLinks": [
+          "https://das-buddhistische-haus.de/en/history/dr-paul-dahlke/dr-paul-dahlkes-contact-with-buddhism",
+          "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09011909",
+          "https://das-buddhistische-haus.de/en/information/city-map-frohnau"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "A Pāli verse on hearing the teaching",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-65?lang=en&reading=dhp-182#frohnau-verse"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

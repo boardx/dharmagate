@@ -1,0 +1,183 @@
+{
+  "id": "DG-36",
+  "names": {
+    "zh": "康提·佛牙寺",
+    "en": "Kandy · Temple of the Tooth"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-36",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "康提佛牙寺 · 八角亭与舍利供奉",
+        "Patthirippu · 八角亭",
+        "供奉与参访",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Kandy’s Tooth Temple · The Octagon and relic veneration",
+        "Patthirippu · The Octagon",
+        "Worship and visiting",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-36?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 7.29362,
+      "longitude": 80.64135,
+      "sourceId": "kandy-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "kandy-city",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Sacred City of Kandy",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/450/"
+      },
+      {
+        "id": "kandy-octagon",
+        "institution": "Sri Dalada Maligawa",
+        "title": "Patthirippu (Octagon)",
+        "kind": "monastery-official",
+        "href": "https://sridaladamaligawa.lk/the-octagon/"
+      },
+      {
+        "id": "kandy-visitors",
+        "institution": "Sri Dalada Maligawa",
+        "title": "Entrance guidelines",
+        "kind": "visitor-guide",
+        "href": "https://sridaladamaligawa.lk/faq/"
+      },
+      {
+        "id": "kandy-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Temple of the Sacred Tooth Relic · OSM way 191377765",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W191377765"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "建筑参考点有地图来源，舍利供奉区准入与生产真人验收待核。",
+    "previousDevelopmentNote": "R83 康提佛牙寺八角亭及参访安排双语导览，可同经文对读并返回原停点。",
+    "previousDevelopmentEvidence": "R83 tools/cloud-practice/baselines/development-r83/site-DG-36/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r83",
+        "records": [
+          "tools/cloud-practice/baselines/development-r83/site-DG-36/browser.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-36/scope.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-36?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-36?lang=zh",
+        "status": 200,
+        "title": "康提·佛牙寺",
+        "directoryTarget": "/monastery/earth/sites/DG-36?lang=zh#site-title",
+        "primaryLabel": "DG-36 · 康提·佛牙寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/450/",
+          "https://sridaladamaligawa.lk/the-octagon/",
+          "https://sridaladamaligawa.lk/faq/",
+          "https://mapcarta.com/W191377765"
+        ],
+        "headings": [
+          "线上开放范围",
+          "康提佛牙寺 · 八角亭与舍利供奉",
+          "Patthirippu · 八角亭",
+          "供奉与参访",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-36?lang=zh&reading=memorial-stupa#kandy-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-36?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-36?lang=en",
+        "status": 200,
+        "title": "Kandy · Temple of the Tooth",
+        "directoryTarget": "/monastery/earth/sites/DG-36?lang=en#site-title",
+        "primaryLabel": "DG-36 · Kandy · Temple of the Tooth · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/450/",
+          "https://sridaladamaligawa.lk/the-octagon/",
+          "https://sridaladamaligawa.lk/faq/",
+          "https://mapcarta.com/W191377765"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Kandy’s Tooth Temple · The Octagon and relic veneration",
+          "Patthirippu · The Octagon",
+          "Worship and visiting",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-36?lang=en&reading=memorial-stupa#kandy-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

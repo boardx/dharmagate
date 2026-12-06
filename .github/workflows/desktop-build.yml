@@ -1,0 +1,52 @@
+name: DharmaGate desktop installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.artifact }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            artifact: dharmagate-macos-arm64
+            installer: dmg
+          - runner: macos-15-intel
+            artifact: dharmagate-macos-x64
+            installer: dmg
+          - runner: windows-2022
+            artifact: dharmagate-windows-x64
+            installer: exe
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Prepare Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Install desktop dependencies
+        run: npm ci
+      - name: Build installer
+        run: npm run package
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify desktop code
+        run: |
+          npm test
+          cargo test --locked --manifest-path native/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: apps/desktop/dist/*.${{ matrix.installer }}
+          if-no-files-found: error

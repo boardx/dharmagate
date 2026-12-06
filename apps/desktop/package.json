@@ -1,0 +1,31 @@
+{
+  "name": "dharmagate-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DharmaGate offline desktop client",
+  "author": "DharmaGate",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "build:runtime": "node scripts/build-runtime.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "prepare:desktop": "npm run build:runtime && npm run build:native",
+    "start": "npm run install:electron && npm run prepare:desktop && electron .",
+    "test": "node --test test/*.test.mjs",
+    "package": "npm run prepare:desktop && electron-builder --publish never",
+    "install:electron": "install-electron"
+  },
+  "devDependencies": {
+    "electron": "42.5.0",
+    "electron-builder": "26.8.1",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boardx/dharmagate.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

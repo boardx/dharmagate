@@ -1,0 +1,186 @@
+{
+  "id": "DG-64",
+  "names": {
+    "zh": "苏格兰埃斯克河谷·萨姆耶林",
+    "en": "Eskdalemuir · Samye Ling"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-64",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "萨姆耶林 · 参访与对读",
+        "埃斯克河谷的寺院",
+        "寺方平面图中的观音堂",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Samye Ling · visiting and reading",
+        "The monastery at Eskdalemuir",
+        "The Chenrezik Shrineroom on the siteplan",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-64?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 55.28819,
+      "longitude": -3.18796,
+      "sourceId": "samyeling-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "samyeling-visit",
+        "kind": "visitor-guide",
+        "institution": "Kagyu Samye Ling Monastery and Tibetan Centre",
+        "title": "Visiting Guide & Siteplan",
+        "href": "https://samyeling.org/visiting/"
+      },
+      {
+        "id": "samyeling-travel",
+        "kind": "visitor-guide",
+        "institution": "Kagyu Samye Ling Monastery and Tibetan Centre",
+        "title": "Travel information & Daily Timetable",
+        "href": "https://samyeling.org/visiting/travel-info-daily-timetable/"
+      },
+      {
+        "id": "samyeling-toh21",
+        "kind": "institutional-overview",
+        "institution": "84000 · Translating the Words of the Buddha",
+        "title": "The Heart of the Perfection of Wisdom, the Blessed Mother · Toh 21",
+        "href": "https://84000.co/translation/toh21.pdf"
+      },
+      {
+        "id": "samyeling-map",
+        "kind": "community-map",
+        "institution": "Mapcarta · OpenStreetMap contributors",
+        "title": "Kagyu Samye Ling Monastery and Tibetan Centre · OSM way 165222864",
+        "href": "https://mapcarta.com/W165222864"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 萨姆耶林寺院和观音堂分列，支持心经英汉对读与原停点返回。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-64/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-64/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-64?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-64?lang=zh",
+        "status": 200,
+        "title": "苏格兰埃斯克河谷·萨姆耶林",
+        "directoryTarget": "/monastery/earth/sites/DG-64?lang=zh#site-title",
+        "primaryLabel": "DG-64 · 苏格兰埃斯克河谷·萨姆耶林 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "萨姆耶林寺院与藏文化中心位于苏格兰西南部埃斯克河谷的 Eskdalemuir。地图标记寺院范围，参访区域和访客设施依寺方平面图辨认。",
+        "archiveSourceLinks": [
+          "https://samyeling.org/visiting/",
+          "https://samyeling.org/visiting/travel-info-daily-timetable/",
+          "https://84000.co/translation/toh21.pdf",
+          "https://mapcarta.com/W165222864"
+        ],
+        "headings": [
+          "线上开放范围",
+          "萨姆耶林 · 参访与对读",
+          "埃斯克河谷的寺院",
+          "寺方平面图中的观音堂",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-64?lang=zh&reading=samyeling-heart#samyeling-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-64?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-64?lang=en",
+        "status": 200,
+        "title": "Eskdalemuir · Samye Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-64?lang=en#site-title",
+        "primaryLabel": "DG-64 · Eskdalemuir · Samye Ling · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Kagyu Samye Ling Monastery and Tibetan Centre is at Eskdalemuir in southwest Scotland. The map marks the complex. Use the monastery siteplan to identify visitor areas and facilities.",
+        "archiveSourceLinks": [
+          "https://samyeling.org/visiting/",
+          "https://samyeling.org/visiting/travel-info-daily-timetable/",
+          "https://84000.co/translation/toh21.pdf",
+          "https://mapcarta.com/W165222864"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Samye Ling · visiting and reading",
+          "The monastery at Eskdalemuir",
+          "The Chenrezik Shrineroom on the siteplan",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-64?lang=en&reading=samyeling-heart#samyeling-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

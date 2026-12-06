@@ -1,0 +1,158 @@
+{
+  "id": "DG-33",
+  "names": {
+    "zh": "加德满都·博达哈佛塔",
+    "en": "Kathmandu · Boudhanath Stupa"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-33",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "加德满都谷地的博达哈佛塔",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Boudhanath Stupa in the Kathmandu Valley",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-33?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 27.721111111,
+      "longitude": 85.364166667,
+      "sourceId": "boudha-whc"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "boudha-tourism",
+        "institution": "Nepal Tourism Board",
+        "title": "Boudha · Kathmandu Valley",
+        "kind": "visitor-guide",
+        "href": "https://ntb.gov.np/en/boudha"
+      },
+      {
+        "id": "boudha-whc",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Kathmandu Valley · Bauddhanath · 121bis-005",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/121/maps/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 博达哈佛塔遗产组件与另一处佛塔区分，DN16立塔纪念段落读回。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-33/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-33/browser.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-33/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-33/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-33?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-33?lang=zh",
+        "status": 200,
+        "title": "加德满都·博达哈佛塔",
+        "directoryTarget": "/monastery/earth/sites/DG-33?lang=zh#site-title",
+        "primaryLabel": "DG-33 · 加德满都·博达哈佛塔 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://ntb.gov.np/en/boudha",
+          "https://whc.unesco.org/en/list/121/maps/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "加德满都谷地的博达哈佛塔",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-33?lang=zh&reading=stupa#boudha-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-33?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-33?lang=en",
+        "status": 200,
+        "title": "Kathmandu · Boudhanath Stupa",
+        "directoryTarget": "/monastery/earth/sites/DG-33?lang=en#site-title",
+        "primaryLabel": "DG-33 · Kathmandu · Boudhanath Stupa · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://ntb.gov.np/en/boudha",
+          "https://whc.unesco.org/en/list/121/maps/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Boudhanath Stupa in the Kathmandu Valley",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-33?lang=en&reading=stupa#boudha-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

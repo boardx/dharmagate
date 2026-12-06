@@ -1,0 +1,181 @@
+{
+  "id": "DG-20",
+  "names": {
+    "zh": "甘肃夏河·拉卜楞寺",
+    "en": "Xiahe · Labrang Monastery"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-20",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "拉卜楞寺 · 两站文字导览",
+        "六大学院",
+        "从山坡到河边",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Labrang Monastery · two-stop text guide",
+        "The six colleges",
+        "From hillside to river",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-20?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 35.19391,
+      "longitude": 102.50704,
+      "sourceId": "labrang-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "labrang-county",
+        "institution": "夏河县人民政府",
+        "kind": "institutional-overview",
+        "title": "拉卜楞寺",
+        "href": "https://www.xiahe.gov.cn/info/1166/41386.htm"
+      },
+      {
+        "id": "labrang-gazetteer",
+        "institution": "甘肃省地方史志办公室",
+        "kind": "heritage-record",
+        "title": "夏河县志 · 概述第七页",
+        "href": "https://www.gsdfszw.org.cn/gsxz/gnzzzzz_279/xhx/201708/P020171013388964399892.pdf"
+      },
+      {
+        "id": "labrang-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Labrang Monastery · OSM way 403020658",
+        "href": "https://mapcarta.com/W403020658"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "采用县志与寺域参考位置；现场准入、模型和真人体验待核。",
+    "previousDevelopmentNote": "R83 拉卜楞寺六大学院与山坡至河边两站导览，支持双语读经回位。",
+    "previousDevelopmentEvidence": "R83 tools/cloud-practice/baselines/development-r83/site-DG-20/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r83",
+        "records": [
+          "tools/cloud-practice/baselines/development-r83/site-DG-20/browser.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-20/development.md",
+          "tools/cloud-practice/baselines/development-r83/site-DG-20/record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-20?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-20?lang=zh",
+        "status": 200,
+        "title": "甘肃夏河·拉卜楞寺",
+        "directoryTarget": "/monastery/earth/sites/DG-20?lang=zh#site-title",
+        "primaryLabel": "DG-20 · 甘肃夏河·拉卜楞寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "甘肃夏河的拉卜楞寺始建于1709年，是藏传佛教格鲁派寺院。文字导览分为学院与地形两站：先了解寺院的研习传统，再从方志中辨认山坡与河边的空间层次。",
+        "archiveSourceLinks": [
+          "https://www.xiahe.gov.cn/info/1166/41386.htm",
+          "https://www.gsdfszw.org.cn/gsxz/gnzzzzz_279/xhx/201708/P020171013388964399892.pdf",
+          "https://mapcarta.com/W403020658"
+        ],
+        "headings": [
+          "线上开放范围",
+          "拉卜楞寺 · 两站文字导览",
+          "六大学院",
+          "从山坡到河边",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07",
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c15"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-20?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-20?lang=en",
+        "status": 200,
+        "title": "Xiahe · Labrang Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-20?lang=en#site-title",
+        "primaryLabel": "DG-20 · Xiahe · Labrang Monastery · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Founded in 1709 in Xiahe, Gansu, Labrang is a monastery of the Gelug school of Tibetan Buddhism. This two-stop text guide introduces its colleges and then follows the county gazetteer’s description of its hillside setting.",
+        "archiveSourceLinks": [
+          "https://www.xiahe.gov.cn/info/1166/41386.htm",
+          "https://www.gsdfszw.org.cn/gsxz/gnzzzzz_279/xhx/201708/P020171013388964399892.pdf",
+          "https://mapcarta.com/W403020658"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Labrang Monastery · two-stop text guide",
+          "The six colleges",
+          "From hillside to river",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07",
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c15"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

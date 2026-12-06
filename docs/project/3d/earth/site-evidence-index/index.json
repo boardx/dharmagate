@@ -1,0 +1,1524 @@
+{
+  "checklist": "DG-046",
+  "baseline": "R130+DG-046",
+  "worklistSha256": "91769057484ebe827107bf2ea25288094a4588c6c958fd1bc20e985ff6d14818",
+  "receiptSha256": "b89847f93f1af88ca122e5513e8e2db8d2c630cbbac47d8e2577a96aa99945da",
+  "earthModuleSha256": {
+    "apps/web/src/earth/amaravati-reading.mjs": "02f1e4f0ae96a9beb98d2a2459c521cd8c8397baafef2d45fac7f030285cdf66",
+    "apps/web/src/earth/anuradhapura-reading.mjs": "48fddcd45e422c52c9599859b0c1c7b4497f3a6655bcd6c11639a027aa72e825",
+    "apps/web/src/earth/ayutthaya-reading.mjs": "f64a3d1967afdbc2191dc382b8027ca497b2d6b10f7d599e81a9592d97b86b9c",
+    "apps/web/src/earth/bagan-reading.mjs": "6470617eeb23301e68205a9e3a3cb500f2261e7c8a3ed2bb1044dd9dd34e0a52",
+    "apps/web/src/earth/bailin-guide.mjs": "4c8ac57310b76f3d771bba7b0a434f0ade8be258f6f797c4b90e6e2e269b984d",
+    "apps/web/src/earth/baodingshan-reading.mjs": "2d9827f003c69c5f6c1d7d4cff5384786a0cf0dd4fbcdeb63e7e4f4fe28e4f01",
+    "apps/web/src/earth/baoguo-guide.mjs": "c3d8a7d502c27c7cd2530ac785667a18dd42ce64ea593760cb9d0f73c9d0359b",
+    "apps/web/src/earth/barre-ims-reading.mjs": "a347a087b5bbb705c401cae03da5f545ef61e10c4717e709b45c3eda3b804507",
+    "apps/web/src/earth/bayon-reading.mjs": "7bd0b9a119d54ccdffe92fff00c8e0950526b0a908937b30e29fee7a2a905da5",
+    "apps/web/src/earth/bihar-site-guide.mjs": "0ca98a3e6376326ed9422dc854c2093d7f6a7000e9758e936b27dab8c12f1cfe",
+    "apps/web/src/earth/birken-reading.mjs": "be04d9b0a7e4e8d342b2e369204ae08e95d1489b785e6de767c591c626f5679b",
+    "apps/web/src/earth/bodh-gaya-garden.mjs": "4f001c971c1c3ebca32128875473e420a5a07230ae5215a8594071549ce41d45",
+    "apps/web/src/earth/bodh-gaya-reading.mjs": "57c3ffc3bc470b7221db5e21ef9113bfe8b724d7a4ebafa8713d8722ec24a9e4",
+    "apps/web/src/earth/bodhinyana-reading.mjs": "62c094eacbf883cf40b5059b58a3f3a24818ddcea01236006502763a558ff243",
+    "apps/web/src/earth/borobudur-guide.mjs": "3cce2cfdd7d93685e94beef930f24652f78102181c6d9eb187f7f32e1f82a314",
+    "apps/web/src/earth/boudha-reading.mjs": "255cc4c129064a2f9e00bf9a69191bf4be2939a9598f03633b1b45a4c1e5d6d0",
+    "apps/web/src/earth/brighthill-reading.mjs": "89c9d1fb90187e23cb0dd4ead834294402a761d64faf98429a15620ac490c37f",
+    "apps/web/src/earth/buddha-museum-axis.mjs": "10af84115acbb78f19ccf99fb951c641d8d3f735211660a62219cb10e42fff3b",
+    "apps/web/src/earth/builder-client.mjs": "390c5c3385b3832b3fd6b131adfd4b3bba783b3ef138754e782239ab8375b3e3",
+    "apps/web/src/earth/builder-history.mjs": "f4b9cb2ace1b7a195078049683e6599cb8ad558194c67738a24e423e404dc67c",
+    "apps/web/src/earth/builder-layout.mjs": "2d24ee7543da6b9bf53b36311ca1bcbd3839ba9b162654f10b432a54300e7249",
+    "apps/web/src/earth/builder-models.mjs": "d9b76246ad11fb6c086966b8075b1694512d7fa3d91d814664c5bffb5cfa5554",
+    "apps/web/src/earth/builder-page.mjs": "a79cf8c7748c93207a379f1357ac2d4455cce520247b01efd1e0b9cd426ec783",
+    "apps/web/src/earth/builder-room-client.mjs": "808b1d9d8bf62b0ac7bdc40110445031562782c0f88863f863eda20714a8a3d2",
+    "apps/web/src/earth/builder-scene.mjs": "a84327de5968d6c584ae16ac17523855b58dc804a4497eaa33f89ee3f186d33d",
+    "apps/web/src/earth/campus-clues.mjs": "152c5e6483f343cebe59a7fbdcb347fb1765975a0e1256b40032ef39edd5412b",
+    "apps/web/src/earth/capacity-page.mjs": "477c85b53b26a2fe77f384690f1f53b557ba8c8967bf135add623febb42d61c2",
+    "apps/web/src/earth/cartographic-routes.mjs": "b7017b50737b769bf75a306bddba4c711e777efa8caddb38f8e6182424ecae21",
+    "apps/web/src/earth/chapter-calendar-context.mjs": "f4df8a02301acc901086ea8218d69b40abd45779f988a38a4911863af5802850",
+    "apps/web/src/earth/clue-activity.mjs": "9821e0e4dd90d184c6924aa88e28e5afc10907fad2e88960dfb3d658228c88ad",
+    "apps/web/src/earth/courtyard-chat-room.mjs": "723e21c313573b5902bb4f6cfad5f54506479a3c4b0ed29164ae875917df71d0",
+    "apps/web/src/earth/courtyard-chat.mjs": "c8ab2830c821eff7830015a4e42bba4176b8907b6624d793052160a34024d0d8",
+    "apps/web/src/earth/deer-park-canyon.mjs": "dd75317c9f63fc717b1eccfca37fc5687e196310c185c258b755dee64c1a4f44",
+    "apps/web/src/earth/deer-park-reading.mjs": "48872834576e26c7b55df11110e31b9f67a1b9035972f92b79af00803ffaf58a",
+    "apps/web/src/earth/dhagpo-reading.mjs": "d845d304a7b6881bef7d4d7da5b9bbc2b883abd4cad147f8f4e4d1567368dab1",
+    "apps/web/src/earth/dharma-drum-fayin.mjs": "ae2de27aaa1f61f19f67839ab32b1c3b83abb84e84b8d6396af6ab168335f61a",
+    "apps/web/src/earth/directory-filters.mjs": "8515bf48bfd462a775faea8e2044c3fa1c070003f64b64c1f50e49f59614f782",
+    "apps/web/src/earth/directory-interaction.mjs": "8e6b021f6c814aedecc9ab67627e2b32c26ddf7ea2091295570d348dd7e5d016",
+    "apps/web/src/earth/directory-scene-scope.mjs": "8fc3c525d3983c9ce7a2b683ce98a8218f2658dd29eed81508617251855163a4",
+    "apps/web/src/earth/donglin-reading.mjs": "53cbae570b658018c7348fbe49a60839f2a30e1d306a778a0da3e5abc2c80c33",
+    "apps/web/src/earth/emei-place-records.mjs": "abf7f07979636278f159c9954eaa7730084d2117e972993c22ff05b5f4767410",
+    "apps/web/src/earth/emei-region.mjs": "94f3d306443e59c8a8c5cabc4f9de30c47e8b8a54390b90007c5bece9ec6983c",
+    "apps/web/src/earth/entry-actions.mjs": "aba57170a366504c13d66d57cffa6596df7ddcc82201e84c197db694ac49df8a",
+    "apps/web/src/earth/featured-guides-en.mjs": "28ce5a9fd04b07c3f2c3398073b7095f76269e30210a2985de9c569dd5cf5b94",
+    "apps/web/src/earth/first-five-evidence.mjs": "c3029d6b17777935aa94ba25d669f61f9ab2bc2ebb4a25f6cbef45e09b11dd33",
+    "apps/web/src/earth/first-visit-regions.mjs": "4c3c9deb1d884145c20cbdfe1844576be56da0762f57a53c732c8a2224dbe4dd",
+    "apps/web/src/earth/first-visit.mjs": "dd10f5dbbde7b6e701366e4d653dbaf15587a3bd08a8cc9afca6dbd629132e9c",
+    "apps/web/src/earth/fixed-practice-panel.mjs": "bbde0664e04cabbca44fdead04aebd0a64fcd2b6b37c97eec05bc8654def4baa",
+    "apps/web/src/earth/fixed-practice-room.mjs": "9f0a83238335112cd2e00b6fca5135d5c28245a2fbe52b96199d7798ceeeadf1",
+    "apps/web/src/earth/fo-guang-reading.mjs": "0b87a9cd6ef6a62f41372663768153ddac82508b0e8b77e5972f540fd350c939",
+    "apps/web/src/earth/frohnau-reading.mjs": "a1b0e69fc1c767cbbb78a587f809b18ade022a7e031dfde7abc2f721ec03dd67",
+    "apps/web/src/earth/garuga-reading.mjs": "18b031f0a18d46ef436f2def07ff26bc49c05d62f601c52d45aa195cf04d2c35",
+    "apps/web/src/earth/gate-courtyards.mjs": "16fa50898bc60e87239fd715f212dff2cd96a364994ba61cf540c26fdb486f22",
+    "apps/web/src/earth/gate-particle-choice.mjs": "766c03b6e148e860b50fc03f3d3ce08d2830704fb9744f64bd6726c98277ed9f",
+    "apps/web/src/earth/globe-data-contract.mjs": "16da7cceb2b77323e83083d5ca126c1055405e5a376bca8f957895def41361cc",
+    "apps/web/src/earth/globe-preview-client.mjs": "e2f14ba567abfe52143532ba915b86877f75fb5fd005fdf3e97636361ed5fcca",
+    "apps/web/src/earth/globe-private-practice.mjs": "78f930398d04a4fd7fdf7d7f52215d2a5b0f234d3d4f9e5d52496b4503f186aa",
+    "apps/web/src/earth/globe-voice-client.mjs": "dcd759ad0140e73ada4ae6121962b20493755b8432be749b9175913dcb82f300",
+    "apps/web/src/earth/guide-text-navigation.mjs": "8b16d1242e251ff087d2312a20c447a057bcfcc821e55b49bafe6f7f6ddc7f1c",
+    "apps/web/src/earth/guoqing-guide.mjs": "07ad697e428e98849e74c87d0a5105824ca89c0204594323c5f6f9d25a5732f8",
+    "apps/web/src/earth/haeinsa-reading.mjs": "0f8295ce8cf6b6e587f401fab995875a6c805309b684b7102539247c3716bfcf",
+    "apps/web/src/earth/hiei-guide.mjs": "02384cfdc9a916a9c536bd1f162309e8e6c7fd808ab88e55c56865f0b3e456d8",
+    "apps/web/src/earth/huangmei-reading.mjs": "d7fc6d01cd5304b5772518a38199eba53a1fbb24fe002d1f4e2378f2d3826fd6",
+    "apps/web/src/earth/huazang-guide-adapter.mjs": "bad39373bf3ee1221239226dcedf75199f1faced9430093e9ed944e05d876755",
+    "apps/web/src/earth/huazang-guide.mjs": "cc7c52852495d6c60296e0525a39de7dc9b141404c973ef05940ff49d24f7a43",
+    "apps/web/src/earth/huazang-room-entry.mjs": "69f2ad6c31948315fc2273dfa67b41d2bf1f74c8a4dc1825b576274790784137",
+    "apps/web/src/earth/jetavana-reading.mjs": "51caf71fae1332fb5bfb7daeb3556be174e8aedcada51624a6756b87a1b47d97",
+    "apps/web/src/earth/jinghong-reading.mjs": "3a1aa41f9311702488ea2198ba3f55d7d92ae44671138b177572e0929d675923",
+    "apps/web/src/earth/kandy-reading.mjs": "2d49886244c5ae9d7e71948759b8cda5ff3703e1f729b3240ca2d375666d832b",
+    "apps/web/src/earth/kenchoji-reading.mjs": "5883e66bfc80d51486919ca302fc277e161e6e95225c85b10bcea31d27708c68",
+    "apps/web/src/earth/khadro-reading.mjs": "8bd23313b4e343ad3f4774f3b6c1216f2e554864dd7d5514f3f3c58ca82a9ede",
+    "apps/web/src/earth/koyasan-garan.mjs": "bb8432bc744b7b2ba804dc1610a842561bf91326aba8369c5d743c24e52f9937",
+    "apps/web/src/earth/kushinagar-reading.mjs": "9c8dbe3d7a42bc8a415f7fb3c71513debfdb5d3e06e5e6afdfa58b82a391b30c",
+    "apps/web/src/earth/labrang-guide.mjs": "099e4fc1f0bf5b58b0fdc9b98dbf7c116f6de003304911f5d35a3f4cb0493b3e",
+    "apps/web/src/earth/lhasa-reading.mjs": "f041c4a8e51ad41b7bc0166e3cd3988d34d216450e6b7b90d4ce428b084eaa79",
+    "apps/web/src/earth/lumbini-reading.mjs": "21474d26d9eca1253c76754b62282bfe64b79fd75512d6db1549a7cf43c0043c",
+    "apps/web/src/earth/mahasi-reading.mjs": "73f033d526ad2093a2606e42d14dbf7ba616846623ac7dde3b3d41114db1b1e0",
+    "apps/web/src/earth/manpukuji-reading.mjs": "031fa8d29e1a75bfc94f4e31165922693ee4724edc171b9d0dd11593002eba2e",
+    "apps/web/src/earth/missing-site.mjs": "bb6eb93b40b5a0a93bf862390b5115f41b6f7b74ed682a739f15a55a10f0dfab",
+    "apps/web/src/earth/monastery-entry.mjs": "9fa7bd5cf799fce7222e29f22408ad447d44be8a8aa6c363bab2b4b9d374b812",
+    "apps/web/src/earth/nalanda-buildings.mjs": "55adab46d34c304e705cb10cae7ba1df0c14be4938f86e06f15e16739bf56dd9",
+    "apps/web/src/earth/nalanda-campus-client.mjs": "d4a306abc444abab748493ba8e52b2e30bf1bacfea60c697f8d26b374df5a7b1",
+    "apps/web/src/earth/nalanda-campus-model.mjs": "0f4bed477f03c6849b511a9ac6fbf58dbcf5f92d1cac3ef8365c5cf63367a1c8",
+    "apps/web/src/earth/nalanda-campus-page.mjs": "d717a811cf396d3df2a41ed6f182655ef8dd806d851c4f70fb5b3904291d14f9",
+    "apps/web/src/earth/nalanda-comparison.mjs": "550fcad194b435f57cdd6944811fe8ee4152dcefaa0af03273dedb0a61a37893",
+    "apps/web/src/earth/nalanda-component-evidence.mjs": "877fafa283c25b010d9cca04c7f04168b6494063497a59ad79be066205c9b48a",
+    "apps/web/src/earth/nalanda-materials.mjs": "fed188538a5a05830ba22d170b75c504311373c3615f4653a0c1a6ec8f727f51",
+    "apps/web/src/earth/nalanda-pair.mjs": "bfd11453287aaa0977f22edbe50e0a935225751e5e3e224ae6ba054509ec4f19",
+    "apps/web/src/earth/nalanda-phases.mjs": "d4cf8ddcd926ab6acbe18652968cb2f1f8be536d15b0cd7287a3f65e2a751f64",
+    "apps/web/src/earth/nalanda-plan-registration.mjs": "8e978c24097aef97c5b515fb68983ef834c5886ef872d3bcbd3aed14b08d251c",
+    "apps/web/src/earth/nalanda-public-route.mjs": "8f9edb42a1de1879389d32fd69b3213336a4885e75c2805d6d8be594c51763b9",
+    "apps/web/src/earth/nalanda-sound.mjs": "20a82f50d2c373822adcd633e34ff211585e8812572d28d85fe99fcaa1d4a904",
+    "apps/web/src/earth/nalanda-stream.mjs": "3f6aa5ffd1378e7992dfcd6dc0f29dd3556a50ef64d3341b79afd077a6199652",
+    "apps/web/src/earth/nalanda-survey.mjs": "c639813f1fc28ce6703aed2d7324c0f4d1426bb8e778cb2dac0ca4f12c0d4d56",
+    "apps/web/src/earth/nanachat-reading.mjs": "cc91586e0102d3d9f02823c890e094e44b9cc871cd7bc2ab56cda87e3c43794f",
+    "apps/web/src/earth/nanhua-reading.mjs": "384fc1800a324e84d1a1faf207f4353ed89f0c18c8a948f094c319ba18efc058",
+    "apps/web/src/earth/nanhuaZa-reading.mjs": "422fa2b04debd37ce9b3fd6caa8b1fe6bc03cae67d7cf665f159d2d5609508f4",
+    "apps/web/src/earth/newport-reading.mjs": "db094948ceca168f6ca613f58a16678e642db4705f27654feae12965295ff989",
+    "apps/web/src/earth/ngong-ping-guide.mjs": "864070f24ad6855b0e3042f8228545b6329e14d8767e1df5b75b0d001e76b66b",
+    "apps/web/src/earth/nissarana-reading.mjs": "aaa0082bee0aedc6263838d11a4bb4f72a332515fcf72a7355dd6fa3174098d6",
+    "apps/web/src/earth/observation-clues.mjs": "fb7423ae321a5fc8c060a73b5c61c21c3b8faa5d94f020d1b855888740e173b2",
+    "apps/web/src/earth/observation-stops.mjs": "2ef7ff4daf2c7b6c37b7b3bc8a2d2a26cdcf58b909f9a3fa64ad2ab1682cc256",
+    "apps/web/src/earth/oseling-reading.mjs": "a38d0d59ae2dd64391eefeb001881c81ebb49a338fb2febd1657bd25d2eade14",
+    "apps/web/src/earth/particle-gate.mjs": "8307d99b4b36ccb8addca85b7ad49d7eb58be647b94b54ee40838acf868f835f",
+    "apps/web/src/earth/plum-village-hamlets.mjs": "0bd2673aa5fd3310d07a80c32673916e6d30da471da31fa8da7cd6933885d037",
+    "apps/web/src/earth/pomaia-reading.mjs": "fe3ac22a6240b91fc82a3dfdcbf7e46c1ee4e70787b447fac818baeeb0310a19",
+    "apps/web/src/earth/puji-guide.mjs": "feb70dc65e609060e44835ff4ee583068c8646bd4d55f1ec446b5fc72875277f",
+    "apps/web/src/earth/pure-land-observations.mjs": "5985039b455c783ff41f8f14f97562f5044245697a136da13357f158165a481f",
+    "apps/web/src/earth/pure-land-walk.mjs": "1e6bdfdd265815e90c1d26a373c68ac85e54a730a590d9c67362a51f109a6db7",
+    "apps/web/src/earth/putuo-preview.mjs": "3c9f92d43308f879e74acd290296fb358dda6bd7b85b87182483ab0dc7bcbb90",
+    "apps/web/src/earth/qixia-reading.mjs": "f30981f424c340a18ae5f3fe55bcef15c31a1f301d7c4a70593b7a0aa4d7ae51",
+    "apps/web/src/earth/quiet-hall-program.mjs": "6d88d43eaab9314a207f2bfd64f09fb5923c9b9dfeea8f3fde0c4e62ce38e4a5",
+    "apps/web/src/earth/quiet-hall.mjs": "358ec25c236c524aa888ec13fba7d524ac2c0c3029951ef31eaa83b7a96d8456",
+    "apps/web/src/earth/rajgir-landmarks.mjs": "d7fe048d6dada89029491a6c0f7ba095c42dc47f1f7ea5dd0a2360e9afbcfa57",
+    "apps/web/src/earth/rajgir-trail.mjs": "211f0c9d13a2260010260a6f289506a5766082a4ada590d7e4df7f7b72ba52aa",
+    "apps/web/src/earth/ranked-guide-copy.mjs": "e33ac5e4588ea796a89a7f29f8a1ef3e87fdd3cf1ceed1429adfac84e6340f1a",
+    "apps/web/src/earth/regional-position-review.mjs": "a5ee9515928ba092dc2b1efc52e1a48dfbf8d61240476be0394705b287529241",
+    "apps/web/src/earth/room-pose.mjs": "d5a1ccebd8a257445c63bca26ae679fe66d1d1595f89075695902115c333d878",
+    "apps/web/src/earth/route-evidence.mjs": "a4a06a286c3859772ee42d67ee56bcc9717358a11e7cc99d8664ff67e4d2d4a2",
+    "apps/web/src/earth/route-overview.mjs": "3414d160f0ed27b15b83f05fdb79fd913644d9aa0ac9d77fc0b223ab28a04428",
+    "apps/web/src/earth/samyeling-reading.mjs": "86d40895a3baf5be3e79ba2a0e14f0c533d38d4acf21d3fe7cc5251f15b37bcc",
+    "apps/web/src/earth/sarnath-guide.mjs": "2f166146549ea8f1bb28c8a63889d9069c4281911146d04d37b736fa28de4014",
+    "apps/web/src/earth/scheduled-event-room.mjs": "0a0e8e41541c4d6bbb290aa0b39930bd059cf959923dce5d6fd0947aac2018b8",
+    "apps/web/src/earth/second-five-evidence.mjs": "66ecc8d936c41d5bd6dde526580139fd3cf317484956486c446e3af7a2aceb19",
+    "apps/web/src/earth/shared-clue-board.mjs": "fce316ac4b7f711a565b16ae949471844c3d984eabc2af2ee5feec5a8c9f27a6",
+    "apps/web/src/earth/site-directory-data.mjs": "0d0ae6daa2ec54da4efb17117d96bb449b06e50d97f04022b7cacb087b3def4e",
+    "apps/web/src/earth/site-directory.mjs": "fd84d8be0d0107c7cba4dcb45a26269a894a36338193166a307ce61d066d63b7",
+    "apps/web/src/earth/site-evidence.mjs": "ef05ce06a96c95e9488720b0d4788707e84e21cf306417a1e409367fe06169ae",
+    "apps/web/src/earth/site-marker-kind.mjs": "6fd18985b861b4930460cb2e15ff92cd8a27d8c7d9e517805863fef9ec9f46c0",
+    "apps/web/src/earth/site-stop-reading.mjs": "1f9007caeadc271125333d97024816904ae6f3653d5dd6b8fe446405f9e73a3b",
+    "apps/web/src/earth/songgwangsa-valley.mjs": "bd2ebaf87986d2f972ac877d4af979f79f050d25f2f62788421737baa2056964",
+    "apps/web/src/earth/steward-client.mjs": "d24d88c6b5252fc4d026f3bf7e576fccd7fe4d3026bb4a83c6cb8f45fc225687",
+    "apps/web/src/earth/steward-page.mjs": "61bda50d0dec9e3d446f9d134ecf837224d7293814fa644a7007609cc02b35bc",
+    "apps/web/src/earth/stokes-reading.mjs": "2192748a33e8a44375e2da581c3381d29f8ec3549d54f3069672c68a06be0b17",
+    "apps/web/src/earth/suan-mokkh-reading.mjs": "608d46897f68555a3c15715026ead36c11d64140fda7a5e41d3eb7e6fade5ad2",
+    "apps/web/src/earth/summit-courtyards.mjs": "c2fe8468361100cba2be18b8218b5ba9b1613212763f8fbcb82c73acfebc09d8",
+    "apps/web/src/earth/taktsang-guide.mjs": "961fdfa5c7372e01db877ab0df717bb9af2402d4178e405ae3dba6e93870539a",
+    "apps/web/src/earth/talmage-reading.mjs": "ef6cea2527a77a295061ad44c10dd8cb06bff040279fdd403cc5134917d056f5",
+    "apps/web/src/earth/tam-wua-reading.mjs": "e2bc2699af62263f2b97dc249566305c249ec4691d44ae2f81d12c9f0ab1852c",
+    "apps/web/src/earth/temple-archive-stops.mjs": "9873891eefdac4cdffd2101c9002614cb262135a7ae5ac52fd2e1ee5021e0326",
+    "apps/web/src/earth/three-temple-guide-adapter.mjs": "a09f4a58cdfcf6d90a5e6cd083ee6927e910fda71651e8d740be967371dffa12",
+    "apps/web/src/earth/tongdosa-courts.mjs": "369230dbe79070ef3f22fd247cfca7822b0acdacccac07076936c3225195fc34",
+    "apps/web/src/earth/tuhieu-reading.mjs": "5dabf169cdf2e753c7f646e75128fddcbfeab6945b13ab0469228f212c5be6cb",
+    "apps/web/src/earth/tushita-forest.mjs": "bbe2492f5b7897b2015a777f62de4f86bdd8ea9d2cc87c456f3429b01b41ba19",
+    "apps/web/src/earth/umong-reading.mjs": "728804654ddde4009b7f09a305d53947ac328b4ea337d3b1a3df80ee2127b525",
+    "apps/web/src/earth/visit-environments.mjs": "773f8f13c5785864b813a7997daf8b52e54136c7473402b3d0b4f4a3439044ab",
+    "apps/web/src/earth/visit-metrics.mjs": "32b3a35e0738c61068dc15cbe9cbea490addc8b9b00abe5afc0a7a066931ee0c",
+    "apps/web/src/earth/walk-chunks.mjs": "bf2c46cdf32eab52aac5309ba8b357a6180385b1cfc3c157065c2bf7fa51c4ad",
+    "apps/web/src/earth/walk-interruptions.mjs": "8c9cb18b5496b11c7307341c71a24a865a0aef88f6ba46f21d940c16f2f3cc07",
+    "apps/web/src/earth/walk-loader.mjs": "c86c98da5dab91ba856005c6db93bf74ad5095e2fcbebb2830868ee83527ad4b",
+    "apps/web/src/earth/walk-meetup.mjs": "5c26fde38ec4e7e1818ab7d0cda2d60d4a9282ba30b3e9d003dd718872a152f4",
+    "apps/web/src/earth/walk-motion.mjs": "37e41fb106b566a8c4eeb4cb9bb4e577578eaa2b32020d1b48b8a156d10e2f5e",
+    "apps/web/src/earth/walk-navigation.mjs": "7f940a8ac3cdf1f249bfeafc41df4efa7c4b4f5e947f6b6ff00f984e628cfdff",
+    "apps/web/src/earth/walk-pair-panel.mjs": "f6a2cd7d0443167d110bd0bd89cfd61a0e5c8a7a0805a3047fdef6f5b0c923f3",
+    "apps/web/src/earth/walk-pair-room.mjs": "937a29494962ed6c588f185b4202b7f1545f7843f6abfae225891909244b4b85",
+    "apps/web/src/earth/walk-recovery.mjs": "bb4ef4d0867d3ea2b83d25aae1499676db47c19c9d525c55d942cd3b3e7137a0",
+    "apps/web/src/earth/walk-seat-client.mjs": "48f65b3f9ccc5a80c9268c379f7436c73ad611ff2f453e2ba1d6f6f930b56162",
+    "apps/web/src/earth/walk-seat-points.mjs": "d12d5b82c407dcdd9fab151163b533bcc1e6d97d76258c6f33ad5610f874d991",
+    "apps/web/src/earth/walk-text-route.mjs": "11a07ece100179e22b646f4161c1c95e6158ca758f38620c6812edc24605595a",
+    "apps/web/src/earth/walk-tutorial.mjs": "d8d624a608959cf81135c63db1301c4a2671f23b677ffb829f16d0fa52bbe4c8",
+    "apps/web/src/earth/wannian-guide.mjs": "45ee94105252e0f537a809c429a4cf88ba14e230cddd4378ba47a8d44e03d058",
+    "apps/web/src/earth/world-chapters.mjs": "052959316027c1bf0159eae7bafde4eb5c3fe308352bf39f4312a58bf107dc0a",
+    "apps/web/src/earth/world-passage-links.mjs": "b018ddbd68f44adf213979a533b03257e94cb0610ad4e047a1af9fbfaf1ab807",
+    "apps/web/src/earth/wutai-guide.mjs": "bfc75efd0216c73c4223f2f1e549f95f3840394a64ca3a0f6b8a0b897951d5e0",
+    "apps/web/src/earth/xieng-thong-guide.mjs": "4fd5ae245773a2592bdb55dbe62b5b2eaa0d599a5bdea45913ed4fc539239977",
+    "apps/web/src/earth/xuedou-reading.mjs": "bdad2da1ce240a509527a956adfa508405cff9bc36305e9cb421716ea7445409",
+    "apps/web/src/earth/yard-avatar-motion.mjs": "633cf95fcbed8bd86101b4e62769ba8a2f02b380325675d18502d8a5fd660468",
+    "apps/web/src/earth/yard-avatar-presets.mjs": "1d9d86e390b8069c83edb0083687b5cfadd4edc1abcb3b227095dd1fa87a3d77",
+    "apps/web/src/earth/yard-greeting.mjs": "839f9c3db1cc3cf840614d8bb5c956446ac62ae5f68f3bfdc6dd6d9f372b0641",
+    "apps/web/src/earth/yard-lotus.mjs": "622cb336f7f35abab2fe9cd2dfbe33a069100cbdfffaea80d369fc437b823b08",
+    "apps/web/src/earth/yard-stationary-render.mjs": "ddc8e76e48420feaecd237b3511ef88e6c83d42e4a15146830ed7fd8986a1c14",
+    "apps/web/src/earth/yentu-reading.mjs": "05f4b298ca9c648db09e1c97675bea72dff42aa46a24ccaf3faa97e3799cbdce",
+    "apps/web/src/earth/yunju-guide.mjs": "f842b004c3640cd2a90495077df0d62ddb48d0e7f4fe6f553fd1612c12ba94c0",
+    "apps/web/src/earth/zhongnan-guide.mjs": "6c3c5a9d9bc1480ce0b05f16c2f27cf25af9919fc7d8d1b40de79dcf61021031",
+    "apps/web/src/earth/zhongnan-towers.mjs": "4ea290871b765844eadfba12172d8ffd5886a303911301557c912d6f87585107",
+    "apps/web/src/earth/zulai-guide.mjs": "e599fb1df6b0962bfe4b4632336bd24690121152621416db28bc67cf3035cd26"
+  },
+  "directorySourceSha256": "0d0ae6daa2ec54da4efb17117d96bb449b06e50d97f04022b7cacb087b3def4e",
+  "browserVersion": "156.0.8078.79",
+  "denominators": {
+    "directory": {
+      "denominator": 81,
+      "sitesWithSourcedPoint": 74,
+      "sitesAwaitingPoint": [
+        "DG-03",
+        "DG-09",
+        "DG-19",
+        "DG-22",
+        "DG-34",
+        "DG-79",
+        "DG-81"
+      ],
+      "localArchiveIdVerified": 81,
+      "chromiumArchiveAndPrimaryVerified": 81
+    },
+    "scene": {
+      "unit": "稳定站点 ID；同站多个片区合为一站",
+      "originalSceneCodeSites": [
+        "DG-01",
+        "DG-03",
+        "DG-23",
+        "DG-24",
+        "DG-25",
+        "DG-28",
+        "DG-30",
+        "DG-52",
+        "DG-57",
+        "DG-59",
+        "DG-61",
+        "DG-71"
+      ],
+      "originalDenominator": 12,
+      "projectedModelSites": [
+        "DG-03"
+      ],
+      "currentPrimaryWithSceneAsset": [
+        "DG-01",
+        "DG-23",
+        "DG-24",
+        "DG-25",
+        "DG-28",
+        "DG-30",
+        "DG-52",
+        "DG-57",
+        "DG-59",
+        "DG-61",
+        "DG-71"
+      ],
+      "currentCount": 11,
+      "originalWithoutRecoveredPrimary": [
+        "DG-03"
+      ],
+      "scope": "中英文主入口均由 Chromium 实际收到同源 JavaScript，模块置位 data-ready。响应、字节指纹与就绪状态逐语言记录。进入场景、控制与全程步行另列。"
+    },
+    "cartographicSegments": {
+      "unit": "有独立起讫和制图依据的路段",
+      "inventoryDenominator": null,
+      "registeredMeasuredRouteRefs": [],
+      "registeredRouteReferenceCounts": {
+        "published-steps": 2,
+        "published-walking-directions": 1,
+        "publisher-gpx": 3
+      },
+      "registeredRouteReferences": [
+        {
+          "site": "DG-22",
+          "id": "ngong-ping-village",
+          "kind": "publisher-gpx",
+          "name": [
+            "市集段",
+            "Village Section"
+          ],
+          "from": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "to": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "via": [
+            "心经简林、东山法门",
+            "Wisdom Path and Dong Shan Fa Mun"
+          ],
+          "distanceKm": 3.9,
+          "journey": "loop",
+          "institution": "AFCD · Hong Kong",
+          "source": "https://www.hiking.gov.hk/trail/info/id/WWVwemE2SGZGSmlTQWxUc2dQOHBkdz09",
+          "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28VillageSection%29.gpx",
+          "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+          "reuse": "external-link-only",
+          "fieldSurvey": null
+        },
+        {
+          "site": "DG-22",
+          "id": "ngong-ping-nei-lak-shan",
+          "kind": "publisher-gpx",
+          "name": [
+            "弥勒山段",
+            "Nei Lak Shan Section"
+          ],
+          "from": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "to": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "via": [
+            "心经简林、弥勒山郊游径",
+            "Wisdom Path and Nei Lak Shan Country Trail"
+          ],
+          "distanceKm": 6,
+          "journey": "loop",
+          "institution": "AFCD · Hong Kong",
+          "source": "https://www.hiking.gov.hk/trail/info/id/eXNxeEpiRVl4cXRidzFFZTg3VHE2dz09",
+          "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28NeiLakShanSection%29.gpx",
+          "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+          "reuse": "external-link-only",
+          "fieldSurvey": null
+        },
+        {
+          "site": "DG-22",
+          "id": "ngong-ping-lantau-peak",
+          "kind": "publisher-gpx",
+          "name": [
+            "凤凰山段",
+            "Lantau Peak Section"
+          ],
+          "from": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "to": [
+            "昂坪自然中心",
+            "Ngong Ping Nature Centre"
+          ],
+          "via": [
+            "凤凰山顶，原路返回",
+            "Lantau Peak summit and back"
+          ],
+          "distanceKm": 5.2,
+          "journey": "out-and-back",
+          "institution": "AFCD · Hong Kong",
+          "source": "https://www.hiking.gov.hk/trail/info/id/ZlNCMkhacU5vNm90ZzJLOENqOVhpQT09",
+          "track": "https://www.hiking.gov.hk/console/public/uploads/others/file/gpx/NgongPingTrail%28LantauPeakSection%29.gpx",
+          "rights": "https://www.hiking.gov.hk/content/copyright_notice",
+          "reuse": "external-link-only",
+          "fieldSurvey": null
+        },
+        {
+          "site": "DG-28",
+          "id": "rajgir-kund-baithka",
+          "kind": "published-steps",
+          "from": [
+            "Kund 温泉区",
+            "Kund complex"
+          ],
+          "to": [
+            "Jarasandh 石座",
+            "Jarasandh ka Baithka"
+          ],
+          "stepsFromOrigin": [
+            0,
+            116
+          ],
+          "source": "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+          "institution": "National Monuments Authority · Government of India",
+          "fieldSurvey": null
+        },
+        {
+          "site": "DG-28",
+          "id": "rajgir-baithka-caves",
+          "kind": "published-steps",
+          "from": [
+            "Jarasandh 石座",
+            "Jarasandh ka Baithka"
+          ],
+          "to": [
+            "七叶窟",
+            "Saptaparni Caves"
+          ],
+          "stepsFromOrigin": [
+            116,
+            560
+          ],
+          "source": "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+          "institution": "National Monuments Authority · Government of India",
+          "fieldSurvey": null
+        },
+        {
+          "site": "DG-56",
+          "id": "hiei-todo-saito",
+          "kind": "published-walking-directions",
+          "from": [
+            "东塔区域",
+            "Tōdō district"
+          ],
+          "to": [
+            "西塔区域",
+            "Saitō district"
+          ],
+          "publishedMinutes": 20,
+          "source": "https://www.hieizan.or.jp/grounds/saitou.html",
+          "institution": "Hieizan Enryakuji",
+          "fieldSurvey": null
+        }
+      ],
+      "scope": "当前输入未提供完整路段清册。坐标点、峨眉文化地点和数字步道里程不计为已制图路段。"
+    }
+  },
+  "rows": [
+    {
+      "id": "DG-01",
+      "name": "四川峨眉山·报国寺至金顶",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-01.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/content-build.json",
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/development.md",
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/directory.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/previous-two-walks.json",
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/regression.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-01/site-route.json"
+      ]
+    },
+    {
+      "id": "DG-02",
+      "name": "浙江舟山普陀山·普济寺一带",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-02.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-02/node.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-02/putuo.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-02/sources.json"
+      ]
+    },
+    {
+      "id": "DG-03",
+      "name": "陕西终南山北麓·草堂寺与净业寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": true,
+      "sources": 3,
+      "record": "sites/DG-03.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r128/site-DG-03/node.log",
+        "tools/cloud-practice/baselines/development-r128/site-DG-03/sources.md",
+        "tools/cloud-practice/baselines/development-r128/site-DG-03/visits.json"
+      ]
+    },
+    {
+      "id": "DG-04",
+      "name": "山西五台山·台怀镇",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-04.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-04/browser.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-04/development.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-04/directory.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-04/sources.json"
+      ]
+    },
+    {
+      "id": "DG-05",
+      "name": "安徽九华山·九华街",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-05.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-05/en.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-05/integrated.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-05/node-test.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-05/zh.json"
+      ]
+    },
+    {
+      "id": "DG-06",
+      "name": "浙江天台山·国清寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-06.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-06/browser.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-06/development.md",
+        "tools/cloud-practice/baselines/development-r80/site-DG-06/integrated.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-06/record.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-06/verified-regression.log"
+      ]
+    },
+    {
+      "id": "DG-07",
+      "name": "江西庐山西麓·东林寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-07.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-07/browser.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-07/browser.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-07/node.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-07/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-08",
+      "name": "河南嵩山·少林寺与初祖庵",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-08.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-08/en.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-08/integrated.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-08/node-test.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-08/zh.json"
+      ]
+    },
+    {
+      "id": "DG-09",
+      "name": "湖北黄梅·四祖寺与五祖寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-09.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r80/site-DG-09/browser.json",
+        "tools/cloud-practice/baselines/development-r80/site-DG-09/node.log",
+        "tools/cloud-practice/baselines/development-r80/site-DG-09/scope.json"
+      ]
+    },
+    {
+      "id": "DG-10",
+      "name": "广东韶关曹溪·南华禅寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-10.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-10/browser.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-10/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-11",
+      "name": "广东乳源·云门山大觉禅寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-11.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-11/en.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-11/zh.json"
+      ]
+    },
+    {
+      "id": "DG-12",
+      "name": "江西永修·云居山真如禅寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-12.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-12/browser.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-12/development.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-12/sources.json"
+      ]
+    },
+    {
+      "id": "DG-13",
+      "name": "河北赵县·柏林禅寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-13.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-13/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-13/development.md",
+        "tools/cloud-practice/baselines/development-r83/site-DG-13/record.json"
+      ]
+    },
+    {
+      "id": "DG-14",
+      "name": "江苏南京·栖霞山栖霞寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-14.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-14/browser.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-14/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-15",
+      "name": "浙江杭州·灵隐寺与飞来峰",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-15.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-15/en.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-15/zh.json"
+      ]
+    },
+    {
+      "id": "DG-16",
+      "name": "浙江奉化·雪窦山雪窦寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-16.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r85/site-DG-16/browser.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-16/directory-record.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-16/map-browser.json"
+      ]
+    },
+    {
+      "id": "DG-17",
+      "name": "云南大理宾川·鸡足山",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-17.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r81/site-DG-17/en.json",
+        "tools/cloud-practice/baselines/development-r81/site-DG-17/zh.json"
+      ]
+    },
+    {
+      "id": "DG-18",
+      "name": "重庆大足·宝顶山石刻",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-18.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r82/site-DG-18/browser.json",
+        "tools/cloud-practice/baselines/development-r82/site-DG-18/scope.json"
+      ]
+    },
+    {
+      "id": "DG-19",
+      "name": "西藏拉萨·布达拉宫与大昭寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-19.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-19/browser.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-19/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-19/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-20",
+      "name": "甘肃夏河·拉卜楞寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-20.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-20/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-20/development.md",
+        "tools/cloud-practice/baselines/development-r83/site-DG-20/record.json"
+      ]
+    },
+    {
+      "id": "DG-21",
+      "name": "云南景洪·西双版纳总佛寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-21.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-21/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-21/en.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-21/zh.json"
+      ]
+    },
+    {
+      "id": "DG-22",
+      "name": "香港大屿山·宝莲禅寺与昂坪",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-22.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r82/site-DG-22/browser.json",
+        "tools/cloud-practice/baselines/development-r82/site-DG-22/development.json",
+        "tools/cloud-practice/baselines/development-r82/site-DG-22/sources.json"
+      ]
+    },
+    {
+      "id": "DG-23",
+      "name": "新北金山·法鼓山",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 3,
+      "record": "sites/DG-23.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r78/site-DG-23/browser.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-23/node.log",
+        "tools/cloud-practice/baselines/development-r78/site-DG-23/scope.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-23/sources.json"
+      ]
+    },
+    {
+      "id": "DG-24",
+      "name": "高雄大树·佛光山与佛陀纪念馆",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 3,
+      "record": "sites/DG-24.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r78/site-DG-24/browser.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-24/browser.log",
+        "tools/cloud-practice/baselines/development-r78/site-DG-24/integrated.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-24/node.log",
+        "tools/cloud-practice/baselines/development-r78/site-DG-24/source.json"
+      ]
+    },
+    {
+      "id": "DG-25",
+      "name": "比哈尔·菩提伽耶摩诃菩提寺",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-25.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-25/browser.json",
+        "tools/cloud-practice/baselines/development-r79/site-DG-25/browser.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-25/node.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-25/sources.json"
+      ]
+    },
+    {
+      "id": "DG-26",
+      "name": "瓦拉纳西·鹿野苑",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-26.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r85/site-DG-26/directory-record.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-26/replay.log",
+        "tools/cloud-practice/baselines/development-r85/site-DG-26/result.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-26/sn56.11.json"
+      ]
+    },
+    {
+      "id": "DG-27",
+      "name": "北方邦·拘尸那罗涅槃寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-27.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-27/browser.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-27/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-27/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-28",
+      "name": "比哈尔·王舍城与那烂陀遗址",
+      "kind": "campus",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 12,
+      "record": "sites/DG-28.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r129/site-DG-28/journeys.json",
+        "tools/cloud-practice/baselines/development-r129/site-DG-28/node.log",
+        "tools/cloud-practice/baselines/development-r129/site-DG-28/sources.md",
+        "tools/cloud-practice/baselines/development-r129/site-DG-28/trail-sharing.log"
+      ]
+    },
+    {
+      "id": "DG-29",
+      "name": "北方邦·舍卫城祇园一带",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-29.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r82/site-DG-29/browser.json",
+        "tools/cloud-practice/baselines/development-r82/site-DG-29/scope.json"
+      ]
+    },
+    {
+      "id": "DG-30",
+      "name": "喜马偕尔邦·达兰萨拉麦克劳德甘杰与 Tushita",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 6,
+      "record": "sites/DG-30.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r82/site-DG-30/development.md"
+      ]
+    },
+    {
+      "id": "DG-31",
+      "name": "拉达克列城·提克西寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-31.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-31/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-31/en.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-31/zh.json"
+      ]
+    },
+    {
+      "id": "DG-32",
+      "name": "蓝毗尼·摩耶夫人寺与国际寺院区",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-32.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-32/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-32/development.md",
+        "tools/cloud-practice/baselines/development-r83/site-DG-32/record.json"
+      ]
+    },
+    {
+      "id": "DG-33",
+      "name": "加德满都·博达哈佛塔",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-33.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-33/browser.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-33/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-33/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-34",
+      "name": "帕罗·塔克桑寺（虎穴寺）",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-34.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-34/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-34/development.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-34/sources.json"
+      ]
+    },
+    {
+      "id": "DG-35",
+      "name": "阿努拉德普勒·圣城",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-35.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-35/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-35/en.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-35/zh.json"
+      ]
+    },
+    {
+      "id": "DG-36",
+      "name": "康提·佛牙寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-36.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-36/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-36/scope.json"
+      ]
+    },
+    {
+      "id": "DG-37",
+      "name": "米提里加拉·Nissarana Vanaya",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-37.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-37/browser.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-37/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-37/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-38",
+      "name": "清迈·乌蒙寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-38.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-38/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-38/en.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-38/zh.json"
+      ]
+    },
+    {
+      "id": "DG-39",
+      "name": "乌汶·国际森林寺 Wat Pah Nanachat",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-39.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r83/site-DG-39/browser.json",
+        "tools/cloud-practice/baselines/development-r83/site-DG-39/scope.json"
+      ]
+    },
+    {
+      "id": "DG-40",
+      "name": "素叻他尼猜亚·解脱园国际禅修中心",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-40.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r85/site-DG-40/browser.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-40/directory-record.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-40/mn118.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-40/replay.log"
+      ]
+    },
+    {
+      "id": "DG-41",
+      "name": "夜丰颂·Wat Pa Tam Wua",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-41.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-41/browser.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-41/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-41/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-42",
+      "name": "大城·大城历史公园",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-42.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r84/site-DG-42/directory-record.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-42/en.json",
+        "tools/cloud-practice/baselines/development-r84/site-DG-42/zh.json"
+      ]
+    },
+    {
+      "id": "DG-43",
+      "name": "曼德勒省·蒲甘塔林",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-43.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r85/site-DG-43/directory-record.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-43/replay.log"
+      ]
+    },
+    {
+      "id": "DG-44",
+      "name": "仰光·马哈希禅修中心",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-44.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r85/site-DG-44/browser.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-44/directory-record.json",
+        "tools/cloud-practice/baselines/development-r85/site-DG-44/map-browser.json"
+      ]
+    },
+    {
+      "id": "DG-45",
+      "name": "琅勃拉邦·香通寺与古城",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-45.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-45/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-45/result.json"
+      ]
+    },
+    {
+      "id": "DG-46",
+      "name": "暹粒·吴哥通王城与巴戎寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-46.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-46/browser.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-46/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-47",
+      "name": "顺化·慈孝寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-47.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-47/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-47/en.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-47/zh.json"
+      ]
+    },
+    {
+      "id": "DG-48",
+      "name": "广宁·安子山",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-48.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-48/browser.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-48/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-48/map-browser.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-48/map.log",
+        "tools/cloud-practice/baselines/development-r86/site-DG-48/replay.log"
+      ]
+    },
+    {
+      "id": "DG-49",
+      "name": "中爪哇马格朗·婆罗浮屠",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 5,
+      "record": "sites/DG-49.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-49/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-49/replay.log",
+        "tools/cloud-practice/baselines/development-r86/site-DG-49/result.json"
+      ]
+    },
+    {
+      "id": "DG-50",
+      "name": "槟城亚依淡·极乐寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 2,
+      "record": "sites/DG-50.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-50/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-50/en.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-50/replay.log",
+        "tools/cloud-practice/baselines/development-r86/site-DG-50/zh.json"
+      ]
+    },
+    {
+      "id": "DG-51",
+      "name": "光明山普觉禅寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-51.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r86/site-DG-51/browser.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-51/directory-record.json",
+        "tools/cloud-practice/baselines/development-r86/site-DG-51/replay.log"
+      ]
+    },
+    {
+      "id": "DG-52",
+      "name": "和歌山·高野山",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 2,
+      "record": "sites/DG-52.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r78/site-DG-52/en.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-52/integrated-en.json",
+        "tools/cloud-practice/baselines/development-r78/site-DG-52/reader-regression.log",
+        "tools/cloud-practice/baselines/development-r78/site-DG-52/zh.json"
+      ]
+    },
+    {
+      "id": "DG-53",
+      "name": "福井·永平寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-53.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-53/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-53/en.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-53/zh.json"
+      ]
+    },
+    {
+      "id": "DG-54",
+      "name": "京都宇治·黄檗山万福寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-54.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-54/browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-54/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-54/map-browser.json"
+      ]
+    },
+    {
+      "id": "DG-55",
+      "name": "神奈川镰仓·建长寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-55.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-55/browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-55/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-56",
+      "name": "滋贺与京都交界·比叡山延历寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 7,
+      "record": "sites/DG-56.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-56/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-56/result.json"
+      ]
+    },
+    {
+      "id": "DG-57",
+      "name": "全罗南道顺天·松广寺",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-57.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-57/freewalk.json"
+      ]
+    },
+    {
+      "id": "DG-58",
+      "name": "庆尚南道陕川·海印寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-58.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-58/browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-58/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-59",
+      "name": "庆尚南道梁山·通度寺",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-59.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-59/physical.log"
+      ]
+    },
+    {
+      "id": "DG-60",
+      "name": "哈拉和林·额尔德尼召与鄂尔浑谷地",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-60.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-60/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-60/en.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-60/registered-sources.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-60/zh.json"
+      ]
+    },
+    {
+      "id": "DG-61",
+      "name": "多尔多涅与吉伦特一带·法国梅村",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-61.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-61/development.md",
+        "tools/cloud-practice/baselines/development-r79/site-DG-61/en.json",
+        "tools/cloud-practice/baselines/development-r79/site-DG-61/final-regression.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-61/zh.json"
+      ]
+    },
+    {
+      "id": "DG-62",
+      "name": "多尔多涅·Dhagpo Kagyu Ling",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-62.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-62/browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-62/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-62/map-browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-62/registered-sources.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-62/scope.json"
+      ]
+    },
+    {
+      "id": "DG-63",
+      "name": "赫特福德郡·阿玛拉瓦蒂寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-63.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r87/site-DG-63/browser.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-63/directory-record.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-63/registered-sources.json",
+        "tools/cloud-practice/baselines/development-r87/site-DG-63/source-review.json"
+      ]
+    },
+    {
+      "id": "DG-64",
+      "name": "苏格兰埃斯克河谷·萨姆耶林",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-64.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-64/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-65",
+      "name": "柏林弗罗瑙·佛教之家",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-65.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-65/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-66",
+      "name": "托斯卡纳波马亚·宗喀巴喇嘛学院",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 5,
+      "record": "sites/DG-66.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-66/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-67",
+      "name": "格拉纳达阿尔普哈拉·O Sel Ling",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-67.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-67/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-68",
+      "name": "苏黎世州里孔·西藏研究院与寺院",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-68.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-68/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-69",
+      "name": "加州塔尔梅奇·万佛圣城",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-69.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r88/site-DG-69/evidence.json"
+      ]
+    },
+    {
+      "id": "DG-70",
+      "name": "加州大瑟尔内陆·塔萨哈拉禅山中心",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 3,
+      "record": "sites/DG-70.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-70/directory-record.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-70/en.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-70/zh.json"
+      ]
+    },
+    {
+      "id": "DG-71",
+      "name": "加州埃斯孔迪多·鹿苑寺",
+      "kind": "walk",
+      "scene": true,
+      "legacyScene": true,
+      "sources": 4,
+      "record": "sites/DG-71.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/development.md",
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/node.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/prior-r48-full-walk.json",
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/r78-reading-browser.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/reading-browser.log",
+        "tools/cloud-practice/baselines/development-r79/site-DG-71/reading.json"
+      ]
+    },
+    {
+      "id": "DG-72",
+      "name": "华盛顿州纽波特·舍卫寺 Sravasti Abbey",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-72.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-72/browser.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-72/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-73",
+      "name": "马萨诸塞州巴雷·内观禅修协会 IMS",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-73.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-73/browser.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-73/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-74",
+      "name": "不列颠哥伦比亚·Birken 森林寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-74.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-74/directory-record.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-74/en.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-74/zh.json"
+      ]
+    },
+    {
+      "id": "DG-75",
+      "name": "圣保罗州科蒂亚·如来寺 Zu Lai",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 6,
+      "record": "sites/DG-75.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-75/directory-record.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-75/result.json"
+      ]
+    },
+    {
+      "id": "DG-76",
+      "name": "南里奥格兰德州三冠市·Khadro Ling",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-76.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r89/site-DG-76/browser.json",
+        "tools/cloud-practice/baselines/development-r89/site-DG-76/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-77",
+      "name": "西澳塞彭坦·菩提林寺 Bodhinyana",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-77.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r90/site-DG-77/browser.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-77/directory-record.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-77/map.json"
+      ]
+    },
+    {
+      "id": "DG-78",
+      "name": "新南威尔士伍伦贡·南天寺",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 6,
+      "record": "sites/DG-78.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r90/site-DG-78/directory-record.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-78/en.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-78/zh.json"
+      ]
+    },
+    {
+      "id": "DG-79",
+      "name": "下哈特斯托克斯谷·Bodhinyanarama",
+      "kind": "archive",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-79.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r90/site-DG-79/browser.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-79/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-80",
+      "name": "布龙克霍斯特斯普雷特·南华寺",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-80.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r90/site-DG-80/browser.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-80/directory-record.json"
+      ]
+    },
+    {
+      "id": "DG-81",
+      "name": "恩德培加鲁加·乌干达佛教中心",
+      "kind": "text",
+      "scene": false,
+      "legacyScene": false,
+      "sources": 4,
+      "record": "sites/DG-81.json",
+      "previous": [
+        "tools/cloud-practice/baselines/development-r90/site-DG-81/browser.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-81/directory-record.json",
+        "tools/cloud-practice/baselines/development-r90/site-DG-81/map.json"
+      ]
+    }
+  ]
+}

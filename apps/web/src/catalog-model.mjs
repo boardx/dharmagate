@@ -26,6 +26,26 @@ export function validateCatalog(catalog) {
     requireValue(id(row.contentVersion) && typeof row.language === 'string' && row.language.length > 0, 'Edition version/language required');
     requireValue(row.translator === null || typeof row.translator === 'string', 'Unknown translator must remain null');
   }
+  for (const row of tables.editions.values()) {
+    const seen = new Set([row.id]);
+    let previousId = row.previousEditionId;
+    while (previousId != null) {
+      const previous = tables.editions.get(previousId);
+      requireValue(previous && previous.workId === row.workId && !seen.has(previousId), 'Invalid edition history');
+      seen.add(previousId);
+      previousId = previous.previousEditionId;
+    }
+    if (row.volumes != null) {
+      requireValue(Array.isArray(row.volumes) && row.volumes.every(v => id(v.id)) &&
+        new Set(row.volumes.map(v => v.id)).size === row.volumes.length, 'Invalid edition volumes');
+    }
+    if (row.catalogueLinks != null) {
+      requireValue(Array.isArray(row.catalogueLinks) && row.catalogueLinks.every(link =>
+        ['CBETA','SAT','Taisho'].includes(link.system) && typeof link.reference === 'string' &&
+        link.reference.trim() && ['same-title-reference','verified-edition'].includes(link.relation)),
+      'Invalid catalogue cross-reference');
+    }
+  }
   for (const row of tables.assets.values()) {
     const edition = tables.editions.get(row.editionId);
     requireValue(edition && edition.sourceId === row.sourceId, 'Asset edition/source mismatch');
@@ -35,6 +55,8 @@ export function validateCatalog(catalog) {
     const asset = tables.assets.get(row.assetId);
     requireValue(asset && asset.editionId === row.editionId && asset.contentVersion === row.contentVersion, 'Fragment lineage mismatch');
     requireValue(row.assetSha256 === asset.sha256, 'Fragment hash mismatch');
+    if (row.volumeId != null) requireValue(tables.editions.get(row.editionId).volumes?.some(v =>
+      v.id === row.volumeId), 'Fragment volume missing from its edition');
     const loc = row.locator;
     const valid = loc?.kind === 'paragraph' ? id(loc.value)
       : loc?.kind === 'page' ? Number.isSafeInteger(loc.value) && loc.value > 0

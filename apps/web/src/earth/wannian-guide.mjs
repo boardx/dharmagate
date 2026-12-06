@@ -1,0 +1,22 @@
+import {withGuideTextView} from './guide-text-navigation.mjs';
+export const wannianLightPoint = {
+  siteId:'DG-01', id:'wannian', anchor:{latitude:29.581259,longitude:103.382095},
+  source:'https://en.wikivoyage.org/wiki/Emeishan_National_Park#See',
+  marker:'https://en.wikivoyage.org/wiki/Special:Map/17/29.581259/103.382095/en',
+};
+
+function samantabhadraGuide(t) {
+  const evidence='https://whc.unesco.org/document/154252';
+  return '<section aria-labelledby="puxian-title"><h2 id="puxian-title">'+t('普贤骑象','Samantabhadra and the elephant')+'</h2><p>'+
+    t('万年寺保存着普贤菩萨的铜像。普贤坐在六牙白象背上；读到这里，可以留意这组造像如何以坐骑辨认菩萨。',
+      'Wannian Temple houses a bronze image of Samantabhadra, known in Chinese as Puxian. The bodhisattva rides a six-tusked white elephant. The mount is a visual clue to the figure’s identity.')+
+    '</p><p><a rel="noreferrer" href="'+evidence+'">'+t('国际古迹遗址理事会 · 峨眉山遗产评估：万年寺普贤铜像','ICOMOS heritage evaluation · the Puxian bronze at Wannian')+
+    '</a> · <a rel="noreferrer" href="'+wannianLightPoint.source+'">'+t('维基导游 · 万年寺条目与六牙白象','Wikivoyage · the Wannian entry and six-tusked elephant')+
+    '</a></p><p><a data-wannian-map-reference rel="noreferrer" href="'+wannianLightPoint.marker+'">'+t('查看万年寺片区参考点','View the Wannian site reference point')+'</a> · '+
+    t('此点标示寺院片区；殿门位置、地面高程和现场路线仍待测绘。',
+      'The point identifies the monastery area. Its entrance position, ground elevation and paths await survey.')+'</p></section>';
+}
+
+const path='/monastery/earth/sites/DG-01/guide/wannian';
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
+export function createWannianGuide(){return{async fetch(request){const u=new URL(request.url);if(u.pathname!==path&&u.pathname!==path+'/')return null;const headers={'content-type':'text/html; charset=utf-8','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",'referrer-policy':'no-referrer','x-content-type-options':'nosniff'};if(!['GET','HEAD'].includes(request.method))return new Response('Method Not Allowed',{status:405,headers:{...headers,allow:'GET, HEAD'}});const languages=u.searchParams.getAll('lang'),en=languages.length===1&&languages[0]==='en',lang=en?'en':'zh',t=(a,b)=>en?b:a,returnPath='/preview/globe?site=DG-01&point=wannian&lang='+lang,preview=u.searchParams.getAll('globeReturn').length===1&&u.searchParams.get('globeReturn')===returnPath,back=preview?returnPath:'/monastery/earth/sites/DG-01'+(en?'?lang=en':''),other=en?'zh':'en',switchUrl=path+'?lang='+other+(preview?'&globeReturn='+encodeURIComponent('/preview/globe?site=DG-01&point=wannian&lang='+other):'');const html=`<!doctype html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('万年寺 · 文字导览','Wannian Temple · Text guide')} | DharmaGate</title><style>body{margin:0;background:#F5F2E9;color:#203A30;font:18px/1.85 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:32px 24px}nav{display:flex;gap:24px;flex-wrap:wrap}a{color:inherit;text-underline-offset:5px}a:focus-visible{outline:3px solid #765720;outline-offset:4px}h1{font:normal clamp(32px,7vw,54px)/1.3 serif;margin-top:48px}aside{background:#E2E8DF;padding:20px;border-radius:12px}footer{margin-top:40px;border-top:1px solid #bbc8b8;padding-top:20px}</style></head><body><main><nav aria-label="${t('返回与语言','Return and language')}"><a href="${escape(back)}">${preview?t('返回万年寺预览','Return to Wannian preview'):t('返回峨眉山','Return to Mount Emei')}</a><a href="${escape(switchUrl)}">${en?'中文':'English'}</a></nav><h1>${t('万年寺','Wannian Temple')}</h1><p>${t('可跳过文字导览，返回峨眉山继续浏览。','You may skip this text guide and return to Mount Emei to continue browsing.')}</p>${samantabhadraGuide(t)}<aside>${t('本页是文字导览，不含地图、实景影像或三维模型；不提供现场路线，不承诺开放或通行。','This is a text guide with no map, site photography or 3D model. It provides no on-site route or promise of opening or access.')}</aside><footer><a href="https://www.emeishan.gov.cn/emss/dqzl/2c7ebb23701f4a39be93f77c0.html" rel="noreferrer">${t('峨眉山市政府：命名背景','Emeishan municipal government: naming background')}</a><p>${t('来源仅用于命名背景，不代表开放状态、资产许可或通行许可。','The source supports naming background only, not opening status, asset rights or permission to enter.')}</p></footer></main></body></html>`;return new Response(request.method==='HEAD'?null:withGuideTextView(html,u,[back,switchUrl]),{headers});}}}

@@ -1,0 +1,397 @@
+{
+  "id": "DG-28",
+  "names": {
+    "zh": "比哈尔·王舍城与那烂陀遗址",
+    "en": "Bihar · Rajgir and the ruins of Nalanda"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-28",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "分两地导览",
+        "王舍城（Rajgir）",
+        "那烂陀遗址（Nālandā Mahāvihāra）",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Explore the two places",
+        "Rajgir (Rājagaha)",
+        "Nalanda Mahavihara archaeological site",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-28/campus?lang=zh",
+    "observedScope": "campus",
+    "sourceReferencedPosition": {
+      "latitude": 25.136666666666667,
+      "longitude": 85.44388888888889,
+      "sourceId": "UNESCO-WHC-1502-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "nma-rajgir-monuments",
+        "institution": "National Monuments Authority · Government of India",
+        "title": "Old and new Rajgriha · Chapter 3 · geographic coordinates and Saptaparni trail",
+        "kind": "map-reference",
+        "href": "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0"
+      },
+      {
+        "id": "district-nalanda-venuvan",
+        "institution": "District Nalanda, Government of Bihar",
+        "title": "Venuvan · Rajgir",
+        "kind": "visitor-guide",
+        "href": "https://nalanda.nic.in/en/tourist-place/venuvan/"
+      },
+      {
+        "id": "district-nalanda-rajgir-circuit",
+        "institution": "District Nalanda, Government of Bihar",
+        "title": "Places of Interest · Rajgir circuit",
+        "kind": "visitor-guide",
+        "href": "https://nalanda.nic.in/en/places-of-interest/"
+      },
+      {
+        "id": "UNESCO-WHC-1502",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar (Nalanda only)",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/1502/"
+      },
+      {
+        "id": "UNESCO-WHC-1502-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Map of the inscribed property · Nalanda only",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1502/maps/"
+      },
+      {
+        "id": "isro-nalanda-atlas",
+        "institution": "Indian Space Research Organisation",
+        "title": "Exploring Footprints of the Past · Excavated Remains, pp. 36–37",
+        "kind": "map-reference",
+        "href": "https://www.isro.gov.in/media_isro/pdf/Publications/book/Atlasfinal28pril_2023spread.pdf"
+      },
+      {
+        "id": "unesco-nalanda-nomination",
+        "institution": "India · nomination file hosted by UNESCO World Heritage Centre",
+        "title": "Nalanda Mahavihara nomination dossier · chapter 2",
+        "kind": "archaeological-record",
+        "href": "https://whc.unesco.org/uploads/nominations/1502.pdf"
+      },
+      {
+        "id": "india-gupta-site-3",
+        "institution": "India · UNESCO World Heritage Centre",
+        "title": "Serial nomination of Gupta Temples in North India · 5th Period temple, Site 3",
+        "kind": "archaeological-record",
+        "href": "https://whc.unesco.org/en/tentativelists/6805/"
+      },
+      {
+        "id": "asi-guide-nalanda",
+        "institution": "Archaeological Survey of India",
+        "title": "A Guide to Nālandā · Main Stūpa, Site No. 3",
+        "kind": "archaeological-record",
+        "href": "https://ignca.gov.in/Asi_data/14484.pdf"
+      },
+      {
+        "id": "vmis-asher-nalanda",
+        "institution": "CA&A / Virtual Museum of Images and Sounds",
+        "title": "Situating the Great Monastery of Nālandā Through the Asher Archive",
+        "kind": "archaeological-record",
+        "href": "https://aims.vmis.in/caa-exhibitions/exhibition/situating-the-great-monastery-of-nalanda-through-the-asher-archive/"
+      },
+      {
+        "id": "vmis-nalanda-labelled-plan",
+        "institution": "CA&A / Asher Archive exhibition",
+        "title": "Labelled site plan · Situating the Great Monastery",
+        "kind": "map-reference",
+        "href": "https://aims.vmis.in/caa-exhibitions/wp-content/uploads/2023/08/IMG_1629-768x511.jpg"
+      },
+      {
+        "id": "bihar-tourism-nalanda",
+        "institution": "Department of Tourism, Government of Bihar",
+        "title": "Archaeological Site of Nalanda Mahavihara",
+        "kind": "visitor-guide",
+        "href": "https://tourism.bihar.gov.in/en/destinations/nalanda/nalanda-ka-khandahar"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确生产版本、原独立Earth构建、现场测绘与真人正式验收未知。",
+    "previousDevelopmentNote": "R129 王舍城两处原创遗构、五个古迹标点、那烂陀独立校园已在中英文正常入口复测。16组回放可按来源读经并恢复场景、视角和筛选。",
+    "previousDevelopmentEvidence": "R129 tools/cloud-practice/baselines/development-r129/site-DG-28/journeys.json",
+    "localWalkModel": {
+      "id": "DG-28",
+      "sourceId": "vmis-nalanda-labelled-plan",
+      "orientation": [
+        "平面标记西南的三号大塔、东列 M9 及西北方向的十四号佛殿。回廊、示例僧房的门洞和墙高为原创推演。",
+        "The plan identifies Temple 3 to the southwest, M9 in the eastern row and Temple 14 to the northwest. The gallery, cell threshold and wall heights are interpretations."
+      ],
+      "stopSource": "nalanda-campus-model.mjs",
+      "localGeometry": "nalanda-campus-model.mjs",
+      "planSource": "vmis-nalanda-labelled-plan",
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r129",
+        "records": [
+          "tools/cloud-practice/baselines/development-r129/site-DG-28/journeys.json",
+          "tools/cloud-practice/baselines/development-r129/site-DG-28/node.log",
+          "tools/cloud-practice/baselines/development-r129/site-DG-28/sources.md",
+          "tools/cloud-practice/baselines/development-r129/site-DG-28/trail-sharing.log"
+        ]
+      },
+      {
+        "round": "development-r110",
+        "records": [
+          "tools/cloud-practice/baselines/development-r110/site-DG-28/DEVELOPMENT.md",
+          "tools/cloud-practice/baselines/development-r110/site-DG-28/campus.log",
+          "tools/cloud-practice/baselines/development-r110/site-DG-28/journeys.json",
+          "tools/cloud-practice/baselines/development-r110/site-DG-28/node.log",
+          "tools/cloud-practice/baselines/development-r110/site-DG-28/prior-r91-replay.json"
+        ]
+      },
+      {
+        "round": "development-r78",
+        "records": [
+          "tools/cloud-practice/baselines/development-r78/site-DG-28/browser.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-28/browser.log",
+          "tools/cloud-practice/baselines/development-r78/site-DG-28/integrated.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-28/node.log"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/nalanda-route-r61/rechecked-desktop.json",
+      "tools/cloud-practice/baselines/nalanda-route-r61/rechecked-touch.json",
+      "tools/cloud-practice/baselines/development-r91/rajgir/browser.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-28?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-28?lang=zh",
+        "status": 200,
+        "title": "比哈尔·王舍城与那烂陀遗址",
+        "directoryTarget": "/monastery/earth/sites/DG-28/campus?lang=zh",
+        "primaryLabel": "DG-28 · 比哈尔·王舍城与那烂陀遗址 · 进入古代校园",
+        "scope": "可步行参观古代校园的重建示意，点位说明区分考古记录与建筑推演。 查看地点资料依据",
+        "kind": "campus",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": false,
+        "anchorResolved": false,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-28/campus/walk.js"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-28/campus/walk.js",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 109941,
+            "sha256": "40ea2725a6bd2f507f36825ae460b75d6107c51f74c0ef2a1123fa72c1d86c1f"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": "那烂陀遗址保存了佛塔、祠堂和兼作学习与居住空间的僧院遗迹。从这些建筑可以读出古代僧团如何在一处生活、研习。此处介绍及遗产图仅覆盖那烂陀，目录地名另含王舍城。",
+        "archiveSourceLinks": [
+          "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+          "https://nalanda.nic.in/en/tourist-place/venuvan/",
+          "https://nalanda.nic.in/en/places-of-interest/",
+          "https://whc.unesco.org/en/list/1502/",
+          "https://whc.unesco.org/en/list/1502/maps/",
+          "https://www.isro.gov.in/media_isro/pdf/Publications/book/Atlasfinal28pril_2023spread.pdf",
+          "https://whc.unesco.org/uploads/nominations/1502.pdf",
+          "https://whc.unesco.org/en/tentativelists/6805/",
+          "https://ignca.gov.in/Asi_data/14484.pdf",
+          "https://aims.vmis.in/caa-exhibitions/exhibition/situating-the-great-monastery-of-nalanda-through-the-asher-archive/",
+          "https://aims.vmis.in/caa-exhibitions/wp-content/uploads/2023/08/IMG_1629-768x511.jpg",
+          "https://tourism.bihar.gov.in/en/destinations/nalanda/nalanda-ka-khandahar"
+        ],
+        "headings": [
+          "线上开放范围",
+          "分两地导览",
+          "王舍城（Rajgir）",
+          "那烂陀遗址（Nālandā Mahāvihāra）",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir&landmark=venu#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir&landmark=ajatashatru#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir&landmark=ashokan#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir&landmark=baithka#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=rajgir&landmark=caves#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=zh&reading=nalanda#bihar-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-28?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-28?lang=en",
+        "status": 200,
+        "title": "Bihar · Rajgir and the ruins of Nalanda",
+        "directoryTarget": "/monastery/earth/sites/DG-28/campus?lang=en",
+        "primaryLabel": "DG-28 · Bihar · Rajgir and the ruins of Nalanda · Enter the ancient campus",
+        "scope": "Walk the reconstructed campus. Stop notes distinguish archaeological records from interpreted structures. View site references",
+        "kind": "campus",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": false,
+        "anchorResolved": false,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-28/campus/walk.js"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-28/campus/walk.js",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 109941,
+            "sha256": "40ea2725a6bd2f507f36825ae460b75d6107c51f74c0ef2a1123fa72c1d86c1f"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": "Stupas and shrines survive at Nalanda alongside the remains of buildings where monks lived and studied. These traces bring the residential and teaching roles of the monastery into view. The heritage record and its map cover Nalanda. Rajgir appears separately in the directory name.",
+        "archiveSourceLinks": [
+          "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+          "https://nalanda.nic.in/en/tourist-place/venuvan/",
+          "https://nalanda.nic.in/en/places-of-interest/",
+          "https://whc.unesco.org/en/list/1502/",
+          "https://whc.unesco.org/en/list/1502/maps/",
+          "https://www.isro.gov.in/media_isro/pdf/Publications/book/Atlasfinal28pril_2023spread.pdf",
+          "https://whc.unesco.org/uploads/nominations/1502.pdf",
+          "https://whc.unesco.org/en/tentativelists/6805/",
+          "https://ignca.gov.in/Asi_data/14484.pdf",
+          "https://aims.vmis.in/caa-exhibitions/exhibition/situating-the-great-monastery-of-nalanda-through-the-asher-archive/",
+          "https://aims.vmis.in/caa-exhibitions/wp-content/uploads/2023/08/IMG_1629-768x511.jpg",
+          "https://tourism.bihar.gov.in/en/destinations/nalanda/nalanda-ka-khandahar"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Explore the two places",
+          "Rajgir (Rājagaha)",
+          "Nalanda Mahavihara archaeological site",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir&landmark=venu#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir&landmark=ajatashatru#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir&landmark=ashokan#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir&landmark=baithka#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=rajgir&landmark=caves#bihar-reading",
+          "/monastery/earth/sites/DG-28?lang=en&reading=nalanda#bihar-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [
+      {
+        "id": "rajgir-kund-baithka",
+        "kind": "published-steps",
+        "from": [
+          "Kund 温泉区",
+          "Kund complex"
+        ],
+        "to": [
+          "Jarasandh 石座",
+          "Jarasandh ka Baithka"
+        ],
+        "stepsFromOrigin": [
+          0,
+          116
+        ],
+        "source": "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+        "institution": "National Monuments Authority · Government of India",
+        "fieldSurvey": null
+      },
+      {
+        "id": "rajgir-baithka-caves",
+        "kind": "published-steps",
+        "from": [
+          "Jarasandh 石座",
+          "Jarasandh ka Baithka"
+        ],
+        "to": [
+          "七叶窟",
+          "Saptaparni Caves"
+        ],
+        "stepsFromOrigin": [
+          116,
+          560
+        ],
+        "source": "https://www.nma.gov.in/showfile.php?lang=2&level=2&lid=2159&ls_id=1741&nma_type=0",
+        "institution": "National Monuments Authority · Government of India",
+        "fieldSurvey": null
+      }
+    ],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [
+      {
+        "source": "apps/web/src/earth/rajgir-landmarks.mjs",
+        "officialSource": "nma-rajgir-monuments",
+        "start": "Shree Lakshmi Narayan Temple / Kund",
+        "waypoints": [
+          {
+            "id": "rajgir-baithka",
+            "cumulativeSteps": 116
+          },
+          {
+            "id": "rajgir-caves",
+            "cumulativeSteps": 560
+          }
+        ],
+        "scope": "文物记录的累计台阶数；缺少实测折线与高差。"
+      }
+    ],
+    "measuredRouteReference": null
+  }
+}

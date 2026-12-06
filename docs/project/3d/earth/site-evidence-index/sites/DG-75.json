@@ -1,0 +1,209 @@
+{
+  "id": "DG-75",
+  "names": {
+    "zh": "圣保罗州科蒂亚·如来寺 Zu Lai",
+    "en": "Cotia, São Paulo · Zu Lai Temple"
+  },
+  "region": "south-america",
+  "design": {
+    "checklistId": "site:DG-75",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "科蒂亚如来寺参访观察",
+        "科蒂亚 · 到达如来寺",
+        "大雄宝殿 · 礼仪与读经",
+        "佛教艺术博物馆 · 团体导览",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "A visit to Zu Lai in Cotia",
+        "Cotia · arriving at Zu Lai",
+        "Sala do Grande Herói · ceremonies and reading",
+        "Museu de Arte Budista · guided visits",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-75?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": -23.5856617,
+      "longitude": -46.8824662,
+      "sourceId": "zulai-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "zulai-directions",
+        "institution": "Templo Zu Lai · Fo Guang Shan",
+        "title": "Como Chegar · Cotia",
+        "kind": "monastery-official",
+        "href": "https://templozulai.org.br/visitacao/como-chegar/"
+      },
+      {
+        "id": "zulai-map",
+        "institution": "Templo Zu Lai · Google Maps",
+        "title": "Abrir no Google Maps · Templo Zu Lai, Cotia",
+        "kind": "map-reference",
+        "href": "https://maps.app.goo.gl/2dj4ZAuFQuQzgKuy9"
+      },
+      {
+        "id": "zulai-guide",
+        "institution": "Templo Zu Lai · Fo Guang Shan",
+        "title": "Visita Guiada",
+        "kind": "visitor-guide",
+        "href": "https://templozulai.org.br/visitacao/visita-guiada/"
+      },
+      {
+        "id": "zulai-conduct",
+        "institution": "Templo Zu Lai · Fo Guang Shan",
+        "title": "Regras de Conduta",
+        "kind": "visitor-guide",
+        "href": "https://templozulai.org.br/visitacao/regras-de-conduta/"
+      },
+      {
+        "id": "zulai-medicine",
+        "institution": "Templo Zu Lai · Fo Guang Shan",
+        "title": "Cerimônia do Buda da Medicina",
+        "kind": "monastery-official",
+        "href": "https://templozulai.org.br/atividades/cerimonias/cerimonia-do-buda-da-medicina/"
+      },
+      {
+        "id": "zulai-services",
+        "institution": "Templo Zu Lai · Fo Guang Shan",
+        "title": "Horário de Visitação e Serviços",
+        "kind": "visitor-guide",
+        "href": "https://templozulai.org.br/visitacao/horario-de-visitacao-e-servicos/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 科蒂亚如来寺到达区、大殿及佛教艺术馆三停点，读药师经第三大愿后返回。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-75/result.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-75/directory-record.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-75/result.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-75?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-75?lang=zh",
+        "status": 200,
+        "title": "圣保罗州科蒂亚·如来寺 Zu Lai",
+        "directoryTarget": "/monastery/earth/sites/DG-75?lang=zh#site-title",
+        "primaryLabel": "DG-75 · 圣保罗州科蒂亚·如来寺 Zu Lai · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "佛光山如来寺位于圣保罗州科蒂亚的 Estrada Fernando Nobre, 1461。个人及家庭可在开放时段自行参访，15 人及以上的团体可预约导览。寺方请访客在大雄宝殿入口保持安静、避免聚集。地图采用寺方导航链接的目的地，入口和建筑轮廓仍待测绘。",
+        "archiveSourceLinks": [
+          "https://templozulai.org.br/visitacao/como-chegar/",
+          "https://maps.app.goo.gl/2dj4ZAuFQuQzgKuy9",
+          "https://templozulai.org.br/visitacao/visita-guiada/",
+          "https://templozulai.org.br/visitacao/regras-de-conduta/",
+          "https://templozulai.org.br/atividades/cerimonias/cerimonia-do-buda-da-medicina/",
+          "https://templozulai.org.br/visitacao/horario-de-visitacao-e-servicos/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "科蒂亚如来寺参访观察",
+          "科蒂亚 · 到达如来寺",
+          "大雄宝殿 · 礼仪与读经",
+          "佛教艺术博物馆 · 团体导览",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-75?lang=zh&reading=medicine-buddha-vow#zulai-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-75?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-75?lang=en",
+        "status": 200,
+        "title": "Cotia, São Paulo · Zu Lai Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-75?lang=en#site-title",
+        "primaryLabel": "DG-75 · Cotia, São Paulo · Zu Lai Temple · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Fo Guang Shan’s Zu Lai Temple is at Estrada Fernando Nobre, 1461 in Cotia, São Paulo. Individuals and families can visit independently during opening hours. Groups of 15 or more can book a guided visit. The temple asks visitors to keep quiet and avoid gathering at the entrance to the Great Hero Hall. The map marks the destination in the temple’s directions link. Its gate and buildings await survey.",
+        "archiveSourceLinks": [
+          "https://templozulai.org.br/visitacao/como-chegar/",
+          "https://maps.app.goo.gl/2dj4ZAuFQuQzgKuy9",
+          "https://templozulai.org.br/visitacao/visita-guiada/",
+          "https://templozulai.org.br/visitacao/regras-de-conduta/",
+          "https://templozulai.org.br/atividades/cerimonias/cerimonia-do-buda-da-medicina/",
+          "https://templozulai.org.br/visitacao/horario-de-visitacao-e-servicos/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "A visit to Zu Lai in Cotia",
+          "Cotia · arriving at Zu Lai",
+          "Sala do Grande Herói · ceremonies and reading",
+          "Museu de Arte Budista · guided visits",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-75?lang=en&reading=medicine-buddha-vow#zulai-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

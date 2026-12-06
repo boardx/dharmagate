@@ -1,0 +1,171 @@
+{
+  "id": "DG-70",
+  "names": {
+    "zh": "加州大瑟尔内陆·塔萨哈拉禅山中心",
+    "en": "Inland Big Sur, California · Tassajara Zen Mountain Center"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-70",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "对读禅中心诵本和汉译《心经》",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Reading the Zen Center’s chant alongside Xuanzang’s text",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-70?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 36.2335,
+      "longitude": -121.5503,
+      "sourceId": "tassajara-location"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "tassajara-sfzc",
+        "institution": "San Francisco Zen Center",
+        "kind": "institutional-overview",
+        "title": "Tassajara · Zenshinji",
+        "href": "https://www.sfzc.org/locations/tassajara/"
+      },
+      {
+        "id": "tassajara-arrival",
+        "institution": "San Francisco Zen Center",
+        "kind": "visitor-guide",
+        "title": "Getting to Tassajara · Jamesburg and Tassajara Road",
+        "href": "https://www.sfzc.org/locations/tassajara/getting-to-tassajara/"
+      },
+      {
+        "id": "tassajara-location",
+        "institution": "Wikipedia contributors",
+        "kind": "community-map",
+        "title": "Tassajara Zen Mountain Center · mapped site reference",
+        "href": "https://en.wikipedia.org/wiki/Tassajara_Zen_Mountain_Center"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 塔萨哈拉寺区与詹姆斯堡进山联络点分列；心经逐行读回档案及筛选目录。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-70/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-70/directory-record.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-70/en.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-70/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-70?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-70?lang=zh",
+        "status": 200,
+        "title": "加州大瑟尔内陆·塔萨哈拉禅山中心",
+        "directoryTarget": "/monastery/earth/sites/DG-70?lang=zh#site-title",
+        "primaryLabel": "DG-70 · 加州大瑟尔内陆·塔萨哈拉禅山中心 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "塔萨哈拉禅山中心坐落在加州大瑟尔海岸内陆的文塔纳山区山谷。旧金山禅中心记载，铃木俊隆于1967年在此创立禅心寺。地图显示山谷中心的大致位置。詹姆斯堡是进山途中的联络地点，访客应查看院方当季安排与 Tassajara Road 的通行指引。",
+        "archiveSourceLinks": [
+          "https://www.sfzc.org/locations/tassajara/",
+          "https://www.sfzc.org/locations/tassajara/getting-to-tassajara/",
+          "https://en.wikipedia.org/wiki/Tassajara_Zen_Mountain_Center"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "对读禅中心诵本和汉译《心经》",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c09"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-70?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-70?lang=en",
+        "status": 200,
+        "title": "Inland Big Sur, California · Tassajara Zen Mountain Center",
+        "directoryTarget": "/monastery/earth/sites/DG-70?lang=en#site-title",
+        "primaryLabel": "DG-70 · Inland Big Sur, California · Tassajara Zen Mountain Center · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Tassajara Zen Mountain Center lies in a valley in the Ventana mountains inland from Big Sur. San Francisco Zen Center dates the founding of Zenshinji by Shunryu Suzuki to 1967. The map marks the approximate location of the mountain center. Jamesburg is a stop on the approach. Consult the center’s seasonal arrangements and directions for Tassajara Road before visiting.",
+        "archiveSourceLinks": [
+          "https://www.sfzc.org/locations/tassajara/",
+          "https://www.sfzc.org/locations/tassajara/getting-to-tassajara/",
+          "https://en.wikipedia.org/wiki/Tassajara_Zen_Mountain_Center"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Reading the Zen Center’s chant alongside Xuanzang’s text",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c09"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

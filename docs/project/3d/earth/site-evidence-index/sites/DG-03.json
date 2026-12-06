@@ -1,0 +1,228 @@
+{
+  "id": "DG-03",
+  "names": {
+    "zh": "陕西终南山北麓·草堂寺与净业寺",
+    "en": "Northern Zhongnan Mountains · Caotang Temple and Jingye Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-03",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "终南山北麓两寺",
+        "草堂寺 · 鸠摩罗什舍利塔",
+        "净业寺 · 沣峪口",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Two temples in the northern Zhongnan foothills",
+        "Caotang Temple · Kumārajīva reliquary pagoda",
+        "Jingye Temple · Fengyu Pass",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-03?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "xian-caotang-tower",
+        "institution": "西安市文物局",
+        "title": "西安市秦岭生态环境保护区范围内国家、省级文物保护单位名单 · 鸠摩罗什舍利塔",
+        "kind": "heritage-record",
+        "href": "https://wwj.xa.gov.cn/xxgk/wbxx/61a43e9bf8fd1c0bdc700bfa.html"
+      },
+      {
+        "id": "shaanxi-caotang",
+        "institution": "陕西省地方志编纂委员会",
+        "title": "陕西省志 · 建设志 · 草堂寺与鸠摩罗什舍利塔",
+        "kind": "heritage-record",
+        "href": "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsz/szdylpdf/201404/P020240923623109161543.pdf"
+      },
+      {
+        "id": "xian-jingye",
+        "institution": "西安市地方志办公室",
+        "title": "净业寺",
+        "kind": "heritage-record",
+        "href": "https://xadfz.xa.gov.cn/xadq/rwxa/1906886627418488834.html"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "独立Earth历史版本和生产版本关联、真实游客、现场测绘与开放状态未知。开发模型呈现文献所载构件，非实测复原。",
+    "previousDevelopmentNote": "R128 两寺原创塔形场景分别核对来源、八个方位与两档距离。四组中英键盘及无脚本触屏开发回放完成进场、读经及原位返回；实走地球地图保留位置、筛选与焦点。",
+    "previousDevelopmentEvidence": "R128 tools/cloud-practice/baselines/development-r128/site-DG-03/visits.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r128",
+        "records": [
+          "tools/cloud-practice/baselines/development-r128/site-DG-03/node.log",
+          "tools/cloud-practice/baselines/development-r128/site-DG-03/sources.md",
+          "tools/cloud-practice/baselines/development-r128/site-DG-03/visits.json"
+        ]
+      },
+      {
+        "round": "development-r110",
+        "records": [
+          "tools/cloud-practice/baselines/development-r110/site-DG-03/DEVELOPMENT.md",
+          "tools/cloud-practice/baselines/development-r110/site-DG-03/final.log",
+          "tools/cloud-practice/baselines/development-r110/site-DG-03/node.log",
+          "tools/cloud-practice/baselines/development-r110/site-DG-03/source-scope.md",
+          "tools/cloud-practice/baselines/development-r110/site-DG-03/visits.json"
+        ]
+      },
+      {
+        "round": "development-r80",
+        "records": [
+          "tools/cloud-practice/baselines/development-r80/site-DG-03/browser.json",
+          "tools/cloud-practice/baselines/development-r80/site-DG-03/browser.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-03/node.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-03/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/development-r91/site-DG-03.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-03?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-03?lang=zh",
+        "status": 200,
+        "title": "陕西终南山北麓·草堂寺与净业寺",
+        "directoryTarget": "/monastery/earth/sites/DG-03?lang=zh#site-title",
+        "primaryLabel": "DG-03 · 陕西终南山北麓·草堂寺与净业寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [
+          {
+            "model": "caotang",
+            "path": "/monastery/earth/sites/DG-03?lang=zh&visit=caotang&tower=0w#tower-scene",
+            "viewChanged": true,
+            "faces": 120,
+            "firstView": "0w",
+            "secondView": "1w"
+          },
+          {
+            "model": "jingye",
+            "path": "/monastery/earth/sites/DG-03?lang=zh&visit=jingye&tower=0w#tower-scene",
+            "viewChanged": true,
+            "faces": 61,
+            "firstView": "0w",
+            "secondView": "1w"
+          }
+        ],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://wwj.xa.gov.cn/xxgk/wbxx/61a43e9bf8fd1c0bdc700bfa.html",
+          "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsz/szdylpdf/201404/P020240923623109161543.pdf",
+          "https://xadfz.xa.gov.cn/xadq/rwxa/1906886627418488834.html"
+        ],
+        "headings": [
+          "线上开放范围",
+          "终南山北麓两寺",
+          "草堂寺 · 鸠摩罗什舍利塔",
+          "净业寺 · 沣峪口",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-03?lang=zh&reading=caotang#zhongnan-reading",
+          "/monastery/earth/sites/DG-03?lang=zh&reading=jingye#zhongnan-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-03?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-03?lang=en",
+        "status": 200,
+        "title": "Northern Zhongnan Mountains · Caotang Temple and Jingye Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-03?lang=en#site-title",
+        "primaryLabel": "DG-03 · Northern Zhongnan Mountains · Caotang Temple and Jingye Temple · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [
+          {
+            "model": "caotang",
+            "path": "/monastery/earth/sites/DG-03?lang=en&visit=caotang&tower=0w#tower-scene",
+            "viewChanged": true,
+            "faces": 120,
+            "firstView": "0w",
+            "secondView": "1w"
+          },
+          {
+            "model": "jingye",
+            "path": "/monastery/earth/sites/DG-03?lang=en&visit=jingye&tower=0w#tower-scene",
+            "viewChanged": true,
+            "faces": 61,
+            "firstView": "0w",
+            "secondView": "1w"
+          }
+        ],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://wwj.xa.gov.cn/xxgk/wbxx/61a43e9bf8fd1c0bdc700bfa.html",
+          "https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsz/szdylpdf/201404/P020240923623109161543.pdf",
+          "https://xadfz.xa.gov.cn/xadq/rwxa/1906886627418488834.html"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Two temples in the northern Zhongnan foothills",
+          "Caotang Temple · Kumārajīva reliquary pagoda",
+          "Jingye Temple · Fengyu Pass",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-03?lang=en&reading=caotang#zhongnan-reading",
+          "/monastery/earth/sites/DG-03?lang=en&reading=jingye#zhongnan-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

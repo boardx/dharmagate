@@ -1,0 +1,132 @@
+{
+  "kind": "synthetic-development",
+  "cohortScopeSha256": "b2d94a1fee2448aefb1e55838074f2ae6a5154884427dba470405f3abd97f71c",
+  "window": {
+    "start": "2026-11-01T00:00:00.000Z",
+    "end": "2026-11-02T00:00:00.000Z"
+  },
+  "asOf": "2026-11-03T00:00:00.000Z",
+  "consents": [
+    {
+      "participant": "00000000-0000-4000-8000-000000000001",
+      "purpose": "task-observation-and-aggregate-report",
+      "receiptSha256": "48432aea657c91eba83329787efdbaa671cd58331edbe6393987268a56b7a261",
+      "consentedAt": "2026-11-01T00:00:00.000Z",
+      "withdrawnAt": null,
+      "assigned": [
+        "read-citation",
+        "quiet-pause"
+      ]
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000002",
+      "purpose": "task-observation-and-aggregate-report",
+      "receiptSha256": "d2e9ae55a8d8b432549a54be60b4d0c659a1851154f850ca08a631db1f0aee06",
+      "consentedAt": "2026-11-01T00:00:00.000Z",
+      "withdrawnAt": null,
+      "assigned": [
+        "read-citation",
+        "quiet-pause"
+      ]
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000003",
+      "purpose": "task-observation-and-aggregate-report",
+      "receiptSha256": "4b525cbd878769a9070d9add964975b6b7e299b7ac1bf5032ffcfc4937bbdb8a",
+      "consentedAt": "2026-11-01T00:00:00.000Z",
+      "withdrawnAt": null,
+      "assigned": [
+        "read-citation",
+        "quiet-pause"
+      ]
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000004",
+      "purpose": "task-observation-and-aggregate-report",
+      "receiptSha256": "b592c7f3c4fdb88a531f7326f9cc41f1eec3dd53f59232109d1207c76a84e933",
+      "consentedAt": "2026-11-01T00:00:00.000Z",
+      "withdrawnAt": "2026-11-02T00:00:00.000Z",
+      "assigned": [
+        "read-citation",
+        "quiet-pause"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "participant": "00000000-0000-4000-8000-000000000001",
+      "task": "read-citation",
+      "at": "2026-11-01T03:00:00.000Z",
+      "outcome": "success",
+      "comprehension": "demonstrated",
+      "feedback": "helpful",
+      "barrier": null
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000002",
+      "task": "read-citation",
+      "at": "2026-11-01T03:00:00.000Z",
+      "outcome": "failed",
+      "comprehension": "needs-support",
+      "feedback": "unsure",
+      "barrier": "citation"
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000003",
+      "task": "read-citation",
+      "at": "2026-11-01T03:00:00.000Z",
+      "outcome": "skipped",
+      "comprehension": "not-assessed",
+      "feedback": "not-provided",
+      "barrier": null
+    },
+    {
+      "participant": "00000000-0000-4000-8000-000000000004",
+      "task": "read-citation",
+      "at": "2026-11-01T03:00:00.000Z",
+      "outcome": "success",
+      "comprehension": "demonstrated",
+      "feedback": "helpful",
+      "barrier": null
+    }
+  ],
+  "billing": [
+    {
+      "meter": "model",
+      "unit": "calls",
+      "periodStart": "2026-11-01T00:00:00.000Z",
+      "periodEnd": "2026-11-02T00:00:00.000Z",
+      "accountScopeSha256": "7836be8f20a6a0c56e5cf167514833ea44003347e4f62daf0e2d1c77a83c5149",
+      "cohortScopeSha256": "b2d94a1fee2448aefb1e55838074f2ae6a5154884427dba470405f3abd97f71c",
+      "usage": {
+        "amount": 2,
+        "receiptSha256": "181458d2440c552ea987499723ed44e89087efc32655ddff6c1b65d7be32b265"
+      },
+      "invoice": {
+        "meter": "model",
+        "unit": "calls",
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "periodEnd": "2026-11-02T00:00:00.000Z",
+        "accountScopeSha256": "7836be8f20a6a0c56e5cf167514833ea44003347e4f62daf0e2d1c77a83c5149",
+        "cohortScopeSha256": "b2d94a1fee2448aefb1e55838074f2ae6a5154884427dba470405f3abd97f71c",
+        "quantity": 2,
+        "amountMinor": 12,
+        "currency": "USD",
+        "receiptSha256": "a09e8dd7dd57135ba292e6ea4d9c6d924bb91a31348df15abac0903418ec923d"
+      }
+    },
+    {
+      "meter": "processing",
+      "unit": "processing-units",
+      "periodStart": "2026-11-01T00:00:00.000Z",
+      "periodEnd": "2026-11-02T00:00:00.000Z",
+      "accountScopeSha256": "7836be8f20a6a0c56e5cf167514833ea44003347e4f62daf0e2d1c77a83c5149",
+      "cohortScopeSha256": "b2d94a1fee2448aefb1e55838074f2ae6a5154884427dba470405f3abd97f71c",
+      "usage": {
+        "amount": 2,
+        "receiptSha256": "f5b4c16b107e1621c4d2409f7ed3be6c7af7807689c63d2b89d72e28cdae1a97"
+      },
+      "invoice": null
+    }
+  ]
+}

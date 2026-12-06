@@ -7,6 +7,7 @@ test('R2 advertised and streamed bounds, exact sizes and body types fail closed'
  for(const [size,chunks,max]of [[3,[],2],[1,[new Uint8Array(2)],4],[2,[new Uint8Array(1)],4],[1,['x'],4]])await assert.rejects(boundedR2Bytes(bucket(size,chunks),'x',max));
 });
 test('72-line request snapshot caps delayed R2 reads, preserves midrequest and nextrequest revocation',async()=>{
+ const audit=[];
  const id='T08n0251',commit='a'.repeat(40),raw='<synthetic-only/>',rawSHA=await sha256(raw),document={id,title:'純合成測試目錄',commit,rawSha256:rawSHA,aiTranslated:false,sourceHeaderXml:'Available for non-commercial use when distributed with this header intact.',lines:Array.from({length:72},(_,n)=>({id:id+':synthetic'+n,locator:'synthetic'+n,juan:'1',text:'合成索引測試段落'+n,anchorIds:[]})),notes:[],toc:[]},encoded=JSON.stringify(document),prefix='canon/'+commit+'/'+id+'/',approvalKey='canon/approvals/literal/T08n0251.json';
  const edition={id,sourceCommit:commit,sourceSha256:rawSHA,readingSha256:await sha256(JSON.stringify(readingModel(document))),documentSha256:await sha256(encoded),rawKey:prefix+'source.xml',documentKey:prefix+'reading.json'},originalApproval={...edition,status:'active',revision:'synthetic-approval',literalIndex:true,unchangedShortSnippet:true,nonCommercial:true,noticeAndVersionAccessible:true,license:'CC BY-NC-SA 4.0',rag:false,embedding:false,training:false};
  let approval=structuredClone(originalApproval),legacy={active:true,revision:'synthetic-legacy'},reads=0,approvalReads=0,catalogueReads=0,mutation=null;
@@ -18,11 +19,14 @@ test('72-line request snapshot caps delayed R2 reads, preserves midrequest and n
  // Explicit synthetic authority adapter only. Production builder omits this
  // injection and uses the pinned compressed/decoded real CBETA catalogue.
  const verifyLegacyCatalogue=async(store,_pin,read)=>{const r=JSON.parse(new TextDecoder().decode(await read(store,'synthetic-current-catalogue',100)));if(!r.active)throw Error('legacy denied');return r.revision};
- const app=createCanonSearchRuntime({currentWorker:{fetch:async()=>new Response('retained')},edition,approvalKey,verifyLegacyCatalogue}),headers={origin:'https://dharmagate.us','sec-fetch-site':'same-origin','x-dg-evidence-request':'1','content-type':'application/json'};
+ const app=createCanonSearchRuntime({privacyAudit:{record:(op,outcome)=>audit.push([op,outcome])},currentWorker:{fetch:async()=>new Response('retained')},edition,approvalKey,verifyLegacyCatalogue}),headers={origin:'https://dharmagate.us','sec-fetch-site':'same-origin','x-dg-evidence-request':'1','content-type':'application/json'};
  const query=async()=>{reads=approvalReads=catalogueReads=0;return app.fetch(new Request('https://dharmagate.us/api/evidence-search/search',{method:'POST',headers,body:JSON.stringify({query:'合成索引'})}),{CANON_STORAGE:bucket})};
  let result=await query();assert.equal(result.status,200);assert.equal(reads,6);assert.equal(approvalReads,2);assert.equal((await result.json()).items.length,10);
  result=await query();assert.equal(result.status,200);assert.equal(reads,4);assert.equal(approvalReads,2);
  for(const kind of ['approval','same-revision','catalogue']){approval=structuredClone(originalApproval);legacy={active:true,revision:'synthetic-legacy'};mutation=kind;assert.equal((await query()).status,503);mutation=null;assert.equal((await query()).status,503);assert.ok(reads<=2);}
+ assert.ok(audit.some(([op,result])=>op==='search'&&result==='denied'));
+ assert.deepEqual(audit.slice(0,2),[['search','allowed'],['search','allowed']]);
+ assert.ok(!JSON.stringify(audit).includes('合成索引'));
 });
 test('runtime leaves unrelated/RSC routes intact and denies CSRF/oversized body before R2',async()=>{
  let reads=0;const app=createCanonSearchRuntime({currentWorker:{fetch:async()=>new Response('retained')},edition:{id:'T08n0251'},approvalKey:'canon/approvals/literal/T08n0251.json'}),env={CANON_STORAGE:{get:async()=>{reads++;return null}}};

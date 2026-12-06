@@ -1,0 +1,28 @@
+appId: us.dharmagate.desktop
+productName: DharmaGate
+artifactName: DharmaGate-${version}-${arch}.${ext}
+directories:
+  output: dist
+files:
+  - src/**
+  - "!src/web-runtime.mjs"
+  - runtime/**
+  - package.json
+  - LICENSE
+  - COPYRIGHT.md
+extraResources:
+  - from: native-bin
+    to: native
+  - from: runtime/places.tsv
+    to: native/places.tsv
+mac:
+  target: dmg
+  category: public.app-category.education
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+linux:
+  target: AppImage
+  category: Education

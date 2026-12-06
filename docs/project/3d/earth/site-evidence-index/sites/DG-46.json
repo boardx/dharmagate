@@ -1,0 +1,187 @@
+{
+  "id": "DG-46",
+  "names": {
+    "zh": "暹粒·吴哥通王城与巴戎寺",
+    "en": "Siem Reap · Angkor Thom and Bayon"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-46",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从王城读到巴戎寺",
+        "城墙内的古都",
+        "巴戎寺 · 建造与保护",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "From the walled city to Bayon",
+        "The city within the walls",
+        "Bayon · building and conservation",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-46?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 13.44146,
+      "longitude": 103.85894,
+      "sourceId": "bayon-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "angkor-thom",
+        "kind": "institutional-overview",
+        "institution": "APSARA National Authority",
+        "title": "Angkor Thom",
+        "href": "https://apsaraauthority.gov.kh/2021/07/03/angkor-thom/"
+      },
+      {
+        "id": "bayon-temple",
+        "kind": "institutional-overview",
+        "institution": "APSARA National Authority",
+        "title": "Bayon",
+        "href": "https://apsaraauthority.gov.kh/2021/08/05/bayon/"
+      },
+      {
+        "id": "bayon-conservation",
+        "kind": "institutional-overview",
+        "institution": "UNESCO",
+        "title": "30 years of Safeguarding the Bayon Temple in Angkor Thom",
+        "href": "https://www.unesco.org/en/articles/30-years-safeguarding-bayon-temple-angkor-thom"
+      },
+      {
+        "id": "bayon-map",
+        "kind": "community-map",
+        "institution": "Mapcarta · GeoNames",
+        "title": "Bayon · GeoNames 6942128",
+        "href": "https://mapcarta.com/26229934"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 吴哥通王城与巴戎寺范围分列，保护资料及巴利法句277切语可回原停点。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-46/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-46/browser.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-46/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-46?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-46?lang=zh",
+        "status": 200,
+        "title": "暹粒·吴哥通王城与巴戎寺",
+        "directoryTarget": "/monastery/earth/sites/DG-46?lang=zh#site-title",
+        "primaryLabel": "DG-46 · 暹粒·吴哥通王城与巴戎寺 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "吴哥通王城是柬埔寨暹粒附近的一座有城墙的古都。本档案从王城进入位于城中央的巴戎寺，地图标记落在寺址。",
+        "archiveSourceLinks": [
+          "https://apsaraauthority.gov.kh/2021/07/03/angkor-thom/",
+          "https://apsaraauthority.gov.kh/2021/08/05/bayon/",
+          "https://www.unesco.org/en/articles/30-years-safeguarding-bayon-temple-angkor-thom",
+          "https://mapcarta.com/26229934"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从王城读到巴戎寺",
+          "城墙内的古都",
+          "巴戎寺 · 建造与保护",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-46?lang=zh&reading=bayon-change#bayon-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-46?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-46?lang=en",
+        "status": 200,
+        "title": "Siem Reap · Angkor Thom and Bayon",
+        "directoryTarget": "/monastery/earth/sites/DG-46?lang=en#site-title",
+        "primaryLabel": "DG-46 · Siem Reap · Angkor Thom and Bayon · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Angkor Thom is a walled capital near Siem Reap, Cambodia. This archive starts with the city and locates Bayon at its centre. The map marks the temple.",
+        "archiveSourceLinks": [
+          "https://apsaraauthority.gov.kh/2021/07/03/angkor-thom/",
+          "https://apsaraauthority.gov.kh/2021/08/05/bayon/",
+          "https://www.unesco.org/en/articles/30-years-safeguarding-bayon-temple-angkor-thom",
+          "https://mapcarta.com/26229934"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "From the walled city to Bayon",
+          "The city within the walls",
+          "Bayon · building and conservation",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-46?lang=en&reading=bayon-change#bayon-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

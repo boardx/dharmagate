@@ -1,0 +1,177 @@
+{
+  "id": "DG-62",
+  "names": {
+    "zh": "多尔多涅·Dhagpo Kagyu Ling",
+    "en": "Dordogne · Dhagpo Kagyu Ling"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-62",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从研究院到极乐园",
+        "研究院与图书馆",
+        "研究院后方的极乐园",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "From the Institute to Sukhavati Garden",
+        "Institute and library",
+        "Sukhavati Garden behind the Institute",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-62?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 44.999555,
+      "longitude": 1.061211,
+      "sourceId": "dhagpo-contact"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "dhagpo-contact",
+        "institution": "Dhagpo Kagyu Ling",
+        "title": "Contact · directions and GPS coordinates",
+        "kind": "map-reference",
+        "href": "https://dhagpo.org/en/contact/"
+      },
+      {
+        "id": "dhagpo-visit",
+        "institution": "Dhagpo Kagyu Ling",
+        "title": "Come Visit · the Institute, library and garden path",
+        "kind": "visitor-guide",
+        "href": "https://dhagpo.org/en/come-visit/"
+      },
+      {
+        "id": "dhagpo-garden",
+        "institution": "Dhagpo Kagyu Ling",
+        "title": "Un jardin pour méditer · Les stoupas de Dhagpo",
+        "kind": "monastery-official",
+        "href": "https://stoupa.dhagpo.org/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 达波中心官方位置、研究院与极乐园，花园读经可恢复地图选择。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-62/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-62/browser.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-62/directory-record.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-62/map-browser.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-62/registered-sources.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-62/scope.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-62?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-62?lang=zh",
+        "status": 200,
+        "title": "多尔多涅·Dhagpo Kagyu Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-62?lang=zh#site-title",
+        "primaryLabel": "DG-62 · 多尔多涅·Dhagpo Kagyu Ling · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://dhagpo.org/en/contact/",
+          "https://dhagpo.org/en/come-visit/",
+          "https://stoupa.dhagpo.org/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从研究院到极乐园",
+          "研究院与图书馆",
+          "研究院后方的极乐园",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-62?lang=zh&reading=sukhavati-garden#dhagpo-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-62?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-62?lang=en",
+        "status": 200,
+        "title": "Dordogne · Dhagpo Kagyu Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-62?lang=en#site-title",
+        "primaryLabel": "DG-62 · Dordogne · Dhagpo Kagyu Ling · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://dhagpo.org/en/contact/",
+          "https://dhagpo.org/en/come-visit/",
+          "https://stoupa.dhagpo.org/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "From the Institute to Sukhavati Garden",
+          "Institute and library",
+          "Sukhavati Garden behind the Institute",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-62?lang=en&reading=sukhavati-garden#dhagpo-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "id": "DG-57",
+  "names": {
+    "zh": "全罗南道顺天·松广寺",
+    "en": "Suncheon · Songgwangsa"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-57",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "松广寺 · 片区图",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Songgwangsa · Area map",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "measurements": [
+        {
+          "feature": "guksajeon-platform-to-ridge",
+          "metres": 5.554,
+          "sourceId": "songgwangsa-guksajeon-survey",
+          "type": "published-survey-analysis"
+        }
+      ],
+      "position": {
+        "latitude": 35.0019,
+        "longitude": 127.2756,
+        "sourceId": "songgwangsa-map"
+      },
+      "map": {
+        "zh": "社区地图将此点标在顺天松广寺用地，OSM 对象为 223224868。韩国旅游发展局另列松广寺地址。",
+        "en": "The community map places this point within the Songgwangsa grounds, OSM way 223224868. The tourism directory identifies the Suncheon address.",
+        "sources": [
+          "songgwangsa-map",
+          "kto-110711"
+        ]
+      },
+      "terrain": {
+        "zh": "寺院在曹溪山西侧。跨溪的雨花阁与水面的关系见文化遗产导览；溪岸断面、高程待测。",
+        "en": "The temple lies west of Jogyesan. The heritage guide places Uhwagak Pavilion over the stream. Bank profiles and elevations await survey.",
+        "sources": [
+          "kto-110711",
+          "kheritage-songgwangsa"
+        ]
+      },
+      "path": {
+        "zh": "参访叙述从雨花阁经天王门、钟阁进入大雄宝殿前院。桥宽及路径长度待测。",
+        "en": "The account leads from Uhwagak across Cheonwangmun and past the bell pavilion into the main hall courtyard. Bridge width and route length await survey.",
+        "sources": [
+          "kheritage-songgwangsa"
+        ]
+      },
+      "outline": {
+        "zh": "雨花阁兼作桥，前庭以大雄宝殿为中心。屋顶与立面详图待补。",
+        "en": "Uhwagak doubles as a bridge, and Daeungbojeon faces the central courtyard. Roof and facade drawings are pending.",
+        "sources": [
+          "kheritage-songgwangsa"
+        ]
+      },
+      "height": {
+        "zh": "Go、Lee（2014）据精密测绘资料分析，表2列国师殿（国宝第56号）从基坛面至屋脊顶部高5554毫米，即5.554米。桥上雨花阁、天王门及参访路线的大雄宝殿各自的高度仍待核。",
+        "en": "Go and Lee (2014) analysed measured drawings. Table 2 gives Guksajeon Hall (National Treasure 56) a platform-to-ridge height of 5,554 mm (5.554 m). Heights for the bridge pavilion, Cheonwangmun Gate and the main hall on the visitor route remain unverified.",
+        "sources": [
+          "songgwangsa-guksajeon-survey",
+          "kheritage-songgwangsa"
+        ]
+      },
+      "access": {
+        "zh": "机构提供前院导览及寺院住宿活动。内部修行空间的开放范围须向寺院确认。",
+        "en": "The references describe a courtyard visit and templestay programmes. Confirm access to monastic practice areas with the temple.",
+        "sources": [
+          "kto-110711",
+          "kheritage-songgwangsa"
+        ]
+      }
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-57?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 35.0019,
+      "longitude": 127.2756,
+      "sourceId": "songgwangsa-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "kto-110711",
+        "institution": "Korea Tourism Organization",
+        "title": "Suncheon Songgwangsa Temple",
+        "kind": "institutional-overview",
+        "href": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=110711"
+      },
+      {
+        "id": "songgwangsa-guksajeon-survey",
+        "institution": "Go, Jung-Ju & Lee, Jeong-Soo · Chungnam National University (2014)",
+        "title": "A Study on the roof curved ratio and slope of Korean Traditional Wooden Building · Table 2, National Treasure 56",
+        "kind": "architectural-study",
+        "href": "https://www.kais99.org/jkais/journal/v15no6/SHGSCZ_2014_v15n6_3894/5z81/5z81.pdf",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "songgwangsa-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Songgwangsa · OSM way 223224868",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/16114396",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "kheritage-songgwangsa",
+        "institution": "Korea Heritage Agency",
+        "title": "Songgwangsa Temple in Suncheon · Audio Guide",
+        "kind": "visitor-guide",
+        "href": "https://www.kh.or.kr/visit/en/bbsctt/list.do?bbscttSj=Songgwangsa+Temple+in+Suncheon&key=2505290001&orderBy=bbscttOrdr+asc&sc_ctgryNm=Korean+Temple+Monasteries+%28Sansa%29+Route",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "数字步道和碰撞均为模型；实地尺度、精确生产版与真人验收未核。",
+    "previousDevelopmentNote": "R79 两处停点可逐站读固定原行并恢复位置朝向，过桥、入前庭和返回有独立中英 WebGL 自检。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-57/bilingual/en.json",
+    "localWalkModel": {
+      "id": "DG-57",
+      "sourceId": "kto-110711",
+      "orientation": [
+        "溪畔与桥是入寺小径的方向提示，过渡到寺院前庭后再观察空间的展开。",
+        "Use the stream and bridge as cues on the approach, then consider how the space opens at the forecourt."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "songgwangsa-valley.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-57/freewalk.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-57.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-57/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-57?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-57?lang=zh",
+        "status": 200,
+        "title": "全罗南道顺天·松广寺",
+        "directoryTarget": "/monastery/earth/sites/DG-57?lang=zh#first-walk",
+        "primaryLabel": "DG-57 · 全罗南道顺天·松广寺 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-57/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-57/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 72722,
+            "sha256": "63c9c381048632a9fa059b90746ef63922b2d80d47805bea92a2ba575c2b7f4a"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=110711",
+          "https://www.kais99.org/jkais/journal/v15no6/SHGSCZ_2014_v15n6_3894/5z81/5z81.pdf",
+          "https://mapcarta.com/16114396",
+          "https://www.kh.or.kr/visit/en/bbsctt/list.do?bbscttSj=Songgwangsa+Temple+in+Suncheon&key=2505290001&orderBy=bbscttOrdr+asc&sc_ctgryNm=Korean+Temple+Monasteries+%28Sansa%29+Route"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "松广寺 · 片区图",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-57?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-57?lang=en",
+        "status": 200,
+        "title": "Suncheon · Songgwangsa",
+        "directoryTarget": "/monastery/earth/sites/DG-57?lang=en#first-walk",
+        "primaryLabel": "DG-57 · Suncheon · Songgwangsa · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-57/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-57/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 72722,
+            "sha256": "63c9c381048632a9fa059b90746ef63922b2d80d47805bea92a2ba575c2b7f4a"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=110711",
+          "https://www.kais99.org/jkais/journal/v15no6/SHGSCZ_2014_v15n6_3894/5z81/5z81.pdf",
+          "https://mapcarta.com/16114396",
+          "https://www.kh.or.kr/visit/en/bbsctt/list.do?bbscttSj=Songgwangsa+Temple+in+Suncheon&key=2505290001&orderBy=bbscttOrdr+asc&sc_ctgryNm=Korean+Temple+Monasteries+%28Sansa%29+Route"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Songgwangsa · Area map",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

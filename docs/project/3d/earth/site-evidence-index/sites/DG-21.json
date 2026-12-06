@@ -1,0 +1,162 @@
+{
+  "id": "DG-21",
+  "names": {
+    "zh": "云南景洪·西双版纳总佛寺",
+    "en": "Jinghong · Xishuangbanna General Buddhist Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-21",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从南传佛教档案进入巴利文阅读",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "From the Theravāda archive to a Pāli verse",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-21?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 21.99191,
+      "longitude": 100.80495,
+      "sourceId": "zongfo-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "neac-zongfo",
+        "institution": "国家民族事务委员会",
+        "kind": "institutional-overview",
+        "title": "云南西双版纳州总佛寺 · 2016年",
+        "href": "https://www.neac.gov.cn/seac/c103548/201608/1012408.shtml"
+      },
+      {
+        "id": "zongfo-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Zongfo Temple · OSM way 288655551",
+        "href": "https://mapcarta.com/W288655551"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 西双版纳总佛寺与曼听公园分列，巴利法句183四行对读。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-21/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-21/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-21/en.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-21/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-21?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-21?lang=zh",
+        "status": 200,
+        "title": "云南景洪·西双版纳总佛寺",
+        "directoryTarget": "/monastery/earth/sites/DG-21?lang=zh#site-title",
+        "primaryLabel": "DG-21 · 云南景洪·西双版纳总佛寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "本条收录景洪曼听公园旁的西双版纳总佛寺。国家民委2016年资料介绍了这座南传佛教寺院与当地佛教协会、佛学院的联系。地图采用社区地图标记的寺院用地参考点，公园另有登记。各入口与现场开放安排需另查。",
+        "archiveSourceLinks": [
+          "https://www.neac.gov.cn/seac/c103548/201608/1012408.shtml",
+          "https://mapcarta.com/W288655551"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从南传佛教档案进入巴利文阅读",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-21?lang=zh&reading=dhp-183#jinghong-verse"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-21?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-21?lang=en",
+        "status": 200,
+        "title": "Jinghong · Xishuangbanna General Buddhist Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-21?lang=en#site-title",
+        "primaryLabel": "DG-21 · Jinghong · Xishuangbanna General Buddhist Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "This entry covers the Xishuangbanna General Buddhist Temple beside Manting Park in Jinghong. A 2016 account from China’s National Ethnic Affairs Commission describes the Theravāda monastery’s role in local Buddhist associations and monastic education. The map marks the temple grounds. The park has a separate record. Verify entrances and current access locally.",
+        "archiveSourceLinks": [
+          "https://www.neac.gov.cn/seac/c103548/201608/1012408.shtml",
+          "https://mapcarta.com/W288655551"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "From the Theravāda archive to a Pāli verse",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-21?lang=en&reading=dhp-183#jinghong-verse"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

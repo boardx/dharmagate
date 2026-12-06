@@ -1,0 +1,184 @@
+{
+  "id": "DG-81",
+  "names": {
+    "zh": "恩德培加鲁加·乌干达佛教中心",
+    "en": "Garuga, Entebbe · Uganda Buddhist Centre"
+  },
+  "region": "africa",
+  "design": {
+    "checklistId": "site:DG-81",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "加鲁加 · 到访佛教中心与修习慈心",
+        "从 Kitala 读到 Bulega",
+        "把祝愿扩及他人",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Garuga · Visiting the centre and practising loving-kindness",
+        "From Kitala to Bulega",
+        "Extending a wish to others",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-81?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "ubc-garuga-directions",
+        "institution": "Uganda Buddhist Centre",
+        "title": "Contacts and Directions · Bulega, Garuga",
+        "kind": "monastery-official",
+        "href": "https://ugandabuddhistcenter.org/contact-directions/"
+      },
+      {
+        "id": "ubc-garuga-visit",
+        "institution": "Uganda Buddhist Centre",
+        "title": "Visiting the Centre · hours, meal offerings and dress",
+        "kind": "visitor-guide",
+        "href": "https://ugandabuddhistcenter.org/visiting-the-centre/"
+      },
+      {
+        "id": "ubc-garuga-history",
+        "institution": "Uganda Buddhist Centre",
+        "title": "UBC History · Bulega–Garuga",
+        "kind": "institutional-overview",
+        "href": "https://ugandabuddhistcenter.org/ubc-history/"
+      },
+      {
+        "id": "ubc-garuga-retreats",
+        "institution": "Uganda Buddhist Centre",
+        "title": "Meditation Retreats · Metta",
+        "kind": "institutional-overview",
+        "href": "https://ugandabuddhistcenter.org/meditation-retreats/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R90 加鲁加中心地区级地图、寺方慈心禅修资料与巴利原文读回。",
+    "previousDevelopmentEvidence": "R90 tools/cloud-practice/baselines/development-r90/site-DG-81/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r90",
+        "records": [
+          "tools/cloud-practice/baselines/development-r90/site-DG-81/browser.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-81/directory-record.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-81/map.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-81?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-81?lang=zh",
+        "status": 200,
+        "title": "恩德培加鲁加·乌干达佛教中心",
+        "directoryTarget": "/monastery/earth/sites/DG-81?lang=zh#site-title",
+        "primaryLabel": "DG-81 · 恩德培加鲁加·乌干达佛教中心 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "本条介绍乌干达佛教中心位于加鲁加 Bulega 的寺院。中心的到访路线经过 Kitala，从恩德培公路转向 Garuga Road。恩德培邮政信箱用于通信，坎帕拉 Bunga 另有中心。参访页列有每日开放与供餐时间，并请访客穿着遮肩的衣物。",
+        "archiveSourceLinks": [
+          "https://ugandabuddhistcenter.org/contact-directions/",
+          "https://ugandabuddhistcenter.org/visiting-the-centre/",
+          "https://ugandabuddhistcenter.org/ubc-history/",
+          "https://ugandabuddhistcenter.org/meditation-retreats/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "加鲁加 · 到访佛教中心与修习慈心",
+          "从 Kitala 读到 Bulega",
+          "把祝愿扩及他人",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-81?lang=zh&reading=garuga-metta#garuga-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-81?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-81?lang=en",
+        "status": 200,
+        "title": "Garuga, Entebbe · Uganda Buddhist Centre",
+        "directoryTarget": "/monastery/earth/sites/DG-81?lang=en#site-title",
+        "primaryLabel": "DG-81 · Garuga, Entebbe · Uganda Buddhist Centre · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "This entry covers the Uganda Buddhist Centre at Bulega in Garuga. The centre gives directions via Kitala, where visitors turn off Entebbe Road toward Garuga Road. Its Entebbe post office box is for mail, and Bunga in Kampala has a separate centre. The visitor guide gives daily opening and meal-offering times and asks visitors to cover their shoulders.",
+        "archiveSourceLinks": [
+          "https://ugandabuddhistcenter.org/contact-directions/",
+          "https://ugandabuddhistcenter.org/visiting-the-centre/",
+          "https://ugandabuddhistcenter.org/ubc-history/",
+          "https://ugandabuddhistcenter.org/meditation-retreats/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Garuga · Visiting the centre and practising loving-kindness",
+          "From Kitala to Bulega",
+          "Extending a wish to others",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-81?lang=en&reading=garuga-metta#garuga-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

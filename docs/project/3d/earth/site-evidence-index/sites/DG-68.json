@@ -1,0 +1,169 @@
+{
+  "id": "DG-68",
+  "names": {
+    "zh": "苏黎世州里孔·西藏研究院与寺院",
+    "en": "Rikon, Zürich · Tibet Institute"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-68",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "对读藏汉《心经》",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Reading the Heart Sūtra across two editions",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-68?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 47.43659,
+      "longitude": 8.80269,
+      "sourceId": "rikon-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "rikon-institute",
+        "institution": "Tibet Institute Rikon · 50th anniversary",
+        "kind": "institutional-overview",
+        "title": "About the Tibet Institute Rikon",
+        "href": "https://www.tir50.ch/about-us.html"
+      },
+      {
+        "id": "rikon-lucerne",
+        "institution": "University of Lucerne · Center for Research on Religion",
+        "kind": "heritage-record",
+        "title": "Tibetan Monastery · Rikon im Tösstal",
+        "href": "https://www.unilu.ch/en/faculties/faculty-of-humanities-and-social-sciences/institutes-departements-and-research-centres/center-for-research-on-religion/religionen-schweiz/forschung/cupola-temple-minaret/gebaeude/tibetan-monastery/"
+      },
+      {
+        "id": "rikon-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Tibet Institute Rikon · OSM way 88143226",
+        "href": "https://mapcarta.com/W88143226"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 里孔寺院建筑位置、研究院与图书资料接入，支持藏汉心经对读和回返。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-68/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-68/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-68?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-68?lang=zh",
+        "status": 200,
+        "title": "苏黎世州里孔·西藏研究院与寺院",
+        "directoryTarget": "/monastery/earth/sites/DG-68?lang=zh#site-title",
+        "primaryLabel": "DG-68 · 苏黎世州里孔·西藏研究院与寺院 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "里孔西藏研究院位于瑞士苏黎世州托斯河谷。卢塞恩大学记载，寺院于1968年9月28日落成；僧团为迁居瑞士的藏人提供宗教支持，研究院也发展了专门图书收藏。地图标记研究院的寺院建筑。图书馆查询、内部参访与村内交通请分别核对。",
+        "archiveSourceLinks": [
+          "https://www.tir50.ch/about-us.html",
+          "https://www.unilu.ch/en/faculties/faculty-of-humanities-and-social-sciences/institutes-departements-and-research-centres/center-for-research-on-religion/religionen-schweiz/forschung/cupola-temple-minaret/gebaeude/tibetan-monastery/",
+          "https://mapcarta.com/W88143226"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "对读藏汉《心经》",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-68?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-68?lang=en",
+        "status": 200,
+        "title": "Rikon, Zürich · Tibet Institute",
+        "directoryTarget": "/monastery/earth/sites/DG-68?lang=en#site-title",
+        "primaryLabel": "DG-68 · Rikon, Zürich · Tibet Institute · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The Tibet Institute stands in Rikon in the Töss Valley, Canton Zürich. The University of Lucerne records the monastery’s inauguration on 28 September 1968. Its monastic community serves Tibetans who settled in Switzerland, and the institute developed a specialist library collection. The map pin marks the monastery building. Check library access, interior visits and village transport separately.",
+        "archiveSourceLinks": [
+          "https://www.tir50.ch/about-us.html",
+          "https://www.unilu.ch/en/faculties/faculty-of-humanities-and-social-sciences/institutes-departements-and-research-centres/center-for-research-on-religion/religionen-schweiz/forschung/cupola-temple-minaret/gebaeude/tibetan-monastery/",
+          "https://mapcarta.com/W88143226"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Reading the Heart Sūtra across two editions",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c07"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

@@ -6,5 +6,6 @@ export function groupHistoryByDay(rows,{timeZone=Intl.DateTimeFormat().resolvedO
 }
 export function exportSnapshotKey(text){const value=JSON.parse(text);delete value.exportedAt;return JSON.stringify(value)}
 export function exportDescription(text,{formatDate=n=>new Date(n).toISOString()}={}){
- const d=JSON.parse(text),rows=d.history;if(!Array.isArray(rows))throw Error('INVALID_EXPORT');const times=rows.map(r=>r.startedAt);return `${rows.length}条练习记录${times.length?'，开始时间范围：'+formatDate(Math.min(...times))+'至'+formatDate(Math.max(...times)):''}。包括当前外观、声音及记录开关设置；${d.activeSession?'包含未结束的进度':'没有未结束进度'}；${d.unsavedCount||0}条尚未保存的本页记录。文件仅下载到本机，不上传；下载后请妥善保管。`;
+ const d=JSON.parse(text),rows=d.history;if(!Array.isArray(rows))throw Error('INVALID_EXPORT');const times=rows.map(r=>r.startedAt);if(d.kind==='practice-history-selection')return `选中${rows.length}条练习记录，包含练习时间、时长、结束方式、法门及声音选择。`;
+ return `${rows.length}条练习记录${times.length?'，开始时间范围：'+formatDate(Math.min(...times))+'至'+formatDate(Math.max(...times)):''}。包括当前外观、声音及记录开关设置；${d.activeSession?'包含未结束的进度':'没有未结束进度'}；${d.unsavedCount||0}条尚未保存的本页记录。文件仅下载到本机，不上传；下载后请妥善保管。`;
 }

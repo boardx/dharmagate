@@ -10,3 +10,30 @@ for(const [name,body]of [['truncated',bytes.subarray(0,-1)],['oversized',Buffer.
 test('corrupt existing cache is rejected without overwrite',async()=>{const f=fixture();await readVerifiedCanonOriginal({row,commit,...f});f.map.values().next().value.bytes=Buffer.alloc(bytes.length);await assert.rejects(()=>readVerifiedCanonOriginal({row,commit,...f}));assert.equal(f.writes.length,1);assert.equal(f.calls.length,1)});
 test('write denied fails closed rather than reporting mirror success',async()=>await assert.rejects(()=>readVerifiedCanonOriginal({row,commit,...fixture({putFails:true})})));
 for(const patch of [{collection:'Y'},{sourcePath:'../../private.sqlite'},{volume:'T02'},{rightsEligible:'true'},{rightsEligible:false},{license:'CC BY 2.5'},{sourceBytes:32_000_001},{gitBlob:'0'.repeat(40)}])test('scope/hash/rights mismatch '+JSON.stringify(patch),async()=>{const f=fixture();await assert.rejects(()=>readVerifiedCanonOriginal({row:{...row,...patch},commit,...f}));assert.equal(f.writes.length,0)});
+for(const failure of ['seconds','date','timeout']){
+ test('publisher backoff preserves cache reads and resumes verified misses: '+failure,async t=>{
+  const start=Date.UTC(2026,10,29);
+  t.mock.timers.enable({apis:['Date'],now:start});
+  const cached=fixture(),missing=fixture();
+  await readVerifiedCanonOriginal({row,commit,...cached});
+  let attempts=0;
+  const fetchSource=async()=>{
+   if(++attempts>1)return new Response(bytes);
+   if(failure==='timeout')throw new DOMException('timeout','TimeoutError');
+   const retryAfter=failure==='date'?new Date(start+30_000).toUTCString():'30';
+   return new Response(null,{status:429,headers:{'Retry-After':retryAfter}});
+  };
+  const read=()=>readVerifiedCanonOriginal({row,commit,read:missing.read,fetchSource});
+  const retryIn=seconds=>error=>error.message==='PUBLISHER_BACKOFF'&&error.retryAfter===seconds;
+  await assert.rejects(read,retryIn(30));
+  t.mock.timers.tick(29_000);
+  await assert.rejects(read,retryIn(1));
+  assert.equal((await readVerifiedCanonOriginal({row,commit,read:cached.read,fetchSource})).fromCache,true);
+  assert.equal(attempts,1);
+  assert.equal(missing.writes.length,0);
+  t.mock.timers.tick(1000);
+  assert.equal((await read()).sha256,row.rawSha256);
+  assert.equal(attempts,2);
+  assert.equal(missing.writes.length,1);
+ });
+}

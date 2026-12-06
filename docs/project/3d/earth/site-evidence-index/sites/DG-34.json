@@ -1,0 +1,159 @@
+{
+  "id": "DG-34",
+  "names": {
+    "zh": "帕罗·塔克桑寺（虎穴寺）",
+    "en": "Paro · Taktsang (Tiger’s Nest)"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-34",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-34?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": null,
+    "locationStatus": "missing",
+    "sources": [
+      {
+        "id": "bt-paro-taktsang",
+        "title": "Taktsang Palphug Monastery",
+        "institution": "Bhutan Travel",
+        "kind": "visitor-guide",
+        "href": "https://bhutan.travel/journal/editorial/why-bhutan-is-the-perfect-honeymoon-destination"
+      },
+      {
+        "id": "bt-tentative-5696",
+        "title": "Sacred Sites associated with Phajo Drugom Zhigpo and his descendants",
+        "institution": "UNESCO World Heritage Centre · Bhutan submission",
+        "kind": "institutional-inventory",
+        "href": "https://whc.unesco.org/en/tentativelists/5696/"
+      },
+      {
+        "id": "bbs-guru-seybum",
+        "title": "Guru Seybum concludes at Taktshang",
+        "institution": "Bhutan Broadcasting Service",
+        "kind": "published-report",
+        "href": "https://www.bbs.bt/31527/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确坐标、现场通行与生产真人验证待核。",
+    "previousDevelopmentNote": "R83 帕罗虎穴寺崖寺、遗产档案与历史法会三站，原行阅读后可返回原观察点。",
+    "previousDevelopmentEvidence": "R83 tools/cloud-practice/baselines/development-r83/site-DG-34/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r83",
+        "records": [
+          "tools/cloud-practice/baselines/development-r83/site-DG-34/browser.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-34/development.json",
+          "tools/cloud-practice/baselines/development-r83/site-DG-34/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-34?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-34?lang=zh",
+        "status": 200,
+        "title": "帕罗·塔克桑寺（虎穴寺）",
+        "directoryTarget": "/monastery/earth/sites/DG-34?lang=zh#site-title",
+        "primaryLabel": "DG-34 · 帕罗·塔克桑寺（虎穴寺） · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "塔克桑寺坐落在不丹帕罗谷上方的崖壁。本档案涵盖崖寺地貌、名录中的寺名与过往法会记录。现场入口、洞窟内部与精确坐标尚待核实。",
+        "archiveSourceLinks": [
+          "https://bhutan.travel/journal/editorial/why-bhutan-is-the-perfect-honeymoon-destination",
+          "https://whc.unesco.org/en/tentativelists/5696/",
+          "https://www.bbs.bt/31527/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-34?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-34?lang=en",
+        "status": 200,
+        "title": "Paro · Taktsang (Tiger’s Nest)",
+        "directoryTarget": "/monastery/earth/sites/DG-34?lang=en#site-title",
+        "primaryLabel": "DG-34 · Paro · Taktsang (Tiger’s Nest) · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Taktsang looks over Paro Valley from a cliff in Bhutan. This archive covers its setting, its name in a heritage inventory and a past religious gathering. Entrance location, cave interiors and precise coordinates remain unverified.",
+        "archiveSourceLinks": [
+          "https://bhutan.travel/journal/editorial/why-bhutan-is-the-perfect-honeymoon-destination",
+          "https://whc.unesco.org/en/tentativelists/5696/",
+          "https://www.bbs.bt/31527/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

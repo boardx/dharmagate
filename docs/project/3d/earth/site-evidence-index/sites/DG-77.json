@@ -1,0 +1,188 @@
+{
+  "id": "DG-77",
+  "names": {
+    "zh": "西澳塞彭坦·菩提林寺 Bodhinyana",
+    "en": "Serpentine, Western Australia · Bodhinyana Monastery"
+  },
+  "region": "oceania",
+  "design": {
+    "checklistId": "site:DG-77",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "菩提林寺 · 供斋与禅堂",
+        "从一勺米饭看供养",
+        "禅堂与林间僧舍",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Bodhinyana · The meal offering and the meditation hall",
+        "A serving of rice as an offering",
+        "The hall and the forest lodgings",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-77?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": -32.4149366,
+      "longitude": 116.0093429,
+      "sourceId": "bswa-bodhinyana-directions"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "bswa-bodhinyana",
+        "institution": "Buddhist Society of Western Australia",
+        "title": "Bodhinyana Monastery · Serpentine",
+        "kind": "monastery-official",
+        "href": "https://bswa.org/location/bodhinyana-monastery/"
+      },
+      {
+        "id": "bswa-bodhinyana-directions",
+        "institution": "Buddhist Society of Western Australia · Google Maps",
+        "title": "Get directions · Bodhinyana Monastery, 216 Kingsbury Drive",
+        "kind": "map-reference",
+        "href": "https://www.google.com/maps/dir//Bodhinyana%2BBuddhist%2BMonastery,%2B216%2BKingsbury%2BDrive,%2BSerpentine%2BWA%2B6125/@-32.4141989,116.0070482,17z/data=!4m8!4m7!1m0!1m5!1m1!1s0x2a3260442bae73b7:0x4051e6ad189caa66!2m2!1d116.0093429!2d-32.4149366"
+      },
+      {
+        "id": "bswa-bodhinyana-day",
+        "institution": "Buddhist Society of Western Australia",
+        "title": "Visiting Bodhinyana",
+        "kind": "visitor-guide",
+        "href": "https://bswa.org/our-locations/visiting-bodhinyana/"
+      },
+      {
+        "id": "bswa-bodhinyana-stay",
+        "institution": "Buddhist Society of Western Australia",
+        "title": "Staying at Bodhinyana",
+        "kind": "visitor-guide",
+        "href": "https://bswa.org/our-locations/staying-at-bodhinyana/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R90 澳洲林寺供斋与禅堂两停点、僧舍访问边界和MN2原文读回。",
+    "previousDevelopmentEvidence": "R90 tools/cloud-practice/baselines/development-r90/site-DG-77/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r90",
+        "records": [
+          "tools/cloud-practice/baselines/development-r90/site-DG-77/browser.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-77/directory-record.json",
+          "tools/cloud-practice/baselines/development-r90/site-DG-77/map.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-77?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-77?lang=zh",
+        "status": 200,
+        "title": "西澳塞彭坦·菩提林寺 Bodhinyana",
+        "directoryTarget": "/monastery/earth/sites/DG-77?lang=zh#site-title",
+        "primaryLabel": "DG-77 · 西澳塞彭坦·菩提林寺 Bodhinyana · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "菩提林寺位于西澳塞彭坦附近达令山脉的丘陵中，地址为 216 Kingsbury Drive。日间访客可到公共活动区和禅堂，林间僧舍留供僧众静修。留宿须另查寺方安排。地图标出寺方路线链接的目的地；寺门位置和林间步道仍待测绘。",
+        "archiveSourceLinks": [
+          "https://bswa.org/location/bodhinyana-monastery/",
+          "https://www.google.com/maps/dir//Bodhinyana%2BBuddhist%2BMonastery,%2B216%2BKingsbury%2BDrive,%2BSerpentine%2BWA%2B6125/@-32.4141989,116.0070482,17z/data=!4m8!4m7!1m0!1m5!1m1!1s0x2a3260442bae73b7:0x4051e6ad189caa66!2m2!1d116.0093429!2d-32.4149366",
+          "https://bswa.org/our-locations/visiting-bodhinyana/",
+          "https://bswa.org/our-locations/staying-at-bodhinyana/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "菩提林寺 · 供斋与禅堂",
+          "从一勺米饭看供养",
+          "禅堂与林间僧舍",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-77?lang=zh&reading=bodhinyana-alms#bodhinyana-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-77?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-77?lang=en",
+        "status": 200,
+        "title": "Serpentine, Western Australia · Bodhinyana Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-77?lang=en#site-title",
+        "primaryLabel": "DG-77 · Serpentine, Western Australia · Bodhinyana Monastery · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Bodhinyana Monastery lies in the Darling Range near Serpentine, Western Australia, at 216 Kingsbury Drive. Day visitors may spend time in the public area and meditation hall. The monks use the forest lodgings for seclusion. Consult the separate guest guidance for overnight stays. The map marks the destination in the monastery’s directions link. The gate and forest paths await survey.",
+        "archiveSourceLinks": [
+          "https://bswa.org/location/bodhinyana-monastery/",
+          "https://www.google.com/maps/dir//Bodhinyana%2BBuddhist%2BMonastery,%2B216%2BKingsbury%2BDrive,%2BSerpentine%2BWA%2B6125/@-32.4141989,116.0070482,17z/data=!4m8!4m7!1m0!1m5!1m1!1s0x2a3260442bae73b7:0x4051e6ad189caa66!2m2!1d116.0093429!2d-32.4149366",
+          "https://bswa.org/our-locations/visiting-bodhinyana/",
+          "https://bswa.org/our-locations/staying-at-bodhinyana/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Bodhinyana · The meal offering and the meditation hall",
+          "A serving of rice as an offering",
+          "The hall and the forest lodgings",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-77?lang=en&reading=bodhinyana-alms#bodhinyana-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

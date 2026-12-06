@@ -1,0 +1,163 @@
+{
+  "id": "DG-50",
+  "names": {
+    "zh": "槟城亚依淡·极乐寺",
+    "en": "Air Itam, Penang · Kek Lok Si"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-50",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "从观音铜像读《心经》",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "From the Guanyin statue to the Heart Sūtra",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-50?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 5.39972,
+      "longitude": 100.27389,
+      "sourceId": "kekloksi-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "kekloksi-penang",
+        "institution": "Penang Global Tourism",
+        "kind": "visitor-guide",
+        "title": "Penang Tourist Map · Kek Lok Si Temple, Air Itam",
+        "href": "https://mypenang.gov.my/uploads/downloads/Penang-Tourist-Map-ENG_.pdf"
+      },
+      {
+        "id": "kekloksi-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Kek Lok Si Temple · OSM node 7175322691",
+        "href": "https://mapcarta.com/N7175322691"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 槟城极乐寺分列万佛塔与观音铜像，铜像档案链接到玄奘译心经对应行。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-50/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-50/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-50/en.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-50/replay.log",
+          "tools/cloud-practice/baselines/development-r86/site-DG-50/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-50?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-50?lang=zh",
+        "status": 200,
+        "title": "槟城亚依淡·极乐寺",
+        "directoryTarget": "/monastery/earth/sites/DG-50?lang=zh#site-title",
+        "primaryLabel": "DG-50 · 槟城亚依淡·极乐寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "极乐寺位于马来西亚槟城亚依淡。槟城旅游地图把七层万佛塔与高30.2米的观音铜像列为寺院内两处不同的地标。本站地图采用寺院的社区地图参考点。上塔、前往铜像平台和进入殿堂的路线及开放情况请向寺方查询。",
+        "archiveSourceLinks": [
+          "https://mypenang.gov.my/uploads/downloads/Penang-Tourist-Map-ENG_.pdf",
+          "https://mapcarta.com/N7175322691"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "从观音铜像读《心经》",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c06"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-50?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-50?lang=en",
+        "status": 200,
+        "title": "Air Itam, Penang · Kek Lok Si",
+        "directoryTarget": "/monastery/earth/sites/DG-50?lang=en#site-title",
+        "primaryLabel": "DG-50 · Air Itam, Penang · Kek Lok Si · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Kek Lok Si is a Buddhist temple complex in Air Itam, Penang. The Penang tourist map identifies two distinct landmarks here, the seven-storey Pagoda of Ten Thousand Buddhas and a 30.2-metre bronze Guanyin statue. The map pin identifies the temple. Ask on site about access to the pagoda, statue terrace and halls.",
+        "archiveSourceLinks": [
+          "https://mypenang.gov.my/uploads/downloads/Penang-Tourist-Map-ENG_.pdf",
+          "https://mapcarta.com/N7175322691"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "From the Guanyin statue to the Heart Sūtra",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c06"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

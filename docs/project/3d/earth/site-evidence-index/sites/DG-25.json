@@ -1,0 +1,311 @@
+{
+  "id": "DG-25",
+  "names": {
+    "zh": "比哈尔·菩提伽耶摩诃菩提寺",
+    "en": "Bodh Gaya, Bihar · Mahabodhi Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-25",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "摩诃菩提寺 · 片区图",
+        "摩诃菩提寺与菩提树",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Mahabodhi Temple · Area map",
+        "Mahabodhi Temple and the Bodhi Tree",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "measurements": [
+        {
+          "feature": "temple-height",
+          "metres": 50,
+          "sourceId": "gaya-whc",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "temple-height",
+          "metres": 55,
+          "sourceId": "gaya-asi",
+          "type": "institution-reported"
+        },
+        {
+          "feature": "level-below-surroundings",
+          "metres": 5,
+          "sourceId": "gaya-whc",
+          "type": "institution-reported"
+        }
+      ],
+      "position": {
+        "latitude": 24.69528,
+        "longitude": 84.99389000000001,
+        "sourceId": "UNESCO-WHC-1056-maps"
+      },
+      "map": {
+        "zh": "UNESCO 遗产地图登记 1056rev。参考点为北纬24°41′43.008″、东经84°59′38.004″。",
+        "en": "UNESCO map entry 1056rev gives 24°41′43.008″ N, 84°59′38.004″ E for the property.",
+        "sources": [
+          "UNESCO-WHC-1056-maps"
+        ]
+      },
+      "terrain": {
+        "zh": "世界遗产中心称建筑群用地比周边低约5米，寺区和莲池周围设多层通道。逐段坡度待测。",
+        "en": "The World Heritage Centre describes the ensemble about 5 m below the surrounding land, with passages at several levels around the temple and pond. Individual grades await survey.",
+        "sources": [
+          "gaya-whc"
+        ]
+      },
+      "path": {
+        "zh": "遗产地点图可对照主寺与园内纪念点。比哈尔旅游部门记载主寺位于菩提树以东。",
+        "en": "The heritage guide map identifies the temple and commemorative sites. Bihar Tourism places the temple east of the Bodhi Tree.",
+        "sources": [
+          "UNESCO-WHC-1056-maps",
+          "gaya-tourism"
+        ]
+      },
+      "outline": {
+        "zh": "遗产档案记载主寺及周围众多小型供养塔；菩提树在主寺西侧。",
+        "en": "The heritage record identifies the main temple and smaller votive stupas around it. The Bodhi Tree stands west of the temple.",
+        "sources": [
+          "gaya-whc",
+          "gaya-tourism"
+        ]
+      },
+      "height": {
+        "zh": "世界遗产中心列主寺50米，印度考古局列55米。两者的量测端点未对齐，模型标定前须核对。",
+        "en": "The World Heritage Centre gives 50 m for the temple. The Archaeological Survey of India gives 55 m. Their measurement endpoints require reconciliation before calibrating a model.",
+        "sources": [
+          "gaya-whc",
+          "gaya-asi"
+        ]
+      },
+      "access": {
+        "zh": "州旅游资料提供摩诃菩提寺访问信息。菩提树旁、礼拜处和现场围栏的通行范围应以管理方指引为准。",
+        "en": "The state tourism page identifies the temple as a visitor destination. Follow site management guidance at the tree, worship spaces and barriers.",
+        "sources": [
+          "gaya-tourism"
+        ]
+      }
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-25?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 24.69528,
+      "longitude": 84.99389000000001,
+      "sourceId": "UNESCO-WHC-1056-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-1056-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Mahabodhi Temple Complex at Bodh Gaya",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1056/maps/"
+      },
+      {
+        "id": "gaya-whc",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Mahabodhi Temple Complex at Bodh Gaya",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/1056/",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "gaya-asi",
+        "institution": "Archaeological Survey of India",
+        "title": "Mahabodhi Temple Complex, Bodhgaya",
+        "kind": "archaeological-record",
+        "href": "https://asi.nic.in/pages/WorldHeritageMahabodhi",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "gaya-tourism",
+        "institution": "Bihar Tourism",
+        "title": "Mahabodhi Temple · visitor destination",
+        "kind": "visitor-guide",
+        "href": "https://tourism.bihar.gov.in/en/destinations/gaya/mahabodhi-temple",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "经文叙事与现存砖寺年代分列；现场礼拜通行、精确生产版本和真人未实测。",
+    "previousDevelopmentNote": "R79 菩提伽耶档案和园内两个观察点可读《自说经》1.1，返回保留原处和目录筛选。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-25/browser.json",
+    "localWalkModel": {
+      "id": "DG-25",
+      "sourceId": "gaya-whc",
+      "orientation": [
+        "从花园小径观察主塔轮廓，再到菩提树眺望点阅读遗产档案。",
+        "Look for the main tower on the garden approach, then consult the heritage record at the Bodhi Tree observation."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "bodh-gaya-garden.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-25/browser.json",
+          "tools/cloud-practice/baselines/development-r79/site-DG-25/browser.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-25/node.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-25/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-25.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-25/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-25?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-25?lang=zh",
+        "status": 200,
+        "title": "比哈尔·菩提伽耶摩诃菩提寺",
+        "directoryTarget": "/monastery/earth/sites/DG-25?lang=zh#first-walk",
+        "primaryLabel": "DG-25 · 比哈尔·菩提伽耶摩诃菩提寺 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-25/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-25/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 77801,
+            "sha256": "b2aef7215e15eb59043939230df50c2affaa593d9b47792c7fb14d316480f00e"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1056/maps/",
+          "https://whc.unesco.org/en/list/1056/",
+          "https://asi.nic.in/pages/WorldHeritageMahabodhi",
+          "https://tourism.bihar.gov.in/en/destinations/gaya/mahabodhi-temple"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "摩诃菩提寺 · 片区图",
+          "摩诃菩提寺与菩提树",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-25?lang=zh&reading=first-awakening#gaya-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-25?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-25?lang=en",
+        "status": 200,
+        "title": "Bodh Gaya, Bihar · Mahabodhi Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-25?lang=en#first-walk",
+        "primaryLabel": "DG-25 · Bodh Gaya, Bihar · Mahabodhi Temple · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-25/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-25/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 77801,
+            "sha256": "b2aef7215e15eb59043939230df50c2affaa593d9b47792c7fb14d316480f00e"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1056/maps/",
+          "https://whc.unesco.org/en/list/1056/",
+          "https://asi.nic.in/pages/WorldHeritageMahabodhi",
+          "https://tourism.bihar.gov.in/en/destinations/gaya/mahabodhi-temple"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Mahabodhi Temple · Area map",
+          "Mahabodhi Temple and the Bodhi Tree",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-25?lang=en&reading=first-awakening#gaya-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

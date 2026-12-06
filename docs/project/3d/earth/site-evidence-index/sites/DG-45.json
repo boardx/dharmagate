@@ -1,0 +1,178 @@
+{
+  "id": "DG-45",
+  "names": {
+    "zh": "琅勃拉邦·香通寺与古城",
+    "en": "Luang Prabang · Wat Xieng Thong and the old town"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-45",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从半岛古城读到香通寺",
+        "半岛上的古城",
+        "戒堂的屋脊与后壁",
+        "戒堂旁的红色小殿",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "From the old town to Wat Xieng Thong",
+        "The old town on the peninsula",
+        "The ridge and rear wall of the sim",
+        "The Red Chapel beside the sim",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-45?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 19.88889,
+      "longitude": 102.13332999999999,
+      "sourceId": "UNESCO-WHC-479"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-479",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Town of Luang Prabang · town property reference point",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/479/"
+      },
+      {
+        "id": "UNESCO-WHC-479-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Town of Luang Prabang · property and buffer maps",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/479/maps/"
+      },
+      {
+        "id": "lp-tourism-xiengthong",
+        "institution": "Luang Prabang Tourism Office",
+        "title": "Wat Xiengthong · sim, chapels and Dok So Fa",
+        "kind": "visitor-guide",
+        "href": "https://tourismluangprabang.org/things-to-do/buddhism/wat-xiengthong/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实测三维模型及生产版真人验收待核。",
+    "previousDevelopmentNote": "R86 香通寺的古城半岛、戒堂和红色小殿三站可查。SN56.11原文可切换语言并回到戒堂。",
+    "previousDevelopmentEvidence": "R86 tools/cloud-practice/baselines/development-r86/site-DG-45/result.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r86",
+        "records": [
+          "tools/cloud-practice/baselines/development-r86/site-DG-45/directory-record.json",
+          "tools/cloud-practice/baselines/development-r86/site-DG-45/result.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-45?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-45?lang=zh",
+        "status": 200,
+        "title": "琅勃拉邦·香通寺与古城",
+        "directoryTarget": "/monastery/earth/sites/DG-45?lang=zh#site-title",
+        "primaryLabel": "DG-45 · 琅勃拉邦·香通寺与古城 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/479/",
+          "https://whc.unesco.org/en/list/479/maps/",
+          "https://tourismluangprabang.org/things-to-do/buddhism/wat-xiengthong/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从半岛古城读到香通寺",
+          "半岛上的古城",
+          "戒堂的屋脊与后壁",
+          "戒堂旁的红色小殿",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-45?lang=zh&reading=eightfold-path#xieng-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-45?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-45?lang=en",
+        "status": 200,
+        "title": "Luang Prabang · Wat Xieng Thong and the old town",
+        "directoryTarget": "/monastery/earth/sites/DG-45?lang=en#site-title",
+        "primaryLabel": "DG-45 · Luang Prabang · Wat Xieng Thong and the old town · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/479/",
+          "https://whc.unesco.org/en/list/479/maps/",
+          "https://tourismluangprabang.org/things-to-do/buddhism/wat-xiengthong/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "From the old town to Wat Xieng Thong",
+          "The old town on the peninsula",
+          "The ridge and rear wall of the sim",
+          "The Red Chapel beside the sim",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-45?lang=en&reading=eightfold-path#xieng-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

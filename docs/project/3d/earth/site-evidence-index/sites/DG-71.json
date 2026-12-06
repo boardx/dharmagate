@@ -1,0 +1,289 @@
+{
+  "id": "DG-71",
+  "names": {
+    "zh": "加州埃斯孔迪多·鹿苑寺",
+    "en": "Escondido, California · Deer Park Monastery"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-71",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "鹿苑寺 · 片区图",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Deer Park Monastery · Area map",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "position": {
+        "latitude": 33.18684,
+        "longitude": -117.07368,
+        "sourceId": "deerpark-map"
+      },
+      "map": {
+        "zh": "社区地图标识埃斯孔迪多鹿苑寺，位于西经 117.07368°。",
+        "en": "The community map identifies Deer Park Monastery in Escondido at 117.07368° W.",
+        "sources": [
+          "deerpark-map"
+        ]
+      },
+      "terrain": {
+        "zh": "寺方描述环境为灌丛山地，谷道实际断面待测。",
+        "en": "The monastery describes chaparral mountains. The valley trail profile awaits survey.",
+        "sources": [
+          "deer-park-habitat"
+        ]
+      },
+      "path": {
+        "zh": "谷地转弯及橡树林歇脚点为虚拟导览；现场到访路线见访客页。",
+        "en": "The valley bends and oak-grove pause belong to the virtual walk. Use the visitor page for travel on site.",
+        "sources": [
+          "deer-park-visit"
+        ]
+      },
+      "outline": {
+        "zh": "歇脚点没有可据以还原建筑的立面测量。",
+        "en": "The pause point has no measured facade for reconstruction.",
+        "sources": [
+          "deer-park-visit"
+        ]
+      },
+      "height": {
+        "zh": "寺方自述园地 400 英亩，属场地面积。步道高程、坡度及建筑高度待测。",
+        "en": "The monastery reports 400 acres for the grounds. Ground elevations, grades and building heights await survey.",
+        "sources": [
+          "deer-park-habitat"
+        ]
+      },
+      "access": {
+        "zh": "到访前按寺方访客页面查看入口及活动安排。",
+        "en": "Use the monastery visitor page for current arrival and event arrangements.",
+        "sources": [
+          "deer-park-visit"
+        ]
+      },
+      "measurements": [
+        {
+          "feature": "sanctuary-area",
+          "value": 400,
+          "unit": "acre",
+          "type": "institution-reported",
+          "sourceId": "deer-park-habitat"
+        }
+      ]
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-71?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 33.18684,
+      "longitude": -117.07368,
+      "sourceId": "deerpark-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "deer-park-visit",
+        "institution": "Deer Park Monastery",
+        "title": "Plan Your Visit",
+        "kind": "visitor-guide",
+        "href": "https://deerparkmonastery.org/visit/"
+      },
+      {
+        "id": "deer-park-habitat",
+        "institution": "Deer Park Monastery",
+        "title": "About Deer Park Monastery",
+        "kind": "monastery-official",
+        "href": "https://deerparkmonastery.org/about-us/"
+      },
+      {
+        "id": "deer-park-oak-event",
+        "institution": "Deer Park Monastery",
+        "title": "Day of Gratitude · Walking Meditation to the Oak Grove",
+        "kind": "monastery-official",
+        "href": "https://deerparkmonastery.org/visit/events/day-of-gratitude-thanksgiving-day-of-mindfulness/"
+      },
+      {
+        "id": "deerpark-map",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "title": "Deer Park Monastery · OSM node 596474175",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/N596474175",
+        "checkedOn": "2026-11-29"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "约421米是模型距离；精确现场路线、生产版本和真人体验未核。",
+    "previousDevelopmentNote": "R79 寺方来源界定鹿苑寺与橡树林地点，歇脚处可读 AN 5.29 节选。双语往返恢复原位，无脚本路径可用。",
+    "previousDevelopmentEvidence": "R79 tools/cloud-practice/baselines/development-r79/site-DG-71/reading.json",
+    "localWalkModel": {
+      "id": "DG-71",
+      "sourceId": "deer-park-visit",
+      "orientation": [
+        "从开阔地沿谷地小径观察经行歇脚处；实地路线应另查寺院访客资料。",
+        "Follow the valley path in the notes from open ground to a walking meditation pause. Consult the monastery for the actual visitor route."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "deer-park-canyon.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r79",
+        "records": [
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/development.md",
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/node.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/prior-r48-full-walk.json",
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/r78-reading-browser.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/reading-browser.log",
+          "tools/cloud-practice/baselines/development-r79/site-DG-71/reading.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-71.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-71/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-71?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-71?lang=zh",
+        "status": 200,
+        "title": "加州埃斯孔迪多·鹿苑寺",
+        "directoryTarget": "/monastery/earth/sites/DG-71?lang=zh#first-walk",
+        "primaryLabel": "DG-71 · 加州埃斯孔迪多·鹿苑寺 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-71/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-71/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 138925,
+            "sha256": "b00df3cdcaa9c146ab0ce3a936419e3108179472098acae57585d6a62e2714bb"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://deerparkmonastery.org/visit/",
+          "https://deerparkmonastery.org/about-us/",
+          "https://deerparkmonastery.org/visit/events/day-of-gratitude-thanksgiving-day-of-mindfulness/",
+          "https://mapcarta.com/N596474175"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "鹿苑寺 · 片区图",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-71?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-71?lang=en",
+        "status": 200,
+        "title": "Escondido, California · Deer Park Monastery",
+        "directoryTarget": "/monastery/earth/sites/DG-71?lang=en#first-walk",
+        "primaryLabel": "DG-71 · Escondido, California · Deer Park Monastery · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-71/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-71/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 138925,
+            "sha256": "b00df3cdcaa9c146ab0ce3a936419e3108179472098acae57585d6a62e2714bb"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://deerparkmonastery.org/visit/",
+          "https://deerparkmonastery.org/about-us/",
+          "https://deerparkmonastery.org/visit/events/day-of-gratitude-thanksgiving-day-of-mindfulness/",
+          "https://mapcarta.com/N596474175"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Deer Park Monastery · Area map",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

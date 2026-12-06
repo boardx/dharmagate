@@ -1,0 +1,35 @@
+[data-dg-brand-entry] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.75rem);
+  margin: 0 auto 1.25rem;
+  max-width: 76rem;
+  padding: .5rem;
+}
+[data-dg-brand-entry] .dg-brand-card {
+  display: grid;
+  overflow: hidden;
+  color: #203c31;
+  background: #f7f1e3;
+  border: 1px solid #977746;
+  border-radius: 3.25rem 3.25rem .4rem .4rem;
+  text-decoration: none;
+  font-family: "Noto Serif CJK SC", "Songti SC", "Source Han Serif SC", serif;
+}
+[data-dg-brand-entry] img {
+  display: block;
+  width: 100%;
+  height: clamp(7rem, 20vw, 17rem);
+  object-fit: cover;
+}
+[data-dg-brand-entry] span { padding: .6rem clamp(.8rem, 2vw, 1.75rem) 1rem; }
+[data-dg-brand-entry] strong { display: block; font-size: clamp(1.25rem, 3vw, 2.1rem); line-height: 1.3; }
+[data-dg-brand-entry] small { display: block; margin-top: .3rem; font: 1rem/1.5 "Noto Sans CJK SC", "PingFang SC", sans-serif; }
+[data-dg-brand-entry] a:hover strong { text-decoration: underline; }
+[data-dg-brand-entry] a:focus-visible { outline: 3px solid #235747; outline-offset: 3px; }
+@media (max-width: 36rem) {
+  [data-dg-brand-entry] { grid-template-columns: 1fr; }
+  [data-dg-brand-entry] .dg-brand-card { grid-template-columns: minmax(4.5rem, 32%) 1fr; border-radius: 1.5rem 1.5rem .4rem .4rem; }
+  [data-dg-brand-entry] img { height: 100%; min-height: 6.5rem; }
+  [data-dg-brand-entry] span { align-self: center; }
+}

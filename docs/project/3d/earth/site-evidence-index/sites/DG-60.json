@@ -1,0 +1,172 @@
+{
+  "id": "DG-60",
+  "names": {
+    "zh": "哈拉和林·额尔德尼召与鄂尔浑谷地",
+    "en": "Kharkhorin · Erdene Zuu and the Orkhon Valley"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-60",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "从三座殿堂到「三世诸佛」",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Three temple halls and the buddhas of the three times",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-60?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 47.203611111111115,
+      "longitude": 102.84083333333332,
+      "sourceId": "erdene-summary"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "erdene-landscape",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "heritage-record",
+        "title": "Orkhon Valley Cultural Landscape · property 1081",
+        "href": "https://whc.unesco.org/en/list/1081/"
+      },
+      {
+        "id": "erdene-summary",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "map-reference",
+        "title": "Orkhon Valley Cultural Landscape · technical summary and component coordinates",
+        "href": "https://whc.unesco.org/document/1410"
+      },
+      {
+        "id": "erdene-plan",
+        "institution": "Mongolia · World Heritage nomination",
+        "kind": "heritage-record",
+        "title": "Nomination 1081rev · Appendix 4(n), ground plan of Erdene Zuu",
+        "href": "https://whc.unesco.org/uploads/nominations/1081rev.pdf"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场测量、无障碍通行、三维实景授权以及生产真人验证待核。",
+    "previousDevelopmentNote": "R87 额尔德尼召区别于哈拉和林遗址，寺院图纸、心经原行定位与回返。",
+    "previousDevelopmentEvidence": "R87 tools/cloud-practice/baselines/development-r87/site-DG-60/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r87",
+        "records": [
+          "tools/cloud-practice/baselines/development-r87/site-DG-60/directory-record.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-60/en.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-60/registered-sources.json",
+          "tools/cloud-practice/baselines/development-r87/site-DG-60/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-60?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-60?lang=zh",
+        "status": 200,
+        "title": "哈拉和林·额尔德尼召与鄂尔浑谷地",
+        "directoryTarget": "/monastery/earth/sites/DG-60?lang=zh#site-title",
+        "primaryLabel": "DG-60 · 哈拉和林·额尔德尼召与鄂尔浑谷地 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "额尔德尼召是蒙古鄂尔浑谷地文化景观中的一处寺院。世界遗产技术摘要分别登记了寺院与哈拉和林古城遗址的坐标；本站地图标记寺院。申遗文件附录4(n)的寺院平面图区分西殿、中殿和东殿。地标平面图用于辨认建筑，堂室开放与参访路线请在现场确认。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1081/",
+          "https://whc.unesco.org/document/1410",
+          "https://whc.unesco.org/uploads/nominations/1081rev.pdf"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "从三座殿堂到「三世诸佛」",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c16"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-60?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-60?lang=en",
+        "status": 200,
+        "title": "Kharkhorin · Erdene Zuu and the Orkhon Valley",
+        "directoryTarget": "/monastery/earth/sites/DG-60?lang=en#site-title",
+        "primaryLabel": "DG-60 · Kharkhorin · Erdene Zuu and the Orkhon Valley · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Erdene Zuu Monastery forms part of Mongolia’s Orkhon Valley Cultural Landscape. The World Heritage technical summary gives separate coordinates for the monastery and the ruins of Kharkhorum. This map marks the monastery. Appendix 4(n) of the nomination identifies the west, middle and east temples on a ground plan. Consult local guidance for open halls and visitor routes.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1081/",
+          "https://whc.unesco.org/document/1410",
+          "https://whc.unesco.org/uploads/nominations/1081rev.pdf"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Three temple halls and the buddhas of the three times",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T08n0251&page=1#T08n0251%3A0848c16"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

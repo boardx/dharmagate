@@ -1,0 +1,186 @@
+{
+  "id": "DG-69",
+  "names": {
+    "zh": "加州塔尔梅奇·万佛圣城",
+    "en": "Talmage, California · City of Ten Thousand Buddhas"
+  },
+  "region": "north-america",
+  "design": {
+    "checklistId": "site:DG-69",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "万佛圣城 · 从山门到万佛宝殿",
+        "Talmage Road 尽头的入口",
+        "万佛宝殿中的观音像",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "City of Ten Thousand Buddhas · entrance and Jewelled Hall",
+        "The entrance at the end of Talmage Road",
+        "Guanyin in the Jewelled Hall",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-69?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 39.13492,
+      "longitude": -123.15746,
+      "sourceId": "talmage-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "talmage-directions",
+        "kind": "visitor-guide",
+        "institution": "City of Ten Thousand Buddhas · Dharma Realm Buddhist Association",
+        "title": "Directions to CTTB",
+        "href": "https://cttbusa.org/directions.html"
+      },
+      {
+        "id": "talmage-hall",
+        "kind": "institutional-overview",
+        "institution": "City of Ten Thousand Buddhas · Dharma Realm Buddhist Association",
+        "title": "The City and the Jewelled Hall of Ten Thousand Buddhas",
+        "href": "https://www.cttbusa.org/cttb/drba.asp.html"
+      },
+      {
+        "id": "talmage-sutra",
+        "kind": "institutional-overview",
+        "institution": "City of Ten Thousand Buddhas · Dharma Realm Buddhist Association",
+        "title": "The Heart of Prajna Paramita Sutra",
+        "href": "https://www.cttbusa.org/heartsutra/heartsutra.htm"
+      },
+      {
+        "id": "talmage-map",
+        "kind": "community-map",
+        "institution": "Mapcarta · OpenStreetMap contributors",
+        "title": "City of Ten Thousand Buddhas · OSM way 153309100",
+        "href": "https://mapcarta.com/W153309100"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 万佛圣城区分园区与万佛宝殿，保留原深链接及英汉心经对读。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-69/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-69/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-69?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-69?lang=zh",
+        "status": 200,
+        "title": "加州塔尔梅奇·万佛圣城",
+        "directoryTarget": "/monastery/earth/sites/DG-69?lang=zh#site-title",
+        "primaryLabel": "DG-69 · 加州塔尔梅奇·万佛圣城 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "万佛圣城位于美国加利福尼亚州门多西诺县塔尔梅奇。本站地图标记圣城园区；寺方交通说明另列园区入口。",
+        "archiveSourceLinks": [
+          "https://cttbusa.org/directions.html",
+          "https://www.cttbusa.org/cttb/drba.asp.html",
+          "https://www.cttbusa.org/heartsutra/heartsutra.htm",
+          "https://mapcarta.com/W153309100"
+        ],
+        "headings": [
+          "线上开放范围",
+          "万佛圣城 · 从山门到万佛宝殿",
+          "Talmage Road 尽头的入口",
+          "万佛宝殿中的观音像",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-69?lang=zh&reading=talmage-heart#talmage-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-69?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-69?lang=en",
+        "status": 200,
+        "title": "Talmage, California · City of Ten Thousand Buddhas",
+        "directoryTarget": "/monastery/earth/sites/DG-69?lang=en#site-title",
+        "primaryLabel": "DG-69 · Talmage, California · City of Ten Thousand Buddhas · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The City of Ten Thousand Buddhas is in Talmage, Mendocino County, California. The map marks the grounds. The monastery’s directions identify the entrance separately.",
+        "archiveSourceLinks": [
+          "https://cttbusa.org/directions.html",
+          "https://www.cttbusa.org/cttb/drba.asp.html",
+          "https://www.cttbusa.org/heartsutra/heartsutra.htm",
+          "https://mapcarta.com/W153309100"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "City of Ten Thousand Buddhas · entrance and Jewelled Hall",
+          "The entrance at the end of Talmage Road",
+          "Guanyin in the Jewelled Hall",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-69?lang=en&reading=talmage-heart#talmage-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

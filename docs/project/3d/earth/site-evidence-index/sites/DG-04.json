@@ -1,0 +1,159 @@
+{
+  "id": "DG-04",
+  "names": {
+    "zh": "山西五台山·台怀镇",
+    "en": "Mount Wutai · Taihuai"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-04",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "资料与定位",
+        "地区标记复核"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Sources and location",
+        "Regional marker review"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-04?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 39.03055555555555,
+      "longitude": 113.56333333333333,
+      "sourceId": "UNESCO-WHC-1279-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-1279",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Mount Wutai",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/1279/"
+      },
+      {
+        "id": "UNESCO-WHC-1279-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Property coordinates · Taihuai",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1279/maps/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "寺区间通行、现场无障碍、精确生产版本及真人体验未验证。",
+    "previousDevelopmentNote": "R80 台怀与佛光寺组成区分列，三站导览可返回同一观察点，《法句》81偈有固定版本。",
+    "previousDevelopmentEvidence": "R80 tools/cloud-practice/baselines/development-r80/site-DG-04/development.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r80",
+        "records": [
+          "tools/cloud-practice/baselines/development-r80/site-DG-04/browser.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-04/development.json",
+          "tools/cloud-practice/baselines/development-r80/site-DG-04/directory.log",
+          "tools/cloud-practice/baselines/development-r80/site-DG-04/sources.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-04?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-04?lang=zh",
+        "status": 200,
+        "title": "山西五台山·台怀镇",
+        "directoryTarget": "/monastery/earth/sites/DG-04?lang=zh#site-title",
+        "primaryLabel": "DG-04 · 山西五台山·台怀镇 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "五台山的五座平顶山峰围起一片佛教文化景观。佛光寺东大殿的唐代木构，提供了认识山中寺院建筑演变的实例。这里的遗产资料覆盖五台山，目录入口取台怀镇。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1279/",
+          "https://whc.unesco.org/en/list/1279/maps/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "资料与定位",
+          "地区标记复核"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-04?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-04?lang=en",
+        "status": 200,
+        "title": "Mount Wutai · Taihuai",
+        "directoryTarget": "/monastery/earth/sites/DG-04?lang=en#site-title",
+        "primaryLabel": "DG-04 · Mount Wutai · Taihuai · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Five flat summits frame the Buddhist landscape of Mount Wutai. The timber East Hall of Foguang Temple survives from the Tang dynasty. The heritage record covers the mountain landscape around this directory’s Taihuai entry.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1279/",
+          "https://whc.unesco.org/en/list/1279/maps/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Sources and location",
+          "Regional marker review"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

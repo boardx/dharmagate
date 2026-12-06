@@ -1,0 +1,185 @@
+{
+  "id": "DG-26",
+  "names": {
+    "zh": "瓦拉纳西·鹿野苑",
+    "en": "Varanasi · Sarnath"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-26",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "鹿野苑两处遗产组成区",
+        "乔堪地塔",
+        "鹿野苑考古遗迹区",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Two heritage components at Sarnath",
+        "Chaukandi Stupa",
+        "Archaeological remains of Sarnath",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-26?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 25.380833333333335,
+      "longitude": 83.02444444444444,
+      "sourceId": "UNESCO-WHC-927-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-927",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Ancient Buddhist Site of Sarnath",
+        "kind": "heritage-record",
+        "href": "https://whc.unesco.org/en/list/927/"
+      },
+      {
+        "id": "UNESCO-WHC-927-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Ancient Buddhist Site of Sarnath · component coordinates and maps",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/927/maps/"
+      },
+      {
+        "id": "sarnath-excursions",
+        "institution": "District Varanasi, Government of Uttar Pradesh",
+        "title": "Excursions · Sarnath",
+        "kind": "visitor-guide",
+        "href": "https://varanasi.nic.in/adventures/"
+      },
+      {
+        "id": "sarnath-museum",
+        "institution": "Government of Uttar Pradesh, NRI Department",
+        "title": "Museums · Sarnath Archaeological Museum",
+        "kind": "visitor-guide",
+        "href": "https://nri.up.gov.in/en/page/museums"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场路线及精确门位、三维素材授权与生产版本真人体验待核。",
+    "previousDevelopmentNote": "R85 鹿野苑分别展示乔堪地塔与考古遗迹区，SN56.11:1.1固定原文、切语及回位。",
+    "previousDevelopmentEvidence": "R85 tools/cloud-practice/baselines/development-r85/site-DG-26/result.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r85",
+        "records": [
+          "tools/cloud-practice/baselines/development-r85/site-DG-26/directory-record.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-26/replay.log",
+          "tools/cloud-practice/baselines/development-r85/site-DG-26/result.json",
+          "tools/cloud-practice/baselines/development-r85/site-DG-26/sn56.11.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-26?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-26?lang=zh",
+        "status": 200,
+        "title": "瓦拉纳西·鹿野苑",
+        "directoryTarget": "/monastery/earth/sites/DG-26?lang=zh#site-title",
+        "primaryLabel": "DG-26 · 瓦拉纳西·鹿野苑 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/927/",
+          "https://whc.unesco.org/en/list/927/maps/",
+          "https://varanasi.nic.in/adventures/",
+          "https://nri.up.gov.in/en/page/museums"
+        ],
+        "headings": [
+          "线上开放范围",
+          "鹿野苑两处遗产组成区",
+          "乔堪地塔",
+          "鹿野苑考古遗迹区",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-26?lang=zh&reading=turning-the-wheel#sarnath-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-26?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-26?lang=en",
+        "status": 200,
+        "title": "Varanasi · Sarnath",
+        "directoryTarget": "/monastery/earth/sites/DG-26?lang=en#site-title",
+        "primaryLabel": "DG-26 · Varanasi · Sarnath · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/927/",
+          "https://whc.unesco.org/en/list/927/maps/",
+          "https://varanasi.nic.in/adventures/",
+          "https://nri.up.gov.in/en/page/museums"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Two heritage components at Sarnath",
+          "Chaukandi Stupa",
+          "Archaeological remains of Sarnath",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-26?lang=en&reading=turning-the-wheel#sarnath-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

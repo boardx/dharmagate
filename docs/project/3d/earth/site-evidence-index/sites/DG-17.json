@@ -1,0 +1,170 @@
+{
+  "id": "DG-17",
+  "names": {
+    "zh": "云南大理宾川·鸡足山",
+    "en": "Binchuan, Dali · Mount Jizu"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-17",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "华首门的传说与迦叶授衣",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "The Huashoumen tradition and Kāśyapa’s robe",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-17?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 25.9739,
+      "longitude": 100.35849,
+      "sourceId": "jizu-peak-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "jizu-binchuan",
+        "institution": "云南网",
+        "kind": "visitor-guide",
+        "title": "宾川县：登鸡足奇秀灵山 · 2023年游学云南",
+        "href": "https://yn.yunnan.cn/system/2023/09/10/032749654.shtml"
+      },
+      {
+        "id": "jizu-tradition",
+        "institution": "中央民族大学 · 中华民族生态文明智慧网",
+        "kind": "institutional-overview",
+        "title": "山何以“灵”：文明共生视角下的云南鸡足山",
+        "href": "https://cnwec.muc.edu.cn/info/1025/3460.htm"
+      },
+      {
+        "id": "jizu-peak-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Mount Jizu · OSM summit node 2297284918",
+        "href": "https://mapcarta.com/15955672"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确入口及生产版真人体验待核。",
+    "previousDevelopmentNote": "R81 鸡足山峰顶参考点、地方资料与固定经本读回。",
+    "previousDevelopmentEvidence": "R81 tools/cloud-practice/baselines/development-r81/site-DG-17/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r81",
+        "records": [
+          "tools/cloud-practice/baselines/development-r81/site-DG-17/en.json",
+          "tools/cloud-practice/baselines/development-r81/site-DG-17/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-17?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-17?lang=zh",
+        "status": 200,
+        "title": "云南大理宾川·鸡足山",
+        "directoryTarget": "/monastery/earth/sites/DG-17?lang=zh#site-title",
+        "primaryLabel": "DG-17 · 云南大理宾川·鸡足山 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "本条介绍云南大理宾川的鸡足山。祝圣寺、金顶寺与华首门是访山资料中分别列出的地点。地图取标为山峰的社区参考点；各寺院入口、华首门位置和登山步道需另查。2023年的游学资料用于辨认地名，当日通行请向当地确认。",
+        "archiveSourceLinks": [
+          "https://yn.yunnan.cn/system/2023/09/10/032749654.shtml",
+          "https://cnwec.muc.edu.cn/info/1025/3460.htm",
+          "https://mapcarta.com/15955672"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "华首门的传说与迦叶授衣",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T14n0456&page=4#T14n0456%3A0433b19"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-17?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-17?lang=en",
+        "status": 200,
+        "title": "Binchuan, Dali · Mount Jizu",
+        "directoryTarget": "/monastery/earth/sites/DG-17?lang=en#site-title",
+        "primaryLabel": "DG-17 · Binchuan, Dali · Mount Jizu · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "This archive covers Mount Jizu in Binchuan, Dali, Yunnan. Published visitor information identifies Zhusheng Temple, Jinding Temple and Huashoumen as separate places. The map marks a summit reference point. Temple entrances, Huashoumen and trail alignments require their own location records. The 2023 visitor account identifies place names. Check current access locally.",
+        "archiveSourceLinks": [
+          "https://yn.yunnan.cn/system/2023/09/10/032749654.shtml",
+          "https://cnwec.muc.edu.cn/info/1025/3460.htm",
+          "https://mapcarta.com/15955672"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "The Huashoumen tradition and Kāśyapa’s robe",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T14n0456&page=4#T14n0456%3A0433b19"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

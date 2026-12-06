@@ -1,0 +1,187 @@
+{
+  "id": "DG-76",
+  "names": {
+    "zh": "南里奥格兰德州三冠市·Khadro Ling",
+    "en": "Três Coroas, Rio Grande do Sul · Khadro Ling"
+  },
+  "region": "south-america",
+  "design": {
+    "checklistId": "site:DG-76",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "Khadro Ling · 参访与纪念建筑",
+        "Rua Arnaldo Port 的参访地址",
+        "佛塔、转经轮与造像",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Khadro Ling · visiting and monuments",
+        "The visitor address on Rua Arnaldo Port",
+        "Stupas, prayer wheels and statues",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-76?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": -29.4919,
+      "longitude": -50.74051,
+      "sourceId": "khadro-ling-wikidata"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "khadro-ling-centre",
+        "institution": "Chagdud Gonpa Khadro Ling",
+        "title": "Templo Budista · Três Coroas",
+        "kind": "monastery-official",
+        "href": "https://www.templobudista.org/"
+      },
+      {
+        "id": "khadro-ling-visit",
+        "institution": "Chagdud Gonpa Khadro Ling",
+        "title": "Visitação · Como Visitar",
+        "kind": "visitor-guide",
+        "href": "https://www.templobudista.org/visitacao/"
+      },
+      {
+        "id": "khadro-ling-wikidata",
+        "institution": "Wikidata",
+        "title": "Khadro Ling Buddhist Temple · Q25419463, P625",
+        "kind": "community-map",
+        "href": "https://www.wikidata.org/wiki/Q25419463#P625"
+      },
+      {
+        "id": "khadro-monuments",
+        "institution": "Chagdud Gonpa Khadro Ling",
+        "title": "Imprensa · Templo e monumentos",
+        "kind": "monastery-official",
+        "href": "https://www.templobudista.org/imprensa/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位、实测三维及生产真人体验待核。",
+    "previousDevelopmentNote": "R89 Khadro Ling 寺院与纪念建筑分别展示，法句195四行巴利原文双语读回。",
+    "previousDevelopmentEvidence": "R89 tools/cloud-practice/baselines/development-r89/site-DG-76/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r89",
+        "records": [
+          "tools/cloud-practice/baselines/development-r89/site-DG-76/browser.json",
+          "tools/cloud-practice/baselines/development-r89/site-DG-76/directory-record.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-76?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-76?lang=zh",
+        "status": 200,
+        "title": "南里奥格兰德州三冠市·Khadro Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-76?lang=zh#site-title",
+        "primaryLabel": "DG-76 · 南里奥格兰德州三冠市·Khadro Ling · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Khadro Ling 是巴西南里奥格兰德州三冠市的藏传佛教中心，参访地址为 Rua Arnaldo Port, 1211。园内可参观纪念建筑与花园。寺方依据车辆类型安排参访，入口禁止徒步通行，乘厢式车、中巴或大巴的团体须预约。地图采用社区资料中的寺址参考点，入口位置仍待测绘。",
+        "archiveSourceLinks": [
+          "https://www.templobudista.org/",
+          "https://www.templobudista.org/visitacao/",
+          "https://www.wikidata.org/wiki/Q25419463#P625",
+          "https://www.templobudista.org/imprensa/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "Khadro Ling · 参访与纪念建筑",
+          "Rua Arnaldo Port 的参访地址",
+          "佛塔、转经轮与造像",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-76?lang=zh&reading=khadro-honour#khadro-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-76?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-76?lang=en",
+        "status": 200,
+        "title": "Três Coroas, Rio Grande do Sul · Khadro Ling",
+        "directoryTarget": "/monastery/earth/sites/DG-76?lang=en#site-title",
+        "primaryLabel": "DG-76 · Três Coroas, Rio Grande do Sul · Khadro Ling · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Khadro Ling is a Tibetan Buddhist centre in Três Coroas, Rio Grande do Sul, Brazil. Its visitor address is Rua Arnaldo Port, 1211. Visitors can see the monuments and gardens. Entry on foot is prohibited, and groups arriving by van, minibus or coach must book ahead. The map uses a community reference point for the temple. Its entrance awaits survey.",
+        "archiveSourceLinks": [
+          "https://www.templobudista.org/",
+          "https://www.templobudista.org/visitacao/",
+          "https://www.wikidata.org/wiki/Q25419463#P625",
+          "https://www.templobudista.org/imprensa/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Khadro Ling · visiting and monuments",
+          "The visitor address on Rua Arnaldo Port",
+          "Stupas, prayer wheels and statues",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-76?lang=en&reading=khadro-honour#khadro-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

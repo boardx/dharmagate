@@ -1,0 +1,162 @@
+{
+  "id": "DG-35",
+  "names": {
+    "zh": "阿努拉德普勒·圣城",
+    "en": "Anuradhapura · Sacred City"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-35",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "从圣城读巴利《法句》",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Pāli reading from the Sacred City archive",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-35?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 8.333333333333334,
+      "longitude": 80.38333333333334,
+      "sourceId": "anuradhapura-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "anuradhapura-whc",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "heritage-record",
+        "title": "Sacred City of Anuradhapura · property 200",
+        "href": "https://whc.unesco.org/en/list/200/"
+      },
+      {
+        "id": "anuradhapura-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "kind": "map-reference",
+        "title": "Sacred City of Anuradhapura · listed location",
+        "href": "https://whc.unesco.org/en/list/200/maps/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确门位及生产版本真人体验待核。",
+    "previousDevelopmentNote": "R84 阿努拉德普勒圣城遗产登记点与圣树位置区分，巴利法句190–192对读。 已验证中英文入口和返回原筛选。",
+    "previousDevelopmentEvidence": "R84 tools/cloud-practice/baselines/development-r84/site-DG-35/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r84",
+        "records": [
+          "tools/cloud-practice/baselines/development-r84/site-DG-35/directory-record.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-35/en.json",
+          "tools/cloud-practice/baselines/development-r84/site-DG-35/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-35?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-35?lang=zh",
+        "status": 200,
+        "title": "阿努拉德普勒·圣城",
+        "directoryTarget": "/monastery/earth/sites/DG-35?lang=zh#site-title",
+        "primaryLabel": "DG-35 · 阿努拉德普勒·圣城 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "阿努拉德普勒曾是斯里兰卡的政治与宗教中心。联合国教科文组织记载，公元前3世纪，桑伽蜜多将菩提树的枝条带到此地，圣城由此发展。档案范围为世界遗产第200号所列古城及其宫殿、僧院和纪念建筑。地图点取自遗产登记表；寻访圣树、寺门或步道入口，请查当地导览。",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/200/",
+          "https://whc.unesco.org/en/list/200/maps/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "从圣城读巴利《法句》",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-35?lang=zh&reading=dhp-190-192#anuradhapura-verses"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-35?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-35?lang=en",
+        "status": 200,
+        "title": "Anuradhapura · Sacred City",
+        "directoryTarget": "/monastery/earth/sites/DG-35?lang=en#site-title",
+        "primaryLabel": "DG-35 · Anuradhapura · Sacred City · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Anuradhapura was a political and religious capital of Sri Lanka. UNESCO traces the sacred city’s origins to the Bodhi tree cutting that Saṅghamittā brought here in the third century BCE. This archive covers World Heritage property 200, including its palaces, monasteries and monuments. The map marks the listed property location. Consult a local guide for the sacred tree, temple gates and walking entrances.",
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/200/",
+          "https://whc.unesco.org/en/list/200/maps/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Pāli reading from the Sacred City archive",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-35?lang=en&reading=dhp-190-192#anuradhapura-verses"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

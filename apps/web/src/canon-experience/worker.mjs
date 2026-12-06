@@ -9,8 +9,11 @@ export function transformCanonControls(source,{oldTreeClient,newTreeClient}){
  replace("const fail=e=>status(e.message||'讀取失敗');", "const fail=e=>{status(e.message||'讀取失敗');document.getElementById('canon-retry')?.remove();const retry=make('button',unit?'重試載入原文':'重試目前篩選');retry.id='canon-retry';retry.type='button';retry.onclick=()=>{retry.remove();(unit?loadBook():list()).catch(fail)};$('status').after(retry)};");
  replace("const bytes=await source.arrayBuffer();", "status('正在下載權威原件…');const bytes=await source.arrayBuffer();status('正在核對原件字節與校驗碼…');");
  replace("originalView=DharmaGateTEI.convertPublisherXml", "status('正在整理閱讀呈現與校注…');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));originalView=DharmaGateTEI.convertPublisherXml");
+ const jump=source.includes('loadPage({scrollToReading:true})')
+   ? 'loadPage({scrollToReading:true}).catch(fail)'
+   : "loadPage().then(()=>$('reading').scrollIntoView()).catch(fail)";
  const close='if(unit)loadBook().catch(fail);else list().catch(fail)';
- replace(close,"document.addEventListener('dharmagate:go-page',event=>{const next=event.detail;if(!Number.isSafeInteger(next)||next<1||!manifest?.pages?.length||next>manifest.pages.length)return;page=next;loadPage().then(()=>$('reading').scrollIntoView()).catch(fail)});"+close);
+ replace(close,"document.addEventListener('dharmagate:go-page',event=>{const next=event.detail;if(!Number.isSafeInteger(next)||next<1||!manifest?.pages?.length||next>manifest.pages.length)return;page=next;"+jump+"});"+close);
  return source;
 }
 export function createCanonExperienceWorker(current,{css,client,oldTreeClient,newTreeClient}){

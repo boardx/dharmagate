@@ -4,8 +4,8 @@ spelling and line-ending normalization are covered by the separately retained ra
 """
 import hashlib,re,xml.etree.ElementTree as ET
 TEI='http://www.tei-c.org/ns/1.0';CB='http://www.cbeta.org/ns/1.0';XML='http://www.w3.org/XML/1998/namespace'
-TAGS={TEI:set('text front body back p l lg head title byline milestone lb pb anchor g note app lem rdg choice corr sic reg orig abbr expan space caesura figure graphic item list term foreign unclear gap ref ptr hi seg'.split()),CB:set('tt t yin zi sg mulu jhead juan div docNumber'.split())}
-ROLES={'tt':'parallel-group','t':'parallel-layer','note':'annotation','app':'apparatus','lem':'lemma-variant','rdg':'reading-variant','choice':'editorial-alternatives','g':'glyph-reference','lb':'line-boundary','pb':'page-boundary','milestone':'milestone','yin':'phonetic-component','zi':'glyph-component','sg':'parenthetic-component','anchor':'anchor','figure':'figure-not-reproduced','graphic':'graphic-reference-not-fetched'}
+TAGS={TEI:set('text front body back div ab table row cell p l lg head title byline milestone lb pb anchor g note app lem rdg choice corr sic reg orig abbr expan space caesura figure graphic item list term foreign unclear gap ref ptr hi seg'.split()),CB:set('tt t yin zi sg mulu jhead juan div docNumber'.split())}
+ROLES={'table':'table','row':'table-row','cell':'table-cell','tt':'parallel-group','t':'parallel-layer','note':'annotation','app':'apparatus','lem':'lemma-variant','rdg':'reading-variant','choice':'editorial-alternatives','g':'glyph-reference','lb':'line-boundary','pb':'page-boundary','milestone':'milestone','yin':'phonetic-component','zi':'glyph-component','sg':'parenthetic-component','anchor':'anchor','figure':'figure-not-reproduced','graphic':'graphic-reference-not-fetched'}
 class Rejected(ValueError):pass
 def digest(b):return hashlib.sha256(b).hexdigest()
 def split(tag):
@@ -34,6 +34,9 @@ def convert(raw,expected_sha256):
   if depth>100:raise Rejected('DEPTH_LIMIT')
   ns,name=split(el.tag)
   if ns not in TAGS or name not in TAGS[ns]:raise Rejected('UNSUPPORTED_ELEMENT:'+el.tag)
+  if ns == TEI and name in ('row', 'cell'):
+   expected_parent = 'table' if name == 'row' else 'row'
+   if parent_tag != '{'+TEI+'}'+expected_parent:raise Rejected('TABLE_STRUCTURE:'+path)
   if path in paths:raise Rejected('DUPLICATE_PATH')
   paths.add(path);node_count+=1
   if ns==CB and name=='tt':

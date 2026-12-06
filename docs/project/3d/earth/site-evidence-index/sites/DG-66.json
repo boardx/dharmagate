@@ -1,0 +1,195 @@
+{
+  "id": "DG-66",
+  "names": {
+    "zh": "托斯卡纳波马亚·宗喀巴喇嘛学院",
+    "en": "Pomaia, Tuscany · Lama Tzong Khapa Institute"
+  },
+  "region": "europe",
+  "design": {
+    "checklistId": "site:DG-66",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "波马亚 · 从庭院到禅堂",
+        "访客在何处集合",
+        "主禅堂与学习传统",
+        "认识此地",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Pomaia · From courtyard to meditation hall",
+        "Where visitors gather",
+        "The main gompa and the study programme",
+        "About this place",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-66?lang=zh#site-title",
+    "observedScope": "text",
+    "sourceReferencedPosition": {
+      "latitude": 43.43055,
+      "longitude": 10.56091,
+      "sourceId": "pomaia-map"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "pomaia-map",
+        "institution": "Mapcarta · OpenStreetMap contributors",
+        "title": "Istituto Lama Tzong Khapa · OSM way 175937924",
+        "kind": "community-map",
+        "href": "https://mapcarta.com/W175937924"
+      },
+      {
+        "id": "pomaia-contact",
+        "institution": "Istituto Lama Tzong Khapa",
+        "title": "Contact · Pomaia",
+        "kind": "institutional-overview",
+        "href": "https://www.iltk.org/en/contatti/"
+      },
+      {
+        "id": "pomaia-visit",
+        "institution": "Istituto Lama Tzong Khapa",
+        "title": "Plan your visit",
+        "kind": "visitor-guide",
+        "href": "https://www.iltk.org/en/come-arrivare/"
+      },
+      {
+        "id": "pomaia-tour",
+        "institution": "Istituto Lama Tzong Khapa",
+        "title": "Tours and visits",
+        "kind": "visitor-guide",
+        "href": "https://www.iltk.org/en/tour-e-visite-scolastiche/"
+      },
+      {
+        "id": "pomaia-retreat",
+        "institution": "Istituto Lama Tzong Khapa",
+        "title": "Ritiro di meditazione sul Sutra del Cuore",
+        "kind": "institutional-overview",
+        "href": "https://www.iltk.org/en/attivita/ritiro-di-meditazione-sul-sutra-del-cuore-3/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "精确门位、现场通行、实景建模许可及生产真人体验待核。",
+    "previousDevelopmentNote": "R88 波马亚学院区分驾车路线与园区参考点，三处观察点和心经原行可返回。",
+    "previousDevelopmentEvidence": "R88 tools/cloud-practice/baselines/development-r88/site-DG-66/evidence.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r88",
+        "records": [
+          "tools/cloud-practice/baselines/development-r88/site-DG-66/evidence.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-66?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-66?lang=zh",
+        "status": 200,
+        "title": "托斯卡纳波马亚·宗喀巴喇嘛学院",
+        "directoryTarget": "/monastery/earth/sites/DG-66?lang=zh#site-title",
+        "primaryLabel": "DG-66 · 托斯卡纳波马亚·宗喀巴喇嘛学院 · 打开地点档案",
+        "scope": "可按顺序阅读观察点和出处。本条入口提供文字导览。 查看地点资料依据",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "宗喀巴喇嘛学院坐落于意大利托斯卡纳大区圣卢切市镇波马亚村，地址为 Via Poggiberna 15。地图标出社区地图所绘的学院建筑。",
+        "archiveSourceLinks": [
+          "https://mapcarta.com/W175937924",
+          "https://www.iltk.org/en/contatti/",
+          "https://www.iltk.org/en/come-arrivare/",
+          "https://www.iltk.org/en/tour-e-visite-scolastiche/",
+          "https://www.iltk.org/en/attivita/ritiro-di-meditazione-sul-sutra-del-cuore-3/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "波马亚 · 从庭院到禅堂",
+          "访客在何处集合",
+          "主禅堂与学习传统",
+          "认识此地",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-66?lang=zh&reading=pomaia-heart#pomaia-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-66?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-66?lang=en",
+        "status": 200,
+        "title": "Pomaia, Tuscany · Lama Tzong Khapa Institute",
+        "directoryTarget": "/monastery/earth/sites/DG-66?lang=en#site-title",
+        "primaryLabel": "DG-66 · Pomaia, Tuscany · Lama Tzong Khapa Institute · Open site details",
+        "scope": "Read the observations and their sources in sequence. This entry provides a text route. View site references",
+        "kind": "text",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "The Lama Tzong Khapa Institute is at Via Poggiberna 15 in Pomaia, a village in Santa Luce, Tuscany. The map pin locates the institute building mapped by OpenStreetMap contributors.",
+        "archiveSourceLinks": [
+          "https://mapcarta.com/W175937924",
+          "https://www.iltk.org/en/contatti/",
+          "https://www.iltk.org/en/come-arrivare/",
+          "https://www.iltk.org/en/tour-e-visite-scolastiche/",
+          "https://www.iltk.org/en/attivita/ritiro-di-meditazione-sul-sutra-del-cuore-3/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Pomaia · From courtyard to meditation hall",
+          "Where visitors gather",
+          "The main gompa and the study programme",
+          "About this place",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-66?lang=en&reading=pomaia-heart#pomaia-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

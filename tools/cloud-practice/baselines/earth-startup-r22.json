@@ -1,0 +1,96 @@
+{
+  "system": "Linux",
+  "architecture": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "browser": "156.0.8078.79",
+  "profiles": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "device_scale_factor": 1
+    },
+    "Pixel 7": {
+      "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.7922.34 Mobile Safari/537.36",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "device_scale_factor": 2.625,
+      "is_mobile": true,
+      "has_touch": true,
+      "default_browser_type": "chromium"
+    }
+  },
+  "rate": {
+    "latencyMs": 80,
+    "downloadBytesS": 200000,
+    "uploadBytesS": 93750,
+    "cpuSlowdown": 4,
+    "httpCache": "disabled"
+  },
+  "definitions": {
+    "selectableMs": "Directory navigation start until its first result passes click actionability.",
+    "movingMs": "DG-23 navigation start until camera movement after start and input, including automation overhead."
+  },
+  "samples": [
+    {
+      "profile": "desktop",
+      "iteration": 1,
+      "selectableMs": 626,
+      "movingMs": 1652,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "desktop",
+      "iteration": 2,
+      "selectableMs": 1163,
+      "movingMs": 1304,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "desktop",
+      "iteration": 3,
+      "selectableMs": 914,
+      "movingMs": 1177,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "Pixel 7",
+      "iteration": 1,
+      "selectableMs": 1133,
+      "movingMs": 1147,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "Pixel 7",
+      "iteration": 2,
+      "selectableMs": 514,
+      "movingMs": 1027,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "Pixel 7",
+      "iteration": 3,
+      "selectableMs": 759,
+      "movingMs": 843,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  ],
+  "medianMs": {
+    "desktop": {
+      "selectableMs": 914,
+      "movingMs": 1304
+    },
+    "Pixel 7": {
+      "selectableMs": 759,
+      "movingMs": 1027
+    }
+  },
+  "source": {
+    "cloudBase": "5938600",
+    "cumulativePatch": "DharmaGate-main-5938600-development-r22.patch",
+    "sha256": "996daf2a2a9ba5a2fe402e344864585c45bb4979fa0a4d9c20010e5137da1008"
+  }
+}

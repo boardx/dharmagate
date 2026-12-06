@@ -1,5 +1,5 @@
 /** Deny-by-default use-purpose rules. Real grants require independent human evidence. */
-export const purposes = Object.freeze(['metadata_index', 'preserve_original', 'public_display', 'download', 'derive', 'rag_quote', 'model_training', 'redistribution']);
+export const purposes = Object.freeze(['metadata_index', 'fulltext_index', 'embedding', 'preserve_original', 'public_display', 'download', 'derive', 'rag_quote', 'model_training', 'redistribution']);
 export function evaluateRights(record, purpose, now = Date.now()) {
   if (!purposes.includes(purpose)) return { allowed: false, reason: 'unknown_purpose' };
   if (!record || record.status !== 'approved') return { allowed: false, reason: 'not_approved' };
@@ -19,7 +19,7 @@ export function createRightsGuard({ ledger, clock = () => Date.now() }) {
     const rows = await Promise.all(assetIds.map(assetId => ledger.getCurrent(assetId)));
     if (rows.some((row, i) => row?.assetId !== assetIds[i] || !evaluateRights(row, purpose, clock()).allowed))
       throw new Error('CONTENT_NOT_AVAILABLE');
-    return rows.map(row => row.rightsVersion);
+    return rows.map(row => [row.rightsVersion, row.dependencyStamp ?? null]);
   }
   return {
     async read({ assetIds, purpose }, load) {

@@ -1,0 +1,166 @@
+{
+  "id": "DG-10",
+  "names": {
+    "zh": "广东韶关曹溪·南华禅寺",
+    "en": "Caoxi, Shaoguan · Nanhua Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-10",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "曹溪南华禅寺与六祖惠能",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "Nanhua Temple at Caoxi and the Sixth Patriarch Huineng",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-10?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 24.64903,
+      "longitude": 113.63207,
+      "sourceId": "nanhua-mapcarta"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "shaoguan-nanhua",
+        "institution": "韶关市民宗局",
+        "title": "南华禅寺 · 建筑群与惠能",
+        "kind": "heritage-record",
+        "href": "https://www.sg.gov.cn/bmpdlm/whgdlvtyjj/tsfw/zwgk/csjqzx/yzsg/content/post_2424508.html"
+      },
+      {
+        "id": "qujiang-nanhua",
+        "institution": "韶关市曲江区文化广电旅游体育局",
+        "title": "关于全国重点文物保护单位南华寺保护范围及建设控制地带范围的公告",
+        "kind": "heritage-record",
+        "href": "https://www.qujiang.gov.cn/sgqjwgj/gkmlpt/content/2/2831/post_2831826.html"
+      },
+      {
+        "id": "nanhua-mapcarta",
+        "institution": "OpenStreetMap contributors · Mapcarta",
+        "title": "Nanhua Temple · OSM way 300638029",
+        "kind": "map-reference",
+        "href": "https://mapcarta.com/W300638029"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确入口及生产版真人体验待核。",
+    "previousDevelopmentNote": "R81 曹溪南华禅寺地图、寺史资料与坛经选读；双语筛选返回。",
+    "previousDevelopmentEvidence": "R81 tools/cloud-practice/baselines/development-r81/site-DG-10/browser.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r81",
+        "records": [
+          "tools/cloud-practice/baselines/development-r81/site-DG-10/browser.json",
+          "tools/cloud-practice/baselines/development-r81/site-DG-10/source-review.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-10?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-10?lang=zh",
+        "status": 200,
+        "title": "广东韶关曹溪·南华禅寺",
+        "directoryTarget": "/monastery/earth/sites/DG-10?lang=zh#site-title",
+        "primaryLabel": "DG-10 · 广东韶关曹溪·南华禅寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.sg.gov.cn/bmpdlm/whgdlvtyjj/tsfw/zwgk/csjqzx/yzsg/content/post_2424508.html",
+          "https://www.qujiang.gov.cn/sgqjwgj/gkmlpt/content/2/2831/post_2831826.html",
+          "https://mapcarta.com/W300638029"
+        ],
+        "headings": [
+          "线上开放范围",
+          "曹溪南华禅寺与六祖惠能",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-10?lang=zh&reading=platform#nanhua-reading"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-10?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-10?lang=en",
+        "status": 200,
+        "title": "Caoxi, Shaoguan · Nanhua Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-10?lang=en#site-title",
+        "primaryLabel": "DG-10 · Caoxi, Shaoguan · Nanhua Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://www.sg.gov.cn/bmpdlm/whgdlvtyjj/tsfw/zwgk/csjqzx/yzsg/content/post_2424508.html",
+          "https://www.qujiang.gov.cn/sgqjwgj/gkmlpt/content/2/2831/post_2831826.html",
+          "https://mapcarta.com/W300638029"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "Nanhua Temple at Caoxi and the Sixth Patriarch Huineng",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/monastery/earth/sites/DG-10?lang=en&reading=platform#nanhua-reading"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

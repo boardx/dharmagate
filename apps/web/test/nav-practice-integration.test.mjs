@@ -14,4 +14,19 @@ test('focused skip links remain above the opaque global header in portals and pr
 
 test('owned library research card uses the confirmed research portal rather than the broken legacy locale redirect',()=>{const html=learningHubPage('library');assert.ok(html.includes('href="/explore/research">阅读专题研究'));assert.ok(!html.includes('href="/research/chan"'));assert.ok(html.includes('不将目录视为研究已穷尽'));assert.ok(html.includes('href="/explore/research">继续阅读研究专题'));assert.ok(!html.includes('href="/research/huineng"'));assert.ok(!html.includes('>惠能研究'));assert.ok(!html.includes('/explore/research/kumarajiva'))});
 
-test('all owned portal content links are explicit retained destinations including notes and footer',()=>{const allowed=new Set(['/practice/timer','/practice/sounds','/practice/history','/canon/zh','/zh#agents','/chatrooms','/zh/library','/canon/originals','/canon','/explore','/explore?kind=school','/explore/research','/zh/articles','/whitepaper','/zh/practice']);for(const kind of['practice','library']){const html=learningHubPage(kind),content=html.slice(html.indexOf('<main id="main">'));for(const match of content.matchAll(/href="([^"]+)"/g))assert.ok(allowed.has(match[1]),kind+' unverified content destination '+match[1])}});
+test('all owned portal content links are explicit retained destinations including notes and footer',()=>{const allowed=new Set(['#practice-path-0-reflection','#practice-path-1-reflection','#practice-path-2-reflection','/practice/chant','/practice/media','#goal-read-citation','#goal-quiet-pause','#goal-image-and-commentary','/practice/timer','/practice/sounds','/practice/history','/canon/zh','/zh#agents','/chatrooms','/zh/library','/canon/originals','/canon','/explore','/explore?kind=school','/explore/research','/zh/articles','/whitepaper','/zh/practice']);for(const kind of['practice','library']){const html=learningHubPage(kind),content=html.slice(html.indexOf('<main id="main">'));for(const match of content.matchAll(/href="([^"]+)"/g))assert.ok(allowed.has(match[1]),kind+' unverified content destination '+match[1])}});
+
+test('practice portal offers three independently optional learning paths with page-only self-assessment',()=>{
+  const html=learningHubPage('practice');
+  const paths=html.match(/<section class="practice-paths" aria-labelledby="practice-paths">([\s\S]*?)<\/section>/)[1];
+  assert.equal((paths.match(/<details>/g)||[]).length,3);
+  assert.equal((paths.match(/<fieldset>/g)||[]).length,3);
+  for(const name of ['practice-path-0','practice-path-1','practice-path-2']){
+    assert.equal((paths.match(new RegExp('name="'+name+'"','g'))||[]).length,4);
+  }
+  for(const destination of ['/canon/zh','/practice/timer','/canon/originals']){
+    assert.ok(paths.includes('href="'+destination+'"'));
+  }
+  assert.match(paths,/待教研审核/);
+  assert.doesNotMatch(paths,/<form\b|\brequired\b|\bchecked\b/);
+});

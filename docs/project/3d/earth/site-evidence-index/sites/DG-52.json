@@ -1,0 +1,275 @@
+{
+  "id": "DG-52",
+  "names": {
+    "zh": "和歌山·高野山",
+    "en": "Wakayama · Mount Kōya"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-52",
+    "originalStatus": "scene_code_present_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "第一人称初访",
+        "高野山 · 片区图",
+        "参访顺序",
+        "资料与定位",
+        "地图、步道与建筑依据"
+      ],
+      "en": [
+        "Digital visit scope",
+        "First-person visit",
+        "Mount Kōya · Area map",
+        "Visit sequence",
+        "Sources and location",
+        "Map, path and building evidence"
+      ]
+    },
+    "rankedDesignInputs": {
+      "position": {
+        "latitude": 34.21360833333333,
+        "longitude": 135.5838888888889,
+        "sourceId": "UNESCO-WHC-1142-maps"
+      },
+      "map": {
+        "zh": "金刚峯寺遗产构成部分 1142-15bis：北纬 34°12′48.99″、东经 135°35′2″。",
+        "en": "Heritage component 1142-15bis, Kongōbu-ji: 34°12′48.99″ N, 135°35′2″ E.",
+        "sources": [
+          "UNESCO-WHC-1142-maps"
+        ]
+      },
+      "terrain": {
+        "zh": "遗产地图列明构成部分边界；伽蓝广场局部坡度与高程待测。",
+        "en": "The heritage map identifies the component; plaza grades and elevations await survey.",
+        "sources": [
+          "UNESCO-WHC-1142-maps"
+        ]
+      },
+      "path": {
+        "zh": "寺方导览列出坛上伽蓝的各堂塔，虚拟步道从广场到塔前。",
+        "en": "The temple guide identifies buildings in Danjo Garan. The virtual walk runs from the plaza to the pagoda.",
+        "sources": [
+          "koyasan-highlights"
+        ]
+      },
+      "outline": {
+        "zh": "根本大塔见寺方导览。模型未使用实测立面。",
+        "en": "The official guide identifies Konpon Daito. Its model has no measured elevation drawing.",
+        "sources": [
+          "koyasan-highlights"
+        ]
+      },
+      "height": {
+        "zh": "寺方记载大门高 25.1 米；此数只用于大门。根本大塔的模型比例待单独配准。",
+        "en": "The temple reports 25.1 m for the Daimon gate. The Konpon Daito model requires separate registration.",
+        "sources": [
+          "koyasan-highlights"
+        ]
+      },
+      "access": {
+        "zh": "参访地点见寺方名胜导览。院内通行以寺方当日指引为准。",
+        "en": "Consult the official visitor guide and current instructions on site.",
+        "sources": [
+          "koyasan-highlights"
+        ]
+      },
+      "measurements": [
+        {
+          "feature": "daimon-gate-height",
+          "metres": 25.1,
+          "type": "institution-reported",
+          "sourceId": "koyasan-highlights"
+        },
+        {
+          "feature": "kongobu-ji-1142-15bis-property-area",
+          "value": 61.4,
+          "unit": "ha",
+          "type": "listed-property-area",
+          "sourceId": "UNESCO-WHC-1142-maps"
+        }
+      ]
+    },
+    "nextStep": "先匹配本地点场景及路线与独立Earth/主站发布版本，再做逐站本地/浏览器/线上任务验收。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-52?lang=zh#first-walk",
+    "observedScope": "walk",
+    "sourceReferencedPosition": {
+      "latitude": 34.21360833333333,
+      "longitude": 135.5838888888889,
+      "sourceId": "UNESCO-WHC-1142-maps"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "UNESCO-WHC-1142-maps",
+        "institution": "UNESCO World Heritage Centre",
+        "title": "Sacred Sites and Pilgrimage Routes in the Kii Mountain Range (includes Koyasan)",
+        "kind": "map-reference",
+        "href": "https://whc.unesco.org/en/list/1142/maps/",
+        "checkedOn": "2026-11-29"
+      },
+      {
+        "id": "koyasan-highlights",
+        "institution": "Kongobu-ji",
+        "title": "Koyasan highlights",
+        "kind": "monastery-official",
+        "href": "https://www.koyasan.or.jp/en/meguru/"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "实际通行、现场测绘、精确生产版本与真人验收尚未验证。",
+    "previousDevelopmentNote": "R78 寺方及 UNESCO 资料明确坛上伽蓝范围，目录步行到两个观察点，根本大塔前庭可进入具体原行并恢复姿态。",
+    "previousDevelopmentEvidence": "R78 tools/cloud-practice/baselines/development-r78/site-DG-52/en.json",
+    "localWalkModel": {
+      "id": "DG-52",
+      "sourceId": "koyasan-highlights",
+      "orientation": [
+        "由寺院中轴看向塔前庭，朱色根本大塔是塔前停点的方向提示。",
+        "Follow the temple axis across the Garan plaza to the forecourt. The red Konpon Daito marks the end of the approach."
+      ],
+      "stopSource": "featured-guides-en.mjs",
+      "localGeometry": "koyasan-garan.mjs",
+      "planSource": null,
+      "measuredRoute": null,
+      "surveyedElevation": null,
+      "measuredFacade": null,
+      "boundary": [
+        "场景可以步行。台地、墙体或门洞采用示意尺寸，尚缺对应的实测路线、高程与立面。",
+        "The scene supports walking. Terraces, walls or thresholds use interpretive dimensions. The measured route, elevations and facades are pending."
+      ]
+    },
+    "priorSiteRecords": [
+      {
+        "round": "development-r78",
+        "records": [
+          "tools/cloud-practice/baselines/development-r78/site-DG-52/en.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-52/integrated-en.json",
+          "tools/cloud-practice/baselines/development-r78/site-DG-52/reader-regression.log",
+          "tools/cloud-practice/baselines/development-r78/site-DG-52/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": [
+      "tools/cloud-practice/baselines/ten-index-r59/prior-walks/DG-52.json",
+      "tools/cloud-practice/baselines/ten-index-r59/R57-plus-26.06/DG-52/record.json"
+    ]
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-52?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-52?lang=zh",
+        "status": 200,
+        "title": "和歌山·高野山",
+        "directoryTarget": "/monastery/earth/sites/DG-52?lang=zh#first-walk",
+        "primaryLabel": "DG-52 · 和歌山·高野山 · 进入第一人称初访",
+        "scope": "可进入本站的第一人称步道或阅读停点。实地开放时间请核对来源。 查看地点资料依据",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-52/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-52/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 73744,
+            "sha256": "fb2aaa6cbbbd32e5c19fc9a3e2226aba643b72a11fbe4a8ed8a9df100892ce51"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1142/maps/",
+          "https://www.koyasan.or.jp/en/meguru/"
+        ],
+        "headings": [
+          "线上开放范围",
+          "第一人称初访",
+          "高野山 · 片区图",
+          "参访顺序",
+          "资料与定位",
+          "地图、步道与建筑依据"
+        ],
+        "readingLinksListed": []
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-52?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-52?lang=en",
+        "status": 200,
+        "title": "Wakayama · Mount Kōya",
+        "directoryTarget": "/monastery/earth/sites/DG-52?lang=en#first-walk",
+        "primaryLabel": "DG-52 · Wakayama · Mount Kōya · Open the first-person visit",
+        "scope": "Open the first-person walk or read its stops. Consult the sources for physical opening hours. View site references",
+        "kind": "walk",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [
+          "/monastery/earth/sites/DG-52/first-walk.js?area=intro-walk"
+        ],
+        "sceneModules": [
+          {
+            "path": "/monastery/earth/sites/DG-52/first-walk.js?area=intro-walk",
+            "sameOrigin": true,
+            "httpStatus": 200,
+            "mime": "text/javascript",
+            "ready": true,
+            "bytes": 73744,
+            "sha256": "fb2aaa6cbbbd32e5c19fc9a3e2226aba643b72a11fbe4a8ed8a9df100892ce51"
+          }
+        ],
+        "projectedModels": [],
+        "introduction": null,
+        "archiveSourceLinks": [
+          "https://whc.unesco.org/en/list/1142/maps/",
+          "https://www.koyasan.or.jp/en/meguru/"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "First-person visit",
+          "Mount Kōya · Area map",
+          "Visit sequence",
+          "Sources and location",
+          "Map, path and building evidence"
+        ],
+        "readingLinksListed": []
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

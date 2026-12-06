@@ -2,6 +2,7 @@
 export function createFeedbackStore(db) {
  const run=(sql,...args)=>db.prepare(sql).bind(...args).run();
  return {
+  async ready(){await db.prepare('SELECT id,title,description,status,reviewed_by,review_note,issue_url FROM feedback LIMIT 0').all();return true;},
   async allow(bucket) {
    await run('DELETE FROM feedback_rate_limits WHERE bucket < ?', bucket.slice(0,13));
    const r=await db.prepare('INSERT INTO feedback_rate_limits(bucket,count) VALUES (?,1) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count').bind(bucket).first();

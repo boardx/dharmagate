@@ -1,0 +1,170 @@
+{
+  "id": "DG-11",
+  "names": {
+    "zh": "广东乳源·云门山大觉禅寺",
+    "en": "Ruyuan · Yunmen Dajue Temple"
+  },
+  "region": "asia",
+  "design": {
+    "checklistId": "site:DG-11",
+    "originalStatus": "catalog_archive_only_acceptance_unknown",
+    "checklistScope": "逐站规划要求；界面观察标题来自当前实现。",
+    "implementedObservationOutline": {
+      "zh": [
+        "线上开放范围",
+        "认识此地",
+        "读云门文偃的语录",
+        "资料与定位"
+      ],
+      "en": [
+        "Digital visit scope",
+        "About this place",
+        "Read the recorded sayings of Yunmen Wenyan",
+        "Sources and location"
+      ]
+    },
+    "rankedDesignInputs": null,
+    "nextStep": "核实档案、坐标和来源；如计划建设场景，先补逐站设计和授权，不把目录当场景。",
+    "criterion": "该稳定ID的来源/空间范围明确，目录可查；规划的场景入口及退出/读经返回可用；本地、真实浏览器、精确生产版本和真人验收逐层记录，未覆盖项明确。"
+  },
+  "implementation": {
+    "directory": "apps/web/src/earth/site-directory-data.mjs",
+    "primary": "/monastery/earth/sites/DG-11?lang=zh#site-title",
+    "observedScope": "archive",
+    "sourceReferencedPosition": {
+      "latitude": 24.8097,
+      "longitude": 113.30701,
+      "sourceId": "yunmen-osm"
+    },
+    "locationStatus": "source-referenced",
+    "sources": [
+      {
+        "id": "shaoguan-yunmen",
+        "institution": "韶关市人民政府",
+        "kind": "institutional-overview",
+        "title": "云门山大觉禅寺",
+        "href": "https://www.sg.gov.cn/sgly/yzsg/msgj/content/post_1962120.html"
+      },
+      {
+        "id": "yunmen-steles",
+        "institution": "广东省文物局 · 粤港澳文化资讯网",
+        "kind": "heritage-record",
+        "title": "云门寺南汉石碑",
+        "href": "https://www.prdculture.org.cn/prdculture/wzwhyc/201506/2d109eb7594d4c82a86c58b77fa3564e.shtml"
+      },
+      {
+        "id": "yunmen-osm",
+        "institution": "Mapcarta · © OpenStreetMap contributors",
+        "kind": "community-map",
+        "title": "Yunmen Monastery · OSM way 895799102",
+        "href": "https://mapcarta.com/W895799102"
+      }
+    ],
+    "physicalScopeAndOutstandingInputs": "现场通行、精确入口及生产版真人体验待核。",
+    "previousDevelopmentNote": "R81 云门寺寺域地图、碑刻资料与固定经本原行读回。",
+    "previousDevelopmentEvidence": "R81 tools/cloud-practice/baselines/development-r81/site-DG-11/en.json",
+    "localWalkModel": null,
+    "priorSiteRecords": [
+      {
+        "round": "development-r81",
+        "records": [
+          "tools/cloud-practice/baselines/development-r81/site-DG-11/en.json",
+          "tools/cloud-practice/baselines/development-r81/site-DG-11/zh.json"
+        ]
+      }
+    ],
+    "priorSceneOrSiteSupplement": []
+  },
+  "browserVersion": "156.0.8078.79",
+  "checks": {
+    "zh": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-11?lang=zh",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-11?lang=zh",
+        "status": 200,
+        "title": "广东乳源·云门山大觉禅寺",
+        "directoryTarget": "/monastery/earth/sites/DG-11?lang=zh#site-title",
+        "primaryLabel": "DG-11 · 广东乳源·云门山大觉禅寺 · 打开地点档案",
+        "scope": "本入口提供地点档案。现地参访及三维参观的开放范围待核。 查看地点资料依据",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "大觉禅寺位于广东乳源瑶族自治县城东北的云门山下。韶关市记载，文偃于923年在此开创道场，这里成为云门宗的发源地。南汉石碑另有专门档案。地图参考点取自社区地图所标的寺院用地；山门位置、院内通道和开放安排需向寺方核实。此档案只覆盖寺院。",
+        "archiveSourceLinks": [
+          "https://www.sg.gov.cn/sgly/yzsg/msgj/content/post_1962120.html",
+          "https://www.prdculture.org.cn/prdculture/wzwhyc/201506/2d109eb7594d4c82a86c58b77fa3564e.shtml",
+          "https://mapcarta.com/W895799102"
+        ],
+        "headings": [
+          "线上开放范围",
+          "认识此地",
+          "读云门文偃的语录",
+          "资料与定位"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T47n1988&page=1#T47n1988%3A0545a18"
+        ]
+      }
+    },
+    "en": {
+      "localHttp": {
+        "archive": "/monastery/earth/sites/DG-11?lang=en",
+        "status": 200,
+        "identityMatched": true
+      },
+      "browser": {
+        "archive": "/monastery/earth/sites/DG-11?lang=en",
+        "status": 200,
+        "title": "Ruyuan · Yunmen Dajue Temple",
+        "directoryTarget": "/monastery/earth/sites/DG-11?lang=en#site-title",
+        "primaryLabel": "DG-11 · Ruyuan · Yunmen Dajue Temple · Open site details",
+        "scope": "This entry provides a site archive. Physical access and availability of a 3D visit await verification. View site references",
+        "kind": "archive",
+        "primaryStatus": 200,
+        "sameDocumentAnchor": true,
+        "anchorResolved": true,
+        "sceneScriptsRetrieved": [],
+        "sceneModules": [],
+        "projectedModels": [],
+        "introduction": "Dajue Temple stands at the foot of Mount Yunmen, northeast of the county seat of Ruyuan in Guangdong. Shaoguan’s municipal account dates Wenyan’s foundation to 923 and identifies the monastery as the origin of the Yunmen school of Chan. The Southern Han steles have a separate heritage record. The map uses a community reference point for the temple grounds. Consult the monastery about entrances, paths and access. This archive covers the monastery itself.",
+        "archiveSourceLinks": [
+          "https://www.sg.gov.cn/sgly/yzsg/msgj/content/post_1962120.html",
+          "https://www.prdculture.org.cn/prdculture/wzwhyc/201506/2d109eb7594d4c82a86c58b77fa3564e.shtml",
+          "https://mapcarta.com/W895799102"
+        ],
+        "headings": [
+          "Digital visit scope",
+          "About this place",
+          "Read the recorded sayings of Yunmen Wenyan",
+          "Sources and location"
+        ],
+        "readingLinksListed": [
+          "/canon/zh?unit=T47n1988&page=1#T47n1988%3A0545a18"
+        ]
+      }
+    }
+  },
+  "production": {
+    "status": "unknown",
+    "reason": "未提供本站当前精确生产构建、资产及对应线上检查回执。"
+  },
+  "humanAcceptance": {
+    "status": "unknown",
+    "reason": "未提供本站针对上述范围的真人正式验收记录。"
+  },
+  "cartography": {
+    "siteSegmentInventory": null,
+    "registeredRoutes": [],
+    "fieldSurvey": null,
+    "publishedRouteDescriptions": [],
+    "measuredRouteReference": null
+  }
+}

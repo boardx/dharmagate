@@ -2,9 +2,9 @@ name: Cloud release-wave validation
 on:
   push:
     branches: [codex/dharmagate-consolidation-20261029]
-    paths: ['apps/web/src/legacy-theme-repair.mjs', 'apps/web/test/legacy-theme-repair.test.mjs', 'tools/release-wave/**', '.github/workflows/cloud-release-wave.yml']
+    paths: ['apps/web/src/legacy-theme-repair.mjs', 'apps/web/test/legacy-theme-repair.test.mjs', 'tools/release-wave/**', 'apps/web/ops/release-gate.mjs', 'apps/web/ops/inspect-release-package.mjs', 'apps/web/src/operations-workbench/store.mjs', 'apps/web/src/operations-workbench/model.mjs', '.github/workflows/cloud-release-wave.yml']
   pull_request:
-    paths: ['apps/web/src/legacy-theme-repair.mjs', 'apps/web/test/legacy-theme-repair.test.mjs', 'tools/release-wave/**', '.github/workflows/cloud-release-wave.yml']
+    paths: ['apps/web/src/legacy-theme-repair.mjs', 'apps/web/test/legacy-theme-repair.test.mjs', 'tools/release-wave/**', 'apps/web/ops/release-gate.mjs', 'apps/web/ops/inspect-release-package.mjs', 'apps/web/src/operations-workbench/store.mjs', 'apps/web/src/operations-workbench/model.mjs', '.github/workflows/cloud-release-wave.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +20,7 @@ jobs:
         with:
           node-version: '22.23.1'
       - run: node --test tools/release-wave/gates.test.mjs apps/web/test/legacy-theme-repair.test.mjs
+      - name: Check isolated development and test task profiles
+        run: |
+          python3 tools/release-wave/environments/run.py development
+          python3 tools/release-wave/environments/run.py test

@@ -1,0 +1,55 @@
+{
+  "scope": "local-development",
+  "productionCapacity": null,
+  "roomMeasurement": {
+    "measuredAt": "2026-11-29T12:39:01.291682+00:00",
+    "stressHarnessSha256": "bf5400589fbda8c5cdb5af555f0496898ba09d7d6f3413cf9c587943077b9747",
+    "sourceReport": "earth-room-capacity-local.json",
+    "sourceReportSha256": "f87bf9d40ed08b6fde25ff22db31e0d2b5807c4f6ae5cebd43f698b7df410c20",
+    "runs": [
+      {
+        "rooms": 2,
+        "connections": 48,
+        "roomSize": 24,
+        "received": 3456,
+        "missing": 0,
+        "p95Ms": 12.27
+      },
+      {
+        "rooms": 3,
+        "connections": 72,
+        "roomSize": 24,
+        "received": 5184,
+        "missing": 0,
+        "p95Ms": 25.781
+      }
+    ]
+  },
+  "startupMeasurement": {
+    "sourceReport": "earth-startup-r22.json",
+    "sourceReportSha256": "e76d50fd33544ad9dd1e90d7b2a4e013fbe55a3035e837ab089869db8ebc3a00",
+    "candidateSha256": "996daf2a2a9ba5a2fe402e344864585c45bb4979fa0a4d9c20010e5137da1008",
+    "browser": "156.0.8078.79",
+    "network": {
+      "latencyMs": 80,
+      "downloadBytesS": 200000,
+      "uploadBytesS": 93750,
+      "cpuSlowdown": 4,
+      "httpCache": "disabled"
+    },
+    "profiles": [
+      {
+        "name": "desktop",
+        "repetitions": 3,
+        "selectableMs": 914,
+        "movingMs": 1304
+      },
+      {
+        "name": "Pixel 7",
+        "repetitions": 3,
+        "selectableMs": 759,
+        "movingMs": 1027
+      }
+    ]
+  }
+}
