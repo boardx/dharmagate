@@ -81,10 +81,30 @@ async function smoke() {
         return false;
       }
     }));
-    if (statuses.every(Boolean)) return;
+    if (statuses.every(Boolean) && (component !== 'main' || await mainFeatureSmoke())) return;
     if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 4000));
   }
   throw new Error(`Production smoke failed for ${worker}`);
+}
+
+async function mainFeatureSmoke() {
+  const origin = 'https://dharmagate.us';
+  const timeout = () => AbortSignal.timeout(12000);
+  try {
+    const [account, evidence] = await Promise.all([
+      fetch(`${origin}/account`, {headers: {accept: 'text/html'}, redirect: 'error', signal: timeout()}),
+      fetch(`${origin}/api/evidence-search/search`, {method: 'POST',
+        headers: {origin, 'sec-fetch-site': 'same-origin', 'x-dg-evidence-request': '1', 'content-type': 'application/json'},
+        body: JSON.stringify({query: '觀自在', mode: 'phrase'}), redirect: 'error', signal: timeout()}),
+    ]);
+    const accountHtml = await account.text();
+    const result = await evidence.json();
+    return account.status === 401 && /text\/html/i.test(account.headers.get('content-type') ?? '') &&
+      accountHtml.includes('请先登录') && evidence.ok && result.items?.length > 0 &&
+      result.items.every(item => item.citation?.editionId === 'T08n0251');
+  } catch {
+    return false;
+  }
 }
 
 try {
