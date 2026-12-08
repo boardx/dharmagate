@@ -1,4 +1,6 @@
-name: Cloudflare production deployment
+name: Web tests
+
+# Cloudflare Workers Builds deploys the production Workers from main.
 
 on:
   push:
@@ -8,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dharmagate-cloudflare-production
+  group: dharmagate-web-tests
   cancel-in-progress: false
 
 jobs:
@@ -24,39 +26,3 @@ jobs:
           node-version: '22.23.1'
       - run: npm ci --prefix apps/web
       - run: npm test --prefix apps/web
-
-  deploy:
-    needs: test
-    if: github.repository == 'boardx/dharmagate'
-    runs-on: [self-hosted, dharmagate-production]
-    timeout-minutes: 30
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Release the tested revision
-        shell: bash
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          RELEASE_SCRIPT: ${{ vars.DHARMAGATE_RELEASE_SCRIPT }}
-        run: |
-          set -euo pipefail
-          : "${CLOUDFLARE_API_TOKEN:?Set the production environment secret CLOUDFLARE_API_TOKEN}"
-          : "${CLOUDFLARE_ACCOUNT_ID:?Set the production environment variable CLOUDFLARE_ACCOUNT_ID}"
-          : "${RELEASE_SCRIPT:?Set DHARMAGATE_RELEASE_SCRIPT to the production release executable}"
-          if [[ "$RELEASE_SCRIPT" != /* || ! -x "$RELEASE_SCRIPT" ]]; then
-            echo 'The production release executable must be an absolute executable path.' >&2
-            exit 1
-          fi
-          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
-          if [[ -z "$latest" ]]; then
-            echo 'Unable to resolve the current main revision.' >&2
-            exit 1
-          fi
-          if [[ "$latest" != "$GITHUB_SHA" ]]; then
-            echo 'A newer main revision superseded this deployment.'
-            exit 0
-          fi
-          "$RELEASE_SCRIPT" "$GITHUB_WORKSPACE" "$GITHUB_SHA"
