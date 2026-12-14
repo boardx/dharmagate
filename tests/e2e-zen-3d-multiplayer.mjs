@@ -200,33 +200,34 @@ test('E2E-5: Unified desktop/browser UI serves 3D bundle, co-meditation, co-chan
   assert.ok((await jsRes.text()).length > 100000);
 });
 
-test('E2E-6: Local account register, login, session verification, wrong password rejection & logout', async () => {
-  const reg = await (await fetch(`${baseUrl}/api/auth/register`, {
+test('E2E-6: Passwordless email login (request 6-digit code, reject wrong code, verify, session & logout)', async () => {
+  const reqRes = await (await fetch(`${baseUrl}/api/auth/request-code`, {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'secret123', display_name: '慧能'}),
+    body: JSON.stringify({email: 'zen@dharmagate.us', display_name: '慧能'}),
   })).json();
-  assert.equal(reg.ok, true);
-  assert.equal(reg.user.display_name, '慧能');
-  assert.ok(reg.token.startsWith('dg_'));
+  assert.equal(reqRes.ok, true);
+  assert.match(reqRes.local_code, /^\d{6}$/);
 
-  const me = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': reg.token}})).json();
+  const badVerify = await fetch(`${baseUrl}/api/auth/verify-code`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({email: 'zen@dharmagate.us', code: '000000'}),
+  });
+  assert.equal(badVerify.status, 401);
+
+  const goodVerify = await (await fetch(`${baseUrl}/api/auth/verify-code`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({email: 'zen@dharmagate.us', code: reqRes.local_code, display_name: '慧能'}),
+  })).json();
+  assert.equal(goodVerify.ok, true);
+  assert.equal(goodVerify.user.display_name, '慧能');
+  assert.ok(goodVerify.token.startsWith('dg_pl_'));
+
+  const me = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': goodVerify.token}})).json();
   assert.equal(me.authenticated, true);
   assert.equal(me.user.email, 'zen@dharmagate.us');
 
-  const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
-    method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'wrong'}),
-  });
-  assert.equal(badLogin.status, 401);
-
-  const goodLogin = await (await fetch(`${baseUrl}/api/auth/login`, {
-    method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'secret123'}),
-  })).json();
-  assert.equal(goodLogin.ok, true);
-
-  await fetch(`${baseUrl}/api/auth/logout`, {method: 'POST', headers: {'x-dg-token': goodLogin.token}});
-  const afterLogout = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': goodLogin.token}})).json();
+  await fetch(`${baseUrl}/api/auth/logout`, {method: 'POST', headers: {'x-dg-token': goodVerify.token}});
+  const afterLogout = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': goodVerify.token}})).json();
   assert.equal(afterLogout.authenticated, false);
 });
 

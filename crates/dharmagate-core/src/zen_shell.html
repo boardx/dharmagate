@@ -111,7 +111,7 @@
       <button id="bell-btn">引磬</button>
       <button id="audio-btn">声场：关</button>
       <button id="pure-btn">纯净模式 (F)</button>
-      <button id="auth-btn" class="primary" onclick="openAuthModal()">登录 / 注册</button>
+      <button id="auth-btn" class="primary" onclick="openAuthModal()">无密码登录</button>
     </div>
   </header>
 
@@ -476,13 +476,14 @@
   </div>
 </div>
 
-<!-- Local & Cloud-Bridged Login / Account Modal -->
+<!-- Passwordless Email Login / Account Modal -->
 <div class="reader-overlay" id="auth-overlay" hidden>
   <div class="reader-box" style="width:min(460px,92vw);">
     <div class="row" style="justify-content:space-between;">
-      <h2 style="margin:0;color:var(--gold)">达摩之门 · 账号登录</h2>
+      <h2 style="margin:0;color:var(--gold)">达摩之门 · 无密码邮箱登录</h2>
       <button class="ghost" onclick="closeAuthModal()">关闭</button>
     </div>
+    <p style="margin:0;font-size:13px;color:var(--muted)">无需密码，输入邮箱获取一次性 6 位验证码即可登录本机与共修身份（新邮箱自动创建账号）。</p>
     <div id="auth-logged-in" hidden>
       <p id="auth-user-info" style="margin:6px 0;"></p>
       <div class="row">
@@ -491,18 +492,17 @@
       </div>
     </div>
     <form id="auth-form" class="list">
+      <input id="auth-email" type="email" placeholder="输入邮箱，例如：user@example.com" required>
+      <input id="auth-name" placeholder="法号 / 昵称（可选，如：慧明）">
       <div class="row">
-        <button type="button" class="tab-btn active" id="auth-mode-login" onclick="setAuthMode('login')">登录</button>
-        <button type="button" class="tab-btn" id="auth-mode-register" onclick="setAuthMode('register')">注册本机账号</button>
+        <button type="button" id="auth-send-btn" onclick="requestPasswordlessCode()">获取 6 位验证码</button>
+        <button type="button" class="ghost" onclick="openExternalUrl('https://dharmagate.us/zh/login')">主站邮件链接登录 ↗</button>
       </div>
-      <input id="auth-name" placeholder="法号 / 昵称（注册时填写）" hidden>
-      <input id="auth-email" type="email" placeholder="邮箱，例如：user@example.com" required>
-      <input id="auth-password" type="password" placeholder="密码（不少于 4 位）" required>
+      <div id="auth-code-row" class="list" hidden>
+        <input id="auth-code" inputmode="numeric" maxlength="6" placeholder="输入 6 位验证码">
+        <button type="submit" class="primary">验证并登录</button>
+      </div>
       <div id="auth-msg" style="font-size:12.5px;color:var(--gold)"></div>
-      <div class="row" style="justify-content:space-between;">
-        <button type="submit" class="primary" id="auth-submit-btn">登录本机账号</button>
-        <button type="button" class="ghost" onclick="openExternalUrl('https://dharmagate.us/zh/login')">打开主站登录页 ↗</button>
-      </div>
     </form>
   </div>
 </div>
@@ -755,25 +755,17 @@ function openSutraById(id, title) {
   openItemReader(key);
 }
 
-// --- Auth Modal & Session Persistence ---
-let authMode = 'login';
+// --- Passwordless Email Auth Modal & Session Persistence ---
 let authUser = null;
 function openAuthModal() { document.getElementById('auth-overlay').hidden = false; renderAuthState(); }
 function closeAuthModal() { document.getElementById('auth-overlay').hidden = true; }
-function setAuthMode(m) {
-  authMode = m;
-  document.getElementById('auth-mode-login').classList.toggle('active', m === 'login');
-  document.getElementById('auth-mode-register').classList.toggle('active', m === 'register');
-  document.getElementById('auth-name').hidden = (m !== 'register');
-  document.getElementById('auth-submit-btn').textContent = m === 'register' ? '注册并登录' : '登录本机账号';
-}
 function renderAuthState() {
   const loggedIn = Boolean(authUser);
   document.getElementById('auth-logged-in').hidden = !loggedIn;
   document.getElementById('auth-form').hidden = loggedIn;
-  document.getElementById('auth-btn').textContent = loggedIn ? `账号：${authUser.display_name}` : '登录 / 注册';
+  document.getElementById('auth-btn').textContent = loggedIn ? `账号：${authUser.display_name}` : '无密码登录';
   if (loggedIn) {
-    document.getElementById('auth-user-info').textContent = `当前已登录：${authUser.display_name}（${authUser.email}）· 角色：${authUser.role}`;
+    document.getElementById('auth-user-info').textContent = `当前已登录：${authUser.display_name}（${authUser.email}）· 无密码会话`;
   }
 }
 async function checkAuthSession() {
@@ -791,27 +783,40 @@ async function checkAuthSession() {
   } catch {}
   renderAuthState();
 }
+async function requestPasswordlessCode() {
+  const email = document.getElementById('auth-email').value.trim();
+  const display_name = document.getElementById('auth-name').value.trim();
+  const msgEl = document.getElementById('auth-msg');
+  if (!email || !email.includes('@')) { msgEl.textContent = '请输入有效的邮箱地址'; return; }
+  const res = await (await fetch('/api/auth/request-code', {
+    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email, display_name}),
+  })).json();
+  if (!res.ok) { msgEl.textContent = res.error || '获取验证码失败'; return; }
+  document.getElementById('auth-code-row').hidden = false;
+  document.getElementById('auth-code').value = res.local_code || '';
+  msgEl.textContent = `本机离线 6 位验证码：${res.local_code}（已自动填入，点击「验证并登录」即可）`;
+}
 document.getElementById('auth-form').onsubmit = async e => {
   e.preventDefault();
   const msgEl = document.getElementById('auth-msg');
-  const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
   const payload = {
     email: document.getElementById('auth-email').value.trim(),
-    password: document.getElementById('auth-password').value,
+    code: document.getElementById('auth-code').value.trim(),
     display_name: document.getElementById('auth-name').value.trim(),
   };
-  const res = await (await fetch(endpoint, {
+  const res = await (await fetch('/api/auth/verify-code', {
     method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload),
   })).json();
-  if (!res.ok) { msgEl.textContent = res.error || '登录失败'; return; }
+  if (!res.ok) { msgEl.textContent = res.error || '验证失败'; return; }
   localStorage.setItem('dg_auth_token', res.token);
   authUser = res.user;
   myAvatar.display_name = authUser.display_name;
   zen3d?.setLocalAvatar(myAvatar);
   msgEl.textContent = '';
+  document.getElementById('auth-code-row').hidden = true;
   renderAuthState();
   closeAuthModal();
-  setStatus(`欢迎回来，${authUser.display_name}（${authUser.email}）`);
+  setStatus(`无密码登录成功：${authUser.display_name}（${authUser.email}）`);
 };
 async function doLogout() {
   const token = localStorage.getItem('dg_auth_token') || '';

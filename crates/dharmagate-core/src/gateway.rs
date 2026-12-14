@@ -1,8 +1,8 @@
 use crate::canon_texts::{get_offline_canon_text, search_offline_canon_sentences};
 use crate::config::CoreConfig;
 use crate::knowledge_store::{
-    AuthCredentials, CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput,
-    NewSessionInput, UpsertAvatarInput,
+    CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
+    PasswordlessRequest, PasswordlessVerify, UpsertAvatarInput,
 };
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
@@ -71,8 +71,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
         .route("/api/canon/text/{id}", get(canon_text))
-        .route("/api/auth/register", post(auth_register))
-        .route("/api/auth/login", post(auth_login))
+        .route("/api/auth/request-code", post(auth_request_code))
+        .route("/api/auth/verify-code", post(auth_verify_code))
         .route("/api/auth/me", get(auth_me))
         .route("/api/auth/logout", post(auth_logout))
         .route("/api/evidence-search/search", post(evidence_search))
@@ -280,21 +280,30 @@ async fn canon_text(Path(id): Path<String>) -> impl IntoResponse {
     }
 }
 
-async fn auth_register(
+async fn auth_request_code(
     State(st): State<Arc<AppState>>,
-    Json(cred): Json<AuthCredentials>,
+    Json(req): Json<PasswordlessRequest>,
 ) -> impl IntoResponse {
-    match st.store.register_user(cred) {
-        Ok((user, token)) => (StatusCode::CREATED, Json(json!({"ok": true, "user": user, "token": token}))),
+    match st.store.request_login_code(req) {
+        Ok((email, code)) => (
+            StatusCode::OK,
+            Json(json!({
+                "ok": true,
+                "email": email,
+                "local_code": code,
+                "expires_in_sec": 600,
+                "message": "已生成 6 位无密码登录验证码（10 分钟内有效）"
+            })),
+        ),
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
 }
 
-async fn auth_login(
+async fn auth_verify_code(
     State(st): State<Arc<AppState>>,
-    Json(cred): Json<AuthCredentials>,
+    Json(req): Json<PasswordlessVerify>,
 ) -> impl IntoResponse {
-    match st.store.login_user(cred) {
+    match st.store.verify_login_code(req) {
         Ok((user, token)) => (StatusCode::OK, Json(json!({"ok": true, "user": user, "token": token}))),
         Err(e) => (StatusCode::UNAUTHORIZED, Json(json!({"ok": false, "error": e}))),
     }

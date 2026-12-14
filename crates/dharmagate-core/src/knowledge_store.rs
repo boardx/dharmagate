@@ -194,9 +194,16 @@ pub struct AuthUser {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AuthCredentials {
+pub struct PasswordlessRequest {
     pub email: String,
-    pub password: String,
+    #[serde(default)]
+    pub display_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PasswordlessVerify {
+    pub email: String,
+    pub code: String,
     #[serde(default)]
     pub display_name: String,
 }
@@ -349,6 +356,11 @@ impl KnowledgeStore {
               token TEXT PRIMARY KEY,
               user_id INTEGER NOT NULL REFERENCES user_accounts(id) ON DELETE CASCADE,
               created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS auth_codes (
+              email TEXT PRIMARY KEY,
+              code TEXT NOT NULL,
+              expires_at INTEGER NOT NULL
             );
             ",
         )
@@ -967,50 +979,69 @@ impl KnowledgeStore {
         self.get_room_state(room_code)
     }
 
-    pub fn hash_password(email: &str, password: &str) -> String {
-        // Deterministic salted FNV-1a + SipHash-free portable digest (64-bit x 2 rounds) for local offline auth
-        let mut h1: u64 = 0xcbf29ce484222325;
-        let mut h2: u64 = 0x84222325cbf29ce4;
-        for b in format!("dg-v2:{}:{}", email.to_lowercase(), password).as_bytes() {
-            h1 ^= *b as u64;
-            h1 = h1.wrapping_mul(0x100000001b3);
-            h2 = h2.wrapping_mul(0x100000001b3) ^ (*b as u64);
+    pub fn request_login_code(&self, req: PasswordlessRequest) -> Result<(String, String), String> {
+        let email = req.email.trim().to_lowercase();
+        if !email.contains('@') || email.len() < 5 {
+            return Err("请输入有效的邮箱地址".into());
         }
-        format!("{:016x}{:016x}", h1, h2)
-    }
-
-    pub fn register_user(&self, cred: AuthCredentials) -> Result<(AuthUser, String), String> {
-        let email = cred.email.trim().to_lowercase();
-        if !email.contains('@') || cred.password.len() < 4 {
-            return Err("请输入有效邮箱且密码不少于 4 位".into());
-        }
-        let name = if cred.display_name.trim().is_empty() {
-            email.split('@').next().unwrap_or("行者").to_string()
-        } else {
-            cred.display_name.trim().to_string()
-        };
-        let hash = Self::hash_password(&email, &cred.password);
-        let ts = std::time::SystemTime::now()
+        let now_sec = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
+            .map(|d| d.as_secs() as i64)
             .unwrap_or(0);
-        let token = format!("dg_{:x}_{}", ts, &hash[..12]);
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.subsec_nanos())
+            .unwrap_or(123456);
+        let code = format!("{:06}", (nanos ^ (now_sec as u32)) % 1_000_000);
+        let expires_at = now_sec + 600; // 10 minutes
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         conn.execute(
-            "INSERT INTO user_accounts(email, display_name, password_hash) VALUES (?1, ?2, ?3)",
-            params![email, name, hash],
-        )
-        .map_err(|_| "该邮箱已注册，请直接登录".to_string())?;
-        let user_id = conn.last_insert_rowid();
-        conn.execute(
-            "INSERT INTO auth_sessions(token, user_id) VALUES (?1, ?2)",
-            params![token, user_id],
+            "INSERT INTO auth_codes(email, code, expires_at) VALUES (?1, ?2, ?3)
+             ON CONFLICT(email) DO UPDATE SET code=excluded.code, expires_at=excluded.expires_at",
+            params![email, code, expires_at],
         )
         .map_err(|e| e.to_string())?;
+        Ok((email, code))
+    }
+
+    pub fn verify_login_code(&self, req: PasswordlessVerify) -> Result<(AuthUser, String), String> {
+        let email = req.email.trim().to_lowercase();
+        let code = req.code.trim();
+        let now_sec = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0);
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let stored: Result<(String, i64), _> = conn.query_row(
+            "SELECT code, expires_at FROM auth_codes WHERE email=?1",
+            params![email],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        );
+        let (expected_code, expires_at) = stored.map_err(|_| "请先获取验证码".to_string())?;
+        if now_sec > expires_at {
+            return Err("验证码已过期，请重新获取".into());
+        }
+        if expected_code != code {
+            return Err("验证码不正确".into());
+        }
+        let _ = conn.execute("DELETE FROM auth_codes WHERE email=?1", params![email]);
+
+        let default_name = if req.display_name.trim().is_empty() {
+            email.split('@').next().unwrap_or("行者").to_string()
+        } else {
+            req.display_name.trim().to_string()
+        };
+        conn.execute(
+            "INSERT INTO user_accounts(email, display_name, password_hash) VALUES (?1, ?2, 'passwordless')
+             ON CONFLICT(email) DO UPDATE SET display_name=CASE WHEN ?3<>'' THEN ?3 ELSE user_accounts.display_name END",
+            params![email, default_name, req.display_name.trim()],
+        )
+        .map_err(|e| e.to_string())?;
+
         let user = conn
             .query_row(
-                "SELECT id, email, display_name, role, cloud_bound, created_at FROM user_accounts WHERE id=?1",
-                params![user_id],
+                "SELECT id, email, display_name, role, cloud_bound, created_at FROM user_accounts WHERE email=?1",
+                params![email],
                 |r| {
                     Ok(AuthUser {
                         id: r.get(0)?,
@@ -1023,39 +1054,12 @@ impl KnowledgeStore {
                 },
             )
             .map_err(|e| e.to_string())?;
-        Ok((user, token))
-    }
 
-    pub fn login_user(&self, cred: AuthCredentials) -> Result<(AuthUser, String), String> {
-        let email = cred.email.trim().to_lowercase();
-        let hash = Self::hash_password(&email, &cred.password);
-        let conn = self.conn.lock().map_err(|e| e.to_string())?;
-        let row: Result<(AuthUser, String), _> = conn.query_row(
-            "SELECT id, email, display_name, role, cloud_bound, created_at, password_hash FROM user_accounts WHERE email=?1",
-            params![email],
-            |r| {
-                Ok((
-                    AuthUser {
-                        id: r.get(0)?,
-                        email: r.get(1)?,
-                        display_name: r.get(2)?,
-                        role: r.get(3)?,
-                        cloud_bound: r.get::<_, i64>(4)? != 0,
-                        created_at: r.get(5)?,
-                    },
-                    r.get::<_, String>(6)?,
-                ))
-            },
-        );
-        let (user, stored_hash) = row.map_err(|_| "账号不存在，请先注册".to_string())?;
-        if stored_hash != hash {
-            return Err("密码不正确".into());
-        }
         let ts = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let token = format!("dg_{:x}_{}", ts, &hash[..12]);
+        let token = format!("dg_pl_{:x}_{}", ts, user.id);
         conn.execute(
             "INSERT INTO auth_sessions(token, user_id) VALUES (?1, ?2)",
             params![token, user.id],
