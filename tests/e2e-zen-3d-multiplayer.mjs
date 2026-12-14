@@ -199,11 +199,20 @@ test('E2E-5: Unified desktop/browser UI serves 3D bundle, co-meditation, co-chan
   assert.equal(jsRes.status, 200);
   assert.ok((await jsRes.text()).length > 100000);
 
-  // Exact production practice timer & chant apps served natively
+  // Exact production practice timer & chant apps served natively with self-contained JS & real MP3 bells
   for (const p of ['/practice/timer', '/practice/chant', '/practice/sounds', '/practice/history', '/practice/client.js', '/practice/chant/client.js']) {
     const r = await fetch(`${baseUrl}${p}`);
     assert.equal(r.status, 200, p);
-    assert.ok((await r.text()).length > 10000, p);
+    const body = await r.text();
+    assert.ok(body.length > 10000, p);
+    if (p.endsWith('.js')) {
+      assert.doesNotMatch(body, /from\s+['"]\/practice\//, `${p} must have no unresolved /practice/ imports`);
+    }
+  }
+  for (const audio of ['55f8b4c1884a-bowl-struck.mp3', '3447f2a1ef8a-bowl-rubbed.mp3', '1d9ff7584363-mokugyo.mp3']) {
+    const r = await fetch(`${baseUrl}/practice/audio/${audio}`);
+    assert.equal(r.status, 200, audio);
+    assert.match(r.headers.get('content-type') || '', /audio\/mpeg/);
   }
 });
 

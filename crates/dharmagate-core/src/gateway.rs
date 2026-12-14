@@ -66,6 +66,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/practice/sounds", get(practice_sounds_page))
         .route("/practice/client.js", get(practice_client_js))
         .route("/practice/chant/client.js", get(practice_chant_client_js))
+        .route("/practice/audio/{file}", get(practice_audio_file))
         .route("/api/local/summary", get(local_summary))
         .route("/api/local/search", get(local_search))
         .route("/api/local/sessions", get(list_sessions).post(create_session))
@@ -159,6 +160,24 @@ async fn practice_chant_client_js() -> impl IntoResponse {
         [(axum::http::header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
         include_str!("web_assets/practice_chant_client.js"),
     )
+}
+
+async fn practice_audio_file(Path(file): Path<String>) -> impl IntoResponse {
+    let bytes: Option<&'static [u8]> = match file.as_str() {
+        "55f8b4c1884a-bowl-struck.mp3" => Some(include_bytes!("web_assets/practice/audio/55f8b4c1884a-bowl-struck.mp3")),
+        "3447f2a1ef8a-bowl-rubbed.mp3" => Some(include_bytes!("web_assets/practice/audio/3447f2a1ef8a-bowl-rubbed.mp3")),
+        "1d9ff7584363-mokugyo.mp3" => Some(include_bytes!("web_assets/practice/audio/1d9ff7584363-mokugyo.mp3")),
+        _ => None,
+    };
+    match bytes {
+        Some(data) => (
+            StatusCode::OK,
+            [(axum::http::header::CONTENT_TYPE, "audio/mpeg")],
+            data,
+        )
+            .into_response(),
+        None => (StatusCode::NOT_FOUND, "audio not found").into_response(),
+    }
 }
 
 async fn local_summary(State(st): State<Arc<AppState>>) -> impl IntoResponse {
