@@ -111,6 +111,7 @@
       <button id="bell-btn">引磬</button>
       <button id="audio-btn">声场：关</button>
       <button id="pure-btn">纯净模式 (F)</button>
+      <button id="auth-btn" class="primary" onclick="openAuthModal()">登录 / 注册</button>
     </div>
   </header>
 
@@ -393,13 +394,15 @@
 
       <!-- TAB: CANON & GLOBAL20 -->
       <section id="tab-canon" hidden>
-        <h1>典藏经目与近现代 20 人研究总目</h1>
+        <h1>典藏经目、原句证据检索与近现代 20 人研究总目</h1>
         <div class="row">
           <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">大正藏首批 (12)</button>
           <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代20人 (20)</button>
           <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献与影音 (889)</button>
-          <input id="canon-filter" type="search" placeholder="检索经名、大德、文献…">
+          <input id="canon-filter" type="search" placeholder="检索经名、原句（如：五蘊皆空 / 應無所住 / 因緣）、大德…">
+          <button class="primary" onclick="runEvidenceSentenceSearch()">原句证据检索</button>
         </div>
+        <div id="evidence-hits" class="list" hidden></div>
         <div id="canon-list" class="list"></div>
       </section>
 
@@ -470,6 +473,37 @@
     </div>
     <div class="reader-body" id="reader-body" style="font-size:21px;"></div>
     <div class="row" id="reader-actions" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;"></div>
+  </div>
+</div>
+
+<!-- Local & Cloud-Bridged Login / Account Modal -->
+<div class="reader-overlay" id="auth-overlay" hidden>
+  <div class="reader-box" style="width:min(460px,92vw);">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;color:var(--gold)">达摩之门 · 账号登录</h2>
+      <button class="ghost" onclick="closeAuthModal()">关闭</button>
+    </div>
+    <div id="auth-logged-in" hidden>
+      <p id="auth-user-info" style="margin:6px 0;"></p>
+      <div class="row">
+        <button onclick="openExternalUrl('https://dharmagate.us/account')">打开主站个人中心 ↗</button>
+        <button class="ghost" onclick="doLogout()">退出登录</button>
+      </div>
+    </div>
+    <form id="auth-form" class="list">
+      <div class="row">
+        <button type="button" class="tab-btn active" id="auth-mode-login" onclick="setAuthMode('login')">登录</button>
+        <button type="button" class="tab-btn" id="auth-mode-register" onclick="setAuthMode('register')">注册本机账号</button>
+      </div>
+      <input id="auth-name" placeholder="法号 / 昵称（注册时填写）" hidden>
+      <input id="auth-email" type="email" placeholder="邮箱，例如：user@example.com" required>
+      <input id="auth-password" type="password" placeholder="密码（不少于 4 位）" required>
+      <div id="auth-msg" style="font-size:12.5px;color:var(--gold)"></div>
+      <div class="row" style="justify-content:space-between;">
+        <button type="submit" class="primary" id="auth-submit-btn">登录本机账号</button>
+        <button type="button" class="ghost" onclick="openExternalUrl('https://dharmagate.us/zh/login')">打开主站登录页 ↗</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -664,7 +698,7 @@ async function openItemReader(itemId) {
     metaEl.textContent = `${entry.id} · ${entry.author || it.subtitle} · ${entry.extent || ''}`;
     bodyEl.innerHTML = (entry.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join('');
     const chantBtn = `<button onclick="startChantForSutra('${esc(entry.title || it.title)}')">诵持此经</button>`;
-    const onlineBtn = `<a href="${esc(entry.online_url)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在浏览器打开在线校勘全文 ↗</button></a>`;
+    const onlineBtn = `<button type="button" class="ghost" onclick="openExternalUrl('${esc(entry.online_url)}')">在浏览器打开在线校勘全文 ↗</button>`;
     actEl.innerHTML = `<div class="row">${chantBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   } else if (it.kind === 'master') {
     const masterName = it.title;
@@ -677,14 +711,115 @@ async function openItemReader(itemId) {
     visitSite(sid, it.title);
     bodyEl.innerHTML = `<p>${esc(it.summary || it.subtitle)}</p><p>道场编号：${esc(sid)}。您已自动记录一次本机参访足迹，也可直接以此道场为基地建立您的 3D 专属禅院，或进入 3D 禅境静坐。</p>`;
     const buildBtn = `<button class="primary" onclick="closeReader();switchTab('builder')">在此道场建院</button>`;
-    const onlineBtn = `<a href="https://dharmagate.us/monastery/earth/sites/${encodeURIComponent(sid)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在线三维导览 ↗</button></a>`;
+    const onlineBtn = `<button type="button" class="ghost" onclick="openExternalUrl('https://dharmagate.us/monastery/earth/sites/${encodeURIComponent(sid)}')">在线三维导览 ↗</button>`;
     actEl.innerHTML = `<div class="row">${buildBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   } else {
     bodyEl.innerHTML = `<p>${esc(it.summary || '暂无更多摘要。')}</p><p>分类：${esc(it.kind)} · 信息：${esc(it.subtitle || '')}</p>`;
     const onlinePath = it.url?.startsWith('http') ? it.url : `https://dharmagate.us${it.url || ''}`;
-    const onlineBtn = `<a href="${esc(onlinePath)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在线查看原条目 ↗</button></a>`;
+    const onlineBtn = `<button type="button" class="primary" onclick="openExternalUrl('${esc(onlinePath)}')">在浏览器打开观看 / 查阅 ↗</button>`;
     actEl.innerHTML = `<div class="row">${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   }
+}
+
+async function openExternalUrl(url) {
+  try {
+    const res = await fetch('/api/system/open-url', {
+      method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({url}),
+    });
+    if (res.ok) { setStatus(`已在系统浏览器打开：${url}`); return; }
+  } catch {}
+  window.open(url, '_blank', 'noopener');
+}
+
+async function runEvidenceSentenceSearch() {
+  const q = document.getElementById('canon-filter').value.trim();
+  const box = document.getElementById('evidence-hits');
+  if (!q) { box.hidden = true; return; }
+  const res = await (await fetch('/api/evidence-search/search', {
+    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({query: q, mode: 'phrase'}),
+  })).json();
+  box.hidden = false;
+  const sents = res.sentences || [];
+  if (!sents.length) {
+    box.innerHTML = `<div class="item">未在内置 12 部经典原句中直接命中「${esc(q)}」，可查看下方目录匹配或在浏览器打开在线全文检索。</div>`;
+    return;
+  }
+  box.innerHTML = sents.map(s => `<div class="item"><div><span class="badge">${esc(s.id)}</span><strong>${esc(s.title)}</strong> <small>${esc(s.locator)} · ${esc(s.author)}</small>`+
+    `<div style="margin-top:4px;font-family:'Songti SC',serif">${esc(s.snippet)}</div></div>`+
+    `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}')">精读全文</button></div>`).join('');
+}
+
+function openSutraById(id, title) {
+  const key = 'canon:' + id;
+  if (!itemCache.has(key)) itemCache.set(key, {id: key, kind: 'canon', title, subtitle: id, url: `/canon/zh?unit=${id}`});
+  openItemReader(key);
+}
+
+// --- Auth Modal & Session Persistence ---
+let authMode = 'login';
+let authUser = null;
+function openAuthModal() { document.getElementById('auth-overlay').hidden = false; renderAuthState(); }
+function closeAuthModal() { document.getElementById('auth-overlay').hidden = true; }
+function setAuthMode(m) {
+  authMode = m;
+  document.getElementById('auth-mode-login').classList.toggle('active', m === 'login');
+  document.getElementById('auth-mode-register').classList.toggle('active', m === 'register');
+  document.getElementById('auth-name').hidden = (m !== 'register');
+  document.getElementById('auth-submit-btn').textContent = m === 'register' ? '注册并登录' : '登录本机账号';
+}
+function renderAuthState() {
+  const loggedIn = Boolean(authUser);
+  document.getElementById('auth-logged-in').hidden = !loggedIn;
+  document.getElementById('auth-form').hidden = loggedIn;
+  document.getElementById('auth-btn').textContent = loggedIn ? `账号：${authUser.display_name}` : '登录 / 注册';
+  if (loggedIn) {
+    document.getElementById('auth-user-info').textContent = `当前已登录：${authUser.display_name}（${authUser.email}）· 角色：${authUser.role}`;
+  }
+}
+async function checkAuthSession() {
+  const token = localStorage.getItem('dg_auth_token') || '';
+  if (!token) { renderAuthState(); return; }
+  try {
+    const res = await (await fetch('/api/auth/me', {headers: {'x-dg-token': token}})).json();
+    if (res.authenticated && res.user) {
+      authUser = res.user;
+      myAvatar.display_name = authUser.display_name;
+      zen3d?.setLocalAvatar(myAvatar);
+    } else {
+      localStorage.removeItem('dg_auth_token');
+    }
+  } catch {}
+  renderAuthState();
+}
+document.getElementById('auth-form').onsubmit = async e => {
+  e.preventDefault();
+  const msgEl = document.getElementById('auth-msg');
+  const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+  const payload = {
+    email: document.getElementById('auth-email').value.trim(),
+    password: document.getElementById('auth-password').value,
+    display_name: document.getElementById('auth-name').value.trim(),
+  };
+  const res = await (await fetch(endpoint, {
+    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload),
+  })).json();
+  if (!res.ok) { msgEl.textContent = res.error || '登录失败'; return; }
+  localStorage.setItem('dg_auth_token', res.token);
+  authUser = res.user;
+  myAvatar.display_name = authUser.display_name;
+  zen3d?.setLocalAvatar(myAvatar);
+  msgEl.textContent = '';
+  renderAuthState();
+  closeAuthModal();
+  setStatus(`欢迎回来，${authUser.display_name}（${authUser.email}）`);
+};
+async function doLogout() {
+  const token = localStorage.getItem('dg_auth_token') || '';
+  await fetch('/api/auth/logout', {method: 'POST', headers: {'x-dg-token': token}});
+  localStorage.removeItem('dg_auth_token');
+  authUser = null;
+  renderAuthState();
+  setStatus('已退出登录');
 }
 
 function startChantForSutra(title) {
@@ -1217,6 +1352,7 @@ async function handleWebRtcOffer(remotePeerId, sdp) {
 
 (async () => {
   await loadAvatarData();
+  await checkAuthSession();
   const inviteParam = new URLSearchParams(window.location.search).get('invite');
   if (inviteParam) enterSanctuary(inviteParam);
 })();

@@ -199,3 +199,65 @@ test('E2E-5: Unified desktop/browser UI serves 3D bundle, co-meditation, co-chan
   assert.equal(jsRes.status, 200);
   assert.ok((await jsRes.text()).length > 100000);
 });
+
+test('E2E-6: Local account register, login, session verification, wrong password rejection & logout', async () => {
+  const reg = await (await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'secret123', display_name: '慧能'}),
+  })).json();
+  assert.equal(reg.ok, true);
+  assert.equal(reg.user.display_name, '慧能');
+  assert.ok(reg.token.startsWith('dg_'));
+
+  const me = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': reg.token}})).json();
+  assert.equal(me.authenticated, true);
+  assert.equal(me.user.email, 'zen@dharmagate.us');
+
+  const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'wrong'}),
+  });
+  assert.equal(badLogin.status, 401);
+
+  const goodLogin = await (await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({email: 'zen@dharmagate.us', password: 'secret123'}),
+  })).json();
+  assert.equal(goodLogin.ok, true);
+
+  await fetch(`${baseUrl}/api/auth/logout`, {method: 'POST', headers: {'x-dg-token': goodLogin.token}});
+  const afterLogout = await (await fetch(`${baseUrl}/api/auth/me`, {headers: {'x-dg-token': goodLogin.token}})).json();
+  assert.equal(afterLogout.authenticated, false);
+});
+
+test('E2E-7: All 12/12 firstBatch sutras are readable offline & sentence evidence search hits exact passages', async () => {
+  const ids = [
+    'T01n0008', 'T08n0235', 'T08n0251', 'T12n0366', 'T15n0602', 'T16n0677',
+    'T17n0784', 'T22n1429', 'T24n1484', 'T30n1564', 'T30n1568', 'T32n1666',
+  ];
+  for (const id of ids) {
+    const res = await (await fetch(`${baseUrl}/api/canon/text/${id}`)).json();
+    assert.equal(res.ok, true, id);
+    assert.equal(res.entry.complete_offline, true, `Sutra ${id} must be readable offline`);
+    assert.ok(res.entry.paragraphs.length >= 3, `Sutra ${id} must have readable paragraphs`);
+  }
+
+  for (const q of ['五蘊皆空', '應無所住', '安般', '因緣']) {
+    const ev = await (await fetch(`${baseUrl}/api/evidence-search/search`, {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({query: q, mode: 'phrase'}),
+    })).json();
+    assert.equal(ev.ok, true, q);
+    assert.ok(ev.sentences.length >= 1, `Expected sentence hit for ${q}`);
+  }
+});
+
+test('E2E-8: External URL opener strictly rejects non-https schemes', async () => {
+  for (const bad of ['file:///etc/passwd', 'javascript:alert(1)', 'http://example.com', 'https://a b']) {
+    const r = await fetch(`${baseUrl}/api/system/open-url`, {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({url: bad}),
+    });
+    assert.equal(r.status, 400, bad);
+  }
+});

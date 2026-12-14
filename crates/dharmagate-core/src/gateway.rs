@@ -1,8 +1,8 @@
-use crate::canon_texts::get_offline_canon_text;
+use crate::canon_texts::{get_offline_canon_text, search_offline_canon_sentences};
 use crate::config::CoreConfig;
 use crate::knowledge_store::{
-    CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
-    UpsertAvatarInput,
+    AuthCredentials, CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput,
+    NewSessionInput, UpsertAvatarInput,
 };
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
@@ -71,6 +71,12 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
         .route("/api/canon/text/{id}", get(canon_text))
+        .route("/api/auth/register", post(auth_register))
+        .route("/api/auth/login", post(auth_login))
+        .route("/api/auth/me", get(auth_me))
+        .route("/api/auth/logout", post(auth_logout))
+        .route("/api/evidence-search/search", post(evidence_search))
+        .route("/api/system/open-url", post(system_open_url))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
         .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
@@ -271,6 +277,107 @@ async fn canon_text(Path(id): Path<String>) -> impl IntoResponse {
                 })),
             )
         }
+    }
+}
+
+async fn auth_register(
+    State(st): State<Arc<AppState>>,
+    Json(cred): Json<AuthCredentials>,
+) -> impl IntoResponse {
+    match st.store.register_user(cred) {
+        Ok((user, token)) => (StatusCode::CREATED, Json(json!({"ok": true, "user": user, "token": token}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn auth_login(
+    State(st): State<Arc<AppState>>,
+    Json(cred): Json<AuthCredentials>,
+) -> impl IntoResponse {
+    match st.store.login_user(cred) {
+        Ok((user, token)) => (StatusCode::OK, Json(json!({"ok": true, "user": user, "token": token}))),
+        Err(e) => (StatusCode::UNAUTHORIZED, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn auth_me(
+    State(st): State<Arc<AppState>>,
+    headers: axum::http::HeaderMap,
+) -> impl IntoResponse {
+    let token = headers
+        .get("x-dg-token")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if token.is_empty() {
+        return (StatusCode::OK, Json(json!({"ok": true, "authenticated": false, "user": null})));
+    }
+    match st.store.get_session_user(token) {
+        Ok(Some(user)) => (StatusCode::OK, Json(json!({"ok": true, "authenticated": true, "user": user}))),
+        Ok(None) => (StatusCode::OK, Json(json!({"ok": true, "authenticated": false, "user": null}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn auth_logout(
+    State(st): State<Arc<AppState>>,
+    headers: axum::http::HeaderMap,
+) -> impl IntoResponse {
+    let token = headers
+        .get("x-dg-token")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let _ = st.store.logout_session(token);
+    (StatusCode::OK, Json(json!({"ok": true})))
+}
+
+#[derive(Deserialize)]
+struct EvidenceSearchInput {
+    query: String,
+    #[serde(default)]
+    mode: String,
+}
+
+async fn evidence_search(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<EvidenceSearchInput>,
+) -> impl IntoResponse {
+    let q = input.query.trim();
+    if q.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "query is required"})));
+    }
+    let sentence_hits = search_offline_canon_sentences(q, 20);
+    let catalogue_hits = st.store.hybrid_search(q, None, 15).unwrap_or_default();
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "query": q,
+            "mode": if input.mode.is_empty() { "phrase" } else { input.mode.as_str() },
+            "sentences": sentence_hits,
+            "catalogue": catalogue_hits
+        })),
+    )
+}
+
+#[derive(Deserialize)]
+struct OpenUrlInput {
+    url: String,
+}
+
+async fn system_open_url(Json(input): Json<OpenUrlInput>) -> impl IntoResponse {
+    let u = input.url.trim();
+    if !u.starts_with("https://") || u.contains(char::is_whitespace) {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "only https:// URLs are allowed"})));
+    }
+    #[cfg(target_os = "macos")]
+    let spawn_res = std::process::Command::new("open").arg(u).spawn();
+    #[cfg(target_os = "windows")]
+    let spawn_res = std::process::Command::new("cmd").args(["/C", "start", "", u]).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let spawn_res = std::process::Command::new("xdg-open").arg(u).spawn();
+    match spawn_res {
+        Ok(_) => (StatusCode::OK, Json(json!({"ok": true, "opened": u}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e.to_string()}))),
     }
 }
 

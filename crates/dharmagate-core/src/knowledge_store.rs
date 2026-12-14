@@ -184,6 +184,24 @@ pub struct RoomState {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuthUser {
+    pub id: i64,
+    pub email: String,
+    pub display_name: String,
+    pub role: String,
+    pub cloud_bound: bool,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuthCredentials {
+    pub email: String,
+    pub password: String,
+    #[serde(default)]
+    pub display_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocalSummary {
     pub schema_version: i64,
     pub sessions: i64,
@@ -317,6 +335,20 @@ impl KnowledgeStore {
               meditation_minutes INTEGER NOT NULL DEFAULT 20,
               meditation_title TEXT NOT NULL DEFAULT '共修静坐',
               updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS user_accounts (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              email TEXT NOT NULL UNIQUE,
+              display_name TEXT NOT NULL DEFAULT '行者',
+              password_hash TEXT NOT NULL,
+              role TEXT NOT NULL DEFAULT 'member',
+              cloud_bound INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS auth_sessions (
+              token TEXT PRIMARY KEY,
+              user_id INTEGER NOT NULL REFERENCES user_accounts(id) ON DELETE CASCADE,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
             ",
         )
@@ -933,6 +965,136 @@ impl KnowledgeStore {
             .map_err(|e| e.to_string())?;
         }
         self.get_room_state(room_code)
+    }
+
+    pub fn hash_password(email: &str, password: &str) -> String {
+        // Deterministic salted FNV-1a + SipHash-free portable digest (64-bit x 2 rounds) for local offline auth
+        let mut h1: u64 = 0xcbf29ce484222325;
+        let mut h2: u64 = 0x84222325cbf29ce4;
+        for b in format!("dg-v2:{}:{}", email.to_lowercase(), password).as_bytes() {
+            h1 ^= *b as u64;
+            h1 = h1.wrapping_mul(0x100000001b3);
+            h2 = h2.wrapping_mul(0x100000001b3) ^ (*b as u64);
+        }
+        format!("{:016x}{:016x}", h1, h2)
+    }
+
+    pub fn register_user(&self, cred: AuthCredentials) -> Result<(AuthUser, String), String> {
+        let email = cred.email.trim().to_lowercase();
+        if !email.contains('@') || cred.password.len() < 4 {
+            return Err("请输入有效邮箱且密码不少于 4 位".into());
+        }
+        let name = if cred.display_name.trim().is_empty() {
+            email.split('@').next().unwrap_or("行者").to_string()
+        } else {
+            cred.display_name.trim().to_string()
+        };
+        let hash = Self::hash_password(&email, &cred.password);
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let token = format!("dg_{:x}_{}", ts, &hash[..12]);
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO user_accounts(email, display_name, password_hash) VALUES (?1, ?2, ?3)",
+            params![email, name, hash],
+        )
+        .map_err(|_| "该邮箱已注册，请直接登录".to_string())?;
+        let user_id = conn.last_insert_rowid();
+        conn.execute(
+            "INSERT INTO auth_sessions(token, user_id) VALUES (?1, ?2)",
+            params![token, user_id],
+        )
+        .map_err(|e| e.to_string())?;
+        let user = conn
+            .query_row(
+                "SELECT id, email, display_name, role, cloud_bound, created_at FROM user_accounts WHERE id=?1",
+                params![user_id],
+                |r| {
+                    Ok(AuthUser {
+                        id: r.get(0)?,
+                        email: r.get(1)?,
+                        display_name: r.get(2)?,
+                        role: r.get(3)?,
+                        cloud_bound: r.get::<_, i64>(4)? != 0,
+                        created_at: r.get(5)?,
+                    })
+                },
+            )
+            .map_err(|e| e.to_string())?;
+        Ok((user, token))
+    }
+
+    pub fn login_user(&self, cred: AuthCredentials) -> Result<(AuthUser, String), String> {
+        let email = cred.email.trim().to_lowercase();
+        let hash = Self::hash_password(&email, &cred.password);
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let row: Result<(AuthUser, String), _> = conn.query_row(
+            "SELECT id, email, display_name, role, cloud_bound, created_at, password_hash FROM user_accounts WHERE email=?1",
+            params![email],
+            |r| {
+                Ok((
+                    AuthUser {
+                        id: r.get(0)?,
+                        email: r.get(1)?,
+                        display_name: r.get(2)?,
+                        role: r.get(3)?,
+                        cloud_bound: r.get::<_, i64>(4)? != 0,
+                        created_at: r.get(5)?,
+                    },
+                    r.get::<_, String>(6)?,
+                ))
+            },
+        );
+        let (user, stored_hash) = row.map_err(|_| "账号不存在，请先注册".to_string())?;
+        if stored_hash != hash {
+            return Err("密码不正确".into());
+        }
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let token = format!("dg_{:x}_{}", ts, &hash[..12]);
+        conn.execute(
+            "INSERT INTO auth_sessions(token, user_id) VALUES (?1, ?2)",
+            params![token, user.id],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok((user, token))
+    }
+
+    pub fn get_session_user(&self, token: &str) -> Result<Option<AuthUser>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let res = conn.query_row(
+            "SELECT u.id, u.email, u.display_name, u.role, u.cloud_bound, u.created_at
+             FROM auth_sessions s JOIN user_accounts u ON u.id = s.user_id
+             WHERE s.token = ?1",
+            params![token],
+            |r| {
+                Ok(AuthUser {
+                    id: r.get(0)?,
+                    email: r.get(1)?,
+                    display_name: r.get(2)?,
+                    role: r.get(3)?,
+                    cloud_bound: r.get::<_, i64>(4)? != 0,
+                    created_at: r.get(5)?,
+                })
+            },
+        );
+        match res {
+            Ok(u) => Ok(Some(u)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    pub fn logout_session(&self, token: &str) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute("DELETE FROM auth_sessions WHERE token=?1", params![token])
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
     }
 
     pub fn export_backup(&self) -> Result<serde_json::Value, String> {
