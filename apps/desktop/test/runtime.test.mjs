@@ -34,7 +34,9 @@ test('local app dispatches shared offline practice and Earth routes', async()=>{
 test('unavailable online routes keep navigation local and have no live fallback request', async()=>{
   const response = await handle(request('/zh/login'));
   assert.equal(response.status,404);
-  assert.match(await response.text(),/在浏览器打开达摩之门/);
+  const body = await response.text();
+  assert.match(body,/在浏览器打开在线对应页/);
+  assert.match(body,/https:\/\/dharmagate\.us\/zh\/login/);
   assert.equal((await handle(request('/practice/timer',{method:'POST'}))).status,405);
   assert.equal((await handle(new Request('dharmagate://other/'))).status,403);
   for(const external of ['https://dharmagate.us','https://whc.unesco.org/'])assert.ok(isExternalUrl(external));
@@ -44,6 +46,27 @@ test('unavailable online routes keep navigation local and have no live fallback 
   }
   assert.equal(isLocalUrl('dharmagate://app@other/'),false);
   assert.equal(isLocalUrl('dharmagate://user@app/'),false);
+});
+
+test('Round 1 regressions: shell CSS, SVG size, films, videos, /zh redirect, steward fallback', async()=>{
+  const navCss = await handle(request('/_dharmagate/navigation/style.css'));
+  assert.equal(navCss.status, 200);
+  assert.match(navCss.headers.get('content-type'), /^text\/css/);
+
+  const zhPractice = await (await handle(request('/zh/practice'))).text();
+  assert.match(zhPractice, /<svg class="logo" width="28" height="32"/);
+
+  for (const r of ['/zh', '/zh/', '/en', '/en/']) {
+    const res = await handle(request(r));
+    assert.equal(res.status, 302, r);
+    assert.equal(res.headers.get('location'), origin + '/');
+  }
+
+  for (const r of ['/films', '/videos', '/monastery/earth/sites/DG-01/steward?lang=zh']) {
+    const res = await handle(request(r));
+    assert.equal(res.status, 200, r);
+    assert.match(res.headers.get('content-type'), /^text\/html/);
+  }
 });
 
 test('Rust search finds the matching bilingual catalogue record without HTML injection', async()=>{
