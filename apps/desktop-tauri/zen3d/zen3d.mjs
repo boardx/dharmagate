@@ -102,11 +102,27 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
+  // User-placed Custom Sanctuary Props Group (Step 4 Builder)
+  const customPropsGroup = new THREE.Group();
+  scene.add(customPropsGroup);
+  let customLayout = [];
+
+  // Local & Remote 3D Avatars Group (Step 3 & 5)
+  const avatarsGroup = new THREE.Group();
+  scene.add(avatarsGroup);
+  let localAvatarMesh = null;
+  let localAvatarProfile = {
+    display_name: '行者', robe_color: '#3a5443', skin_tone: '#e8c4a2',
+    hat_style: 'none', accessory: 'beads', aura_color: '#dfbd7e', posture: 'sit',
+  };
+  const remotePeers = new Map();
+
   // Shared Dynamic References
   let lanternLights = [];
   let swayObjects = [];
   let waterMesh = null;
   let bellMesh = null;
+  let groundMesh = null;
   const bellWaves = [];
 
   // Interactive 3D Golden Breathing Lotus (Round 5)
@@ -186,6 +202,236 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     paper: new THREE.MeshStandardMaterial({ color: 0xf7e7c4, emissive: 0xd9a14a, emissiveIntensity: 0.85 }),
     water: new THREE.MeshStandardMaterial({ color: 0x1e443e, roughness: 0.14, metalness: 0.45, transparent: true, opacity: 0.88 }),
   };
+
+  function addTeaTable(parent, x, z, rotY = 0) {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.65), mats.wood);
+    top.position.y = 0.34; top.castShadow = true; top.receiveShadow = true; g.add(top);
+    for (const lx of [-0.48, 0.48]) for (const lz of [-0.24, 0.24]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.07), mats.wood);
+      leg.position.set(lx, 0.17, lz); g.add(leg);
+    }
+    const pot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), mats.brick);
+    pot.scale.set(1.1, 0.8, 1.1); pot.position.set(-0.18, 0.46, 0); g.add(pot);
+    for (const cx of [0.14, 0.32]) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.06, 12), mats.paper);
+      cup.position.set(cx, 0.41, 0.08); g.add(cup);
+    }
+    g.position.set(x, 0, z); g.rotation.y = rotY; parent.add(g);
+    return g;
+  }
+
+  function addFoldingScreen(parent, x, z, rotY = 0) {
+    const g = new THREE.Group();
+    for (let i = -1; i <= 1; i++) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.85, 0.05), mats.paper);
+      panel.position.set(i * 0.7, 0.95, Math.abs(i) * 0.14);
+      panel.rotation.y = i * -0.25; panel.castShadow = true; g.add(panel);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.9, 0.03), mats.wood);
+      frame.position.copy(panel.position); frame.rotation.copy(panel.rotation); g.add(frame);
+    }
+    g.position.set(x, 0, z); g.rotation.y = rotY; parent.add(g);
+    return g;
+  }
+
+  function addZenInteriorRoom() {
+    // Real tactile wooden interior room ("屋里体验"): planked floor, woven tatami mat, timber walls, rafters, lattice windows & volumetric sunbeams
+    const roomW = 9.2, roomD = 8.4, roomH = 3.8;
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.18, roomD), mats.wood);
+    floor.position.set(0, 0.09, -0.4); floor.receiveShadow = true; worldGroup.add(floor);
+    // Plank seam strips
+    for (let x = -4.2; x <= 4.2; x += 0.6) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.19, roomD), mats.stone);
+      seam.position.set(x, 0.092, -0.4); worldGroup.add(seam);
+    }
+    // Woven Tatami Mat (草席)
+    const tatami = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.05, 2.8), mats.sand);
+    tatami.position.set(0, 0.20, 0.6); tatami.receiveShadow = true; worldGroup.add(tatami);
+
+    // Back Sanctuary Wall + Hanging Calligraphy Scroll (禅字挂轴)
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.22), mats.paper);
+    backWall.position.set(0, roomH / 2 + 0.1, -4.5); backWall.receiveShadow = true; worldGroup.add(backWall);
+    const scrollCanvas = document.createElement('canvas');
+    scrollCanvas.width = 256; scrollCanvas.height = 512;
+    const sc = scrollCanvas.getContext('2d');
+    sc.fillStyle = '#efe5cf'; sc.fillRect(0, 0, 256, 512);
+    sc.strokeStyle = '#6b4f2b'; sc.lineWidth = 10; sc.strokeRect(10, 10, 236, 492);
+    sc.fillStyle = '#1f2b24'; sc.font = 'bold 148px "Songti SC", Georgia, serif'; sc.textAlign = 'center';
+    sc.fillText('禪', 128, 295);
+    sc.font = '24px "Songti SC", serif'; sc.fillStyle = '#7a5a2d'; sc.fillText('安 住 當 下', 128, 390);
+    const scrollTex = new THREE.CanvasTexture(scrollCanvas);
+    const scrollMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.15), new THREE.MeshStandardMaterial({ map: scrollTex, roughness: 0.9 }));
+    scrollMesh.position.set(0, 2.15, -4.36); worldGroup.add(scrollMesh);
+
+    // Left & Right Lattice Shoji Windows (花格木窗) with warm volumetric light shafts
+    for (const side of [-1, 1]) {
+      const wx = side * (roomW / 2 - 0.08);
+      for (const z of [-4.4, -1.6, 1.2, 3.6]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, roomH, 0.18), mats.wood);
+        post.position.set(wx, roomH / 2 + 0.1, z); post.castShadow = true; worldGroup.add(post);
+      }
+      const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, roomD), mats.wood);
+      lowerWall.position.set(wx, 0.6, -0.4); worldGroup.add(lowerWall);
+      // Translucent shoji window screen
+      const shoji = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 1.9, 5.4),
+        new THREE.MeshStandardMaterial({ color: 0xf7ebd2, emissive: 0xd9a864, emissiveIntensity: 0.25, transparent: true, opacity: 0.58 })
+      );
+      shoji.position.set(wx, 2.05, -1.2); worldGroup.add(shoji);
+      // Lattice mullions
+      for (let ly = 1.3; ly <= 2.8; ly += 0.45) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 5.4), mats.wood);
+        bar.position.set(wx, ly, -1.2); worldGroup.add(bar);
+      }
+    }
+    // Overhead Exposed Roof Rafters (房梁)
+    for (let z = -4.2; z <= 3.6; z += 1.95) {
+      const rafter = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.22, 0.2), mats.wood);
+      rafter.position.set(0, roomH, z); rafter.castShadow = true; worldGroup.add(rafter);
+    }
+    // Soft Volumetric Sunbeam Slanting Through Window
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe4b0, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false });
+    const sunBeam = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 5.2), beamMat);
+    sunBeam.position.set(-1.6, 1.8, -0.5); sunBeam.rotation.set(0.3, 0.6, -0.55);
+    worldGroup.add(sunBeam);
+
+    // Interior Tea Table & Folding Screen
+    addTeaTable(worldGroup, -2.6, 0.4, 0.35);
+    addFoldingScreen(worldGroup, 2.8, -2.5, -0.4);
+  }
+
+  // Step 3: Articulated 3D Zen Avatar Mesh (Sit / Walk Postures + Custom Robe/Hat/Accessory/Aura)
+  function buildAvatarMesh(profile) {
+    const g = new THREE.Group();
+    const robeMat = new THREE.MeshStandardMaterial({ color: profile.robe_color || '#3a5443', roughness: 0.82 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: profile.skin_tone || '#e8c4a2', roughness: 0.68 });
+    const auraColor = new THREE.Color(profile.aura_color || '#dfbd7e');
+    const isSit = profile.posture !== 'walk';
+
+    // Body / Robe
+    if (isSit) {
+      // Cross-legged meditation base
+      const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.22, 18), robeMat);
+      legs.position.y = 0.22; legs.castShadow = true; g.add(legs);
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.52, 16), robeMat);
+      torso.position.y = 0.56; torso.castShadow = true; g.add(torso);
+    } else {
+      const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.32, 1.18, 16), robeMat);
+      robe.position.y = 0.6; robe.castShadow = true; g.add(robe);
+    }
+
+    const headY = isSit ? 0.96 : 1.34;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 16), skinMat);
+    head.position.y = headY; head.castShadow = true; g.add(head);
+
+    // Hat / Hair Style
+    if (profile.hat_style === 'bamboo_hat') {
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.16, 20), mats.sand);
+      hat.position.y = headY + 0.14; g.add(hat);
+    } else if (profile.hat_style === 'zen_cap') {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), robeMat);
+      cap.position.y = headY + 0.02; g.add(cap);
+    }
+
+    // Aura Halo Ring behind head
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.26, 0.015, 10, 32),
+      new THREE.MeshBasicMaterial({ color: auraColor, transparent: true, opacity: 0.65 })
+    );
+    halo.position.set(0, headY, -0.14); g.add(halo);
+
+    // Accessory (beads / lantern / scroll)
+    if (profile.accessory === 'lantern') {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), mats.paper);
+      l.position.set(0.28, isSit ? 0.52 : 0.95, 0.16); g.add(l);
+      const pl = new THREE.PointLight(0xffd28a, 0.9, 4);
+      pl.position.copy(l.position); g.add(pl);
+    } else if (profile.accessory === 'scroll') {
+      const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 10), mats.paper);
+      sc.rotation.z = Math.PI / 2; sc.position.set(0, isSit ? 0.44 : 0.92, 0.24); g.add(sc);
+    } else {
+      const beads = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.016, 8, 18), mats.gold);
+      beads.rotation.x = Math.PI / 2.2; beads.position.set(0, isSit ? 0.68 : 1.06, 0.15); g.add(beads);
+    }
+
+    // Floating Nameplate
+    const nc = document.createElement('canvas'); nc.width = 256; nc.height = 64;
+    const nctx = nc.getContext('2d');
+    nctx.fillStyle = 'rgba(15,25,21,0.72)'; nctx.fillRect(16, 10, 224, 44);
+    nctx.strokeStyle = '#dfbd7e'; nctx.lineWidth = 2; nctx.strokeRect(16, 10, 224, 44);
+    nctx.fillStyle = '#f5f2e8'; nctx.font = '600 24px "PingFang SC", sans-serif'; nctx.textAlign = 'center';
+    nctx.fillText((profile.display_name || '行者').slice(0, 10), 128, 40);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nc), transparent: true }));
+    sprite.scale.set(1.1, 0.28, 1); sprite.position.y = headY + 0.42;
+    g.add(sprite);
+
+    g.userData.halo = halo;
+    g.userData.posture = profile.posture;
+    return g;
+  }
+
+  function renderLocalAvatar() {
+    if (localAvatarMesh) avatarsGroup.remove(localAvatarMesh);
+    localAvatarMesh = buildAvatarMesh(localAvatarProfile);
+    localAvatarMesh.position.set(0, 0.16, 1.3);
+    avatarsGroup.add(localAvatarMesh);
+  }
+
+  // Step 4: Sanctuary Builder Prop Spawner
+  function spawnCustomProp(item) {
+    let mesh;
+    const { type, x, z, rotY = 0 } = item;
+    if (type === 'cushion') {
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 0.16, 20), mats.cushion);
+      mesh.position.set(x, 0.22, z);
+    } else if (type === 'lantern') {
+      const g = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.9, 6), mats.stone);
+      post.position.y = 0.45; g.add(post);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), mats.paper);
+      box.position.y = 1.05; g.add(box);
+      const pl = new THREE.PointLight(0xffca7a, 1.4, 8); pl.position.y = 1.05; g.add(pl);
+      g.position.set(x, 0.15, z); mesh = g;
+    } else if (type === 'burner') {
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 18), mats.gold);
+      mesh.position.set(x, 0.29, z);
+    } else if (type === 'tea_table') {
+      mesh = addTeaTable(customPropsGroup, x, z, rotY);
+      mesh.position.y = 0.16;
+      return mesh;
+    } else if (type === 'screen') {
+      mesh = addFoldingScreen(customPropsGroup, x, z, rotY);
+      mesh.position.y = 0.16;
+      return mesh;
+    } else if (type === 'lotus_altar') {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.55, 16), mats.wood);
+      base.position.y = 0.28; g.add(base);
+      const lotus = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), mats.gold);
+      lotus.scale.set(1.2, 0.65, 1.2); lotus.position.y = 0.7; g.add(lotus);
+      g.position.set(x, 0.16, z); mesh = g;
+    } else if (type === 'pine') {
+      const g = new THREE.Group();
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 2.2, 8), mats.wood); t.position.y = 1.1; g.add(t);
+      const f = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 8), mats.moss); f.position.y = 2.4; g.add(f);
+      g.position.set(x, 0.15, z); mesh = g;
+    } else {
+      const g = new THREE.Group();
+      for (let i = 0; i < 4; i++) {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 3.8, 8), mats.bamboo);
+        b.position.set((i - 1.5) * 0.18, 1.9, (i % 2) * 0.15); g.add(b);
+      }
+      g.position.set(x, 0.15, z); mesh = g;
+    }
+    mesh.rotation.y = rotY;
+    customPropsGroup.add(mesh);
+    return mesh;
+  }
+
+  function rebuildCustomProps() {
+    while (customPropsGroup.children.length) customPropsGroup.remove(customPropsGroup.children[0]);
+    for (const item of customLayout) spawnCustomProp(item);
+  }
 
   function addLantern(x, z) {
     const g = new THREE.Group();
@@ -273,8 +519,12 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     worldGroup.add(ground);
+    groundMesh = ground;
 
     addMeditationAltar();
+    if (['zen-pine-hermitage', 'zen-chan-hall', 'zen-sutra-library'].includes(spaceId)) {
+      addZenInteriorRoom();
+    }
 
     if (spaceId === 'zen-dry-garden') {
       // Karesansui raked ripples & Zen boulders
@@ -390,14 +640,26 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     bellWaves.push({ mesh: ring, age: 0 });
   }
 
-  // Click raycasting on 3D bell
+  // Click raycasting on 3D bell OR placing a custom Sanctuary Builder prop
+  let activeBuildProp = null;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   canvas.addEventListener('click', (e) => {
-    if (!bellMesh) return;
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
+    if (activeBuildProp && groundMesh) {
+      const gHits = raycaster.intersectObject(groundMesh);
+      if (gHits.length) {
+        const pt = gHits[0].point;
+        const item = { type: activeBuildProp, x: Number(pt.x.toFixed(2)), z: Number(pt.z.toFixed(2)), rotY: 0 };
+        customLayout.push(item);
+        spawnCustomProp(item);
+        callbacks.onLayoutChange?.(customLayout);
+        return;
+      }
+    }
+    if (!bellMesh) return;
     const hits = raycaster.intersectObject(bellMesh);
     if (hits.length) {
       triggerBellVisual();
@@ -453,6 +715,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   });
   applyQuality('balanced');
   buildSpace('zen-pine-hermitage');
+  renderLocalAvatar();
 
   // Animation Loop
   const tmpColor = new THREE.Color();
@@ -606,6 +869,56 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     },
     triggerBell: triggerBellVisual,
     getPose() { return { x: camState.posX, z: camState.posZ, yaw: camState.yaw }; },
+    // Step 3: Avatar API
+    setLocalAvatar(profile) {
+      localAvatarProfile = { ...localAvatarProfile, ...profile };
+      renderLocalAvatar();
+    },
+    upsertRemotePeer(peerId, data) {
+      let rec = remotePeers.get(peerId);
+      if (!rec || rec.profileKey !== JSON.stringify(data.avatar || {})) {
+        if (rec) avatarsGroup.remove(rec.mesh);
+        const mesh = buildAvatarMesh(data.avatar || { display_name: data.name || '同修', robe_color: '#6b4c35', posture: 'sit' });
+        avatarsGroup.add(mesh);
+        rec = { mesh, profileKey: JSON.stringify(data.avatar || {}) };
+        remotePeers.set(peerId, rec);
+      }
+      if (data.pose) {
+        rec.mesh.position.set(data.pose.x || 1.6, 0.16, data.pose.z || 1.1);
+        rec.mesh.rotation.y = data.pose.yaw || 0;
+      }
+      if (rec.mesh.userData.halo) {
+        rec.mesh.userData.halo.scale.setScalar(data.speaking ? 1.25 : 1.0);
+      }
+    },
+    removeRemotePeer(peerId) {
+      const rec = remotePeers.get(peerId);
+      if (rec) { avatarsGroup.remove(rec.mesh); remotePeers.delete(peerId); }
+    },
+    // Step 4: Sanctuary Builder API
+    setBuildProp(propType) { activeBuildProp = propType || null; },
+    rotateLastProp() {
+      if (!customLayout.length) return;
+      customLayout[customLayout.length - 1].rotY = ((customLayout[customLayout.length - 1].rotY || 0) + Math.PI / 4) % (Math.PI * 2);
+      rebuildCustomProps();
+      callbacks.onLayoutChange?.(customLayout);
+    },
+    undoProp() {
+      if (!customLayout.length) return;
+      customLayout.pop();
+      rebuildCustomProps();
+      callbacks.onLayoutChange?.(customLayout);
+    },
+    clearProps() {
+      customLayout = [];
+      rebuildCustomProps();
+      callbacks.onLayoutChange?.(customLayout);
+    },
+    loadLayout(items) {
+      customLayout = Array.isArray(items) ? items.slice() : [];
+      rebuildCustomProps();
+    },
+    getLayout() { return customLayout.slice(); },
   };
 }
 

@@ -90,5 +90,32 @@ mod tests {
         assert_eq!(chat.citations.len(), 1);
         assert_eq!(chat.citations[0].id, "DG-28");
         assert!(chat.memory_used);
+
+        // Verify Avatar & 81-monastery custom sanctuary invite workflow
+        let av = store
+            .upsert_avatar(super::knowledge_store::UpsertAvatarInput {
+                display_name: "云水行者".into(),
+                robe_color: "#2e6b50".into(),
+                skin_tone: "#e8c4a2".into(),
+                hat_style: "bamboo_hat".into(),
+                accessory: "lantern".into(),
+                aura_color: "#dfbd7e".into(),
+                posture: "sit".into(),
+            })
+            .unwrap();
+        assert_eq!(av.display_name, "云水行者");
+
+        let sanc = store
+            .create_sanctuary(super::knowledge_store::CreateSanctuaryInput {
+                site_id: "DG-28".into(),
+                name: "那烂陀静思院".into(),
+                owner_name: "云水行者".into(),
+                theme: "zen-nalanda-m9".into(),
+                layout_json: "[{\"type\":\"cushion\",\"x\":0,\"z\":1}]".into(),
+            })
+            .unwrap();
+        assert!(sanc.invite_code.starts_with("DG-28-"));
+        let found = store.find_sanctuary_by_invite(&sanc.invite_code).unwrap().unwrap();
+        assert_eq!(found.name, "那烂陀静思院");
     }
 }

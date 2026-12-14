@@ -1,5 +1,8 @@
 use crate::config::CoreConfig;
-use crate::knowledge_store::{KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput};
+use crate::knowledge_store::{
+    CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
+    UpsertAvatarInput,
+};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
@@ -8,7 +11,7 @@ use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use dharmagate_compute::spatial_audio::{compute_zen_spatial_audio, ListenerPose, SoundSourcePos};
 use serde::Deserialize;
@@ -66,6 +69,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/memory", get(local_memory))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
+        .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
+        .route("/api/zen/sanctuaries", get(list_sanctuaries).post(create_sanctuary))
+        .route("/api/zen/sanctuaries/{id}/layout", put(update_sanctuary_layout))
+        .route("/api/zen/sanctuaries/invite/{code}", get(find_sanctuary_by_invite))
         .route("/api/mcp/tools", get(mcp_tools))
         .route("/api/mcp/call", post(mcp_call))
         .route("/api/ai/status", get(ai_status))
@@ -241,6 +248,67 @@ async fn zen_spaces() -> Json<Value> {
     Json(json!({"ok": true, "count": spaces.len(), "spaces": spaces}))
 }
 
+async fn get_avatar(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.get_avatar() {
+        Ok(avatar) => (StatusCode::OK, Json(json!({"ok": true, "avatar": avatar}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn upsert_avatar(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<UpsertAvatarInput>,
+) -> impl IntoResponse {
+    match st.store.upsert_avatar(input) {
+        Ok(avatar) => (StatusCode::OK, Json(json!({"ok": true, "avatar": avatar}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_sanctuaries(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.list_sanctuaries() {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn create_sanctuary(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<CreateSanctuaryInput>,
+) -> impl IntoResponse {
+    match st.store.create_sanctuary(input) {
+        Ok(item) => (StatusCode::CREATED, Json(json!({"ok": true, "item": item}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+#[derive(Deserialize)]
+struct LayoutUpdate {
+    layout_json: String,
+}
+
+async fn update_sanctuary_layout(
+    State(st): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(input): Json<LayoutUpdate>,
+) -> impl IntoResponse {
+    match st.store.update_sanctuary_layout(&id, &input.layout_json) {
+        Ok(updated) => (StatusCode::OK, Json(json!({"ok": true, "updated": updated}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn find_sanctuary_by_invite(
+    State(st): State<Arc<AppState>>,
+    Path(code): Path<String>,
+) -> impl IntoResponse {
+    match st.store.find_sanctuary_by_invite(&code) {
+        Ok(Some(item)) => (StatusCode::OK, Json(json!({"ok": true, "item": item}))),
+        Ok(None) => (StatusCode::NOT_FOUND, Json(json!({"ok": false, "error": "invite code not found"}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
 async fn zen_spatial_audio(Query(q): Query<AudioQuery>) -> impl IntoResponse {
     let spaces = zen_spaces_catalogue();
     let Some(space) = spaces.into_iter().find(|s| s.id == q.space_id) else {
@@ -305,15 +373,36 @@ async fn ai_chat(
     }
 }
 
-async fn ws_zen_room(ws: WebSocketUpgrade, State(st): State<Arc<AppState>>) -> impl IntoResponse {
-    ws.on_upgrade(move |socket| handle_zen_socket(socket, st))
+#[derive(Deserialize)]
+struct RoomQuery {
+    #[serde(default = "default_room")]
+    room: String,
+    #[serde(default)]
+    peer: String,
+}
+fn default_room() -> String { "public-zen".into() }
+
+async fn ws_zen_room(
+    ws: WebSocketUpgrade,
+    Query(q): Query<RoomQuery>,
+    State(st): State<Arc<AppState>>,
+) -> impl IntoResponse {
+    ws.on_upgrade(move |socket| handle_zen_socket(socket, st, q.room, q.peer))
 }
 
-async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>) {
+async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: String, peer: String) {
     let mut rx = st.zen_bus.subscribe();
     let _ = socket
         .send(Message::Text(
-            json!({"type": "welcome", "mode": "zen-sangha-room", "silenceDefault": true}).to_string().into(),
+            json!({
+                "type": "welcome",
+                "room": room,
+                "peer": peer,
+                "mode": "zen-sangha-webrtc",
+                "silenceDefault": true
+            })
+            .to_string()
+            .into(),
         ))
         .await;
     loop {
@@ -321,7 +410,15 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>) {
             incoming = socket.recv() => {
                 match incoming {
                     Some(Ok(Message::Text(txt))) => {
-                        let _ = st.zen_bus.send(txt.to_string());
+                        if let Ok(mut v) = serde_json::from_str::<Value>(&txt) {
+                            if let Some(obj) = v.as_object_mut() {
+                                obj.insert("room".into(), Value::String(room.clone()));
+                                if !peer.is_empty() && !obj.contains_key("from") {
+                                    obj.insert("from".into(), Value::String(peer.clone()));
+                                }
+                            }
+                            let _ = st.zen_bus.send(v.to_string());
+                        }
                     }
                     Some(Ok(Message::Close(_))) | None => break,
                     _ => {}
@@ -329,8 +426,12 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>) {
             }
             broadcast_msg = rx.recv() => {
                 if let Ok(msg) = broadcast_msg {
-                    if socket.send(Message::Text(msg.into())).await.is_err() {
-                        break;
+                    if let Ok(v) = serde_json::from_str::<Value>(&msg) {
+                        if v.get("room").and_then(Value::as_str) == Some(room.as_str()) {
+                            if socket.send(Message::Text(msg.into())).await.is_err() {
+                                break;
+                            }
+                        }
                     }
                 }
             }

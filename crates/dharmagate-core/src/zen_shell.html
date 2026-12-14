@@ -84,6 +84,8 @@
     <nav class="nav-tabs" id="nav-tabs" aria-label="主导航">
       <button class="tab-btn active" data-tab="home">首页总览</button>
       <button class="tab-btn" data-tab="zen">3D 禅境</button>
+      <button class="tab-btn" data-tab="builder">建院联机</button>
+      <button class="tab-btn" data-tab="avatar">Avatar</button>
       <button class="tab-btn" data-tab="practice">修学诵持</button>
       <button class="tab-btn" data-tab="sites">81 道场</button>
       <button class="tab-btn" data-tab="canon">典藏与20人</button>
@@ -136,6 +138,30 @@
         <span class="pill" id="zone-pill">止观静音区</span>
         <span class="pill" id="fps-pill">60 FPS</span>
       </div>
+      <h3>3D 室内/庭院摆放</h3>
+      <div class="row">
+        <select id="zen-build-prop" aria-label="选择摆件">
+          <option value="">关闭摆放（浏览模式）</option>
+          <option value="cushion">蒲团</option>
+          <option value="lantern">石灯笼</option>
+          <option value="burner">青铜香炉</option>
+          <option value="tea_table">古木茶案</option>
+          <option value="screen">山水屏风</option>
+          <option value="lotus_altar">莲台佛龛</option>
+          <option value="pine">青松</option>
+          <option value="bamboo">翠竹丛</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="zen3d?.rotateLastProp()">旋转</button>
+        <button class="ghost" onclick="zen3d?.undoProp()">撤销</button>
+        <button class="ghost" onclick="saveSanctuaryLayout()">保存布局</button>
+      </div>
+      <h3>联机 3D 语音与共修</h3>
+      <div class="row">
+        <button id="zen-voice-btn" class="primary" onclick="toggleVoiceChat()">开启 3D 语音</button>
+        <span class="pill" id="zen-room-pill">未联机</span>
+      </div>
     </aside>
 
     <!-- Center 3D Stage (only visible in 3D Zen mode) -->
@@ -162,11 +188,12 @@
         <div class="stat-grid" id="home-stats" style="margin-bottom:12px;"></div>
         <div class="module-grid">
           <div class="mod-card">
-            <h3>🧘 3D 禅修沉浸境</h3>
-            <p>8 处参数化禅修空间（静坐/行禅/共修/研读）、呼吸光晕、昼夜天光与 3D 空间声场。</p>
+            <h3>🧘 3D 禅修沉浸境 & 联机建院</h3>
+            <p>真实木梁花格窗禅室、8 处禅修境、呼吸金莲、在 81 道场自由建院、捏 Avatar 与好友 WebRTC 3D 语音共修。</p>
             <div class="mod-actions">
               <button class="primary" onclick="switchTab('zen')">进入 3D 禅境</button>
-              <button onclick="ringBell()">轻敲引磬</button>
+              <button onclick="switchTab('builder')">建院与联机</button>
+              <button onclick="switchTab('avatar')">设计 Avatar</button>
             </div>
           </div>
           <div class="mod-card">
@@ -207,6 +234,91 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- TAB: BUILDER & MULTIPLAYER VOICE ROOM -->
+      <section id="tab-builder" hidden>
+        <h1>81 座道场自由建院 · 邀请好友 3D 语音共修</h1>
+        <p style="margin:0 0 8px;color:var(--muted)">桌面客户端与浏览器共享同一 Rust 核心（<code>http://127.0.0.1:17420</code>），输入相同邀请码即可进入同一 3D 禅室实时语音、聊天、摆件同步与共修打坐。</p>
+        <div class="module-grid">
+          <div class="mod-card">
+            <h3>1. 在 81 座道场建立自己的道场</h3>
+            <form id="create-sanctuary-form" class="list">
+              <select id="sanc-site-select" aria-label="选择所属道场"></select>
+              <input id="sanc-name" placeholder="给你的道场起名，如：云栖松风院" required>
+              <select id="sanc-theme">
+                <option value="zen-pine-hermitage">松风茅蓬（真实木屋禅室）</option>
+                <option value="zen-dry-garden">枯山水禅院</option>
+                <option value="zen-nalanda-m9">那烂陀 M9 静室</option>
+                <option value="zen-baoguo-corridor">峨眉报国寺回廊</option>
+                <option value="zen-bamboo-path">竹林石径</option>
+                <option value="zen-chan-hall">禅堂共修席（真实室内大堂）</option>
+                <option value="zen-lotus-pavilion">莲池水阁</option>
+                <option value="zen-sutra-library">藏经楼案几（真实室内书房）</option>
+              </select>
+              <button type="submit" class="primary">建立道场并生成邀请码</button>
+            </form>
+          </div>
+          <div class="mod-card">
+            <h3>2. 输入邀请码加入好友道场</h3>
+            <div class="row">
+              <input id="join-invite-code" placeholder="输入邀请码，如 DG-28-A1B2">
+              <button class="primary" onclick="joinByInviteCode()">加入联机</button>
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <button id="builder-voice-btn" class="primary" onclick="toggleVoiceChat()">开启 3D 语音 (WebRTC)</button>
+              <button onclick="copyInviteLink()">复制好友邀请链接</button>
+            </div>
+            <div id="room-status-box" style="font-size:12.5px;color:var(--gold)">当前房间：未加入</div>
+            <div id="room-chat-log" class="list" style="max-height:130px;overflow:auto;"></div>
+            <form id="room-chat-form" class="row">
+              <input id="room-chat-input" placeholder="在道场房间内发送共修消息…">
+              <button type="submit">发送</button>
+            </form>
+          </div>
+        </div>
+        <h2 style="margin-top:12px;">我建立的道场（本机 SQLite）</h2>
+        <div id="sanctuaries-list" class="list"></div>
+      </section>
+
+      <!-- TAB: AVATAR DESIGNER -->
+      <section id="tab-avatar" hidden>
+        <h1>3D 禅修 Avatar 形象定制</h1>
+        <p style="margin:0 0 8px;color:var(--muted)">定制你在 3D 道场中的法号、服饰、帽冠、法器、禅光与打坐/行禅姿态，实时预览并同步给联机好友。</p>
+        <form id="avatar-form" class="module-grid">
+          <div class="mod-card">
+            <label>法号 / 昵称<input id="av-name" value="行者" maxlength="16"></label>
+            <label>僧袍 / 居士服颜色<input id="av-robe" type="color" value="#3a5443"></label>
+            <label>肤色<input id="av-skin" type="color" value="#e8c4a2"></label>
+            <label>禅光颜色<input id="av-aura" type="color" value="#dfbd7e"></label>
+          </div>
+          <div class="mod-card">
+            <label>帽冠样式
+              <select id="av-hat">
+                <option value="none">自然无帽</option>
+                <option value="zen_cap">禅帽</option>
+                <option value="bamboo_hat">行脚斗笠</option>
+              </select>
+            </label>
+            <label>随身法器
+              <select id="av-acc">
+                <option value="beads">念珠</option>
+                <option value="lantern">莲花灯</option>
+                <option value="scroll">经卷</option>
+              </select>
+            </label>
+            <label>默认姿态
+              <select id="av-posture">
+                <option value="sit">盘腿打坐</option>
+                <option value="walk">缓步行禅</option>
+              </select>
+            </label>
+            <div class="row" style="margin-top:8px;">
+              <button type="submit" class="primary">保存 Avatar 到本机 SQLite</button>
+              <button type="button" onclick="switchTab('zen');zen3d?.setViewMode('courtyard')">去 3D 庭院看效果</button>
+            </div>
+          </div>
+        </form>
       </section>
 
       <!-- TAB: PRACTICE -->
@@ -426,11 +538,13 @@ function switchTab(tab) {
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
   document.getElementById('workspace-pane').hidden = isZen;
-  for (const name of ['home', 'practice', 'sites', 'canon', 'media', 'notes']) {
+  for (const name of ['home', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes']) {
     const el = document.getElementById('tab-' + name);
     if (el) el.hidden = (tab !== name);
   }
   if (tab === 'home') loadSummary();
+  if (tab === 'builder') loadBuilderData();
+  if (tab === 'avatar') loadAvatarData();
   if (tab === 'practice') loadSessions();
   if (tab === 'sites') loadSites(document.getElementById('sites-filter').value);
   if (tab === 'canon') loadCatalogueTab('canon', state.canonKind);
@@ -630,6 +744,255 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.body.classList.remove('pure-mode');
   if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
 });
+
+// --- 7. Sanctuary Builder (81 Monasteries), Avatar Designer & WebRTC 3D Spatial Voice ---
+const peerId = 'peer-' + Math.random().toString(36).slice(2, 8);
+let currentSanctuary = null;
+let roomWs = null;
+let localVoiceStream = null;
+let voiceActive = false;
+const rtcPeers = new Map();
+let myAvatar = { display_name: '行者', robe_color: '#3a5443', skin_tone: '#e8c4a2', hat_style: 'none', accessory: 'beads', aura_color: '#dfbd7e', posture: 'sit' };
+
+document.getElementById('zen-build-prop').onchange = e => {
+  zen3d?.setBuildProp(e.target.value || null);
+  setStatus(e.target.value ? `建造模式：点击 3D 地面摆放「${e.target.options[e.target.selectedIndex].text}」` : '已切回浏览模式');
+};
+
+async function loadAvatarData() {
+  try {
+    const {avatar} = await (await fetch('/api/zen/avatar')).json();
+    if (!avatar) return;
+    myAvatar = avatar;
+    document.getElementById('av-name').value = avatar.display_name || '行者';
+    document.getElementById('av-robe').value = avatar.robe_color || '#3a5443';
+    document.getElementById('av-skin').value = avatar.skin_tone || '#e8c4a2';
+    document.getElementById('av-aura').value = avatar.aura_color || '#dfbd7e';
+    document.getElementById('av-hat').value = avatar.hat_style || 'none';
+    document.getElementById('av-acc').value = avatar.accessory || 'beads';
+    document.getElementById('av-posture').value = avatar.posture || 'sit';
+    zen3d?.setLocalAvatar(myAvatar);
+  } catch {}
+}
+
+document.getElementById('avatar-form').onsubmit = async e => {
+  e.preventDefault();
+  const payload = {
+    display_name: document.getElementById('av-name').value.trim() || '行者',
+    robe_color: document.getElementById('av-robe').value,
+    skin_tone: document.getElementById('av-skin').value,
+    aura_color: document.getElementById('av-aura').value,
+    hat_style: document.getElementById('av-hat').value,
+    accessory: document.getElementById('av-acc').value,
+    posture: document.getElementById('av-posture').value,
+  };
+  const {avatar} = await (await fetch('/api/zen/avatar', {
+    method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload),
+  })).json();
+  myAvatar = avatar;
+  zen3d?.setLocalAvatar(myAvatar);
+  broadcastPresence();
+  setStatus(`Avatar「${myAvatar.display_name}」已保存并同步到 3D 禅室`);
+};
+
+async function loadBuilderData() {
+  const [sitesRes, sancRes] = await Promise.all([
+    fetch('/api/local/search?kind=site&limit=100').then(r => r.json()),
+    fetch('/api/zen/sanctuaries').then(r => r.json()),
+  ]);
+  const sel = document.getElementById('sanc-site-select');
+  if (sel && !sel.options.length) {
+    sel.innerHTML = (sitesRes.items || []).map(s => `<option value="${esc(s.id.replace('site:',''))}">${esc(s.id.replace('site:',''))} · ${esc(s.title)}</option>`).join('');
+  }
+  const box = document.getElementById('sanctuaries-list');
+  const items = sancRes.items || [];
+  box.innerHTML = items.length
+    ? items.map(s => `<div class="item"><div><span class="badge">${esc(s.site_id)}</span><strong>${esc(s.name)}</strong>`+
+        `<small>邀请码：<code>${esc(s.invite_code)}</code> · 模板：${esc(s.theme)} · 创建者：${esc(s.owner_name)}</small></div>`+
+        `<button class="primary" onclick="enterSanctuary('${esc(s.invite_code)}')">进入 3D 建院与联机</button></div>`).join('')
+    : '<div class="item">还没有个人道场，可在上方 81 座道场中任选一处建立！</div>';
+}
+
+document.getElementById('create-sanctuary-form').onsubmit = async e => {
+  e.preventDefault();
+  const payload = {
+    site_id: document.getElementById('sanc-site-select').value || 'DG-01',
+    name: document.getElementById('sanc-name').value.trim(),
+    owner_name: myAvatar.display_name || '行者',
+    theme: document.getElementById('sanc-theme').value,
+    layout_json: JSON.stringify(zen3d?.getLayout() || []),
+  };
+  const res = await (await fetch('/api/zen/sanctuaries', {
+    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload),
+  })).json();
+  if (res.ok && res.item) {
+    document.getElementById('sanc-name').value = '';
+    setStatus(`道场「${res.item.name}」已建立！邀请码：${res.item.invite_code}`);
+    await loadBuilderData();
+    enterSanctuary(res.item.invite_code);
+  }
+};
+
+async function saveSanctuaryLayout() {
+  const layout = zen3d?.getLayout() || [];
+  if (currentSanctuary) {
+    await fetch(`/api/zen/sanctuaries/${encodeURIComponent(currentSanctuary.id)}/layout`, {
+      method: 'PUT', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({layout_json: JSON.stringify(layout)}),
+    });
+    roomWs?.readyState === 1 && roomWs.send(JSON.stringify({type: 'layout', from: peerId, layout}));
+    setStatus(`已保存 ${layout.length} 件 3D 摆件到道场「${currentSanctuary.name}」并同步给好友`);
+  } else {
+    setStatus(`当前为临时布置（${layout.length} 件），在「建院联机」建立个人道场后可永久保存`);
+  }
+}
+
+async function joinByInviteCode() {
+  const code = document.getElementById('join-invite-code').value.trim();
+  if (!code) return;
+  await enterSanctuary(code);
+}
+
+async function enterSanctuary(code) {
+  try {
+    const res = await (await fetch(`/api/zen/sanctuaries/invite/${encodeURIComponent(code)}`)).json();
+    if (res.ok && res.item) {
+      currentSanctuary = res.item;
+      zen3d?.setSpace(res.item.theme);
+      try { zen3d?.loadLayout(JSON.parse(res.item.layout_json || '[]')); } catch {}
+    } else {
+      currentSanctuary = { id: code, name: `道场 ${code}`, invite_code: code, theme: 'zen-pine-hermitage' };
+    }
+    connectZenRoom(code);
+    document.getElementById('room-status-box').textContent = `当前房间：${currentSanctuary.name} · 邀请码 ${code}`;
+    document.getElementById('zen-room-pill').textContent = `房间 ${code}`;
+    switchTab('zen');
+    zen3d?.setViewMode('courtyard');
+  } catch (err) { setStatus('加入房间失败：' + err.message); }
+}
+
+function copyInviteLink() {
+  const code = currentSanctuary?.invite_code || document.getElementById('join-invite-code').value.trim();
+  if (!code) { setStatus('请先建立或加入一个道场'); return; }
+  const url = `${window.location.origin}/?invite=${encodeURIComponent(code)}`;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  setStatus(`已复制邀请链接：${url}`);
+}
+
+function appendRoomChat(who, text) {
+  const box = document.getElementById('room-chat-log');
+  if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.innerHTML = `<div><strong>${esc(who)}</strong>：${esc(text)}</div>`;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
+function connectZenRoom(roomCode) {
+  if (roomWs) { try { roomWs.close(); } catch {} }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  roomWs = new WebSocket(`${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`);
+  roomWs.onopen = () => {
+    broadcastPresence();
+    appendRoomChat('系统', `已进入道场房间 ${roomCode}`);
+  };
+  roomWs.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg.from === peerId) return;
+    if (msg.type === 'presence') {
+      zen3d?.upsertRemotePeer(msg.from, { avatar: msg.avatar, pose: msg.pose, speaking: msg.speaking });
+      if (voiceActive && !rtcPeers.has(msg.from)) startWebRtcOffer(msg.from);
+    } else if (msg.type === 'chat') {
+      appendRoomChat(msg.name || '同修', msg.text || '');
+    } else if (msg.type === 'layout' && Array.isArray(msg.layout)) {
+      zen3d?.loadLayout(msg.layout);
+    } else if (msg.type === 'rtc-offer' && msg.to === peerId) {
+      await handleWebRtcOffer(msg.from, msg.sdp);
+    } else if (msg.type === 'rtc-answer' && msg.to === peerId) {
+      const pc = rtcPeers.get(msg.from);
+      if (pc) await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    } else if (msg.type === 'rtc-ice' && msg.to === peerId) {
+      const pc = rtcPeers.get(msg.from);
+      if (pc && msg.candidate) await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+    }
+  };
+}
+
+function broadcastPresence() {
+  if (!roomWs || roomWs.readyState !== 1) return;
+  roomWs.send(JSON.stringify({
+    type: 'presence', from: peerId, avatar: myAvatar,
+    pose: zen3d?.getPose() || { x: 1.5, z: 1.2, yaw: 0 }, speaking: voiceActive,
+  }));
+}
+
+document.getElementById('room-chat-form').onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById('room-chat-input'), txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  appendRoomChat(myAvatar.display_name || '我', txt);
+  if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name, text: txt}));
+};
+
+async function toggleVoiceChat() {
+  if (voiceActive) {
+    voiceActive = false;
+    localVoiceStream?.getTracks().forEach(t => t.stop());
+    localVoiceStream = null;
+    rtcPeers.forEach(pc => pc.close()); rtcPeers.clear();
+    document.getElementById('zen-voice-btn').textContent = '开启 3D 语音';
+    document.getElementById('builder-voice-btn').textContent = '开启 3D 语音 (WebRTC)';
+    broadcastPresence();
+    setStatus('已关闭 3D 语音麦克风');
+    return;
+  }
+  try {
+    localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    voiceActive = true;
+    document.getElementById('zen-voice-btn').textContent = '语音中（点击静音）';
+    document.getElementById('builder-voice-btn').textContent = '语音中（点击静音）';
+    if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+    broadcastPresence();
+    setStatus('3D 空间语音已开启（WebRTC 实时连接）');
+  } catch (err) {
+    setStatus('无法访问麦克风：' + err.message);
+  }
+}
+
+function createRtcPeer(remotePeerId) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  if (localVoiceStream) localVoiceStream.getTracks().forEach(t => pc.addTrack(t, localVoiceStream));
+  pc.onicecandidate = e => {
+    if (e.candidate && roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({ type: 'rtc-ice', from: peerId, to: remotePeerId, candidate: e.candidate }));
+    }
+  };
+  pc.ontrack = e => {
+    const audio = new Audio(); audio.srcObject = e.streams[0]; audio.autoplay = true; audio.play().catch(() => {});
+  };
+  rtcPeers.set(remotePeerId, pc);
+  return pc;
+}
+async function startWebRtcOffer(remotePeerId) {
+  const pc = createRtcPeer(remotePeerId);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  roomWs?.send(JSON.stringify({ type: 'rtc-offer', from: peerId, to: remotePeerId, sdp: offer }));
+}
+async function handleWebRtcOffer(remotePeerId, sdp) {
+  const pc = createRtcPeer(remotePeerId);
+  await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  roomWs?.send(JSON.stringify({ type: 'rtc-answer', from: peerId, to: remotePeerId, sdp: answer }));
+}
+
+(async () => {
+  await loadAvatarData();
+  const inviteParam = new URLSearchParams(window.location.search).get('invite');
+  if (inviteParam) enterSanctuary(inviteParam);
+})();
 
 (async () => {
   const [{spaces}, {status}] = await Promise.all([

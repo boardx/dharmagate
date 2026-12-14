@@ -99,6 +99,70 @@ pub struct SiteVisit {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AvatarProfile {
+    pub id: String,
+    pub display_name: String,
+    pub robe_color: String,
+    pub skin_tone: String,
+    pub hat_style: String,
+    pub accessory: String,
+    pub aura_color: String,
+    pub posture: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpsertAvatarInput {
+    #[serde(default = "default_avatar_name")]
+    pub display_name: String,
+    #[serde(default = "default_robe")]
+    pub robe_color: String,
+    #[serde(default = "default_skin")]
+    pub skin_tone: String,
+    #[serde(default = "default_hat")]
+    pub hat_style: String,
+    #[serde(default = "default_accessory")]
+    pub accessory: String,
+    #[serde(default = "default_aura")]
+    pub aura_color: String,
+    #[serde(default = "default_posture")]
+    pub posture: String,
+}
+fn default_avatar_name() -> String { "行者".into() }
+fn default_robe() -> String { "#3a5443".into() }
+fn default_skin() -> String { "#e8c4a2".into() }
+fn default_hat() -> String { "none".into() }
+fn default_accessory() -> String { "beads".into() }
+fn default_aura() -> String { "#dfbd7e".into() }
+fn default_posture() -> String { "sit".into() }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CustomSanctuary {
+    pub id: String,
+    pub site_id: String,
+    pub name: String,
+    pub invite_code: String,
+    pub owner_name: String,
+    pub theme: String,
+    pub layout_json: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateSanctuaryInput {
+    pub site_id: String,
+    pub name: String,
+    #[serde(default = "default_avatar_name")]
+    pub owner_name: String,
+    #[serde(default = "default_theme")]
+    pub theme: String,
+    #[serde(default = "default_layout")]
+    pub layout_json: String,
+}
+fn default_theme() -> String { "zen-pine-hermitage".into() }
+fn default_layout() -> String { "[]".into() }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocalSummary {
     pub schema_version: i64,
     pub sessions: i64,
@@ -193,6 +257,27 @@ impl KnowledgeStore {
               url TEXT NOT NULL,
               tags TEXT NOT NULL DEFAULT '',
               summary TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE IF NOT EXISTS user_avatars (
+              id TEXT PRIMARY KEY,
+              display_name TEXT NOT NULL DEFAULT '行者',
+              robe_color TEXT NOT NULL DEFAULT '#3a5443',
+              skin_tone TEXT NOT NULL DEFAULT '#e8c4a2',
+              hat_style TEXT NOT NULL DEFAULT 'none',
+              accessory TEXT NOT NULL DEFAULT 'beads',
+              aura_color TEXT NOT NULL DEFAULT '#dfbd7e',
+              posture TEXT NOT NULL DEFAULT 'sit',
+              updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS custom_sanctuaries (
+              id TEXT PRIMARY KEY,
+              site_id TEXT NOT NULL,
+              name TEXT NOT NULL,
+              invite_code TEXT NOT NULL UNIQUE,
+              owner_name TEXT NOT NULL DEFAULT '行者',
+              theme TEXT NOT NULL DEFAULT 'zen-pine-hermitage',
+              layout_json TEXT NOT NULL DEFAULT '[]',
+              updated_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
             ",
         )
@@ -510,6 +595,166 @@ impl KnowledgeStore {
             .filter_map(Result::ok)
             .collect();
         Ok(rows)
+    }
+
+    pub fn get_avatar(&self) -> Result<AvatarProfile, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let res = conn.query_row(
+            "SELECT id, display_name, robe_color, skin_tone, hat_style, accessory, aura_color, posture, updated_at FROM user_avatars WHERE id='default'",
+            [],
+            |r| {
+                Ok(AvatarProfile {
+                    id: r.get(0)?,
+                    display_name: r.get(1)?,
+                    robe_color: r.get(2)?,
+                    skin_tone: r.get(3)?,
+                    hat_style: r.get(4)?,
+                    accessory: r.get(5)?,
+                    aura_color: r.get(6)?,
+                    posture: r.get(7)?,
+                    updated_at: r.get(8)?,
+                })
+            },
+        );
+        match res {
+            Ok(a) => Ok(a),
+            Err(_) => Ok(AvatarProfile {
+                id: "default".into(),
+                display_name: default_avatar_name(),
+                robe_color: default_robe(),
+                skin_tone: default_skin(),
+                hat_style: default_hat(),
+                accessory: default_accessory(),
+                aura_color: default_aura(),
+                posture: default_posture(),
+                updated_at: String::new(),
+            }),
+        }
+    }
+
+    pub fn upsert_avatar(&self, input: UpsertAvatarInput) -> Result<AvatarProfile, String> {
+        {
+            let conn = self.conn.lock().map_err(|e| e.to_string())?;
+            conn.execute(
+                "INSERT INTO user_avatars(id, display_name, robe_color, skin_tone, hat_style, accessory, aura_color, posture, updated_at)
+                 VALUES ('default', ?1, ?2, ?3, ?4, ?5, ?6, ?7, datetime('now'))
+                 ON CONFLICT(id) DO UPDATE SET
+                   display_name=excluded.display_name, robe_color=excluded.robe_color,
+                   skin_tone=excluded.skin_tone, hat_style=excluded.hat_style,
+                   accessory=excluded.accessory, aura_color=excluded.aura_color,
+                   posture=excluded.posture, updated_at=datetime('now')",
+                params![
+                    input.display_name.trim(),
+                    input.robe_color,
+                    input.skin_tone,
+                    input.hat_style,
+                    input.accessory,
+                    input.aura_color,
+                    input.posture
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        self.get_avatar()
+    }
+
+    pub fn create_sanctuary(&self, input: CreateSanctuaryInput) -> Result<CustomSanctuary, String> {
+        let name = input.name.trim();
+        if name.is_empty() {
+            return Err("sanctuary name is required".into());
+        }
+        let site_id = input.site_id.trim().to_uppercase();
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let suffix = format!("{:04X}", (ts % 65536) as u16);
+        let id = format!("sanc-{}-{}", site_id.to_lowercase(), ts);
+        let invite_code = format!("{}-{}", site_id, suffix);
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO custom_sanctuaries(id, site_id, name, invite_code, owner_name, theme, layout_json, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, datetime('now'))",
+            params![id, site_id, name, invite_code, input.owner_name, input.theme, input.layout_json],
+        )
+        .map_err(|e| e.to_string())?;
+        conn.query_row(
+            "SELECT id, site_id, name, invite_code, owner_name, theme, layout_json, updated_at FROM custom_sanctuaries WHERE id=?1",
+            params![id],
+            |r| {
+                Ok(CustomSanctuary {
+                    id: r.get(0)?,
+                    site_id: r.get(1)?,
+                    name: r.get(2)?,
+                    invite_code: r.get(3)?,
+                    owner_name: r.get(4)?,
+                    theme: r.get(5)?,
+                    layout_json: r.get(6)?,
+                    updated_at: r.get(7)?,
+                })
+            },
+        )
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn list_sanctuaries(&self) -> Result<Vec<CustomSanctuary>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT id, site_id, name, invite_code, owner_name, theme, layout_json, updated_at FROM custom_sanctuaries ORDER BY updated_at DESC LIMIT 100")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(CustomSanctuary {
+                    id: r.get(0)?,
+                    site_id: r.get(1)?,
+                    name: r.get(2)?,
+                    invite_code: r.get(3)?,
+                    owner_name: r.get(4)?,
+                    theme: r.get(5)?,
+                    layout_json: r.get(6)?,
+                    updated_at: r.get(7)?,
+                })
+            })
+            .map_err(|e| e.to_string())?
+            .filter_map(Result::ok)
+            .collect();
+        Ok(rows)
+    }
+
+    pub fn update_sanctuary_layout(&self, id: &str, layout_json: &str) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute(
+                "UPDATE custom_sanctuaries SET layout_json=?1, updated_at=datetime('now') WHERE id=?2",
+                params![layout_json, id],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
+    }
+
+    pub fn find_sanctuary_by_invite(&self, code: &str) -> Result<Option<CustomSanctuary>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let res = conn.query_row(
+            "SELECT id, site_id, name, invite_code, owner_name, theme, layout_json, updated_at FROM custom_sanctuaries WHERE UPPER(invite_code)=UPPER(?1)",
+            params![code.trim()],
+            |r| {
+                Ok(CustomSanctuary {
+                    id: r.get(0)?,
+                    site_id: r.get(1)?,
+                    name: r.get(2)?,
+                    invite_code: r.get(3)?,
+                    owner_name: r.get(4)?,
+                    theme: r.get(5)?,
+                    layout_json: r.get(6)?,
+                    updated_at: r.get(7)?,
+                })
+            },
+        );
+        match res {
+            Ok(s) => Ok(Some(s)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.to_string()),
+        }
     }
 
     pub fn export_backup(&self) -> Result<serde_json::Value, String> {

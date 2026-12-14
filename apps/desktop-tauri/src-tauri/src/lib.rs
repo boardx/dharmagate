@@ -31,11 +31,16 @@ fn get_desktop_info(state: State<'_, ZenCoreState>) -> DesktopBridgeInfo {
 
 pub fn run() {
     let rt = tokio::runtime::Runtime::new().expect("failed to create tokio runtime");
-    let mut cfg = CoreConfig::default();
-    cfg.port = 0; // Ephemeral conflict-free localhost port
-    let addr = rt
-        .block_on(start_local_core(cfg))
-        .expect("failed to start dharmagate-core local gateway");
+    let cfg = CoreConfig::default();
+    let addr = match rt.block_on(start_local_core(cfg.clone())) {
+        Ok(a) => a,
+        Err(_) => {
+            let mut fallback = cfg;
+            fallback.port = 0;
+            rt.block_on(start_local_core(fallback))
+                .expect("failed to start dharmagate-core local gateway")
+        }
+    };
     let gateway_url = format!("http://{}/", addr);
 
     tauri::Builder::default()
