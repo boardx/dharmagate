@@ -1,0 +1,26 @@
+[package]
+name = "dharmagate-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "DharmaGate Rust local core: Axum 0.8 unified HTTP/WS gateway, rusqlite WAL knowledge store, memory manager, local MCP server, Ollama supervisor, and Zen 3D space contracts."
+
+[lib]
+name = "dharmagate_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dharmagate-core"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+dharmagate-compute = { path = "../dharmagate-compute" }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }

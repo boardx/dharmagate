@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>达摩之门 · 启动中</title>
+<style>
+  html, body { margin: 0; height: 100%; display: grid; place-items: center; background: #0f1915; color: #dfbd7e; font: 16px/1.6 Georgia, "Songti SC", serif; }
+</style>
+</head>
+<body>
+  <div id="status">正在唤醒 DharmaGate Rust 本地核心…</div>
+  <script>
+    (async () => {
+      try {
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (invoke) {
+          const info = await invoke('get_desktop_info');
+          window.location.replace(info.gateway_url);
+          return;
+        }
+        window.location.replace('http://127.0.0.1:17420/');
+      } catch (err) {
+        document.getElementById('status').textContent = '启动失败：' + err;
+      }
+    })();
+  </script>
+</body>
+</html>

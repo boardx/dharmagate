@@ -1,0 +1,13 @@
+[package]
+name = "dharmagate-compute"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "DharmaGate Rust compute engine: CJK+Latin BM25 + vector RRF hybrid search, Yrs CRDT sync, and 3D Zen spatial audio."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+yrs = "0.21"

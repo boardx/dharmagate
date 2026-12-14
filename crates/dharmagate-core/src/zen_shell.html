@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>达摩之门 · Zen Local Core</title>
+<style>
+  :root {
+    --bg: #0f1915; --panel: rgba(20, 33, 27, 0.84); --line: rgba(212, 172, 92, 0.25);
+    --ink: #eef2ea; --muted: #a9bbb0; --gold: #dfbd7e; --accent: #2e6b50;
+    font: 14.5px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+  #zen-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; inset: 0; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: 16px; gap: 12px; transition: opacity .45s ease; }
+  body.pure-mode .hud { opacity: 0; }
+  body.pure-mode .pure-hint { opacity: 0.55; }
+  .pure-hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .4s; letter-spacing: .08em; }
+  .bar, .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 17px Georgia, "Songti SC", serif; color: var(--gold); letter-spacing: .06em; display: flex; align-items: center; gap: 8px; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select, input { font: inherit; color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+  button:hover, select:hover { background: rgba(223,189,126,.16); }
+  button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 550; }
+  .mid { display: grid; grid-template-columns: 300px 1fr 340px; gap: 12px; min-height: 0; }
+  .card { padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: 100%; }
+  .card h2 { margin: 0; font: 600 15px Georgia, "Songti SC", serif; color: var(--gold); }
+  .space-btn { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; width: 100%; }
+  .space-btn.active { border-color: var(--gold); background: rgba(223,189,126,.18); }
+  .space-btn small { color: var(--muted); font-size: 12px; }
+  .center-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .breath-label { font: 500 22px Georgia, "Songti SC", serif; color: var(--gold); letter-spacing: .16em; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+  .timer-display { font: 300 44px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; margin-top: 6px; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.55); }
+  .chat-log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+  .msg { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); white-space: pre-wrap; }
+  .msg.user { background: rgba(46,107,80,.35); align-self: flex-end; }
+  .cite { font-size: 11.5px; color: var(--gold); margin-top: 4px; }
+  .row { display: flex; gap: 6px; }
+  .row input { flex: 1; min-width: 0; cursor: text; }
+  .footer { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 980px) { .mid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<canvas id="zen-canvas"></canvas>
+<div class="hud">
+  <header class="bar">
+    <div class="brand">
+      <span>达摩之门 · Zen Core</span>
+      <span class="pill" id="ai-pill">Rust Local Core</span>
+      <span class="pill" id="zone-pill">止观静音区</span>
+    </div>
+    <div class="controls">
+      <select id="lighting-select" aria-label="天光">
+        <option value="dawn">晨曦</option>
+        <option value="noon">清昼</option>
+        <option value="dusk">暮色</option>
+        <option value="night">月夜</option>
+      </select>
+      <button id="bell-btn">轻敲引磬</button>
+      <button id="audio-btn">空间声场：关</button>
+      <button id="timer-btn" class="primary">开始静坐 (20:00)</button>
+      <button id="pure-btn">纯净沉浸 (F)</button>
+    </div>
+  </header>
+
+  <div class="mid">
+    <aside class="card" aria-label="禅修空间">
+      <h2>3D 禅修境（8 处参数化空间）</h2>
+      <div id="space-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <h2>本机 SQLite 记忆</h2>
+      <div id="memory-box" style="font-size:12.5px;color:var(--muted)">加载中…</div>
+    </aside>
+
+    <section class="center-stage">
+      <div class="breath-label" id="breath-label">吸气 · 安住当下</div>
+      <div class="timer-display" id="timer-display">20:00</div>
+    </section>
+
+    <aside class="card" aria-label="本机证据 AI">
+      <h2>本地优先佛学与禅修引导</h2>
+      <div class="chat-log" id="chat-log">
+        <div class="msg">已连接 Rust 本地网关与 SQLite 证据库。可检索大正藏、81 处道场、近现代 20 人文献，或说出你的禅修计划。静坐期间界面将保持低打扰。</div>
+      </div>
+      <form id="chat-form" class="row">
+        <input id="chat-input" placeholder="问：那烂陀 / 峨眉 / 心经 / 20分钟静坐" autocomplete="off">
+        <button type="submit" class="primary">发送</button>
+      </form>
+    </aside>
+  </div>
+
+  <footer class="bar footer">
+    <span id="space-desc">松风茅蓬 · 林间独坐，支持晨曦/月夜光影切换与柔和呼吸光晕</span>
+    <span>快捷键：F 切换纯净沉浸 · Space 暂停/继续静坐 · 拖动画面环顾禅境</span>
+  </footer>
+</div>
+<div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
+
+<script>
+const state = {
+  spaces: [], currentSpace: null, lighting: 'dawn',
+  yaw: 0, pitch: 0.08, dragging: false, lastX: 0,
+  timerSec: 20 * 60, timerRunning: false, timerHandle: null,
+  audioCtx: null, audioOn: false, ambientNodes: [],
+};
+
+// 1. Procedural 3D Zen Sanctuary Canvas (sky gradient, mountain silhouettes, courtyard grid, glowing breath lotus & drifting incense particles)
+const canvas = document.getElementById('zen-canvas');
+const ctx = canvas.getContext('2d');
+const particles = Array.from({length: 55}, () => ({
+  x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2,
+  vy: 0.00018 + Math.random() * 0.00035, phase: Math.random() * Math.PI * 2,
+}));
+
+const palettes = {
+  dawn:  ['#1b2e2a', '#394f47', '#c99765', '#f2d3a8'],
+  noon:  ['#25443c', '#4a6e61', '#9cb4a6', '#e6eee7'],
+  dusk:  ['#1b1d2b', '#3a3447', '#9b6b4c', '#e2b583'],
+  night: ['#09120f', '#13241e', '#1e382e', '#dfbd7e'],
+};
+
+function resize() {
+  canvas.width = window.innerWidth * devicePixelRatio;
+  canvas.height = window.innerHeight * devicePixelRatio;
+}
+window.addEventListener('resize', resize);
+resize();
+
+canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lastX = e.clientX; });
+window.addEventListener('pointerup', () => { state.dragging = false; });
+window.addEventListener('pointermove', e => {
+  if (!state.dragging) return;
+  state.yaw += (e.clientX - state.lastX) * 0.004;
+  state.lastX = e.clientX;
+  updateSpatialAudio();
+});
+
+function drawZenScene(t) {
+  const w = canvas.width, h = canvas.height;
+  const pal = palettes[state.lighting] || palettes.dawn;
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, pal[0]);
+  grad.addColorStop(0.52, pal[1]);
+  grad.addColorStop(0.76, pal[2]);
+  grad.addColorStop(1, pal[0]);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Parallax mountain ridges reacting to yaw
+  const shift = Math.sin(state.yaw) * w * 0.12;
+  for (let layer = 0; layer < 3; layer++) {
+    ctx.beginPath();
+    const baseY = h * (0.56 + layer * 0.06);
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 28) {
+      const nx = (x + shift * (layer + 1) * 0.5) / w;
+      const y = baseY - Math.sin(nx * 5.2 + layer * 1.7) * (h * 0.065) - Math.cos(nx * 11.3 + layer) * (h * 0.022);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = layer === 2 ? 'rgba(12,22,18,0.88)' : layer === 1 ? 'rgba(20,35,29,0.58)' : 'rgba(32,52,44,0.38)';
+    ctx.fill();
+  }
+
+  // Perspective courtyard / sand ripples
+  ctx.strokeStyle = 'rgba(223,189,126,0.12)';
+  ctx.lineWidth = 1.2 * devicePixelRatio;
+  const horizon = h * 0.68;
+  for (let i = 1; i <= 10; i++) {
+    const y = horizon + Math.pow(i / 10, 1.8) * (h - horizon);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  // 4-4-6 Breathing Aura (14s cycle)
+  const cycle = (t / 1000) % 14;
+  let breath = 0, label = '吸气 · 安住当下';
+  if (cycle < 4) { breath = cycle / 4; label = '吸气 · 觉知气息'; }
+  else if (cycle < 8) { breath = 1; label = '止息 · 澄明寂静'; }
+  else { breath = 1 - (cycle - 8) / 6; label = '呼气 · 放下杂念'; }
+  document.getElementById('breath-label').textContent = label;
+
+  const cx = w * 0.5 - shift * 0.25, cy = h * 0.45;
+  const radius = (72 + breath * 64) * devicePixelRatio;
+  const aura = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.8);
+  aura.addColorStop(0, 'rgba(242,211,168,0.34)');
+  aura.addColorStop(0.55, 'rgba(223,189,126,0.12)');
+  aura.addColorStop(1, 'rgba(223,189,126,0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(cx, cy, radius * 1.8, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = 'rgba(242,211,168,0.45)';
+  ctx.lineWidth = 2 * devicePixelRatio;
+  ctx.beginPath(); ctx.arc(cx, cy, radius * 0.62, 0, Math.PI * 2); ctx.stroke();
+
+  // Floating incense / firefly motes
+  ctx.fillStyle = 'rgba(242,222,180,0.48)';
+  for (const p of particles) {
+    p.y -= p.vy;
+    if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+    const px = ((p.x * w + Math.sin(t * 0.0007 + p.phase) * 18) % w + w) % w;
+    ctx.beginPath();
+    ctx.arc(px, p.y * h, p.r * devicePixelRatio, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(drawZenScene);
+}
+requestAnimationFrame(drawZenScene);
+
+// 2. WebAudio Spatial Temple Bell & Ambient Wind/Stream
+function ensureAudio() {
+  if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+}
+
+function ringBell() {
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  [528, 1056, 1588].forEach((freq, idx) => {
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.18 / (idx + 1), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2 - idx);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(now); osc.stop(now + 5.3);
+  });
+}
+
+function toggleAmbientAudio() {
+  ensureAudio();
+  state.audioOn = !state.audioOn;
+  document.getElementById('audio-btn').textContent = state.audioOn ? '空间声场：开' : '空间声场：关';
+  if (!state.audioOn) {
+    state.ambientNodes.forEach(n => { try { n.stop(); } catch {} });
+    state.ambientNodes = [];
+    return;
+  }
+  const ac = state.audioCtx;
+  const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+  const filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 420;
+  const panner = ac.createStereoPanner();
+  const gain = ac.createGain(); gain.gain.value = 0.14;
+  src.connect(filter).connect(panner).connect(gain).connect(ac.destination);
+  src.start();
+  state.ambientNodes.push(src);
+  state.panner = panner;
+  updateSpatialAudio();
+}
+
+async function updateSpatialAudio() {
+  if (!state.currentSpace) return;
+  try {
+    const res = await fetch(`/api/zen/audio?space_id=${encodeURIComponent(state.currentSpace.id)}&yaw=${state.yaw.toFixed(3)}`);
+    const data = await res.json();
+    if (data.ok && data.sources?.length) {
+      const s0 = data.sources[0];
+      if (state.panner) state.panner.pan.value = s0.pan;
+      document.getElementById('zone-pill').textContent = s0.in_silence_zone ? '止观静音区' : '廊下交流区';
+    }
+  } catch {}
+}
+
+// 3. Timer + SQLite session persistence
+function renderTimer() {
+  const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+  const s = String(state.timerSec % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+  document.getElementById('timer-btn').textContent = state.timerRunning ? `暂停静坐 (${m}:${s})` : `开始静坐 (${m}:${s})`;
+}
+
+async function toggleTimer() {
+  if (state.timerRunning) {
+    clearInterval(state.timerHandle); state.timerRunning = false; renderTimer(); return;
+  }
+  ringBell();
+  state.timerRunning = true;
+  state.timerHandle = setInterval(async () => {
+    if (state.timerSec > 0) { state.timerSec--; renderTimer(); }
+    else {
+      clearInterval(state.timerHandle); state.timerRunning = false; ringBell();
+      await fetch('/api/local/sessions', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({mode: 'timer', title: state.currentSpace?.name || '禅修静坐', duration_sec: 1200}),
+      });
+      state.timerSec = 20 * 60; renderTimer(); loadMemory();
+    }
+  }, 1000);
+  renderTimer();
+}
+
+// 4. Bootstrap Spaces, Memory & Local AI
+async function loadMemory() {
+  try {
+    const {memory} = await (await fetch('/api/local/memory')).json();
+    document.getElementById('memory-box').textContent = memory.prompt_context;
+  } catch {}
+}
+
+async function bootstrap() {
+  const [{spaces}, {status}] = await Promise.all([
+    fetch('/api/zen/spaces').then(r => r.json()),
+    fetch('/api/ai/status').then(r => r.json()),
+  ]);
+  state.spaces = spaces;
+  document.getElementById('ai-pill').textContent = status.ollama_reachable ? `Ollama: ${status.recommended_model}` : '离线 Rust 证据模式';
+  const list = document.getElementById('space-list');
+  spaces.forEach((sp, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'space-btn' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `<strong>${sp.name}</strong><small>${sp.scenario_label} · ${sp.english}</small>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.space-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.currentSpace = sp;
+      state.lighting = sp.default_lighting === 'morning' || sp.default_lighting === 'lamp' ? 'dawn' : sp.default_lighting;
+      document.getElementById('lighting-select').value = palettes[state.lighting] ? state.lighting : 'dawn';
+      document.getElementById('space-desc').textContent = `${sp.name} · ${sp.description}`;
+      updateSpatialAudio();
+    };
+    list.appendChild(btn);
+  });
+  state.currentSpace = spaces[0];
+  loadMemory();
+}
+
+document.getElementById('lighting-select').onchange = e => { state.lighting = e.target.value; };
+document.getElementById('bell-btn').onclick = ringBell;
+document.getElementById('audio-btn').onclick = toggleAmbientAudio;
+document.getElementById('timer-btn').onclick = toggleTimer;
+document.getElementById('pure-btn').onclick = () => document.body.classList.toggle('pure-mode');
+window.addEventListener('keydown', e => {
+  if (document.activeElement?.tagName === 'INPUT') return;
+  if (e.key === 'f' || e.key === 'F') document.body.classList.toggle('pure-mode');
+  if (e.key === 'Escape') document.body.classList.remove('pure-mode');
+  if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+});
+
+document.getElementById('chat-form').onsubmit = async e => {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim(); if (!q) return;
+  input.value = '';
+  const log = document.getElementById('chat-log');
+  const u = document.createElement('div'); u.className = 'msg user'; u.textContent = q; log.appendChild(u);
+  const a = document.createElement('div'); a.className = 'msg'; a.textContent = '检索本机证据库中…'; log.appendChild(a);
+  log.scrollTop = log.scrollHeight;
+  try {
+    const resp = await (await fetch('/api/ai/chat', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({query: q, include_memory: true}),
+    })).json();
+    a.textContent = resp.answer || resp.error;
+    if (resp.citations?.length) {
+      const c = document.createElement('div'); c.className = 'cite';
+      c.textContent = '出处：' + resp.citations.map(h => `[${h.id}] ${h.title}`).join(' · ');
+      a.appendChild(c);
+    }
+  } catch (err) { a.textContent = '请求失败：' + err.message; }
+  log.scrollTop = log.scrollHeight;
+};
+
+bootstrap();
+</script>
+</body>
+</html>
