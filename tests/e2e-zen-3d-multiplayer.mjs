@@ -198,6 +198,13 @@ test('E2E-5: Unified desktop/browser UI serves 3D bundle, co-meditation, co-chan
   const jsRes = await fetch(`${baseUrl}/zen3d.bundle.js`);
   assert.equal(jsRes.status, 200);
   assert.ok((await jsRes.text()).length > 100000);
+
+  // Exact production practice timer & chant apps served natively
+  for (const p of ['/practice/timer', '/practice/chant', '/practice/sounds', '/practice/history', '/practice/client.js', '/practice/chant/client.js']) {
+    const r = await fetch(`${baseUrl}${p}`);
+    assert.equal(r.status, 200, p);
+    assert.ok((await r.text()).length > 10000, p);
+  }
 });
 
 test('E2E-6: Passwordless email login (request 6-digit code, reject wrong code, verify, session & logout)', async () => {

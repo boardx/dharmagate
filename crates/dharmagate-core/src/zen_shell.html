@@ -347,42 +347,18 @@
         </form>
       </section>
 
-      <!-- TAB: PRACTICE -->
-      <section id="tab-practice" hidden>
-        <h1>修学与诵持（直连本机 SQLite）</h1>
-        <div class="module-grid">
-          <div class="mod-card">
-            <h3>静坐计时器</h3>
-            <div class="timer-display" id="practice-timer-display" style="font-size:36px;margin:4px 0">20:00</div>
-            <div class="row">
-              <button onclick="setTimerMinutes(5)">5分</button>
-              <button onclick="setTimerMinutes(15)">15分</button>
-              <button onclick="setTimerMinutes(20)">20分</button>
-              <button onclick="setTimerMinutes(30)">30分</button>
-              <button onclick="setTimerMinutes(45)">45分</button>
-            </div>
-            <div class="row" style="margin-top:6px;">
-              <button id="practice-timer-btn" class="primary" onclick="toggleTimer()">开始静坐</button>
-              <button onclick="saveCurrentPractice('timer')">立即记入 SQLite</button>
-            </div>
+      <!-- TAB: PRACTICE (Exact Website /practice/timer, /practice/chant, /practice/sounds, /practice/history) -->
+      <section id="tab-practice" hidden style="display:flex;flex-direction:column;gap:8px;height:100%;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button class="tab-btn active" id="prac-sub-timer" onclick="loadPracticeView('/practice/timer','timer')">静坐计时（原版）</button>
+            <button class="tab-btn" id="prac-sub-chant" onclick="loadPracticeView('/practice/chant','chant')">念佛诵持（原版）</button>
+            <button class="tab-btn" id="prac-sub-sounds" onclick="loadPracticeView('/practice/sounds','sounds')">声音体验</button>
+            <button class="tab-btn" id="prac-sub-history" onclick="loadPracticeView('/practice/history','history')">练习记录</button>
           </div>
-          <div class="mod-card">
-            <h3>诵持计数</h3>
-            <div class="timer-display" id="chant-count-display" style="font-size:36px;margin:4px 0">0 遍</div>
-            <div class="row">
-              <input id="chant-title" value="般若波罗蜜多心经" placeholder="经咒或佛号名称">
-            </div>
-            <div class="row">
-              <button onclick="addChant(1)">+1</button>
-              <button onclick="addChant(7)">+7</button>
-              <button onclick="addChant(21)">+21</button>
-              <button onclick="addChant(108)">+108</button>
-              <button class="primary" onclick="saveCurrentPractice('chant')">保存诵持</button>
-            </div>
-          </div>
+          <button class="ghost" onclick="openExternalUrl('https://dharmagate.us/practice/timer')">在线版 ↗</button>
         </div>
-        <h2 style="margin-top:12px;">最近本机修学记录</h2>
-        <div id="sessions-list" class="list"></div>
+        <iframe id="practice-iframe" src="/practice/timer" title="达摩之门修学应用" style="flex:1;width:100%;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#f6f4ed;"></iframe>
       </section>
 
       <!-- TAB: SITES -->
@@ -827,11 +803,19 @@ async function doLogout() {
   setStatus('已退出登录');
 }
 
+function loadPracticeView(path, key) {
+  const iframe = document.getElementById('practice-iframe');
+  if (iframe) iframe.src = path;
+  ['timer', 'chant', 'sounds', 'history'].forEach(k => {
+    document.getElementById('prac-sub-' + k)?.classList.toggle('active', k === key);
+  });
+}
+
 function startChantForSutra(title) {
   closeReader();
   switchTab('practice');
-  document.getElementById('chant-title').value = title;
-  setStatus(`已切换至诵持《${title}》，点击 +1/+7/+108 即可伴随木鱼计数`);
+  loadPracticeView('/practice/chant', 'chant');
+  setStatus(`已打开原版念佛诵持应用（《${title}》）`);
 }
 function openNoteForItem(title) {
   closeReader();
@@ -900,10 +884,8 @@ document.getElementById('home-search-form').onsubmit = async e => {
 // --- 4. Timer, Chanting & Sessions ---
 function renderTimer() {
   const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0'), s = String(state.timerSec % 60).padStart(2, '0');
-  document.getElementById('timer-display').textContent = `${m}:${s}`;
-  document.getElementById('practice-timer-display').textContent = `${m}:${s}`;
-  document.getElementById('zen-timer-btn').textContent = state.timerRunning ? `暂停静坐 (${m}:${s})` : `开始静坐 (${m}:${s})`;
-  document.getElementById('practice-timer-btn').textContent = state.timerRunning ? '暂停静坐' : '开始静坐';
+  const td = document.getElementById('timer-display'); if (td) td.textContent = `${m}:${s}`;
+  const ztb = document.getElementById('zen-timer-btn'); if (ztb) ztb.textContent = state.timerRunning ? `暂停静坐 (${m}:${s})` : `开始静坐 (${m}:${s})`;
 }
 function setTimerMinutes(mins) {
   if (state.timerRunning) toggleTimer();
@@ -929,8 +911,9 @@ async function saveCurrentPractice(mode) {
   loadSessions(); loadSummary();
 }
 async function loadSessions() {
-  const {items} = await (await fetch('/api/local/sessions')).json();
   const box = document.getElementById('sessions-list');
+  if (!box) return;
+  const {items} = await (await fetch('/api/local/sessions')).json();
   if (!items.length) { box.innerHTML = '<div class="item">暂无修学记录。</div>'; return; }
   box.innerHTML = items.map(s => `<div class="item"><div><span class="badge">${esc(s.mode)}</span><strong>${esc(s.title || s.mode)}</strong>`+
     `<small>${Math.round(s.duration_sec / 60)} 分钟${s.count ? ` · ${s.count} 遍` : ''} · ${esc(s.completed_at)}</small></div>`+
