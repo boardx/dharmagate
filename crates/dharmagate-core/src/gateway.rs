@@ -67,6 +67,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/practice/client.js", get(practice_client_js))
         .route("/practice/chant/client.js", get(practice_chant_client_js))
         .route("/practice/audio/{file}", get(practice_audio_file))
+        .route("/practice/audio/background/{file}", get(practice_background_audio_file))
         .route("/api/local/summary", get(local_summary))
         .route("/api/local/search", get(local_search))
         .route("/api/local/sessions", get(list_sessions).post(create_session))
@@ -162,22 +163,92 @@ async fn practice_chant_client_js() -> impl IntoResponse {
     )
 }
 
-async fn practice_audio_file(Path(file): Path<String>) -> impl IntoResponse {
-    let bytes: Option<&'static [u8]> = match file.as_str() {
+async fn fetch_and_cache_audio(
+    st: &AppState,
+    cache_name: &str,
+    remote_path: &str,
+) -> axum::response::Response {
+    // Reject path traversal
+    if cache_name.contains("..") || cache_name.contains('/') || cache_name.contains('\\') {
+        return (StatusCode::BAD_REQUEST, "invalid audio filename").into_response();
+    }
+    let cache_dir = st
+        .config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("audio-cache");
+    let cache_file = cache_dir.join(cache_name);
+    if let Ok(bytes) = tokio::fs::read(&cache_file).await {
+        if !bytes.is_empty() {
+            return (
+                StatusCode::OK,
+                [
+                    (axum::http::header::CONTENT_TYPE, "audio/mpeg"),
+                    (axum::http::header::ACCEPT_RANGES, "bytes"),
+                ],
+                bytes,
+            )
+                .into_response();
+        }
+    }
+    let url = format!("https://dharmagate.us{}", remote_path);
+    if let Ok(client) = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+    {
+        if let Ok(resp) = client.get(&url).send().await {
+            if resp.status().is_success() {
+                if let Ok(bytes) = resp.bytes().await {
+                    let data = bytes.to_vec();
+                    let _ = tokio::fs::create_dir_all(&cache_dir).await;
+                    let _ = tokio::fs::write(&cache_file, &data).await;
+                    return (
+                        StatusCode::OK,
+                        [
+                            (axum::http::header::CONTENT_TYPE, "audio/mpeg"),
+                            (axum::http::header::ACCEPT_RANGES, "bytes"),
+                        ],
+                        data,
+                    )
+                        .into_response();
+                }
+            }
+        }
+    }
+    (StatusCode::NOT_FOUND, "audio unavailable offline").into_response()
+}
+
+async fn practice_audio_file(
+    State(st): State<Arc<AppState>>,
+    Path(file): Path<String>,
+) -> impl IntoResponse {
+    let embedded: Option<&'static [u8]> = match file.as_str() {
         "55f8b4c1884a-bowl-struck.mp3" => Some(include_bytes!("web_assets/practice/audio/55f8b4c1884a-bowl-struck.mp3")),
         "3447f2a1ef8a-bowl-rubbed.mp3" => Some(include_bytes!("web_assets/practice/audio/3447f2a1ef8a-bowl-rubbed.mp3")),
         "1d9ff7584363-mokugyo.mp3" => Some(include_bytes!("web_assets/practice/audio/1d9ff7584363-mokugyo.mp3")),
         _ => None,
     };
-    match bytes {
-        Some(data) => (
+    if let Some(data) = embedded {
+        return (
             StatusCode::OK,
-            [(axum::http::header::CONTENT_TYPE, "audio/mpeg")],
+            [
+                (axum::http::header::CONTENT_TYPE, "audio/mpeg"),
+                (axum::http::header::ACCEPT_RANGES, "bytes"),
+            ],
             data,
         )
-            .into_response(),
-        None => (StatusCode::NOT_FOUND, "audio not found").into_response(),
+            .into_response();
     }
+    fetch_and_cache_audio(&st, &file, &format!("/practice/audio/{}", file)).await
+}
+
+async fn practice_background_audio_file(
+    State(st): State<Arc<AppState>>,
+    Path(file): Path<String>,
+) -> impl IntoResponse {
+    let cache_name = format!("bg-{}", file);
+    fetch_and_cache_audio(&st, &cache_name, &format!("/practice/audio/background/{}", file)).await
 }
 
 async fn local_summary(State(st): State<Arc<AppState>>) -> impl IntoResponse {
