@@ -1,14 +1,14 @@
 use crate::config::CoreConfig;
-use crate::knowledge_store::{KnowledgeStore, NewNoteInput, NewSessionInput};
+use crate::knowledge_store::{KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
 use crate::zen_spaces::zen_spaces_catalogue;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Query, State};
+use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use dharmagate_compute::spatial_audio::{compute_zen_spatial_audio, ListenerPose, SoundSourcePos};
 use serde::Deserialize;
@@ -55,7 +55,13 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/summary", get(local_summary))
         .route("/api/local/search", get(local_search))
         .route("/api/local/sessions", get(list_sessions).post(create_session))
+        .route("/api/local/sessions/{id}", delete(remove_session))
         .route("/api/local/notes", get(list_notes).post(create_note))
+        .route("/api/local/notes/{id}", delete(remove_note))
+        .route("/api/local/bookmarks", get(list_bookmarks).post(create_bookmark))
+        .route("/api/local/bookmarks/{id}", delete(remove_bookmark))
+        .route("/api/local/visits", get(list_visits).post(create_visit))
+        .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
@@ -139,6 +145,78 @@ async fn create_note(
     match st.store.add_note(input) {
         Ok(item) => (StatusCode::CREATED, Json(json!({"ok": true, "item": item}))),
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn remove_session(State(st): State<Arc<AppState>>, Path(id): Path<i64>) -> impl IntoResponse {
+    match st.store.delete_session(id) {
+        Ok(deleted) => (StatusCode::OK, Json(json!({"ok": true, "deleted": deleted}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn remove_note(State(st): State<Arc<AppState>>, Path(id): Path<i64>) -> impl IntoResponse {
+    match st.store.delete_note(id) {
+        Ok(deleted) => (StatusCode::OK, Json(json!({"ok": true, "deleted": deleted}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_bookmarks(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.list_bookmarks(200) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn create_bookmark(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<NewBookmarkInput>,
+) -> impl IntoResponse {
+    match st.store.upsert_bookmark(input) {
+        Ok(item) => (StatusCode::CREATED, Json(json!({"ok": true, "item": item}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn remove_bookmark(State(st): State<Arc<AppState>>, Path(id): Path<i64>) -> impl IntoResponse {
+    match st.store.delete_bookmark(id) {
+        Ok(deleted) => (StatusCode::OK, Json(json!({"ok": true, "deleted": deleted}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+#[derive(Deserialize)]
+struct VisitInput {
+    #[serde(alias = "siteId")]
+    site_id: String,
+    #[serde(default, alias = "siteName")]
+    site_name: String,
+    #[serde(default, alias = "lastRoute")]
+    last_route: String,
+}
+
+async fn list_visits(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.list_visits(100) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn create_visit(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<VisitInput>,
+) -> impl IntoResponse {
+    match st.store.record_visit(&input.site_id, &input.site_name, &input.last_route) {
+        Ok(item) => (StatusCode::CREATED, Json(json!({"ok": true, "item": item}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn export_backup(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.export_backup() {
+        Ok(data) => (StatusCode::OK, Json(data)),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
     }
 }
 

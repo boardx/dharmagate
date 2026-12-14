@@ -63,6 +63,42 @@ fn default_ref_type() -> String {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Bookmark {
+    pub id: i64,
+    pub kind: String,
+    pub target_id: String,
+    pub title: String,
+    pub url: String,
+    pub tags: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NewBookmarkInput {
+    #[serde(default = "default_bookmark_kind")]
+    pub kind: String,
+    #[serde(alias = "targetId")]
+    pub target_id: String,
+    pub title: String,
+    pub url: String,
+    #[serde(default)]
+    pub tags: String,
+}
+
+fn default_bookmark_kind() -> String {
+    "page".into()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SiteVisit {
+    pub site_id: String,
+    pub site_name: String,
+    pub visit_count: i64,
+    pub last_route: String,
+    pub last_visited_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocalSummary {
     pub schema_version: i64,
     pub sessions: i64,
@@ -345,6 +381,146 @@ impl KnowledgeStore {
             .filter_map(Result::ok)
             .collect();
         Ok(rows)
+    }
+
+    pub fn delete_session(&self, id: i64) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute("DELETE FROM practice_sessions WHERE id=?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
+    }
+
+    pub fn delete_note(&self, id: i64) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute("DELETE FROM study_notes WHERE id=?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
+    }
+
+    pub fn upsert_bookmark(&self, input: NewBookmarkInput) -> Result<Bookmark, String> {
+        if !matches!(input.kind.as_str(), "site" | "film" | "video" | "canon" | "page") {
+            return Err("invalid bookmark kind".into());
+        }
+        if input.target_id.trim().is_empty() || input.title.trim().is_empty() {
+            return Err("target_id and title are required".into());
+        }
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO bookmarks(kind, target_id, title, url, tags) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(kind, target_id) DO UPDATE SET title=excluded.title, url=excluded.url, tags=excluded.tags",
+            params![input.kind, input.target_id, input.title, input.url, input.tags],
+        )
+        .map_err(|e| e.to_string())?;
+        conn.query_row(
+            "SELECT id, kind, target_id, title, url, tags, created_at FROM bookmarks WHERE kind=?1 AND target_id=?2",
+            params![input.kind, input.target_id],
+            |row| {
+                Ok(Bookmark {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    target_id: row.get(2)?,
+                    title: row.get(3)?,
+                    url: row.get(4)?,
+                    tags: row.get(5)?,
+                    created_at: row.get(6)?,
+                })
+            },
+        )
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn list_bookmarks(&self, limit: usize) -> Result<Vec<Bookmark>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT id, kind, target_id, title, url, tags, created_at FROM bookmarks ORDER BY id DESC LIMIT ?1")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit.min(500) as i64], |row| {
+                Ok(Bookmark {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    target_id: row.get(2)?,
+                    title: row.get(3)?,
+                    url: row.get(4)?,
+                    tags: row.get(5)?,
+                    created_at: row.get(6)?,
+                })
+            })
+            .map_err(|e| e.to_string())?
+            .filter_map(Result::ok)
+            .collect();
+        Ok(rows)
+    }
+
+    pub fn delete_bookmark(&self, id: i64) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute("DELETE FROM bookmarks WHERE id=?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
+    }
+
+    pub fn record_visit(&self, site_id: &str, site_name: &str, last_route: &str) -> Result<SiteVisit, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO site_visits(site_id, site_name, visit_count, last_route, last_visited_at)
+             VALUES (?1, ?2, 1, ?3, datetime('now'))
+             ON CONFLICT(site_id) DO UPDATE SET
+               site_name=CASE WHEN excluded.site_name<>'' THEN excluded.site_name ELSE site_visits.site_name END,
+               visit_count=site_visits.visit_count+1,
+               last_route=excluded.last_route,
+               last_visited_at=datetime('now')",
+            params![site_id, site_name, last_route],
+        )
+        .map_err(|e| e.to_string())?;
+        conn.query_row(
+            "SELECT site_id, site_name, visit_count, last_route, last_visited_at FROM site_visits WHERE site_id=?1",
+            params![site_id],
+            |r| {
+                Ok(SiteVisit {
+                    site_id: r.get(0)?,
+                    site_name: r.get(1)?,
+                    visit_count: r.get(2)?,
+                    last_route: r.get(3)?,
+                    last_visited_at: r.get(4)?,
+                })
+            },
+        )
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn list_visits(&self, limit: usize) -> Result<Vec<SiteVisit>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT site_id, site_name, visit_count, last_route, last_visited_at FROM site_visits ORDER BY last_visited_at DESC LIMIT ?1")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit.min(200) as i64], |r| {
+                Ok(SiteVisit {
+                    site_id: r.get(0)?,
+                    site_name: r.get(1)?,
+                    visit_count: r.get(2)?,
+                    last_route: r.get(3)?,
+                    last_visited_at: r.get(4)?,
+                })
+            })
+            .map_err(|e| e.to_string())?
+            .filter_map(Result::ok)
+            .collect();
+        Ok(rows)
+    }
+
+    pub fn export_backup(&self) -> Result<serde_json::Value, String> {
+        Ok(serde_json::json!({
+            "format": "dharmagate-local-backup",
+            "schemaVersion": SCHEMA_VERSION,
+            "practice_sessions": self.list_sessions(500)?,
+            "bookmarks": self.list_bookmarks(500)?,
+            "study_notes": self.list_notes(500)?,
+            "site_visits": self.list_visits(200)?,
+        }))
     }
 
     pub fn get_summary(&self) -> Result<LocalSummary, String> {
