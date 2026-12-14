@@ -33,5 +33,6 @@ cp -R "$built_app" /Applications/DharmaGate.app
 codesign --force --deep --sign - /Applications/DharmaGate.app >/dev/null 2>&1 || true
 
 echo "[4/4] Launching /Applications/DharmaGate.app..."
+unset ELECTRON_RUN_AS_NODE
 open -g /Applications/DharmaGate.app
 echo "Installed and launched /Applications/DharmaGate.app"
