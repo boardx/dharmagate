@@ -163,6 +163,27 @@ fn default_theme() -> String { "zen-pine-hermitage".into() }
 fn default_layout() -> String { "[]".into() }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoomMessage {
+    pub id: i64,
+    pub room_code: String,
+    pub peer_id: String,
+    pub sender_name: String,
+    pub text: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoomState {
+    pub room_code: String,
+    pub total_chants: i64,
+    pub current_mantra: String,
+    pub meditation_active: bool,
+    pub meditation_minutes: i64,
+    pub meditation_title: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocalSummary {
     pub schema_version: i64,
     pub sessions: i64,
@@ -277,6 +298,24 @@ impl KnowledgeStore {
               owner_name TEXT NOT NULL DEFAULT '行者',
               theme TEXT NOT NULL DEFAULT 'zen-pine-hermitage',
               layout_json TEXT NOT NULL DEFAULT '[]',
+              updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS room_messages (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              room_code TEXT NOT NULL,
+              peer_id TEXT NOT NULL DEFAULT '',
+              sender_name TEXT NOT NULL DEFAULT '同修',
+              text TEXT NOT NULL,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_room_messages_code ON room_messages(room_code, id DESC);
+            CREATE TABLE IF NOT EXISTS room_states (
+              room_code TEXT PRIMARY KEY,
+              total_chants INTEGER NOT NULL DEFAULT 0,
+              current_mantra TEXT NOT NULL DEFAULT '南无阿弥陀佛',
+              meditation_active INTEGER NOT NULL DEFAULT 0,
+              meditation_minutes INTEGER NOT NULL DEFAULT 20,
+              meditation_title TEXT NOT NULL DEFAULT '共修静坐',
               updated_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
             ",
@@ -755,6 +794,145 @@ impl KnowledgeStore {
             Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
             Err(e) => Err(e.to_string()),
         }
+    }
+
+    pub fn delete_sanctuary(&self, id: &str) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let changes = conn
+            .execute("DELETE FROM custom_sanctuaries WHERE id=?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(changes > 0)
+    }
+
+    pub fn add_room_message(
+        &self,
+        room_code: &str,
+        peer_id: &str,
+        sender_name: &str,
+        text: &str,
+    ) -> Result<RoomMessage, String> {
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            return Err("empty message".into());
+        }
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO room_messages(room_code, peer_id, sender_name, text) VALUES (?1, ?2, ?3, ?4)",
+            params![room_code, peer_id, sender_name, trimmed],
+        )
+        .map_err(|e| e.to_string())?;
+        let id = conn.last_insert_rowid();
+        conn.query_row(
+            "SELECT id, room_code, peer_id, sender_name, text, created_at FROM room_messages WHERE id=?1",
+            params![id],
+            |r| {
+                Ok(RoomMessage {
+                    id: r.get(0)?,
+                    room_code: r.get(1)?,
+                    peer_id: r.get(2)?,
+                    sender_name: r.get(3)?,
+                    text: r.get(4)?,
+                    created_at: r.get(5)?,
+                })
+            },
+        )
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn list_room_messages(&self, room_code: &str, limit: usize) -> Result<Vec<RoomMessage>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT id, room_code, peer_id, sender_name, text, created_at FROM room_messages WHERE room_code=?1 ORDER BY id DESC LIMIT ?2")
+            .map_err(|e| e.to_string())?;
+        let mut rows: Vec<RoomMessage> = stmt
+            .query_map(params![room_code, limit.min(200) as i64], |r| {
+                Ok(RoomMessage {
+                    id: r.get(0)?,
+                    room_code: r.get(1)?,
+                    peer_id: r.get(2)?,
+                    sender_name: r.get(3)?,
+                    text: r.get(4)?,
+                    created_at: r.get(5)?,
+                })
+            })
+            .map_err(|e| e.to_string())?
+            .filter_map(Result::ok)
+            .collect();
+        rows.reverse();
+        Ok(rows)
+    }
+
+    pub fn get_room_state(&self, room_code: &str) -> Result<RoomState, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let res = conn.query_row(
+            "SELECT room_code, total_chants, current_mantra, meditation_active, meditation_minutes, meditation_title, updated_at FROM room_states WHERE room_code=?1",
+            params![room_code],
+            |r| {
+                Ok(RoomState {
+                    room_code: r.get(0)?,
+                    total_chants: r.get(1)?,
+                    current_mantra: r.get(2)?,
+                    meditation_active: r.get::<_, i64>(3)? != 0,
+                    meditation_minutes: r.get(4)?,
+                    meditation_title: r.get(5)?,
+                    updated_at: r.get(6)?,
+                })
+            },
+        );
+        match res {
+            Ok(s) => Ok(s),
+            Err(_) => Ok(RoomState {
+                room_code: room_code.to_string(),
+                total_chants: 0,
+                current_mantra: "南无阿弥陀佛".into(),
+                meditation_active: false,
+                meditation_minutes: 20,
+                meditation_title: "共修静坐".into(),
+                updated_at: String::new(),
+            }),
+        }
+    }
+
+    pub fn add_room_chant(&self, room_code: &str, mantra: &str, delta: i64) -> Result<RoomState, String> {
+        let add = delta.clamp(1, 10000);
+        {
+            let conn = self.conn.lock().map_err(|e| e.to_string())?;
+            conn.execute(
+                "INSERT INTO room_states(room_code, total_chants, current_mantra, updated_at)
+                 VALUES (?1, ?2, ?3, datetime('now'))
+                 ON CONFLICT(room_code) DO UPDATE SET
+                   total_chants = room_states.total_chants + excluded.total_chants,
+                   current_mantra = CASE WHEN excluded.current_mantra <> '' THEN excluded.current_mantra ELSE room_states.current_mantra END,
+                   updated_at = datetime('now')",
+                params![room_code, add, mantra],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        self.get_room_state(room_code)
+    }
+
+    pub fn set_room_meditation(
+        &self,
+        room_code: &str,
+        active: bool,
+        minutes: i64,
+        title: &str,
+    ) -> Result<RoomState, String> {
+        {
+            let conn = self.conn.lock().map_err(|e| e.to_string())?;
+            conn.execute(
+                "INSERT INTO room_states(room_code, meditation_active, meditation_minutes, meditation_title, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, datetime('now'))
+                 ON CONFLICT(room_code) DO UPDATE SET
+                   meditation_active = excluded.meditation_active,
+                   meditation_minutes = excluded.meditation_minutes,
+                   meditation_title = CASE WHEN excluded.meditation_title <> '' THEN excluded.meditation_title ELSE room_states.meditation_title END,
+                   updated_at = datetime('now')",
+                params![room_code, if active { 1 } else { 0 }, minutes.clamp(1, 360), title],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        self.get_room_state(room_code)
     }
 
     pub fn export_backup(&self) -> Result<serde_json::Value, String> {

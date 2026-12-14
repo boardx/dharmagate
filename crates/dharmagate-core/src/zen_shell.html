@@ -166,11 +166,27 @@
         <button class="ghost" onclick="zen3d?.undoProp()">撤销</button>
         <button class="ghost" onclick="saveSanctuaryLayout()">保存布局</button>
       </div>
-      <h3>联机 3D 语音与共修</h3>
+      <h3>联机 3D 语音与共同念佛</h3>
       <div class="row">
         <button id="zen-voice-btn" class="primary" onclick="toggleVoiceChat()">开启 3D 语音</button>
         <span class="pill" id="zen-room-pill">未联机</span>
+        <span class="pill" id="zen-peers-pill">1 人在席</span>
       </div>
+      <div class="row">
+        <button class="ghost" onclick="sendRoomChant(1)">念佛 +1</button>
+        <button class="ghost" onclick="sendRoomChant(7)">+7</button>
+        <button class="ghost" onclick="sendRoomChant(108)">+108</button>
+        <span class="pill" id="zen-chant-total">共念 0 声</span>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="startSyncedMeditation()">全房同步打坐</button>
+        <button class="ghost" onclick="copyInviteLink()">复制邀请码</button>
+      </div>
+      <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
+      <form id="zen-inline-chat-form" class="row">
+        <input id="zen-inline-chat-input" placeholder="禅室轻声交流…" style="font-size:12.5px;padding:4px 8px;">
+        <button type="submit" class="ghost">发</button>
+      </form>
     </aside>
 
     <!-- Center 3D Stage (only visible in 3D Zen mode) -->
@@ -915,8 +931,15 @@ async function loadBuilderData() {
   box.innerHTML = items.length
     ? items.map(s => `<div class="item"><div><span class="badge">${esc(s.site_id)}</span><strong>${esc(s.name)}</strong>`+
         `<small>邀请码：<code>${esc(s.invite_code)}</code> · 模板：${esc(s.theme)} · 创建者：${esc(s.owner_name)}</small></div>`+
-        `<button class="primary" onclick="enterSanctuary('${esc(s.invite_code)}')">进入 3D 建院与联机</button></div>`).join('')
+        `<div class="row"><button class="primary" onclick="enterSanctuary('${esc(s.invite_code)}')">进入 3D 共修</button>`+
+        `<button class="ghost" onclick="deleteSanctuary('${esc(s.id)}')">删除</button></div></div>`).join('')
     : '<div class="item">还没有个人道场，可在上方 81 座道场中任选一处建立！</div>';
+}
+
+async function deleteSanctuary(id) {
+  await fetch(`/api/zen/sanctuaries/${encodeURIComponent(id)}`, {method: 'DELETE'});
+  setStatus('已删除该道场');
+  loadBuilderData();
 }
 
 document.getElementById('create-sanctuary-form').onsubmit = async e => {
@@ -970,6 +993,22 @@ async function enterSanctuary(code) {
       currentSanctuary = { id: code, name: `道场 ${code}`, invite_code: code, theme: 'zen-pine-hermitage' };
     }
     connectZenRoom(code);
+    // Hydrate persistent room chat history & co-chanting/co-meditation state
+    try {
+      const [histRes, stRes] = await Promise.all([
+        fetch(`/api/zen/rooms/${encodeURIComponent(code)}/messages`).then(r => r.json()),
+        fetch(`/api/zen/rooms/${encodeURIComponent(code)}/state`).then(r => r.json()),
+      ]);
+      const box = document.getElementById('room-chat-log');
+      const inlineBox = document.getElementById('zen-inline-chat');
+      if (box) box.innerHTML = '';
+      if (inlineBox) inlineBox.innerHTML = '';
+      for (const m of (histRes.items || [])) appendRoomChat(m.sender_name, m.text);
+      if (stRes.ok && stRes.state) {
+        document.getElementById('zen-chant-total').textContent = `共念 ${stRes.state.total_chants || 0} 声`;
+        document.getElementById('zen-peers-pill').textContent = `${Math.max(1, stRes.peer_count || 1)} 人在席`;
+      }
+    } catch {}
     document.getElementById('room-status-box').textContent = `当前房间：${currentSanctuary.name} · 邀请码 ${code}`;
     document.getElementById('zen-room-pill').textContent = `房间 ${code}`;
     switchTab('zen');
@@ -986,24 +1025,102 @@ function copyInviteLink() {
 }
 
 function appendRoomChat(who, text) {
-  const box = document.getElementById('room-chat-log');
-  if (!box) return;
-  const d = document.createElement('div');
-  d.className = 'item';
-  d.innerHTML = `<div><strong>${esc(who)}</strong>：${esc(text)}</div>`;
-  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  for (const id of ['room-chat-log', 'zen-inline-chat']) {
+    const box = document.getElementById(id);
+    if (!box) continue;
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = `<div><strong>${esc(who)}</strong>：${esc(text)}</div>`;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
 }
 
+function sendRoomChatText(txt) {
+  const clean = txt.trim();
+  if (!clean) return;
+  appendRoomChat(myAvatar.display_name || '我', clean);
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name || '行者', text: clean}));
+  }, roomWs?.readyState === 1 ? 0 : 250);
+}
+
+function sendRoomChant(delta = 1) {
+  strikeWoodblock();
+  zen3d?.triggerBell();
+  const mantra = document.getElementById('chant-title')?.value || '南无阿弥陀佛';
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({type: 'chant', from: peerId, name: myAvatar.display_name || '行者', mantra, delta}));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+}
+
+function startSyncedMeditation() {
+  const mins = Math.max(1, Math.round(state.timerInitialSec / 60));
+  if (!state.timerRunning) toggleTimer();
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({type: 'meditation', from: peerId, action: 'start', minutes: mins, title: currentSanctuary?.name || '共修静坐'}));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+  setStatus(`已发起全房同步静坐（${mins} 分钟）`);
+}
+
+let activeRoomCode = null;
+let reconnectTimer = null;
 function connectZenRoom(roomCode) {
-  if (roomWs) { try { roomWs.close(); } catch {} }
+  activeRoomCode = roomCode;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (roomWs) { try { roomWs.onclose = null; roomWs.close(); } catch {} }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   roomWs = new WebSocket(`${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`);
   roomWs.onopen = () => {
     broadcastPresence();
-    appendRoomChat('系统', `已进入道场房间 ${roomCode}`);
+    document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
+  };
+  roomWs.onclose = () => {
+    if (activeRoomCode === roomCode) {
+      reconnectTimer = setTimeout(() => connectZenRoom(roomCode), 2500);
+    }
   };
   roomWs.onmessage = async (ev) => {
     let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg.type === 'welcome') {
+      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count} 人在席`;
+      if (msg.room_state) document.getElementById('zen-chant-total').textContent = `共念 ${msg.room_state.total_chants || 0} 声`;
+      return;
+    }
+    if (msg.type === 'peer-joined') {
+      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count} 人在席`;
+      if (msg.peer !== peerId) broadcastPresence();
+      return;
+    }
+    if (msg.type === 'peer-left') {
+      if (typeof msg.peer_count === 'number') document.getElementById('zen-peers-pill').textContent = `${Math.max(1, msg.peer_count)} 人在席`;
+      zen3d?.removeRemotePeer(msg.peer);
+      rtcPeers.get(msg.peer)?.close();
+      rtcPeers.delete(msg.peer);
+      return;
+    }
+    if (msg.type === 'chant') {
+      if (typeof msg.room_total === 'number') document.getElementById('zen-chant-total').textContent = `共念 ${msg.room_total} 声`;
+      if (msg.from !== peerId) {
+        strikeWoodblock();
+        appendRoomChat(msg.name || '同修', `共念「${msg.mantra || '南无阿弥陀佛'}」+${msg.delta || 1}`);
+      }
+      return;
+    }
+    if (msg.type === 'meditation' && msg.from !== peerId) {
+      if (msg.action === 'start') {
+        setTimerMinutes(msg.minutes || 20);
+        if (!state.timerRunning) toggleTimer();
+        appendRoomChat('共修', `同修发起了 ${msg.minutes || 20} 分钟同步静坐`);
+      }
+      return;
+    }
     if (msg.from === peerId) return;
     if (msg.type === 'presence') {
       zen3d?.upsertRemotePeer(msg.from, { avatar: msg.avatar, pose: msg.pose, speaking: msg.speaking });
@@ -1034,11 +1151,15 @@ function broadcastPresence() {
 
 document.getElementById('room-chat-form').onsubmit = e => {
   e.preventDefault();
-  const inp = document.getElementById('room-chat-input'), txt = inp.value.trim();
-  if (!txt) return;
+  const inp = document.getElementById('room-chat-input');
+  sendRoomChatText(inp.value);
   inp.value = '';
-  appendRoomChat(myAvatar.display_name || '我', txt);
-  if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name, text: txt}));
+};
+document.getElementById('zen-inline-chat-form').onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById('zen-inline-chat-input');
+  sendRoomChatText(inp.value);
+  inp.value = '';
 };
 
 async function toggleVoiceChat() {

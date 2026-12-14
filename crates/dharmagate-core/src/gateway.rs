@@ -17,7 +17,8 @@ use axum::{Json, Router};
 use dharmagate_compute::spatial_audio::{compute_zen_spatial_audio, ListenerPose, SoundSourcePos};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::sync::Arc;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast;
 use tower_http::cors::CorsLayer;
 use tower_http::services::ServeDir;
@@ -26,6 +27,7 @@ pub struct AppState {
     pub config: CoreConfig,
     pub store: KnowledgeStore,
     pub zen_bus: broadcast::Sender<String>,
+    pub room_peers: Mutex<HashMap<String, HashSet<String>>>,
 }
 
 #[derive(Deserialize)]
@@ -73,8 +75,11 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/zen/audio", get(zen_spatial_audio))
         .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
         .route("/api/zen/sanctuaries", get(list_sanctuaries).post(create_sanctuary))
+        .route("/api/zen/sanctuaries/{id}", delete(delete_sanctuary))
         .route("/api/zen/sanctuaries/{id}/layout", put(update_sanctuary_layout))
         .route("/api/zen/sanctuaries/invite/{code}", get(find_sanctuary_by_invite))
+        .route("/api/zen/rooms/{code}/messages", get(list_room_messages))
+        .route("/api/zen/rooms/{code}/state", get(get_room_state))
         .route("/api/mcp/tools", get(mcp_tools))
         .route("/api/mcp/call", post(mcp_call))
         .route("/api/ai/status", get(ai_status))
@@ -335,6 +340,45 @@ async fn find_sanctuary_by_invite(
     }
 }
 
+async fn delete_sanctuary(
+    State(st): State<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> impl IntoResponse {
+    match st.store.delete_sanctuary(&id) {
+        Ok(deleted) => (StatusCode::OK, Json(json!({"ok": true, "deleted": deleted}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_room_messages(
+    State(st): State<Arc<AppState>>,
+    Path(code): Path<String>,
+) -> impl IntoResponse {
+    match st.store.list_room_messages(&code, 100) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "room": code, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn get_room_state(
+    State(st): State<Arc<AppState>>,
+    Path(code): Path<String>,
+) -> impl IntoResponse {
+    let peers: Vec<String> = st
+        .room_peers
+        .lock()
+        .ok()
+        .and_then(|m| m.get(&code).map(|s| s.iter().cloned().collect()))
+        .unwrap_or_default();
+    match st.store.get_room_state(&code) {
+        Ok(state) => (
+            StatusCode::OK,
+            Json(json!({"ok": true, "state": state, "peers": peers, "peer_count": peers.len()})),
+        ),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
 async fn zen_spatial_audio(Query(q): Query<AudioQuery>) -> impl IntoResponse {
     let spaces = zen_spaces_catalogue();
     let Some(space) = spaces.into_iter().find(|s| s.id == q.space_id) else {
@@ -418,12 +462,23 @@ async fn ws_zen_room(
 
 async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: String, peer: String) {
     let mut rx = st.zen_bus.subscribe();
+    let peer_count = {
+        let mut map = st.room_peers.lock().unwrap();
+        let entry = map.entry(room.clone()).or_default();
+        if !peer.is_empty() {
+            entry.insert(peer.clone());
+        }
+        entry.len()
+    };
+    let room_state = st.store.get_room_state(&room).ok();
     let _ = socket
         .send(Message::Text(
             json!({
                 "type": "welcome",
                 "room": room,
                 "peer": peer,
+                "peer_count": peer_count,
+                "room_state": room_state,
                 "mode": "zen-sangha-webrtc",
                 "silenceDefault": true
             })
@@ -431,12 +486,37 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: Strin
             .into(),
         ))
         .await;
+    if !peer.is_empty() {
+        let _ = st.zen_bus.send(
+            json!({"type": "peer-joined", "room": room, "peer": peer, "from": peer, "peer_count": peer_count}).to_string(),
+        );
+    }
     loop {
         tokio::select! {
             incoming = socket.recv() => {
                 match incoming {
                     Some(Ok(Message::Text(txt))) => {
                         if let Ok(mut v) = serde_json::from_str::<Value>(&txt) {
+                            let msg_type = v.get("type").and_then(Value::as_str).unwrap_or("").to_string();
+                            if msg_type == "chat" {
+                                let name = v.get("name").and_then(Value::as_str).unwrap_or("同修");
+                                let text = v.get("text").and_then(Value::as_str).unwrap_or("");
+                                let _ = st.store.add_room_message(&room, &peer, name, text);
+                            } else if msg_type == "chant" {
+                                let mantra = v.get("mantra").and_then(Value::as_str).unwrap_or("南无阿弥陀佛");
+                                let delta = v.get("delta").and_then(Value::as_i64).unwrap_or(1);
+                                if let Ok(rs) = st.store.add_room_chant(&room, mantra, delta) {
+                                    if let Some(obj) = v.as_object_mut() {
+                                        obj.insert("room_total".into(), json!(rs.total_chants));
+                                    }
+                                }
+                            } else if msg_type == "meditation" {
+                                let action = v.get("action").and_then(Value::as_str).unwrap_or("start");
+                                let minutes = v.get("minutes").and_then(Value::as_i64).unwrap_or(20);
+                                let title = v.get("title").and_then(Value::as_str).unwrap_or("共修静坐");
+                                let active = action == "start";
+                                let _ = st.store.set_room_meditation(&room, active, minutes, title);
+                            }
                             if let Some(obj) = v.as_object_mut() {
                                 obj.insert("room".into(), Value::String(room.clone()));
                                 if !peer.is_empty() && !obj.contains_key("from") {
@@ -462,5 +542,19 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: Strin
                 }
             }
         }
+    }
+    if !peer.is_empty() {
+        let remaining = {
+            let mut map = st.room_peers.lock().unwrap();
+            if let Some(set) = map.get_mut(&room) {
+                set.remove(&peer);
+                set.len()
+            } else {
+                0
+            }
+        };
+        let _ = st.zen_bus.send(
+            json!({"type": "peer-left", "room": room, "peer": peer, "from": peer, "peer_count": remaining}).to_string(),
+        );
     }
 }

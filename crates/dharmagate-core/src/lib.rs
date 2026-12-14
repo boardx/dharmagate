@@ -27,6 +27,7 @@ pub async fn start_local_core(config: CoreConfig) -> Result<SocketAddr, String> 
         config,
         store,
         zen_bus: tx,
+        room_peers: std::sync::Mutex::new(std::collections::HashMap::new()),
     });
     let router = build_router(state);
     tokio::spawn(async move {
