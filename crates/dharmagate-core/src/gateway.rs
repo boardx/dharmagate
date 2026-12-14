@@ -52,6 +52,7 @@ struct AudioQuery {
 pub fn build_router(state: Arc<AppState>) -> Router {
     let mut app = Router::new()
         .route("/health", get(health))
+        .route("/zen3d.bundle.js", get(zen3d_bundle))
         .route("/api/local/summary", get(local_summary))
         .route("/api/local/search", get(local_search))
         .route("/api/local/sessions", get(list_sessions).post(create_session))
@@ -91,6 +92,14 @@ async fn health() -> Json<Value> {
 
 async fn default_index() -> Html<&'static str> {
     Html(include_str!("zen_shell.html"))
+}
+
+async fn zen3d_bundle() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [(axum::http::header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("zen3d.bundle.js"),
+    )
 }
 
 async fn local_summary(State(st): State<Arc<AppState>>) -> impl IntoResponse {

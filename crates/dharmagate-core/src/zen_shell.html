@@ -108,7 +108,34 @@
     <aside class="card" id="zen-sidebar" hidden>
       <h2>3D 禅修境（8 处参数化空间）</h2>
       <div id="space-list" style="display:flex;flex-direction:column;gap:6px;"></div>
-      <div class="pill" id="zone-pill">止观静音区</div>
+      <h3>视角与行禅</h3>
+      <div class="row">
+        <button class="ghost" onclick="zen3d?.setViewMode('cushion')">蒲团视角</button>
+        <button class="ghost" onclick="zen3d?.setViewMode('courtyard')">庭院全景</button>
+        <button class="ghost" onclick="zen3d?.setViewMode('free')">自由漫游</button>
+      </div>
+      <div class="row">
+        <button id="autowalk-btn" class="ghost" onclick="toggleAutoWalk()">自动行禅：关</button>
+        <button id="lotus-btn" class="ghost" onclick="toggleLotus()">呼吸金莲：开</button>
+      </div>
+      <h3>呼吸节律与画质</h3>
+      <div class="row">
+        <select id="rhythm-select" aria-label="呼吸节律">
+          <option value="4-4-6">4-4-6 止观</option>
+          <option value="4-7-8">4-7-8 安眠</option>
+          <option value="5-5">5-5 平衡</option>
+        </select>
+        <select id="quality-select" aria-label="3D 画质">
+          <option value="eco">节能</option>
+          <option value="balanced" selected>平衡</option>
+          <option value="ultra">极致</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="strikeWoodblock()">轻敲木鱼</button>
+        <span class="pill" id="zone-pill">止观静音区</span>
+        <span class="pill" id="fps-pill">60 FPS</span>
+      </div>
     </aside>
 
     <!-- Center 3D Stage (only visible in 3D Zen mode) -->
@@ -288,108 +315,101 @@
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
 
+<script src="/zen3d.bundle.js"></script>
 <script>
 const state = {
   tab: 'home', spaces: [], currentSpace: null, lighting: 'dawn',
-  yaw: 0, dragging: false, lastX: 0,
   timerInitialSec: 20 * 60, timerSec: 20 * 60, timerRunning: false, timerHandle: null,
   chantCount: 0, canonKind: 'canon', mediaKind: 'film',
+  autoWalk: false, showLotus: true,
   audioCtx: null, audioOn: false, ambientNodes: [], panner: null,
 };
+let zen3d = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const setStatus = msg => { document.getElementById('status-bar').textContent = msg; };
 
-// --- 1. Procedural 3D Zen Sanctuary Canvas ---
+// --- 1. Real Three.js WebGL 3D Zen Sanctuary Engine ---
 const canvas = document.getElementById('zen-canvas');
-const ctx = canvas.getContext('2d');
-const particles = Array.from({length: 50}, () => ({
-  x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2,
-  vy: 0.00018 + Math.random() * 0.0003, phase: Math.random() * Math.PI * 2,
-}));
-const palettes = {
-  dawn:  ['#1b2e2a', '#394f47', '#c99765', '#f2d3a8'],
-  noon:  ['#25443c', '#4a6e61', '#9cb4a6', '#e6eee7'],
-  dusk:  ['#1b1d2b', '#3a3447', '#9b6b4c', '#e2b583'],
-  night: ['#09120f', '#13241e', '#1e382e', '#dfbd7e'],
-};
-function resize() { canvas.width = window.innerWidth * devicePixelRatio; canvas.height = window.innerHeight * devicePixelRatio; }
-window.addEventListener('resize', resize); resize();
-canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lastX = e.clientX; });
-window.addEventListener('pointerup', () => { state.dragging = false; });
-window.addEventListener('pointermove', e => {
-  if (!state.dragging) return;
-  state.yaw += (e.clientX - state.lastX) * 0.004;
-  state.lastX = e.clientX;
-  updateSpatialAudio();
-});
-
-function drawZenScene(t) {
-  const w = canvas.width, h = canvas.height, pal = palettes[state.lighting] || palettes.dawn;
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, pal[0]); grad.addColorStop(0.55, pal[1]); grad.addColorStop(0.78, pal[2]); grad.addColorStop(1, pal[0]);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-  const shift = Math.sin(state.yaw) * w * 0.12;
-  for (let layer = 0; layer < 3; layer++) {
-    ctx.beginPath(); const baseY = h * (0.56 + layer * 0.06); ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 32) {
-      const nx = (x + shift * (layer + 1) * 0.5) / w;
-      ctx.lineTo(x, baseY - Math.sin(nx * 5.2 + layer * 1.7) * (h * 0.065) - Math.cos(nx * 11.3 + layer) * (h * 0.02));
-    }
-    ctx.lineTo(w, h); ctx.closePath();
-    ctx.fillStyle = layer === 2 ? 'rgba(12,22,18,0.88)' : layer === 1 ? 'rgba(20,35,29,0.58)' : 'rgba(32,52,44,0.38)';
-    ctx.fill();
-  }
-  const cycle = (t / 1000) % 14;
-  let breath = cycle < 4 ? cycle / 4 : cycle < 8 ? 1 : 1 - (cycle - 8) / 6;
-  const label = cycle < 4 ? '吸气 · 觉知气息' : cycle < 8 ? '止息 · 澄明寂静' : '呼气 · 放下杂念';
-  const bl = document.getElementById('breath-label'); if (bl) bl.textContent = label;
-  const cx = w * 0.5 - shift * 0.25, cy = h * 0.45, radius = (72 + breath * 60) * devicePixelRatio;
-  const aura = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.8);
-  aura.addColorStop(0, 'rgba(242,211,168,0.30)'); aura.addColorStop(0.6, 'rgba(223,189,126,0.10)'); aura.addColorStop(1, 'rgba(223,189,126,0)');
-  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(242,222,180,0.42)';
-  for (const p of particles) {
-    p.y -= p.vy; if (p.y < 0) { p.y = 1; p.x = Math.random(); }
-    ctx.beginPath(); ctx.arc(((p.x * w + Math.sin(t * 0.0007 + p.phase) * 18) % w + w) % w, p.y * h, p.r * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
-  }
-  requestAnimationFrame(drawZenScene);
+if (window.createZen3DEngine) {
+  zen3d = window.createZen3DEngine(canvas, {
+    onBellClick: () => ringBell(),
+    onBreathPhase: (label) => { const el = document.getElementById('breath-label'); if (el) el.textContent = label; },
+    onFps: (fps) => { const el = document.getElementById('fps-pill'); if (el) el.textContent = `${fps} FPS`; },
+    onPoseChange: () => updateSpatialAudio(),
+  });
 }
-requestAnimationFrame(drawZenScene);
 
-// --- 2. WebAudio Spatial Bell & Ambient ---
+function toggleAutoWalk() {
+  state.autoWalk = !state.autoWalk;
+  zen3d?.setAutoWalk(state.autoWalk);
+  document.getElementById('autowalk-btn').textContent = state.autoWalk ? '自动行禅：开' : '自动行禅：关';
+}
+function toggleLotus() {
+  state.showLotus = !state.showLotus;
+  zen3d?.setShowLotus(state.showLotus);
+  document.getElementById('lotus-btn').textContent = state.showLotus ? '呼吸金莲：开' : '呼吸金莲：关';
+}
+
+// --- 2. Multi-Layer Spatial WebAudio (Singing Bowl Bell, Wooden Fish, Pine Wind + Mountain Brook) ---
 function ensureAudio() {
   if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
 }
 function ringBell() {
   ensureAudio();
+  zen3d?.triggerBell();
   const ac = state.audioCtx, now = ac.currentTime;
-  [528, 1056, 1588].forEach((freq, idx) => {
+  // Harmonic Tibetan singing bowl / temple bell partials with 7s shimmer tail
+  [[432, 0.20, 7.2], [867, 0.11, 5.4], [1298, 0.06, 4.1], [2165, 0.03, 2.8]].forEach(([freq, amp, dur]) => {
     const osc = ac.createOscillator(), gain = ac.createGain();
     osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.18 / (idx + 1), now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.0 - idx);
-    osc.connect(gain).connect(ac.destination); osc.start(now); osc.stop(now + 5.1);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(amp, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain).connect(ac.destination); osc.start(now); osc.stop(now + dur + 0.1);
   });
+}
+function strikeWoodblock() {
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const osc = ac.createOscillator(), gain = ac.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(760, now);
+  osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+  gain.gain.setValueAtTime(0.24, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(now); osc.stop(now + 0.12);
 }
 function toggleAmbientAudio() {
   ensureAudio();
   state.audioOn = !state.audioOn;
   document.getElementById('audio-btn').textContent = state.audioOn ? '声场：开' : '声场：关';
   if (!state.audioOn) { state.ambientNodes.forEach(n => { try { n.stop(); } catch {} }); state.ambientNodes = []; return; }
-  const ac = state.audioCtx, buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), data = buf.getChannelData(0);
+  const ac = state.audioCtx, buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), data = buf.getChannelData(0);
   let last = 0; for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
-  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-  const filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 420;
-  const panner = ac.createStereoPanner(), gain = ac.createGain(); gain.gain.value = 0.14;
-  src.connect(filter).connect(panner).connect(gain).connect(ac.destination); src.start();
-  state.ambientNodes.push(src); state.panner = panner; updateSpatialAudio();
+  // Layer 1: Pine wind with slow breathing LFO
+  const wind = ac.createBufferSource(); wind.buffer = buf; wind.loop = true;
+  const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 360; wf.Q.value = 0.8;
+  const panner = ac.createStereoPanner(), wg = ac.createGain(); wg.gain.value = 0.16;
+  const lfo = ac.createOscillator(), lfoGain = ac.createGain();
+  lfo.frequency.value = 0.12; lfoGain.gain.value = 110;
+  lfo.connect(lfoGain).connect(wf.frequency); lfo.start();
+  wind.connect(wf).connect(panner).connect(wg).connect(ac.destination); wind.start();
+  // Layer 2: Soft mountain brook shimmer
+  const brook = ac.createBufferSource(); brook.buffer = buf; brook.loop = true;
+  const bf = ac.createBiquadFilter(); bf.type = 'highpass'; bf.frequency.value = 1400;
+  const bp = ac.createStereoPanner(); bp.pan.value = 0.35;
+  const bg = ac.createGain(); bg.gain.value = 0.035;
+  brook.connect(bf).connect(bp).connect(bg).connect(ac.destination); brook.start();
+  state.ambientNodes.push(wind, brook, lfo); state.panner = panner; updateSpatialAudio();
 }
 async function updateSpatialAudio() {
   if (!state.currentSpace) return;
+  const pose = zen3d?.getPose() || { x: 0, z: 0, yaw: 0 };
   try {
-    const data = await (await fetch(`/api/zen/audio?space_id=${encodeURIComponent(state.currentSpace.id)}&yaw=${state.yaw.toFixed(3)}`)).json();
+    const data = await (await fetch(`/api/zen/audio?space_id=${encodeURIComponent(state.currentSpace.id)}&x=${pose.x.toFixed(2)}&z=${pose.z.toFixed(2)}&yaw=${pose.yaw.toFixed(3)}`)).json();
     if (data.ok && data.sources?.length) {
       if (state.panner) state.panner.pan.value = data.sources[0].pan;
       document.getElementById('zone-pill').textContent = data.sources[0].in_silence_zone ? '止观静音区' : '廊下交流区';
@@ -522,7 +542,7 @@ function toggleTimer() {
   }, 1000);
   renderTimer();
 }
-function addChant(n) { state.chantCount += n; document.getElementById('chant-count-display').textContent = `${state.chantCount} 遍`; }
+function addChant(n) { strikeWoodblock(); state.chantCount += n; document.getElementById('chant-count-display').textContent = `${state.chantCount} 遍`; }
 async function saveCurrentPractice(mode) {
   const payload = mode === 'chant'
     ? {mode: 'chant', title: document.getElementById('chant-title').value || '诵持功课', duration_sec: 0, count: Math.max(1, state.chantCount)}
@@ -596,7 +616,9 @@ document.getElementById('chat-form').onsubmit = async e => {
   log.scrollTop = log.scrollHeight;
 };
 
-document.getElementById('lighting-select').onchange = e => { state.lighting = e.target.value; };
+document.getElementById('lighting-select').onchange = e => { state.lighting = e.target.value; zen3d?.setLighting(state.lighting); };
+document.getElementById('rhythm-select').onchange = e => { zen3d?.setRhythm(e.target.value); };
+document.getElementById('quality-select').onchange = e => { zen3d?.setQuality(e.target.value); };
 document.getElementById('bell-btn').onclick = ringBell;
 document.getElementById('audio-btn').onclick = toggleAmbientAudio;
 document.getElementById('zen-timer-btn').onclick = toggleTimer;
@@ -604,6 +626,7 @@ document.getElementById('pure-btn').onclick = () => { if (state.tab !== 'zen') s
 window.addEventListener('keydown', e => {
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
   if (e.key === 'f' || e.key === 'F') { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); }
+  if (e.key === 'b' || e.key === 'B') ringBell();
   if (e.key === 'Escape') document.body.classList.remove('pure-mode');
   if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
 });
@@ -625,6 +648,8 @@ window.addEventListener('keydown', e => {
       btn.classList.add('active'); state.currentSpace = sp;
       state.lighting = ['dawn','noon','dusk','night'].includes(sp.default_lighting) ? sp.default_lighting : 'dawn';
       document.getElementById('lighting-select').value = state.lighting;
+      zen3d?.setSpace(sp.id);
+      zen3d?.setLighting(state.lighting);
       setStatus(`${sp.name} · ${sp.description}`); updateSpatialAudio();
     };
     list.appendChild(btn);
