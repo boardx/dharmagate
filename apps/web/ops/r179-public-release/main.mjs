@@ -3,6 +3,7 @@ import {accountAccessRecovery} from '../../src/account-auth/access-recovery.mjs'
 import {BRAND_MONASTERY_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
 import {createCanonSearchRuntime} from '../../src/evidence-search/r2-runtime.mjs';
 import {enhanceLoginResponse} from '../../src/login-enhancement.mjs';
+import {TIMER_FULLSCREEN_SCRIPT_PATH, enhanceTimerResponse, timerFullscreenScriptResponse} from '../../src/timer-fullscreen.mjs';
 import {createPublicPortalApplication} from '../../src/portal-routes.mjs';
 import {SITE_NAV_STYLE_PATH} from '../../src/site-navigation.mjs';
 
@@ -32,6 +33,9 @@ export function attach(base) {
     if (pathname === BRAND_MONASTERY_WEBP_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return brandMonasteryResponse(request.method);
     }
+    if (pathname === TIMER_FULLSCREEN_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return timerFullscreenScriptResponse(request.method);
+    }
     if (searchPaths.has(pathname)) return search.fetch(request, env, ctx);
     const response = await themed.fetch(request, env, ctx);
     const recovered = accountAccessRecovery(request, response);
@@ -41,6 +45,8 @@ export function attach(base) {
     }
     const enhancedLogin = await enhanceLoginResponse(request, response);
     if (enhancedLogin !== response) return enhancedLogin;
+    const enhancedTimer = await enhanceTimerResponse(request, response);
+    if (enhancedTimer !== response) return enhancedTimer;
     if (response.status !== 404 || !portalPaths.has(pathname) ||
         !['GET', 'HEAD'].includes(request.method) || response.headers.has('set-cookie') ||
         response.headers.has('www-authenticate') || request.headers.has('rsc') ||

@@ -17,6 +17,7 @@
   .hud { position: fixed; inset: 0; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: 12px 16px; gap: 10px; transition: opacity .4s ease; }
   body.pure-mode .hud { opacity: 0; }
   body.pure-mode .pure-hint { opacity: 0.6; }
+  body.timer-fullscreen #practice-iframe { position: fixed !important; inset: 0 !important; z-index: 95 !important; width: 100vw !important; height: 100vh !important; min-height: 100vh !important; border: 0 !important; border-radius: 0 !important; }
   .pure-hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .4s; letter-spacing: .08em; }
   .bar, .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; gap: 10px; flex-wrap: wrap; }
@@ -393,7 +394,7 @@
           </div>
           <button class="ghost" onclick="openExternalUrl('https://dharmagate.us/practice/timer')">在线版 ↗</button>
         </div>
-        <iframe id="practice-iframe" src="/practice/timer" title="达摩之门修学应用" style="flex:1;width:100%;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#f6f4ed;"></iframe>
+        <iframe id="practice-iframe" src="/practice/timer" aria-label="达摩之门修学应用" allow="fullscreen; autoplay" allowfullscreen style="flex:1;width:100%;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#f6f4ed;"></iframe>
       </section>
 
       <!-- TAB: SITES -->
@@ -967,6 +968,35 @@ function loadPracticeView(path, key) {
   });
 }
 
+function setTimerFullscreen(active) {
+  const on = Boolean(active);
+  document.body.classList.toggle('timer-fullscreen', on);
+  if (on) {
+    if (!document.fullscreenElement) {
+      const fn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (typeof fn === 'function') { try { fn.call(document.documentElement)?.catch?.(() => {}); } catch {} }
+    }
+  } else {
+    if (document.fullscreenElement) {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof fn === 'function') { try { fn.call(document)?.catch?.(() => {}); } catch {} }
+    }
+    try { document.getElementById('practice-iframe')?.contentWindow?.postMessage({type: 'dg-timer-fullscreen-sync', active: false}, '*'); } catch {}
+  }
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'dg-timer-fullscreen') {
+    setTimerFullscreen(e.data.active);
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('timer-fullscreen')) {
+    setTimerFullscreen(false);
+  }
+});
+
 function startChantForSutra(title) {
   closeReader();
   switchTab('practice');
@@ -1140,6 +1170,7 @@ document.getElementById('zen-timer-btn').onclick = toggleTimer;
 document.getElementById('pure-btn').onclick = () => { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (document.body.classList.contains('timer-fullscreen')) { setTimerFullscreen(false); return; }
     if (!document.getElementById('auth-overlay').hidden) { closeAuthModal(); return; }
     if (!document.getElementById('reader-overlay').hidden) { closeReader(); return; }
     document.body.classList.remove('pure-mode');
