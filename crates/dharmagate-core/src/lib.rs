@@ -1,3 +1,4 @@
+pub mod canon_texts;
 pub mod config;
 pub mod gateway;
 pub mod knowledge_store;

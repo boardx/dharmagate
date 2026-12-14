@@ -65,6 +65,15 @@
   .msg.user { background: rgba(46,107,80,.35); align-self: flex-end; }
   .cite { font-size: 11.5px; color: var(--gold); margin-top: 4px; }
   .footer { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; font-size: 12px; color: var(--muted); }
+  .reader-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(7, 13, 10, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; pointer-events: auto; }
+  .reader-box { width: min(820px, 95vw); max-height: 88vh; background: #182720; border: 1px solid var(--gold); border-radius: 16px; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
+  .reader-box.paper-theme { background: #f6f1e4; color: #20332a; }
+  .reader-box.paper-theme small, .reader-box.paper-theme .reader-meta { color: #54665b; }
+  .reader-box.paper-theme button.ghost { color: #364d41; border-color: #c7bfa8; }
+  .reader-body { flex: 1; overflow: auto; padding-right: 6px; font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; line-height: 2.05; letter-spacing: 0.04em; }
+  .reader-body p { margin: 0 0 14px; text-indent: 2em; }
+  .item-title-btn { background: none; border: none; padding: 0; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
+  .item-title-btn:hover { color: var(--gold); text-decoration: underline; }
   [hidden] { display: none !important; }
   @media (max-width: 980px) { .main-grid, .main-grid.zen-layout { grid-template-columns: 1fr; } }
 </style>
@@ -427,6 +436,27 @@
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
 
+<!-- Built-in Offline Canon & Archive Reader Modal -->
+<div class="reader-overlay" id="reader-overlay" hidden>
+  <div class="reader-box" id="reader-box">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 id="reader-title" style="margin:0;color:var(--gold)">经藏精读</h2>
+        <small id="reader-meta" class="reader-meta"></small>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="setReaderFont(17)">小字</button>
+        <button class="ghost" onclick="setReaderFont(21)">中字</button>
+        <button class="ghost" onclick="setReaderFont(26)">大字</button>
+        <button class="ghost" onclick="document.getElementById('reader-box').classList.toggle('paper-theme')">纸感/暗夜</button>
+        <button class="primary" onclick="closeReader()">关闭</button>
+      </div>
+    </div>
+    <div class="reader-body" id="reader-body" style="font-size:21px;"></div>
+    <div class="row" id="reader-actions" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;"></div>
+  </div>
+</div>
+
 <script src="/zen3d.bundle.js"></script>
 <script>
 const state = {
@@ -570,17 +600,93 @@ async function loadSummary() {
   } catch {}
 }
 
+const itemCache = new Map();
 function renderCatalogueItems(container, items, allowVisit) {
   if (!items.length) { container.innerHTML = '<div class="item">未找到匹配记录。</div>'; return; }
+  items.forEach(it => itemCache.set(it.id, it));
   container.innerHTML = items.map(it => {
     const safeKind = ['site','film','video','canon'].includes(it.kind) ? it.kind : 'page';
-    return `<div class="item"><div><span class="badge">${esc(it.kind)}</span><strong>${esc(it.title)}</strong>`+
+    const readLabel = it.kind === 'canon' ? '阅读经典' : it.kind === 'master' ? '查看著作' : it.kind === 'site' ? '查看道场' : '查看详情';
+    return `<div class="item"><div><span class="badge">${esc(it.kind)}</span>`+
+      `<button class="item-title-btn" onclick="openItemReader('${esc(it.id)}')">${esc(it.title)}</button>`+
       `<small>${esc(it.subtitle || it.summary)}</small></div>`+
       `<div class="row">`+
-      (allowVisit ? `<button class="ghost" onclick="visitSite('${esc(it.id.replace('site:',''))}','${esc(it.title)}')">记录参访</button>` : '')+
+      `<button class="primary" style="padding:3px 10px;font-size:12.5px;" onclick="openItemReader('${esc(it.id)}')">${readLabel}</button>`+
+      (allowVisit ? `<button class="ghost" onclick="visitSite('${esc(it.id.replace('site:',''))}','${esc(it.title)}')">参访</button>` : '')+
       `<button class="ghost" onclick="quickBookmark('${safeKind}','${esc(it.id)}','${esc(it.title)}','${esc(it.url)}')">收藏</button>`+
       `</div></div>`;
   }).join('');
+}
+
+function setReaderFont(px) { document.getElementById('reader-body').style.fontSize = `${px}px`; }
+function closeReader() { document.getElementById('reader-overlay').hidden = true; }
+document.getElementById('reader-overlay').addEventListener('click', e => {
+  if (e.target.id === 'reader-overlay') closeReader();
+});
+
+async function openItemReader(itemId) {
+  const it = itemCache.get(itemId);
+  if (!it) return;
+  const overlay = document.getElementById('reader-overlay');
+  const titleEl = document.getElementById('reader-title');
+  const metaEl = document.getElementById('reader-meta');
+  const bodyEl = document.getElementById('reader-body');
+  const actEl = document.getElementById('reader-actions');
+  overlay.hidden = false;
+  titleEl.textContent = it.title;
+  metaEl.textContent = `${it.id} · ${it.subtitle || it.kind}`;
+  bodyEl.innerHTML = '<p>加载中…</p>';
+  actEl.innerHTML = '';
+
+  const askAiBtn = `<button class="primary" onclick="askAiAboutItem('${esc(it.title)}','${esc(it.id)}')">让本机 AI 逐句释义</button>`;
+  const noteBtn = `<button onclick="openNoteForItem('${esc(it.title)}')">记研读笔记</button>`;
+
+  if (it.kind === 'canon') {
+    const cleanId = it.id.replace(/^canon:/, '');
+    const {entry} = await (await fetch(`/api/canon/text/${encodeURIComponent(cleanId)}`)).json();
+    titleEl.textContent = entry.title || it.title;
+    metaEl.textContent = `${entry.id} · ${entry.author || it.subtitle} · ${entry.extent || ''}`;
+    bodyEl.innerHTML = (entry.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join('');
+    const chantBtn = `<button onclick="startChantForSutra('${esc(entry.title || it.title)}')">诵持此经</button>`;
+    const onlineBtn = `<a href="${esc(entry.online_url)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在浏览器打开在线校勘全文 ↗</button></a>`;
+    actEl.innerHTML = `<div class="row">${chantBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
+  } else if (it.kind === 'master') {
+    const masterName = it.title;
+    const {items} = await (await fetch(`/api/local/search?kind=research&limit=60&q=${encodeURIComponent(masterName)}`)).json();
+    bodyEl.innerHTML = `<p>${esc(it.summary)}</p><h3>收录文献与影音（${items.length} 条）</h3>` +
+      items.map(r => `<p style="text-indent:0;margin:6px 0;font-size:15px;">• <strong>${esc(r.title)}</strong> <small>${esc(r.subtitle)}</small></p>`).join('');
+    actEl.innerHTML = `<div class="row">${askAiBtn}${noteBtn}</div>`;
+  } else if (it.kind === 'site') {
+    const sid = it.id.replace(/^site:/, '');
+    visitSite(sid, it.title);
+    bodyEl.innerHTML = `<p>${esc(it.summary || it.subtitle)}</p><p>道场编号：${esc(sid)}。您已自动记录一次本机参访足迹，也可直接以此道场为基地建立您的 3D 专属禅院，或进入 3D 禅境静坐。</p>`;
+    const buildBtn = `<button class="primary" onclick="closeReader();switchTab('builder')">在此道场建院</button>`;
+    const onlineBtn = `<a href="https://dharmagate.us/monastery/earth/sites/${encodeURIComponent(sid)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在线三维导览 ↗</button></a>`;
+    actEl.innerHTML = `<div class="row">${buildBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
+  } else {
+    bodyEl.innerHTML = `<p>${esc(it.summary || '暂无更多摘要。')}</p><p>分类：${esc(it.kind)} · 信息：${esc(it.subtitle || '')}</p>`;
+    const onlinePath = it.url?.startsWith('http') ? it.url : `https://dharmagate.us${it.url || ''}`;
+    const onlineBtn = `<a href="${esc(onlinePath)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="ghost">在线查看原条目 ↗</button></a>`;
+    actEl.innerHTML = `<div class="row">${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
+  }
+}
+
+function startChantForSutra(title) {
+  closeReader();
+  switchTab('practice');
+  document.getElementById('chant-title').value = title;
+  setStatus(`已切换至诵持《${title}》，点击 +1/+7/+108 即可伴随木鱼计数`);
+}
+function openNoteForItem(title) {
+  closeReader();
+  switchTab('notes');
+  document.getElementById('note-title').value = title;
+  document.getElementById('note-content').focus();
+}
+function askAiAboutItem(title, id) {
+  closeReader();
+  document.getElementById('chat-input').value = `请结合本机资料简明讲解《${title}》（${id}）的核心义理与修学要点`;
+  document.getElementById('chat-form').dispatchEvent(new Event('submit', {cancelable: true}));
 }
 
 async function quickBookmark(kind, targetId, title, url) {

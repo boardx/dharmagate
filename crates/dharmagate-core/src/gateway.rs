@@ -1,3 +1,4 @@
+use crate::canon_texts::get_offline_canon_text;
 use crate::config::CoreConfig;
 use crate::knowledge_store::{
     CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
@@ -67,6 +68,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/visits", get(list_visits).post(create_visit))
         .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
+        .route("/api/canon/text/{id}", get(canon_text))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
         .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
@@ -240,6 +242,30 @@ async fn local_memory(State(st): State<Arc<AppState>>) -> impl IntoResponse {
     match build_memory_snapshot(&st.store) {
         Ok(memory) => (StatusCode::OK, Json(json!({"ok": true, "memory": memory}))),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn canon_text(Path(id): Path<String>) -> impl IntoResponse {
+    match get_offline_canon_text(&id) {
+        Some(entry) => (StatusCode::OK, Json(json!({"ok": true, "entry": entry}))),
+        None => {
+            let clean = id.strip_prefix("canon:").unwrap_or(&id).trim();
+            (
+                StatusCode::OK,
+                Json(json!({
+                    "ok": true,
+                    "entry": {
+                        "id": clean,
+                        "title": clean,
+                        "author": "",
+                        "extent": "目录索引（点击下方按钮可查看在线完整校勘版）",
+                        "complete_offline": false,
+                        "paragraphs": ["该经目完整全文尚未打包进本机轻量包，可直接点击下方「打开在线校勘全文」阅读，或在右侧向本机 AI 询问该经要义。"],
+                        "online_url": format!("https://dharmagate.us/canon/zh?unit={}", clean)
+                    }
+                })),
+            )
+        }
     }
 }
 
