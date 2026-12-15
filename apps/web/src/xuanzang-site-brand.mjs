@@ -28,6 +28,51 @@ html:not([data-theme="night"]):not([data-rx-theme="night"]) body:not([data-theme
   background-color:var(--dg-xz-paper);
   color:var(--dg-xz-ink);
 }
+/* Reading experience (/explore, /canon) · Xuanzang Five-Color Day & Night */
+body[data-reading-experience]:not([data-rx-theme="white"]):not([data-rx-theme="night"]){
+  --rx-paper:#f6f1e6;
+  --rx-surface:#fffdf8;
+  --rx-ink:#1f302b;
+  --rx-muted:#5f6961;
+  --rx-line:#dad3c4;
+  --rx-wash:#eee7d8;
+  --rx-accent:#9e5232;
+  background:var(--rx-paper);
+  color:var(--rx-ink);
+}
+body[data-reading-experience][data-rx-theme="white"]{
+  --rx-ink:#1f302b;
+  --rx-muted:#5f6961;
+  --rx-line:#e2ddd2;
+  --rx-wash:#f4f0e6;
+  --rx-accent:#9e5232;
+}
+body[data-reading-experience][data-rx-theme="night"]{
+  --rx-paper:#16221d;
+  --rx-surface:#1e2d27;
+  --rx-ink:#f1ece0;
+  --rx-muted:#b8c2b7;
+  --rx-line:#3d4f46;
+  --rx-wash:#273931;
+  --rx-accent:#d8a65c;
+  --paper:#16221d;
+  --surface:#1e2d27;
+  --card:#1e2d27;
+  --ink:#f1ece0;
+  --muted:#b8c2b7;
+  --line:#3d4f46;
+  --wash:#273931;
+  --accent:#d8a65c;
+  background:var(--rx-paper);
+  color:var(--rx-ink);
+}
+body[data-reading-experience] :focus-visible{
+  outline:3px solid #9e5232;
+  outline-offset:4px;
+}
+body[data-reading-experience][data-rx-theme="night"] :focus-visible{
+  outline-color:#d8a65c;
+}
 header[data-dg-unified-nav]{
   --dg-nav-paper:#f6f1e6;
   --dg-nav-ink:#1f302b;

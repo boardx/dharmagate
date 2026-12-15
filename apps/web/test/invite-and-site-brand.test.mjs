@@ -37,6 +37,9 @@ test('injectXuanzangSiteBrand applies site-wide Xuanzang CSS respecting CSP nonc
 
   const withSelf = injectXuanzangSiteBrand('<html><head></head><body></body></html>', "default-src 'self'");
   assert.ok(withSelf.includes(`<link rel="stylesheet" href="${XUANZANG_SITE_CSS_PATH}">`));
+  assert.ok(withNonce.includes('--rx-paper:#f6f1e6'));
+  assert.ok(withNonce.includes('--rx-accent:#9e5232'));
+  assert.ok(withNonce.includes('data-rx-theme="night"'));
 });
 
 test('r179 worker serves site-wide Xuanzang CSS, invite UX JS, and enhances public HTML pages', async () => {
