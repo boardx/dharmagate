@@ -7,8 +7,12 @@ use crate::knowledge_store::{
 use crate::lancedb_store::{LanceDbActivityStore, NewActivityEventInput};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
+use crate::model_hub::{list_models_with_status, start_model_install, ModelHubState};
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
-use crate::tts::{is_speaking, list_offline_voices, speak_offline, stop_speaking, TtsSpeakRequest, TtsState};
+use crate::tts::{
+    is_speaking, list_offline_voices, locate_qwen3_tts_runtime, stop_speaking, synthesize_qwen3_tts,
+    TtsSpeakRequest, TtsState,
+};
 use crate::updater::{
     check_for_updates, current_platform_key, get_update_progress, start_one_click_install,
     UpdaterState, CURRENT_VERSION,
@@ -37,6 +41,7 @@ pub struct AppState {
     pub updater: Arc<UpdaterState>,
     pub tts: Arc<TtsState>,
     pub lancedb: Arc<LanceDbActivityStore>,
+    pub model_hub: Arc<ModelHubState>,
 }
 
 #[derive(Deserialize)]
@@ -109,6 +114,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/tts/status", get(tts_status))
         .route("/api/tts/speak", post(tts_speak))
         .route("/api/tts/stop", post(tts_stop))
+        .route("/api/tts/audio/{file}", get(tts_audio_file))
+        .route("/api/models", get(list_local_models))
+        .route("/api/models/install", post(install_local_model))
         .route("/api/lancedb/events", get(list_lancedb_events).post(record_lancedb_event))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
@@ -181,19 +189,103 @@ async fn updater_install(State(st): State<Arc<AppState>>) -> impl IntoResponse {
 }
 
 async fn tts_voices() -> impl IntoResponse {
-    (StatusCode::OK, Json(json!({"ok": true, "voices": list_offline_voices()})))
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "model": "Qwen3-TTS 0.6B CustomVoice",
+            "ready": locate_qwen3_tts_runtime().is_some(),
+            "voices": list_offline_voices()
+        })),
+    )
 }
 
 async fn tts_status(State(st): State<Arc<AppState>>) -> impl IntoResponse {
-    (StatusCode::OK, Json(json!({"ok": true, "speaking": is_speaking(&st.tts)})))
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "speaking": is_speaking(&st.tts),
+            "ready": locate_qwen3_tts_runtime().is_some()
+        })),
+    )
 }
 
 async fn tts_speak(
     State(st): State<Arc<AppState>>,
     Json(req): Json<TtsSpeakRequest>,
 ) -> impl IntoResponse {
-    match speak_offline(&st.tts, &req) {
-        Ok(engine) => (StatusCode::OK, Json(json!({"ok": true, "engine": engine}))),
+    let cache_dir = st
+        .config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("tts-cache");
+    match synthesize_qwen3_tts(&cache_dir, &req).await {
+        Ok(res) => (StatusCode::OK, Json(json!({"ok": true, "result": res}))),
+        Err(e) => {
+            let model_required = if e.starts_with("MODEL_REQUIRED:") {
+                e.split(':').nth(1).map(|s| s.to_string())
+            } else {
+                None
+            };
+            let clean_msg = e
+                .splitn(3, ':')
+                .nth(2)
+                .unwrap_or(&e)
+                .to_string();
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"ok": false, "error": clean_msg, "model_required": model_required})),
+            )
+        }
+    }
+}
+
+async fn tts_audio_file(
+    State(st): State<Arc<AppState>>,
+    Path(file): Path<String>,
+) -> impl IntoResponse {
+    if file.contains("..") || file.contains('/') || file.contains('\\') || !file.ends_with(".wav") {
+        return (StatusCode::BAD_REQUEST, "invalid wav filename").into_response();
+    }
+    let path = st
+        .config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("tts-cache")
+        .join(&file);
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "audio/wav"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, "audio not found").into_response(),
+    }
+}
+
+async fn list_local_models(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let catalog = list_models_with_status(&st.config.ollama_url, &st.model_hub).await;
+    (StatusCode::OK, Json(json!({"ok": true, "catalog": catalog})))
+}
+
+#[derive(Deserialize)]
+struct InstallModelInput {
+    id: String,
+}
+
+async fn install_local_model(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<InstallModelInput>,
+) -> impl IntoResponse {
+    match start_model_install(input.id, st.config.ollama_url.clone(), st.model_hub.clone()).await {
+        Ok(progress) => (StatusCode::ACCEPTED, Json(json!({"ok": true, "progress": progress}))),
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
 }

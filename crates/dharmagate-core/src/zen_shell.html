@@ -150,6 +150,7 @@
       <button class="tab-btn" data-tab="canon">典藏与20人</button>
       <button class="tab-btn" data-tab="media">影视与视频</button>
       <button class="tab-btn" data-tab="notes">笔记收藏</button>
+      <button class="tab-btn" data-tab="models" id="nav-models-btn">本地模型</button>
     </nav>
     <div class="controls">
       <select id="lighting-select" aria-label="天光">
@@ -474,6 +475,19 @@
         </div>
         <div id="lancedb-events-list" class="list"></div>
       </section>
+
+      <!-- TAB: LOCAL MODELS (On-demand installation, never bundled in installer) -->
+      <section id="tab-models" hidden>
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h1>本地离线模型中心（打开后按需安装）</h1>
+            <p style="margin:2px 0 8px;color:var(--muted);font-size:13px;">模型不打包进安装文件（保持客户端轻量）。打开应用后可按需安装必要模型，并自动复用本机已安装的 Ollama 与 WorkspaceX 共享模型。</p>
+          </div>
+          <button class="ghost" onclick="loadLocalModels()">刷新状态</button>
+        </div>
+        <div id="models-dir-note" class="pill" style="display:inline-block;margin-bottom:10px;">模型目录：检测中…</div>
+        <div id="models-list" class="list"></div>
+      </section>
     </main>
 
     <!-- Right Grounded Local AI Assistant -->
@@ -757,7 +771,7 @@ function switchTab(tab) {
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
   document.getElementById('workspace-pane').hidden = isZen;
-  for (const name of ['home', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes']) {
+  for (const name of ['home', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
     const el = document.getElementById('tab-' + name);
     if (el) el.hidden = (tab !== name);
   }
@@ -772,6 +786,7 @@ function switchTab(tab) {
   }
   if (tab === 'media') loadCatalogueTab('media', state.mediaKind);
   if (tab === 'notes') loadNotesAndBookmarks();
+  if (tab === 'models') loadLocalModels();
 }
 document.querySelectorAll('#nav-tabs .tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 document.getElementById('zen-back-home').onclick = () => switchTab('home');
@@ -959,16 +974,17 @@ async function openItemReader(itemId) {
   bodyEl.focus({preventScroll: true});
 }
 
-// --- Offline Voice TTS Engine for Fullscreen Sutra Reader (All / Paragraph / Selection) ---
+// --- Qwen3-TTS 0.6B CustomVoice Engine for Fullscreen Sutra Reader (All / Paragraph / Selection) ---
 let readerParagraphs = [];
 let ttsQueueRunId = 0;
+let activeTtsAudio = null;
 
 function renderReadableParagraphs(paragraphs) {
   readerParagraphs = (paragraphs || []).map(p => String(p || '').trim()).filter(Boolean);
   const bodyEl = document.getElementById('reader-body');
   bodyEl.innerHTML = `<div class="reader-body-inner">` + readerParagraphs.map((p, idx) =>
     `<div class="sutra-para" id="sutra-para-${idx}" data-para-idx="${idx}">` +
-      `<button class="ghost para-play-btn" type="button" onclick="playSingleParagraph(${idx})" title="从本段开始朗读">▶ 读本段</button>` +
+      `<button class="ghost para-play-btn" type="button" onclick="playSingleParagraph(${idx})" title="用 Qwen3-TTS 朗读本段">▶ 读本段</button>` +
       `<p>${esc(p)}</p>` +
     `</div>`
   ).join('') + `</div>`;
@@ -978,13 +994,16 @@ async function loadOfflineTtsVoices() {
   const sel = document.getElementById('tts-voice-select');
   if (!sel || sel.options.length > 0) return;
   try {
-    const {voices} = await (await fetch('/api/tts/voices')).json();
-    (voices || []).forEach(v => {
+    const data = await (await fetch('/api/tts/voices')).json();
+    (data.voices || []).forEach(v => {
       const opt = document.createElement('option');
       opt.value = v.id;
       opt.textContent = v.name;
       sel.appendChild(opt);
     });
+    setTtsStatus(data.ready
+      ? 'Qwen3-TTS 0.6B CustomVoice 已就绪（点击段落或划选经句可朗读）'
+      : '请先在「本地模型」安装 Qwen3-TTS 0.6B CustomVoice（2.49 GB）');
   } catch {}
 }
 
@@ -1000,38 +1019,48 @@ function clearSpeakingHighlight() {
 async function stopReaderTts() {
   ttsQueueRunId++;
   clearSpeakingHighlight();
+  if (activeTtsAudio) {
+    try { activeTtsAudio.pause(); activeTtsAudio.src = ''; } catch {}
+    activeTtsAudio = null;
+  }
   try { await fetch('/api/tts/stop', {method: 'POST'}); } catch {}
-  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch {} }
   setTtsStatus('已停止朗读');
 }
 
-async function speakTextOffline(text) {
-  const voice = document.getElementById('tts-voice-select')?.value || '';
+async function synthAndPlayQwenTts(text, runId) {
+  const voice = document.getElementById('tts-voice-select')?.value || 'uncle_fu';
   const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '0.9');
+  setTtsStatus('Qwen3-TTS 0.6B CustomVoice 正在本机合成语音…');
   const res = await (await fetch('/api/tts/speak', {
     method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({text, voice, rate}),
   })).json();
-  if (!res.ok) throw new Error(res.error || '朗读启动失败');
-  return res.engine || '离线语音';
-}
-
-async function waitUntilTtsFinished(runId) {
-  while (runId === ttsQueueRunId) {
-    await new Promise(r => setTimeout(r, 320));
-    if (runId !== ttsQueueRunId) return false;
-    try {
-      const st = await (await fetch('/api/tts/status')).json();
-      if (!st.speaking) return true;
-    } catch { return false; }
+  if (!res.ok) {
+    if (res.model_required) {
+      setTtsStatus('未安装 Qwen3-TTS 0.6B CustomVoice，请前往「本地模型」按需安装');
+      if (confirm('朗读佛经需要本地模型 Qwen3-TTS 0.6B CustomVoice（2.49 GB）。是否立即前往「本地模型」中心一键安装？')) {
+        closeReader();
+        switchTab('models');
+      }
+    }
+    throw new Error(res.error || 'Qwen3-TTS 合成失败');
   }
-  return false;
+  if (runId !== ttsQueueRunId) return false;
+  const info = res.result;
+  return new Promise((resolve, reject) => {
+    const audio = new Audio(info.audio_url);
+    audio.playbackRate = Math.min(1.5, Math.max(0.65, rate));
+    activeTtsAudio = audio;
+    audio.onended = () => { if (activeTtsAudio === audio) activeTtsAudio = null; resolve(info.engine); };
+    audio.onerror = () => { if (activeTtsAudio === audio) activeTtsAudio = null; reject(new Error('音频播放失败')); };
+    audio.play().catch(err => reject(err));
+    setTtsStatus(`正在朗读 · ${info.engine}`);
+  });
 }
 
 async function playSingleParagraph(idx) {
   if (idx < 0 || idx >= readerParagraphs.length) return;
   await stopReaderTts();
-  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
   const runId = ++ttsQueueRunId;
   const el = document.getElementById(`sutra-para-${idx}`);
   if (el) {
@@ -1039,32 +1068,22 @@ async function playSingleParagraph(idx) {
     el.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
   try {
-    const engine = await speakTextOffline(readerParagraphs[idx]);
-    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `朗读第 ${idx + 1} 段：${readerParagraphs[idx].slice(0, 80)}`, Math.round(((idx + 1) / Math.max(1, readerParagraphs.length)) * 100));
-    setTtsStatus(`正在朗读第 ${idx + 1} 段 · ${engine}`);
-    const finished = await waitUntilTtsFinished(runId);
-    if (finished && runId === ttsQueueRunId) {
+    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `Qwen3-TTS 朗读第 ${idx + 1} 段：${readerParagraphs[idx].slice(0, 80)}`, Math.round(((idx + 1) / Math.max(1, readerParagraphs.length)) * 100));
+    await synthAndPlayQwenTts(readerParagraphs[idx], runId);
+    if (runId === ttsQueueRunId) {
       clearSpeakingHighlight();
-      setTtsStatus(`第 ${idx + 1} 段朗读完成`);
+      setTtsStatus(`第 ${idx + 1} 段朗读完成 · Qwen3-TTS`);
     }
   } catch (err) {
     clearSpeakingHighlight();
-    setTtsStatus('离线朗读失败：' + err.message);
+    setTtsStatus('朗读提示：' + err.message);
   }
 }
 
 async function playAllReaderParagraphs() {
-  if (!readerParagraphs.length) {
-    const raw = document.getElementById('reader-body')?.innerText?.trim();
-    if (raw) {
-      await stopReaderTts();
-      const engine = await speakTextOffline(raw);
-      setTtsStatus(`正在朗读全文 · ${engine}`);
-    }
-    return;
-  }
+  if (!readerParagraphs.length) return;
   await stopReaderTts();
-  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
+  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `Qwen3-TTS 全文朗读（共 ${readerParagraphs.length} 段）`, 100);
   const runId = ++ttsQueueRunId;
   for (let i = 0; i < readerParagraphs.length; i++) {
     if (runId !== ttsQueueRunId) return;
@@ -1075,19 +1094,18 @@ async function playAllReaderParagraphs() {
       el.scrollIntoView({behavior: 'smooth', block: 'center'});
     }
     try {
-      const engine = await speakTextOffline(readerParagraphs[i]);
-      setTtsStatus(`全文朗读中（${i + 1}/${readerParagraphs.length}）· ${engine}`);
-      const finished = await waitUntilTtsFinished(runId);
-      if (!finished) return;
+      setTtsStatus(`Qwen3-TTS 全文朗读中（${i + 1}/${readerParagraphs.length}）…`);
+      const ok = await synthAndPlayQwenTts(readerParagraphs[i], runId);
+      if (!ok || runId !== ttsQueueRunId) return;
     } catch (err) {
       clearSpeakingHighlight();
-      setTtsStatus('离线朗读失败：' + err.message);
+      setTtsStatus('朗读提示：' + err.message);
       return;
     }
   }
   if (runId === ttsQueueRunId) {
     clearSpeakingHighlight();
-    setTtsStatus('全文朗读圆满完成');
+    setTtsStatus('全文朗读圆满完成 · Qwen3-TTS');
   }
 }
 
@@ -1098,17 +1116,62 @@ async function playSelectedReaderText() {
     return;
   }
   await stopReaderTts();
-  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
   const runId = ++ttsQueueRunId;
   try {
-    const engine = await speakTextOffline(sel);
-    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `朗读选中经句：${sel.slice(0, 120)}`, 50);
-    setTtsStatus(`正在朗读选中经句（${sel.length} 字）· ${engine}`);
-    const finished = await waitUntilTtsFinished(runId);
-    if (finished && runId === ttsQueueRunId) setTtsStatus('选中经句朗读完成');
+    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `Qwen3-TTS 朗读选中经句：${sel.slice(0, 120)}`, 50);
+    await synthAndPlayQwenTts(sel, runId);
+    if (runId === ttsQueueRunId) setTtsStatus('选中经句朗读完成 · Qwen3-TTS');
   } catch (err) {
-    setTtsStatus('离线朗读失败：' + err.message);
+    setTtsStatus('朗读提示：' + err.message);
   }
+}
+
+let modelPollTimer = null;
+async function loadLocalModels() {
+  try {
+    const {catalog} = await (await fetch('/api/models')).json();
+    if (!catalog) return;
+    const navBtn = document.getElementById('nav-models-btn');
+    if (navBtn) navBtn.textContent = `本地模型 (${catalog.ready_count}/${catalog.total_count})`;
+    const note = document.getElementById('models-dir-note');
+    if (note) note.textContent = `本机模型目录：${catalog.models_dir}（自动复用本机 Ollama 与 WorkspaceX 共享模型）`;
+    const box = document.getElementById('models-list');
+    if (!box) return;
+    let anyDownloading = false;
+    box.innerHTML = catalog.items.map(m => {
+      const p = m.progress || {};
+      if (p.state === 'downloading') anyDownloading = true;
+      const tierLabel = m.tier === 'base' ? '基础必备' : m.tier === 'zh_plus' ? '中文增强' : '按需选装';
+      const statusBadge = m.installed
+        ? `<span class="badge" style="background:rgba(46,107,80,.32);color:#c8f0da;">已就绪</span>`
+        : p.state === 'downloading'
+          ? `<span class="badge">下载中 ${p.progress_pct}%</span>`
+          : `<span class="badge" style="background:rgba(158,82,50,.22);color:#f3c5ad;">未安装</span>`;
+      const actionBtn = m.installed
+        ? `<button class="ghost" disabled>已安装</button>`
+        : p.state === 'downloading'
+          ? `<button class="ghost" disabled>安装中 ${p.progress_pct}%</button>`
+          : `<button class="primary" onclick="installLocalModel('${esc(m.id)}')">一键安装 (${esc(m.size_label)})</button>`;
+      return `<div class="item" style="align-items:center;"><div>` +
+        `<span class="badge">${tierLabel}</span>${statusBadge}<strong>${esc(m.name)}</strong> <small style="display:inline;margin-left:6px;">${esc(m.size_label)}</small>` +
+        `<small>${esc(m.capability)} · ${esc(m.usage)}</small>` +
+        `<small style="color:var(--gold)">${esc(p.message || '')}</small>` +
+        `</div><div>${actionBtn}</div></div>`;
+    }).join('');
+    if (anyDownloading && !modelPollTimer) {
+      modelPollTimer = setInterval(loadLocalModels, 1500);
+    } else if (!anyDownloading && modelPollTimer) {
+      clearInterval(modelPollTimer);
+      modelPollTimer = null;
+    }
+  } catch {}
+}
+
+async function installLocalModel(id) {
+  await fetch('/api/models/install', {
+    method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({id}),
+  });
+  loadLocalModels();
 }
 
 document.addEventListener('selectionchange', () => {
@@ -1965,6 +2028,7 @@ async function triggerOneClickUpgrade() {
 (async () => {
   await loadAvatarData();
   await checkAuthSession();
+  loadLocalModels();
   setTimeout(() => checkAppUpdates(true), 2500);
   const inviteParam = new URLSearchParams(window.location.search).get('invite');
   if (inviteParam) enterSanctuary(inviteParam);

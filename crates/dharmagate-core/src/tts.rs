@@ -1,4 +1,8 @@
+use crate::model_hub::{dharmagate_models_root, workspacex_models_root};
 use serde::{Deserialize, Serialize};
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+use std::path::{Path, PathBuf};
 use std::process::Child;
 use std::sync::Mutex;
 
@@ -10,10 +14,14 @@ pub struct TtsState {
 #[derive(Debug, Deserialize)]
 pub struct TtsSpeakRequest {
     pub text: String,
-    #[serde(default)]
+    #[serde(default = "default_voice")]
     pub voice: String,
     #[serde(default = "default_rate")]
-    pub rate: f32, // 0.6 .. 1.6 (1.0 = normal ~175 wpm)
+    pub rate: f32,
+}
+
+fn default_voice() -> String {
+    "uncle_fu".into()
 }
 
 fn default_rate() -> f32 {
@@ -28,70 +36,72 @@ pub struct TtsVoiceInfo {
     pub engine: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct TtsSynthResult {
+    pub audio_url: String,
+    pub voice: String,
+    pub engine: String,
+    pub cached: bool,
+}
+
+/// Official Chinese & multilingual voices built into Qwen3-TTS-12Hz-0.6B-CustomVoice.
 pub fn list_offline_voices() -> Vec<TtsVoiceInfo> {
-    #[cfg(target_os = "macos")]
-    {
-        let mut voices = Vec::new();
-        if let Ok(out) = std::process::Command::new("say").args(["-v", "?"]).output() {
-            if out.status.success() {
-                let stdout = String::from_utf8_lossy(&out.stdout);
-                for line in stdout.lines() {
-                    if line.contains("zh_CN") || line.contains("zh_TW") || line.contains("zh_HK") {
-                        let parts: Vec<&str> = line.split_whitespace().collect();
-                        if parts.len() >= 2 {
-                            let id = parts[0].to_string();
-                            let locale = parts
-                                .iter()
-                                .find(|p| p.starts_with("zh_"))
-                                .copied()
-                                .unwrap_or("zh_CN")
-                                .to_string();
-                            voices.push(TtsVoiceInfo {
-                                name: format!("{} ({})", id, locale),
-                                id,
-                                locale,
-                                engine: "macOS Offline Neural/System TTS".into(),
-                            });
-                        }
-                    }
-                }
-            }
+    vec![
+        TtsVoiceInfo {
+            id: "uncle_fu".into(),
+            name: "沉稳男声 · Uncle Fu（推荐诵经）".into(),
+            locale: "zh_CN".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice".into(),
+        },
+        TtsVoiceInfo {
+            id: "serena".into(),
+            name: "温润女声 · Serena（推荐诵经）".into(),
+            locale: "zh_CN".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice".into(),
+        },
+        TtsVoiceInfo {
+            id: "vivian".into(),
+            name: "清亮女声 · Vivian".into(),
+            locale: "zh_CN".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice".into(),
+        },
+        TtsVoiceInfo {
+            id: "dylan".into(),
+            name: "清朗男声 · Dylan".into(),
+            locale: "zh_CN".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice".into(),
+        },
+        TtsVoiceInfo {
+            id: "eric".into(),
+            name: "温厚男声 · Eric".into(),
+            locale: "zh_CN".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice".into(),
+        },
+    ]
+}
+
+/// Locates the locally installed Qwen3-TTS 0.6B CustomVoice runtime (`speech` binary + `model.gguf`).
+/// Checks ~/.dharmagate/models/ first, then reuses shared ~/.workspacex/models/ so users never download twice.
+pub fn locate_qwen3_tts_runtime() -> Option<(PathBuf, PathBuf)> {
+    let exe_name = if cfg!(target_os = "windows") {
+        "speech.exe"
+    } else {
+        "speech"
+    };
+    let candidates = [
+        dharmagate_models_root().join("qwen3-tts-0.6b-customvoice"),
+        dharmagate_models_root().join("qwen3-tts-q5-k"),
+        workspacex_models_root().join("qwen3-tts-0.6b-customvoice"),
+        workspacex_models_root().join("qwen3-tts-q5-k"),
+    ];
+    for dir in candidates {
+        let bin = dir.join(exe_name);
+        let model = dir.join("model.gguf");
+        if bin.is_file() && model.is_file() {
+            return Some((bin, model));
         }
-        // Prioritize Tingting / Meijia / Sinji at top
-        voices.sort_by_key(|v| match v.id.as_str() {
-            "Tingting" => 0,
-            "Meijia" => 1,
-            "Sinji" => 2,
-            _ => 10,
-        });
-        if voices.is_empty() {
-            voices.push(TtsVoiceInfo {
-                id: "Tingting".into(),
-                name: "Tingting (zh_CN)".into(),
-                locale: "zh_CN".into(),
-                engine: "macOS Offline TTS".into(),
-            });
-        }
-        voices
     }
-    #[cfg(target_os = "windows")]
-    {
-        vec![TtsVoiceInfo {
-            id: "default".into(),
-            name: "Windows 离线中文语音 (SAPI5)".into(),
-            locale: "zh-CN".into(),
-            engine: "Windows Offline SAPI5".into(),
-        }]
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        vec![TtsVoiceInfo {
-            id: "browser".into(),
-            name: "浏览器内置离线语音".into(),
-            locale: "zh-CN".into(),
-            engine: "Web Speech".into(),
-        }]
-    }
+    None
 }
 
 pub fn stop_speaking(state: &TtsState) {
@@ -100,78 +110,6 @@ pub fn stop_speaking(state: &TtsState) {
             let _ = child.kill();
             let _ = child.wait();
         }
-    }
-}
-
-pub fn speak_offline(state: &TtsState, req: &TtsSpeakRequest) -> Result<String, String> {
-    let text = req.text.trim();
-    if text.is_empty() {
-        return Err("朗读文本为空".into());
-    }
-    if text.chars().count() > 20000 {
-        return Err("单次朗读文本过长".into());
-    }
-
-    stop_speaking(state);
-
-    let clamped_rate = req.rate.clamp(0.55, 1.6);
-
-    #[cfg(target_os = "macos")]
-    {
-        let wpm = (170.0 * clamped_rate).round() as u32;
-        let voice = if req.voice.trim().is_empty() {
-            list_offline_voices()
-                .first()
-                .map(|v| v.id.clone())
-                .unwrap_or_else(|| "Tingting".into())
-        } else {
-            req.voice
-                .chars()
-                .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '_' | '(' | ')'))
-                .collect()
-        };
-        let mut cmd = std::process::Command::new("say");
-        if !voice.is_empty() {
-            cmd.args(["-v", &voice]);
-        }
-        cmd.args(["-r", &wpm.to_string(), text]);
-        let child = cmd
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map_err(|e| format!("启动本机离线语音失败：{}", e))?;
-        if let Ok(mut guard) = state.active_child.lock() {
-            *guard = Some(child);
-        }
-        Ok(format!("macOS 离线语音 ({}, {} 字/分)", voice, wpm))
-    }
-
-    #[cfg(target_os = "windows")]
-    {
-        let sapi_rate = ((clamped_rate - 1.0) * 6.0).round().clamp(-5.0, 5.0) as i32;
-        let escaped = text.replace('\'', "''");
-        let ps = format!(
-            "Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate={}; $s.Speak('{}');",
-            sapi_rate, escaped
-        );
-        let child = std::process::Command::new("powershell.exe")
-            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map_err(|e| format!("启动 Windows 离线语音失败：{}", e))?;
-        if let Ok(mut guard) = state.active_child.lock() {
-            *guard = Some(child);
-        }
-        Ok("Windows 离线语音 (SAPI5)".into())
-    }
-
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        let _ = clamped_rate;
-        Err("当前系统请使用浏览器内置语音朗读".into())
     }
 }
 
@@ -189,4 +127,94 @@ pub fn is_speaking(state: &TtsState) -> bool {
         }
     }
     false
+}
+
+/// Synthesizes sutra text strictly using local Qwen3-TTS 0.6B CustomVoice into a cached 24kHz WAV file.
+pub async fn synthesize_qwen3_tts(
+    cache_dir: &Path,
+    req: &TtsSpeakRequest,
+) -> Result<TtsSynthResult, String> {
+    let text = req.text.trim();
+    if text.is_empty() {
+        return Err("朗读文本为空".into());
+    }
+    if text.chars().count() > 2000 {
+        return Err("单段朗读文本过长，请分段或划选后朗读".into());
+    }
+
+    let (speech_bin, model_gguf) = locate_qwen3_tts_runtime().ok_or_else(|| {
+        "MODEL_REQUIRED:qwen3-tts-0.6b-customvoice:朗读佛经需要本机模型 Qwen3-TTS 0.6B CustomVoice（2.49 GB），请先在「本地模型」中按需下载安装。".to_string()
+    })?;
+
+    let valid_voices = ["uncle_fu", "serena", "vivian", "dylan", "eric", "aiden", "ryan", "ono_anna", "sohee"];
+    let voice = if valid_voices.contains(&req.voice.as_str()) {
+        req.voice.clone()
+    } else {
+        "uncle_fu".into()
+    };
+
+    let mut hasher = DefaultHasher::new();
+    "qwen3-tts-0.6b-customvoice".hash(&mut hasher);
+    voice.hash(&mut hasher);
+    text.hash(&mut hasher);
+    let key = format!("qwen3_{:016x}.wav", hasher.finish());
+
+    tokio::fs::create_dir_all(cache_dir)
+        .await
+        .map_err(|e| format!("创建语音缓存目录失败：{}", e))?;
+    let wav_path = cache_dir.join(&key);
+
+    if tokio::fs::metadata(&wav_path)
+        .await
+        .map(|m| m.len() > 100)
+        .unwrap_or(false)
+    {
+        return Ok(TtsSynthResult {
+            audio_url: format!("/api/tts/audio/{}", key),
+            voice,
+            engine: "Qwen3-TTS 0.6B CustomVoice (本机缓存秒播)".into(),
+            cached: true,
+        });
+    }
+
+    let tmp_path = cache_dir.join(format!("{}.tmp.wav", key));
+    let bin_dir = speech_bin.parent().unwrap_or_else(|| Path::new("."));
+    let mut cmd = tokio::process::Command::new(&speech_bin);
+    cmd.current_dir(bin_dir)
+        .arg("tts")
+        .arg(&model_gguf)
+        .args(["--voice", &voice, "--language", "zh", "-o"])
+        .arg(&tmp_path)
+        .arg(text);
+
+    #[cfg(target_os = "macos")]
+    {
+        cmd.env("DYLD_LIBRARY_PATH", bin_dir);
+    }
+
+    let output = cmd
+        .output()
+        .await
+        .map_err(|e| format!("调用 Qwen3-TTS 推理失败：{}", e))?;
+
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let _ = tokio::fs::remove_file(&tmp_path).await;
+        return Err(format!(
+            "Qwen3-TTS 合成失败（exit {:?}）：{}",
+            output.status.code(),
+            stderr.chars().take(240).collect::<String>()
+        ));
+    }
+
+    tokio::fs::rename(&tmp_path, &wav_path)
+        .await
+        .map_err(|e| format!("保存语音文件失败：{}", e))?;
+
+    Ok(TtsSynthResult {
+        audio_url: format!("/api/tts/audio/{}", key),
+        voice,
+        engine: "Qwen3-TTS 0.6B CustomVoice (本机离线推理)".into(),
+        cached: false,
+    })
 }

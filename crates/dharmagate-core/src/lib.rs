@@ -5,6 +5,7 @@ pub mod knowledge_store;
 pub mod lancedb_store;
 pub mod local_mcp;
 pub mod memory_manager;
+pub mod model_hub;
 pub mod supervisor;
 pub mod tts;
 pub mod updater;
@@ -39,6 +40,7 @@ pub async fn start_local_core(config: CoreConfig) -> Result<SocketAddr, String> 
         updater: Arc::new(updater::UpdaterState::default()),
         tts: Arc::new(tts::TtsState::default()),
         lancedb,
+        model_hub: Arc::new(model_hub::ModelHubState::default()),
     });
     let router = build_router(state);
     tokio::spawn(async move {
