@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {BRAND_ZEN_GATE_WEBP_PATH, brandMonasteryResponse} from '../src/brand-monastery-art.mjs';
+import {BRAND_XUANZANG_GATE_WEBP_PATH, brandMonasteryResponse} from '../src/brand-monastery-art.mjs';
 import {DHARMAGATE_CANONICAL_LOGO_SVG, enhanceLoginHtml, enhanceLoginResponse} from '../src/login-enhancement.mjs';
 import {attach} from '../ops/r179-public-release/main.mjs';
 
@@ -12,7 +12,7 @@ test('enhanceLoginHtml replaces outdated [门] mark with canonical archway SVG a
   assert.ok(out.includes(DHARMAGATE_CANONICAL_LOGO_SVG), 'canonical archway logo SVG must be present');
   assert.ok(out.includes('viewBox="0 0 40 46"'));
   assert.ok(out.includes('fill="#af8c4a"'));
-  assert.ok(out.includes(`src="${BRAND_ZEN_GATE_WEBP_PATH}"`), 'zen gate artwork must be embedded');
+  assert.ok(out.includes(`src="${BRAND_XUANZANG_GATE_WEBP_PATH}"`), 'xuanzang zen gate artwork must be embedded');
   assert.ok(out.includes('class="dg-login-pillars"'), 'feature pillars must be present');
   assert.ok(out.includes('class="dg-card-head-badge"'), 'card badge must be present');
   assert.ok(out.includes('<style nonce="test-nonce-123">'), 'injected style must reuse original CSP nonce');
@@ -38,7 +38,7 @@ test('enhanceLoginResponse updates CSP with img-src self while keeping strict di
   assert.ok(csp.includes("frame-ancestors 'none'"));
   assert.ok(csp.includes("form-action 'none'"));
   const body = await res.text();
-  assert.ok(body.includes(BRAND_ZEN_GATE_WEBP_PATH));
+  assert.ok(body.includes(BRAND_XUANZANG_GATE_WEBP_PATH));
 });
 
 test('brandMonasteryResponse serves valid WebP artwork', async () => {
@@ -68,7 +68,7 @@ test('r179 public worker serves monastery artwork and enhances /zh/login without
     },
   });
 
-  const artRes = await worker.fetch(new Request(`https://dharmagate.us${BRAND_ZEN_GATE_WEBP_PATH}`), {}, {});
+  const artRes = await worker.fetch(new Request(`https://dharmagate.us${BRAND_XUANZANG_GATE_WEBP_PATH}`), {}, {});
   assert.equal(artRes.status, 200);
   assert.equal(artRes.headers.get('content-type'), 'image/webp');
 

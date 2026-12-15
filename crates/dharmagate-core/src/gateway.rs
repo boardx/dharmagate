@@ -59,6 +59,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
     let mut app = Router::new()
         .route("/health", get(health))
         .route("/zen3d.bundle.js", get(zen3d_bundle))
+        .route("/_dharmagate/brand/xuanzang-gate.webp", get(brand_xuanzang_gate_webp))
         .route("/_dharmagate/brand/zen-gate.webp", get(brand_zen_gate_webp))
         .route("/_dharmagate/brand/monastery.webp", get(brand_monastery_webp))
         .route("/_dharmagate/brand/world.webp", get(brand_world_webp))
@@ -131,6 +132,17 @@ async fn zen3d_bundle() -> impl IntoResponse {
         StatusCode::OK,
         [(axum::http::header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
         include_str!("zen3d.bundle.js"),
+    )
+}
+
+async fn brand_xuanzang_gate_webp() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (axum::http::header::CONTENT_TYPE, "image/webp"),
+            (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        include_bytes!("../../../apps/web/public/_dharmagate/brand/xuanzang-gate.webp").as_slice(),
     )
 }
 
