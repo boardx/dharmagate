@@ -3,7 +3,9 @@ import {accountAccessRecovery} from '../../src/account-auth/access-recovery.mjs'
 import {BRAND_MONASTERY_WEBP_PATH, BRAND_XUANZANG_GATE_WEBP_PATH, BRAND_ZEN_GATE_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
 import {createCanonSearchRuntime} from '../../src/evidence-search/r2-runtime.mjs';
 import {enhanceLoginResponse} from '../../src/login-enhancement.mjs';
+import {INVITE_UX_SCRIPT_PATH, enhanceInviteRegistrationResponse, inviteUxScriptResponse} from '../../src/invite-registration-enhancement.mjs';
 import {TIMER_FULLSCREEN_SCRIPT_PATH, enhanceTimerResponse, timerFullscreenScriptResponse} from '../../src/timer-fullscreen.mjs';
+import {XUANZANG_SITE_CSS_PATH, enhanceSiteWideBrandResponse, xuanzangSiteCssResponse} from '../../src/xuanzang-site-brand.mjs';
 import {createPublicPortalApplication} from '../../src/portal-routes.mjs';
 import {SITE_NAV_STYLE_PATH} from '../../src/site-navigation.mjs';
 
@@ -36,6 +38,12 @@ export function attach(base) {
     if (pathname === TIMER_FULLSCREEN_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return timerFullscreenScriptResponse(request.method);
     }
+    if (pathname === INVITE_UX_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return inviteUxScriptResponse(request.method);
+    }
+    if (pathname === XUANZANG_SITE_CSS_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return xuanzangSiteCssResponse(request.method);
+    }
     if (searchPaths.has(pathname)) return search.fetch(request, env, ctx);
     const response = await themed.fetch(request, env, ctx);
     const recovered = accountAccessRecovery(request, response);
@@ -45,15 +53,18 @@ export function attach(base) {
     }
     const enhancedLogin = await enhanceLoginResponse(request, response);
     if (enhancedLogin !== response) return enhancedLogin;
-    const enhancedTimer = await enhanceTimerResponse(request, response);
-    if (enhancedTimer !== response) return enhancedTimer;
-    if (response.status !== 404 || !portalPaths.has(pathname) ||
-        !['GET', 'HEAD'].includes(request.method) || response.headers.has('set-cookie') ||
-        response.headers.has('www-authenticate') || request.headers.has('rsc') ||
-        request.headers.has('next-router-state-tree') || request.headers.has('next-action')) return response;
+    let out = await enhanceTimerResponse(request, response);
+    out = await enhanceInviteRegistrationResponse(request, out);
+    if (out.status === 200) {
+      return enhanceSiteWideBrandResponse(request, out);
+    }
+    if (out.status !== 404 || !portalPaths.has(pathname) ||
+        !['GET', 'HEAD'].includes(request.method) || out.headers.has('set-cookie') ||
+        out.headers.has('www-authenticate') || request.headers.has('rsc') ||
+        request.headers.has('next-router-state-tree') || request.headers.has('next-action')) return out;
     const fallback = await portal.fetch(request);
-    if (!fallback) return response;
-    if (response.body) void response.body.cancel().catch(() => {});
-    return fallback;
+    if (!fallback) return out;
+    if (out.body) void out.body.cancel().catch(() => {});
+    return enhanceSiteWideBrandResponse(request, fallback);
   }};
 }

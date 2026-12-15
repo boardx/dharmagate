@@ -155,6 +155,12 @@ export function enhanceLoginHtml(html) {
     BRAND_HEADER_REPLACEMENT,
   );
 
+  // Direct jump to #chant-invite-registration card on /practice/chant?view=community
+  out = out.replace(
+    'href="/practice/chant?view=community"',
+    'href="/practice/chant?view=community#chant-invite-registration"',
+  );
+
   if (!out.includes('class="dg-login-hero"') && out.includes('<ol class="steps">')) {
     out = out.replace('<ol class="steps">', `${HERO_AND_PILLARS_HTML}<ol class="steps">`);
   }
