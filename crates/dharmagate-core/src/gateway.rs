@@ -4,9 +4,15 @@ use crate::knowledge_store::{
     CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
     PasswordlessRequest, PasswordlessVerify, UpsertAvatarInput,
 };
+use crate::lancedb_store::{LanceDbActivityStore, NewActivityEventInput};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
+use crate::tts::{is_speaking, list_offline_voices, speak_offline, stop_speaking, TtsSpeakRequest, TtsState};
+use crate::updater::{
+    check_for_updates, current_platform_key, get_update_progress, start_one_click_install,
+    UpdaterState, CURRENT_VERSION,
+};
 use crate::zen_spaces::zen_spaces_catalogue;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path, Query, State};
@@ -28,6 +34,9 @@ pub struct AppState {
     pub store: KnowledgeStore,
     pub zen_bus: broadcast::Sender<String>,
     pub room_peers: Mutex<HashMap<String, HashSet<String>>>,
+    pub updater: Arc<UpdaterState>,
+    pub tts: Arc<TtsState>,
+    pub lancedb: Arc<LanceDbActivityStore>,
 }
 
 #[derive(Deserialize)]
@@ -93,6 +102,14 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/auth/logout", post(auth_logout))
         .route("/api/evidence-search/search", post(evidence_search))
         .route("/api/system/open-url", post(system_open_url))
+        .route("/api/updater/check", get(updater_check))
+        .route("/api/updater/status", get(updater_status))
+        .route("/api/updater/install", post(updater_install))
+        .route("/api/tts/voices", get(tts_voices))
+        .route("/api/tts/status", get(tts_status))
+        .route("/api/tts/speak", post(tts_speak))
+        .route("/api/tts/stop", post(tts_stop))
+        .route("/api/lancedb/events", get(list_lancedb_events).post(record_lancedb_event))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
         .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
@@ -123,7 +140,90 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 }
 
 async fn health() -> Json<Value> {
-    Json(json!({"ok": true, "service": "dharmagate-core", "engine": "rust-axum-0.8"}))
+    Json(json!({
+        "ok": true,
+        "service": "dharmagate-core",
+        "engine": "rust-axum-0.8",
+        "version": CURRENT_VERSION,
+        "platform": current_platform_key()
+    }))
+}
+
+async fn updater_check(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let result = check_for_updates(&st.updater).await;
+    (StatusCode::OK, Json(json!({"ok": true, "result": result})))
+}
+
+async fn updater_status(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let progress = get_update_progress(&st.updater);
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "version": CURRENT_VERSION,
+            "platform": current_platform_key(),
+            "progress": progress
+        })),
+    )
+}
+
+async fn updater_install(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let updates_dir = st
+        .config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("updates");
+    match start_one_click_install(st.updater.clone(), updates_dir).await {
+        Ok(progress) => (StatusCode::ACCEPTED, Json(json!({"ok": true, "progress": progress}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn tts_voices() -> impl IntoResponse {
+    (StatusCode::OK, Json(json!({"ok": true, "voices": list_offline_voices()})))
+}
+
+async fn tts_status(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    (StatusCode::OK, Json(json!({"ok": true, "speaking": is_speaking(&st.tts)})))
+}
+
+async fn tts_speak(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<TtsSpeakRequest>,
+) -> impl IntoResponse {
+    match speak_offline(&st.tts, &req) {
+        Ok(engine) => (StatusCode::OK, Json(json!({"ok": true, "engine": engine}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn tts_stop(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    stop_speaking(&st.tts);
+    (StatusCode::OK, Json(json!({"ok": true})))
+}
+
+async fn record_lancedb_event(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<NewActivityEventInput>,
+) -> impl IntoResponse {
+    match st.lancedb.record(input) {
+        Ok(event) => (StatusCode::CREATED, Json(json!({"ok": true, "event": event}))),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_lancedb_events(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<SearchQuery>,
+) -> impl IntoResponse {
+    match st.lancedb.query(&q.kind, &q.q, q.limit) {
+        Ok(items) => (
+            StatusCode::OK,
+            Json(json!({"ok": true, "stats": st.lancedb.stats(), "items": items})),
+        ),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
 }
 
 async fn default_index() -> Html<&'static str> {
@@ -763,8 +863,18 @@ async fn ai_chat(
     State(st): State<Arc<AppState>>,
     Json(req): Json<GroundedChatRequest>,
 ) -> impl IntoResponse {
+    let q_text = req.query.clone();
     match grounded_dharma_chat(&st.config, &st.store, req).await {
-        Ok(resp) => (StatusCode::OK, Json(json!(resp))),
+        Ok(resp) => {
+            let _ = st.lancedb.record(NewActivityEventInput {
+                event_type: "ai_question".into(),
+                item_id: "ai".into(),
+                title: q_text.chars().take(80).collect(),
+                detail: resp.answer.chars().take(280).collect(),
+                progress_pct: 100,
+            });
+            (StatusCode::OK, Json(json!(resp)))
+        }
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
 }

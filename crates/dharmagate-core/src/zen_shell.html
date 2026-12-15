@@ -66,13 +66,27 @@
   .msg.user { background: rgba(46,107,80,.35); align-self: flex-end; }
   .cite { font-size: 11.5px; color: var(--gold); margin-top: 4px; }
   .footer { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; font-size: 12px; color: var(--muted); }
-  .reader-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(7, 13, 10, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; pointer-events: auto; }
-  .reader-box { width: min(820px, 95vw); max-height: 88vh; background: #182720; border: 1px solid var(--gold); border-radius: 16px; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
-  .reader-box.paper-theme { background: #f6f1e4; color: #20332a; }
-  .reader-box.paper-theme small, .reader-box.paper-theme .reader-meta { color: #54665b; }
-  .reader-box.paper-theme button.ghost { color: #364d41; border-color: #c7bfa8; }
-  .reader-body { flex: 1; overflow: auto; padding-right: 6px; font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; line-height: 2.05; letter-spacing: 0.04em; }
-  .reader-body p { margin: 0 0 14px; text-indent: 2em; }
+  .reader-overlay { position: fixed; inset: 0; z-index: 60; background: #14221c; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
+  .reader-box { width: 100vw; height: 100vh; max-height: 100vh; background: #16221d; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; }
+  .reader-box.paper-theme { background: #f6f1e6; color: #1f302b; }
+  .reader-box.paper-theme .reader-topbar, .reader-box.paper-theme .reader-footer { background: #f0e9da; border-color: #dad3c4; }
+  .reader-box.paper-theme small, .reader-box.paper-theme .reader-meta { color: #5f6961; }
+  .reader-box.paper-theme button.ghost, .reader-box.paper-theme select { color: #1f302b; border-color: #c6bead; background: rgba(255,253,248,.85); }
+  .reader-box.paper-theme .sutra-para:hover { background: rgba(46,78,66,.06); }
+  .reader-box.paper-theme .sutra-para.speaking { background: rgba(158,82,50,.1); border-left-color: #9e5232; }
+  .reader-topbar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px clamp(18px, 4vw, 48px); background: #1b2b24; border-bottom: 1px solid var(--line); }
+  .reader-tts-bar { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px clamp(18px, 4vw, 48px); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line); font-size: 13px; }
+  .reader-box.paper-theme .reader-tts-bar { background: rgba(158,82,50,.05); border-color: #e0d8c7; }
+  .reader-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 28px clamp(18px, 6vw, 80px) 64px; font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; line-height: 2.1; letter-spacing: 0.05em; }
+  .reader-body-inner { max-width: 820px; margin: 0 auto; }
+  .reader-body p { margin: 0 0 18px; text-indent: 2em; }
+  .sutra-para { position: relative; padding: 12px 16px 12px 18px; margin: 0 0 14px; border-radius: 10px; border-left: 3px solid transparent; transition: background-color .18s ease, border-color .18s ease; }
+  .sutra-para:hover { background: rgba(223,189,126,.07); }
+  .sutra-para.speaking { background: rgba(223,189,126,.15); border-left-color: var(--gold); }
+  .sutra-para p { margin: 0; }
+  .para-play-btn { float: right; margin: 2px 0 4px 12px; padding: 2px 9px; font-size: 11.5px; border-radius: 999px; opacity: .78; }
+  .sutra-para:hover .para-play-btn, .sutra-para.speaking .para-play-btn { opacity: 1; }
+  .reader-footer { flex: none; padding: 12px clamp(18px, 4vw, 48px); background: #1b2b24; border-top: 1px solid var(--line); }
   .item-title-btn { background: none; border: none; padding: 0; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
   .item-title-btn:hover { color: var(--gold); text-decoration: underline; }
   [hidden] { display: none !important; }
@@ -147,6 +161,7 @@
       <button id="bell-btn">引磬</button>
       <button id="audio-btn">声场：关</button>
       <button id="pure-btn">纯净模式 (F)</button>
+      <button id="update-btn" class="ghost" onclick="openUpdaterModal()" title="检查更新与一键升级">v0.2.0</button>
       <button id="auth-btn" class="primary" onclick="openAuthModal()">无密码登录</button>
     </div>
   </header>
@@ -445,6 +460,19 @@
         <div id="bookmarks-list" class="list"></div>
         <h2 style="margin-top:10px;">我的道场参访足迹</h2>
         <div id="visits-list" class="list"></div>
+        <h2 style="margin-top:14px;">本机 LanceDB 修学记忆轨迹（打开 / 看过 / 读过 / 问过）</h2>
+        <div class="row" style="margin-bottom:6px;">
+          <select id="lancedb-type-filter" onchange="loadLanceDbHistory()">
+            <option value="all">全部轨迹</option>
+            <option value="sutra_open">打开过的佛经</option>
+            <option value="sutra_view">看过的佛经</option>
+            <option value="sutra_read">读过/听过的佛经</option>
+            <option value="ai_question">问过的问题</option>
+          </select>
+          <input id="lancedb-search" type="search" placeholder="语义检索打开/看过/读过的佛经或问过的问题…" oninput="loadLanceDbHistory()">
+          <span class="pill" id="lancedb-stats-pill">LanceDB 本地向量库</span>
+        </div>
+        <div id="lancedb-events-list" class="list"></div>
       </section>
     </main>
 
@@ -468,24 +496,69 @@
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
 
-<!-- Built-in Offline Canon & Archive Reader Modal -->
+<!-- Fullscreen Scrollable Offline Sutra & Archive Reader with Offline Voice TTS -->
 <div class="reader-overlay" id="reader-overlay" hidden>
-  <div class="reader-box" id="reader-box">
-    <div class="row" style="justify-content:space-between;">
+  <div class="reader-box paper-theme" id="reader-box">
+    <div class="reader-topbar">
       <div>
-        <h2 id="reader-title" style="margin:0;color:var(--gold)">经藏精读</h2>
+        <h2 id="reader-title" style="margin:0;color:var(--gold);font-size:22px;">经藏精读</h2>
         <small id="reader-meta" class="reader-meta"></small>
       </div>
       <div class="row">
-        <button class="ghost" onclick="setReaderFont(17)">小字</button>
-        <button class="ghost" onclick="setReaderFont(21)">中字</button>
-        <button class="ghost" onclick="setReaderFont(26)">大字</button>
-        <button class="ghost" onclick="document.getElementById('reader-box').classList.toggle('paper-theme')">纸感/暗夜</button>
-        <button class="primary" onclick="closeReader()">关闭</button>
+        <button class="ghost" onclick="setReaderFont(18)">小字</button>
+        <button class="ghost" onclick="setReaderFont(22)">中字</button>
+        <button class="ghost" onclick="setReaderFont(28)">大字</button>
+        <button class="ghost" onclick="document.getElementById('reader-box').classList.toggle('paper-theme')">宣纸 / 暗夜</button>
+        <button class="primary" onclick="closeReader()">返回主界面 (Esc)</button>
       </div>
     </div>
-    <div class="reader-body" id="reader-body" style="font-size:21px;"></div>
-    <div class="row" id="reader-actions" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;"></div>
+    <div class="reader-tts-bar" aria-label="离线语音朗读控制">
+      <button class="primary" id="tts-play-all-btn" onclick="playAllReaderParagraphs()">▶ 朗读全文</button>
+      <button class="ghost" id="tts-play-sel-btn" onclick="playSelectedReaderText()">朗读选中</button>
+      <button class="ghost" id="tts-stop-btn" onclick="stopReaderTts()">■ 停止</button>
+      <select id="tts-voice-select" aria-label="离线语音音色" style="font-size:12.5px;padding:4px 8px;"></select>
+      <select id="tts-rate-select" aria-label="朗读语速" style="font-size:12.5px;padding:4px 8px;">
+        <option value="0.75">0.75x 慢诵</option>
+        <option value="0.9" selected>0.9x 舒缓</option>
+        <option value="1.0">1.0x 标准</option>
+        <option value="1.2">1.2x 明快</option>
+      </select>
+      <span id="tts-status-pill" class="pill">离线语音就绪（点击段落或划选经句可朗读）</span>
+    </div>
+    <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
+    <div class="row reader-footer" id="reader-actions" style="justify-content:space-between;"></div>
+  </div>
+</div>
+
+<!-- Cross-platform One-Click Version Updater Modal (macOS & Windows) -->
+<div class="reader-overlay" id="updater-overlay" hidden onclick="if(event.target===this)closeUpdaterModal()">
+  <div class="reader-box" style="width:min(560px,92vw);" role="dialog" aria-modal="true" aria-labelledby="updater-title">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;">
+      <div>
+        <span class="badge" style="margin-bottom:6px;">macOS &amp; Windows 一键升级</span>
+        <h2 id="updater-title" style="margin:0;color:var(--gold);font-size:21px;">达摩之门 · 客户端版本更新</h2>
+      </div>
+      <button class="ghost" type="button" onclick="closeUpdaterModal()">关闭</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><strong id="upd-cur-ver">v0.2.0</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
+      <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
+    </div>
+    <div id="upd-notes" style="font-size:13px;color:var(--muted);max-height:150px;overflow:auto;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);white-space:pre-wrap;">点击「立即检查更新」获取 GitHub Releases 最新版本信息。</div>
+    <div id="upd-progress-wrap" hidden>
+      <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;">
+        <div id="upd-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#2e6b50,#dfbd7e);transition:width .25s ease;"></div>
+      </div>
+    </div>
+    <div id="upd-status" class="auth-status-box" role="status" aria-live="polite">当前版本运行正常，支持 macOS 与 Windows 一键下载、静默替换并自动重启。</div>
+    <div class="row" style="justify-content:space-between;">
+      <div class="row">
+        <button type="button" id="upd-check-btn" onclick="checkAppUpdates(false)">立即检查更新</button>
+        <button type="button" id="upd-install-btn" class="primary" onclick="triggerOneClickUpgrade()" hidden>一键下载并升级</button>
+      </div>
+      <button type="button" class="ghost" onclick="openExternalUrl('https://github.com/boardx/dharmagate/releases')">GitHub 发布页 ↗</button>
+    </div>
   </div>
 </div>
 
@@ -768,6 +841,10 @@ function openExploreReader(id) {
     `<button onclick="askAiAboutItem('${esc(it.title)}','${esc(it.subtitle)}')">问本机 AI</button></div>` +
     `<button class="ghost" onclick="openExternalUrl('${esc(it.online_url)}')">在浏览器查看在线版 ↗</button>`;
   overlay.hidden = false;
+  currentReaderMeta = { id: it.id.replace(/^canon:/, ''), title: it.title };
+  lastViewLoggedKey = '';
+  loadOfflineTtsVoices();
+  recordLanceEvent('sutra_open', currentReaderMeta.id, it.title, `打开${it.kind}：${it.subtitle || ''}`, 0);
 }
 
 const itemCache = new Map();
@@ -789,7 +866,39 @@ function renderCatalogueItems(container, items, allowVisit) {
 }
 
 function setReaderFont(px) { document.getElementById('reader-body').style.fontSize = `${px}px`; }
-function closeReader() { document.getElementById('reader-overlay').hidden = true; }
+function closeReader() {
+  stopReaderTts();
+  document.getElementById('reader-overlay').hidden = true;
+}
+
+let currentReaderMeta = { id: '', title: '' };
+let lastViewLoggedKey = '';
+function recordLanceEvent(event_type, item_id, title, detail = '', progress_pct = 0) {
+  fetch('/api/lancedb/events', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({event_type, item_id, title, detail, progress_pct}),
+  }).catch(() => {});
+}
+
+async function loadLanceDbHistory() {
+  const box = document.getElementById('lancedb-events-list');
+  if (!box) return;
+  const kind = document.getElementById('lancedb-type-filter')?.value || 'all';
+  const q = document.getElementById('lancedb-search')?.value.trim() || '';
+  try {
+    const res = await (await fetch(`/api/lancedb/events?kind=${encodeURIComponent(kind)}&q=${encodeURIComponent(q)}&limit=50`)).json();
+    const s = res.stats || {};
+    const pill = document.getElementById('lancedb-stats-pill');
+    if (pill) pill.textContent = `LanceDB：打开 ${s.sutra_open || 0} · 看过 ${s.sutra_view || 0} · 读过 ${s.sutra_read || 0} · 提问 ${s.ai_question || 0}`;
+    const labels = { sutra_open: '打开佛经', sutra_view: '看过佛经', sutra_read: '读过/听过', ai_question: '问过问题' };
+    box.innerHTML = (res.items || []).length
+      ? res.items.map(ev => `<div class="item"><div><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong>${esc(ev.title || ev.item_id)}</strong>` +
+          `<small>${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div>` +
+          (ev.item_id && ev.item_id.startsWith('T') ? `<button class="ghost" onclick="openSutraById('${esc(ev.item_id)}','${esc(ev.title)}')">重读</button>` : '') +
+          `</div>`).join('')
+      : '<div class="item">暂无 LanceDB 轨迹记录；打开佛经、滚动阅读、语音朗读或提问后会自动写入本机 LanceDB。</div>';
+  } catch {}
+}
 document.getElementById('reader-overlay').addEventListener('click', e => {
   if (e.target.id === 'reader-overlay') closeReader();
 });
@@ -803,6 +912,10 @@ async function openItemReader(itemId) {
   const bodyEl = document.getElementById('reader-body');
   const actEl = document.getElementById('reader-actions');
   overlay.hidden = false;
+  currentReaderMeta = { id: it.id.replace(/^canon:/, ''), title: it.title };
+  lastViewLoggedKey = '';
+  loadOfflineTtsVoices();
+  recordLanceEvent('sutra_open', currentReaderMeta.id, it.title, `打开${it.kind}：${it.subtitle || ''}`, 0);
   titleEl.textContent = it.title;
   metaEl.textContent = `${it.id} · ${it.subtitle || it.kind}`;
   bodyEl.innerHTML = '<p>加载中…</p>';
@@ -816,30 +929,194 @@ async function openItemReader(itemId) {
     const {entry} = await (await fetch(`/api/canon/text/${encodeURIComponent(cleanId)}`)).json();
     titleEl.textContent = entry.title || it.title;
     metaEl.textContent = `${entry.id} · ${entry.author || it.subtitle} · ${entry.extent || ''}`;
-    bodyEl.innerHTML = (entry.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join('');
+    renderReadableParagraphs(entry.paragraphs || []);
     const chantBtn = `<button onclick="startChantForSutra('${esc(entry.title || it.title)}')">诵持此经</button>`;
     const onlineBtn = `<button type="button" class="ghost" onclick="openExternalUrl('${esc(entry.online_url)}')">在浏览器打开在线校勘全文 ↗</button>`;
     actEl.innerHTML = `<div class="row">${chantBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   } else if (it.kind === 'master') {
     const masterName = it.title;
     const {items} = await (await fetch(`/api/local/search?kind=research&limit=60&q=${encodeURIComponent(masterName)}`)).json();
-    bodyEl.innerHTML = `<p>${esc(it.summary)}</p><h3>收录文献与影音（${items.length} 条）</h3>` +
-      items.map(r => `<p style="text-indent:0;margin:6px 0;font-size:15px;">• <strong>${esc(r.title)}</strong> <small>${esc(r.subtitle)}</small></p>`).join('');
+    const paras = [it.summary, ...items.map(r => `${r.title}：${r.subtitle || ''}`)];
+    renderReadableParagraphs(paras);
     actEl.innerHTML = `<div class="row">${askAiBtn}${noteBtn}</div>`;
   } else if (it.kind === 'site') {
     const sid = it.id.replace(/^site:/, '');
     visitSite(sid, it.title);
-    bodyEl.innerHTML = `<p>${esc(it.summary || it.subtitle)}</p><p>道场编号：${esc(sid)}。您已自动记录一次本机参访足迹，也可直接以此道场为基地建立您的 3D 专属禅院，或进入 3D 禅境静坐。</p>`;
+    renderReadableParagraphs([
+      it.summary || it.subtitle,
+      `道场编号：${sid}。您已自动记录一次本机参访足迹，也可直接以此道场为基地建立您的 3D 专属禅院，或进入 3D 禅境静坐。`,
+    ]);
     const buildBtn = `<button class="primary" onclick="closeReader();switchTab('builder')">在此道场建院</button>`;
     const onlineBtn = `<button type="button" class="ghost" onclick="openExternalUrl('https://dharmagate.us/monastery/earth/sites/${encodeURIComponent(sid)}')">在线三维导览 ↗</button>`;
     actEl.innerHTML = `<div class="row">${buildBtn}${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   } else {
-    bodyEl.innerHTML = `<p>${esc(it.summary || '暂无更多摘要。')}</p><p>分类：${esc(it.kind)} · 信息：${esc(it.subtitle || '')}</p>`;
+    renderReadableParagraphs([it.summary || '暂无更多摘要。', `分类：${it.kind} · 信息：${it.subtitle || ''}`]);
     const onlinePath = it.url?.startsWith('http') ? it.url : `https://dharmagate.us${it.url || ''}`;
     const onlineBtn = `<button type="button" class="primary" onclick="openExternalUrl('${esc(onlinePath)}')">在浏览器打开观看 / 查阅 ↗</button>`;
     actEl.innerHTML = `<div class="row">${askAiBtn}${noteBtn}</div><div class="row">${onlineBtn}</div>`;
   }
+  bodyEl.scrollTop = 0;
+  bodyEl.focus({preventScroll: true});
 }
+
+// --- Offline Voice TTS Engine for Fullscreen Sutra Reader (All / Paragraph / Selection) ---
+let readerParagraphs = [];
+let ttsQueueRunId = 0;
+
+function renderReadableParagraphs(paragraphs) {
+  readerParagraphs = (paragraphs || []).map(p => String(p || '').trim()).filter(Boolean);
+  const bodyEl = document.getElementById('reader-body');
+  bodyEl.innerHTML = `<div class="reader-body-inner">` + readerParagraphs.map((p, idx) =>
+    `<div class="sutra-para" id="sutra-para-${idx}" data-para-idx="${idx}">` +
+      `<button class="ghost para-play-btn" type="button" onclick="playSingleParagraph(${idx})" title="从本段开始朗读">▶ 读本段</button>` +
+      `<p>${esc(p)}</p>` +
+    `</div>`
+  ).join('') + `</div>`;
+}
+
+async function loadOfflineTtsVoices() {
+  const sel = document.getElementById('tts-voice-select');
+  if (!sel || sel.options.length > 0) return;
+  try {
+    const {voices} = await (await fetch('/api/tts/voices')).json();
+    (voices || []).forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+  } catch {}
+}
+
+function setTtsStatus(text) {
+  const el = document.getElementById('tts-status-pill');
+  if (el) el.textContent = text;
+}
+
+function clearSpeakingHighlight() {
+  document.querySelectorAll('.sutra-para.speaking').forEach(el => el.classList.remove('speaking'));
+}
+
+async function stopReaderTts() {
+  ttsQueueRunId++;
+  clearSpeakingHighlight();
+  try { await fetch('/api/tts/stop', {method: 'POST'}); } catch {}
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch {} }
+  setTtsStatus('已停止朗读');
+}
+
+async function speakTextOffline(text) {
+  const voice = document.getElementById('tts-voice-select')?.value || '';
+  const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '0.9');
+  const res = await (await fetch('/api/tts/speak', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({text, voice, rate}),
+  })).json();
+  if (!res.ok) throw new Error(res.error || '朗读启动失败');
+  return res.engine || '离线语音';
+}
+
+async function waitUntilTtsFinished(runId) {
+  while (runId === ttsQueueRunId) {
+    await new Promise(r => setTimeout(r, 320));
+    if (runId !== ttsQueueRunId) return false;
+    try {
+      const st = await (await fetch('/api/tts/status')).json();
+      if (!st.speaking) return true;
+    } catch { return false; }
+  }
+  return false;
+}
+
+async function playSingleParagraph(idx) {
+  if (idx < 0 || idx >= readerParagraphs.length) return;
+  await stopReaderTts();
+  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
+  const runId = ++ttsQueueRunId;
+  const el = document.getElementById(`sutra-para-${idx}`);
+  if (el) {
+    el.classList.add('speaking');
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  try {
+    const engine = await speakTextOffline(readerParagraphs[idx]);
+    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `朗读第 ${idx + 1} 段：${readerParagraphs[idx].slice(0, 80)}`, Math.round(((idx + 1) / Math.max(1, readerParagraphs.length)) * 100));
+    setTtsStatus(`正在朗读第 ${idx + 1} 段 · ${engine}`);
+    const finished = await waitUntilTtsFinished(runId);
+    if (finished && runId === ttsQueueRunId) {
+      clearSpeakingHighlight();
+      setTtsStatus(`第 ${idx + 1} 段朗读完成`);
+    }
+  } catch (err) {
+    clearSpeakingHighlight();
+    setTtsStatus('离线朗读失败：' + err.message);
+  }
+}
+
+async function playAllReaderParagraphs() {
+  if (!readerParagraphs.length) {
+    const raw = document.getElementById('reader-body')?.innerText?.trim();
+    if (raw) {
+      await stopReaderTts();
+      const engine = await speakTextOffline(raw);
+      setTtsStatus(`正在朗读全文 · ${engine}`);
+    }
+    return;
+  }
+  await stopReaderTts();
+  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
+  const runId = ++ttsQueueRunId;
+  for (let i = 0; i < readerParagraphs.length; i++) {
+    if (runId !== ttsQueueRunId) return;
+    clearSpeakingHighlight();
+    const el = document.getElementById(`sutra-para-${i}`);
+    if (el) {
+      el.classList.add('speaking');
+      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+    try {
+      const engine = await speakTextOffline(readerParagraphs[i]);
+      setTtsStatus(`全文朗读中（${i + 1}/${readerParagraphs.length}）· ${engine}`);
+      const finished = await waitUntilTtsFinished(runId);
+      if (!finished) return;
+    } catch (err) {
+      clearSpeakingHighlight();
+      setTtsStatus('离线朗读失败：' + err.message);
+      return;
+    }
+  }
+  if (runId === ttsQueueRunId) {
+    clearSpeakingHighlight();
+    setTtsStatus('全文朗读圆满完成');
+  }
+}
+
+async function playSelectedReaderText() {
+  const sel = window.getSelection()?.toString()?.trim() || '';
+  if (!sel) {
+    setTtsStatus('请先用鼠标在经文中划选要朗读的段落或经句');
+    return;
+  }
+  await stopReaderTts();
+  recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `开始全文离线语音朗读（共 ${readerParagraphs.length} 段）`, 100);
+  const runId = ++ttsQueueRunId;
+  try {
+    const engine = await speakTextOffline(sel);
+    recordLanceEvent('sutra_read', currentReaderMeta.id, currentReaderMeta.title, `朗读选中经句：${sel.slice(0, 120)}`, 50);
+    setTtsStatus(`正在朗读选中经句（${sel.length} 字）· ${engine}`);
+    const finished = await waitUntilTtsFinished(runId);
+    if (finished && runId === ttsQueueRunId) setTtsStatus('选中经句朗读完成');
+  } catch (err) {
+    setTtsStatus('离线朗读失败：' + err.message);
+  }
+}
+
+document.addEventListener('selectionchange', () => {
+  if (document.getElementById('reader-overlay')?.hidden) return;
+  const sel = window.getSelection()?.toString()?.trim() || '';
+  const btn = document.getElementById('tts-play-sel-btn');
+  if (btn) btn.textContent = sel ? `▶ 朗读选中 (${sel.length}字)` : '朗读选中';
+});
 
 async function openExternalUrl(url) {
   try {
@@ -1179,7 +1456,22 @@ async function loadNotesAndBookmarks() {
   document.getElementById('visits-list').innerHTML = v.items.length
     ? v.items.map(it => `<div class="item"><div><strong>${esc(it.site_name || it.site_id)}</strong><small>${esc(it.site_id)} · 参访 ${it.visit_count} 次 · ${esc(it.last_visited_at)}</small></div></div>`).join('')
     : '<div class="item">暂无道场参访足迹。</div>';
+  loadLanceDbHistory();
 }
+
+// Track reading scroll progress ("看过什么佛经") into local LanceDB
+document.getElementById('reader-body')?.addEventListener('scroll', () => {
+  const el = document.getElementById('reader-body');
+  if (!el || !currentReaderMeta.id) return;
+  const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+  const pct = Math.min(100, Math.round((el.scrollTop / maxScroll) * 100));
+  const bucket = pct >= 90 ? 100 : pct >= 50 ? 50 : pct >= 15 ? 25 : 0;
+  const key = `${currentReaderMeta.id}:${bucket}`;
+  if (bucket > 0 && key !== lastViewLoggedKey) {
+    lastViewLoggedKey = key;
+    recordLanceEvent('sutra_view', currentReaderMeta.id, currentReaderMeta.title, `已浏览至 ${bucket}%`, bucket);
+  }
+});
 document.getElementById('note-form').onsubmit = async e => {
   e.preventDefault();
   const content = document.getElementById('note-content').value.trim(); if (!content) return;
@@ -1227,6 +1519,7 @@ document.getElementById('pure-btn').onclick = () => { if (state.tab !== 'zen') s
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (document.body.classList.contains('timer-fullscreen')) { setTimerFullscreen(false); return; }
+    if (!document.getElementById('updater-overlay').hidden) { closeUpdaterModal(); return; }
     if (!document.getElementById('auth-overlay').hidden) { closeAuthModal(); return; }
     if (!document.getElementById('reader-overlay').hidden) { closeReader(); return; }
     document.body.classList.remove('pure-mode');
@@ -1586,9 +1879,93 @@ async function handleWebRtcOffer(remotePeerId, sdp) {
   roomWs?.send(JSON.stringify({ type: 'rtc-answer', from: peerId, to: remotePeerId, sdp: answer }));
 }
 
+// --- Cross-platform One-Click Version Updater (macOS & Windows) ---
+let updaterPollTimer = null;
+function openUpdaterModal() {
+  document.getElementById('updater-overlay').hidden = false;
+  checkAppUpdates(false);
+}
+function closeUpdaterModal() {
+  document.getElementById('updater-overlay').hidden = true;
+}
+function setUpdaterStatus(text, state = 'idle') {
+  const el = document.getElementById('upd-status');
+  if (!el) return;
+  el.textContent = text;
+  el.setAttribute('data-state', state);
+}
+async function checkAppUpdates(silent = false) {
+  const checkBtn = document.getElementById('upd-check-btn');
+  if (!silent && checkBtn) { checkBtn.disabled = true; checkBtn.textContent = '检查中…'; }
+  try {
+    const {result} = await (await fetch('/api/updater/check')).json();
+    if (!result) return;
+    document.getElementById('upd-cur-ver').textContent = 'v' + result.current_version;
+    document.getElementById('upd-lat-ver').textContent = 'v' + result.latest_version;
+    document.getElementById('upd-platform').textContent = result.platform;
+    const btn = document.getElementById('update-btn');
+    if (result.update_available) {
+      btn.textContent = `升级 v${result.latest_version}`;
+      btn.style.borderColor = '#dfbd7e';
+      btn.style.color = '#f4d89f';
+      document.getElementById('upd-install-btn').hidden = !result.asset;
+      setUpdaterStatus(result.message, 'ok');
+      if (silent) setStatus(`发现客户端新版本 v${result.latest_version}，点击右上角即可一键升级`);
+    } else {
+      btn.textContent = `v${result.current_version}`;
+      document.getElementById('upd-install-btn').hidden = true;
+      if (!silent) setUpdaterStatus(result.message, 'idle');
+    }
+    if (result.release_notes) {
+      document.getElementById('upd-notes').textContent = result.release_notes;
+    }
+  } catch {
+    if (!silent) setUpdaterStatus('暂无法连接更新服务，本机离线功能不受影响。', 'error');
+  } finally {
+    if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = '立即检查更新'; }
+  }
+}
+async function triggerOneClickUpgrade() {
+  const installBtn = document.getElementById('upd-install-btn');
+  installBtn.disabled = true;
+  document.getElementById('upd-progress-wrap').hidden = false;
+  setUpdaterStatus('正在启动一键下载与安装…', 'ok');
+  try {
+    const res = await (await fetch('/api/updater/install', {method: 'POST'})).json();
+    if (!res.ok) {
+      setUpdaterStatus(res.error || '启动升级失败', 'error');
+      installBtn.disabled = false;
+      return;
+    }
+    if (updaterPollTimer) clearInterval(updaterPollTimer);
+    updaterPollTimer = setInterval(async () => {
+      try {
+        const st = await (await fetch('/api/updater/status')).json();
+        const p = st.progress;
+        if (!p) return;
+        document.getElementById('upd-progress-bar').style.width = `${p.progress_pct || 0}%`;
+        setUpdaterStatus(p.message, p.state === 'error' ? 'error' : 'ok');
+        if (p.state === 'restarting' || p.state === 'error') {
+          clearInterval(updaterPollTimer);
+          updaterPollTimer = null;
+          if (p.state === 'error') installBtn.disabled = false;
+        }
+      } catch {
+        clearInterval(updaterPollTimer);
+        updaterPollTimer = null;
+        setUpdaterStatus('新版本正在替换安装并自动重启，请稍候…', 'ok');
+      }
+    }, 500);
+  } catch (err) {
+    setUpdaterStatus('一键升级启动失败：' + err.message, 'error');
+    installBtn.disabled = false;
+  }
+}
+
 (async () => {
   await loadAvatarData();
   await checkAuthSession();
+  setTimeout(() => checkAppUpdates(true), 2500);
   const inviteParam = new URLSearchParams(window.location.search).get('invite');
   if (inviteParam) enterSanctuary(inviteParam);
 })();

@@ -2,9 +2,12 @@ pub mod canon_texts;
 pub mod config;
 pub mod gateway;
 pub mod knowledge_store;
+pub mod lancedb_store;
 pub mod local_mcp;
 pub mod memory_manager;
 pub mod supervisor;
+pub mod tts;
+pub mod updater;
 pub mod zen_spaces;
 
 use config::CoreConfig;
@@ -23,11 +26,19 @@ pub async fn start_local_core(config: CoreConfig) -> Result<SocketAddr, String> 
         .await
         .map_err(|e| format!("failed to bind {}: {}", bind_addr, e))?;
     let actual_addr = listener.local_addr().map_err(|e| e.to_string())?;
+    let base_dir = config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."));
+    let lancedb = Arc::new(lancedb_store::LanceDbActivityStore::open(base_dir)?);
     let state = Arc::new(AppState {
         config,
         store,
         zen_bus: tx,
         room_peers: std::sync::Mutex::new(std::collections::HashMap::new()),
+        updater: Arc::new(updater::UpdaterState::default()),
+        tts: Arc::new(tts::TtsState::default()),
+        lancedb,
     });
     let router = build_router(state);
     tokio::spawn(async move {
