@@ -9,27 +9,33 @@ cargo test --workspace --manifest-path "$repo_root/Cargo.toml"
 cargo build --release -p dharmagate-desktop-tauri --manifest-path "$repo_root/Cargo.toml"
 
 bin="$repo_root/target/release/dharmagate-desktop-tauri"
-app="/Applications/DharmaGate Zen.app"
+app_zen="/Applications/DharmaGate Zen.app"
+app_main="/Applications/DharmaGate.app"
 
-echo "[2/3] Assembling $app..."
+echo "[2/3] Assembling unified offline apps ($app_main & $app_zen)..."
 osascript -e 'tell application "DharmaGate Zen" to quit' >/dev/null 2>&1 || true
+osascript -e 'tell application "DharmaGate" to quit' >/dev/null 2>&1 || true
 pkill -f "/Applications/DharmaGate Zen.app/Contents/MacOS/dharmagate-desktop-tauri" >/dev/null 2>&1 || true
+pkill -f "/Applications/DharmaGate.app/Contents/MacOS/" >/dev/null 2>&1 || true
 sleep 0.4
 
-rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin" "$app/Contents/MacOS/dharmagate-desktop-tauri"
-chmod +x "$app/Contents/MacOS/dharmagate-desktop-tauri"
-cp "$repo_root/apps/desktop-tauri/src-tauri/icons/icon.icns" "$app/Contents/Resources/icon.icns"
-
-cat > "$app/Contents/Info.plist" <<'PLIST'
+install_bundle() {
+  local target_app="$1"
+  local display_name="$2"
+  local bundle_id="$3"
+  rm -rf "$target_app"
+  mkdir -p "$target_app/Contents/MacOS" "$target_app/Contents/Resources"
+  cp "$bin" "$target_app/Contents/MacOS/dharmagate-desktop-tauri"
+  chmod +x "$target_app/Contents/MacOS/dharmagate-desktop-tauri"
+  cp "$repo_root/apps/desktop-tauri/src-tauri/icons/icon.icns" "$target_app/Contents/Resources/icon.icns"
+  cat > "$target_app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>DharmaGate Zen</string>
-  <key>CFBundleDisplayName</key><string>DharmaGate Zen</string>
-  <key>CFBundleIdentifier</key><string>us.dharmagate.zen.tauri</string>
+  <key>CFBundleName</key><string>${display_name}</string>
+  <key>CFBundleDisplayName</key><string>${display_name}</string>
+  <key>CFBundleIdentifier</key><string>${bundle_id}</string>
   <key>CFBundleVersion</key><string>0.2.0</string>
   <key>CFBundleShortVersionString</key><string>0.2.0</string>
   <key>CFBundleExecutable</key><string>dharmagate-desktop-tauri</string>
@@ -40,10 +46,13 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+  codesign --force --deep --sign - "$target_app" >/dev/null 2>&1 || true
+}
 
-codesign --force --deep --sign - "$app" >/dev/null 2>&1 || true
+install_bundle "$app_zen" "DharmaGate Zen" "us.dharmagate.zen.tauri"
+install_bundle "$app_main" "DharmaGate" "us.dharmagate.desktop.tauri"
 
-echo "[3/3] Launching $app..."
-open -g "$app"
-du -sh "$app"
-echo "Installed and launched $app"
+echo "[3/3] Launching $app_main..."
+open -g "$app_main"
+du -sh "$app_main" "$app_zen"
+echo "Installed unified offline client to $app_main and $app_zen"

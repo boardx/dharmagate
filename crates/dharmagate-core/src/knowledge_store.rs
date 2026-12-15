@@ -362,6 +362,27 @@ impl KnowledgeStore {
               code TEXT NOT NULL,
               expires_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS canon_texts (
+              id TEXT PRIMARY KEY,
+              title TEXT NOT NULL,
+              author TEXT NOT NULL,
+              extent TEXT NOT NULL,
+              complete_offline INTEGER NOT NULL DEFAULT 1,
+              paragraphs_json TEXT NOT NULL,
+              online_url TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS explore_entities (
+              id TEXT PRIMARY KEY,
+              kind TEXT NOT NULL CHECK (kind IN ('school','patriarch')),
+              title TEXT NOT NULL,
+              subtitle TEXT NOT NULL DEFAULT '',
+              era TEXT NOT NULL DEFAULT '',
+              summary TEXT NOT NULL DEFAULT '',
+              core_teachings_json TEXT NOT NULL DEFAULT '[]',
+              key_texts_json TEXT NOT NULL DEFAULT '[]',
+              practice_path TEXT NOT NULL DEFAULT '',
+              online_url TEXT NOT NULL DEFAULT ''
+            );
             ",
         )
         .map_err(|e| e.to_string())?;
@@ -375,6 +396,7 @@ impl KnowledgeStore {
             conn: Mutex::new(conn),
             index: Mutex::new(HybridSearchIndex::build(Vec::new())),
         };
+        store.seed_offline_databases()?;
         store.rebuild_search_index()?;
         Ok(store)
     }
@@ -1141,6 +1163,8 @@ impl KnowledgeStore {
         {
             catalogue_counts.insert(row.0, row.1);
         }
+        catalogue_counts.insert("explore".into(), conn.query_row("SELECT COUNT(*) FROM explore_entities", [], |r| r.get(0)).unwrap_or(0));
+        catalogue_counts.insert("canon_texts".into(), conn.query_row("SELECT COUNT(*) FROM canon_texts", [], |r| r.get(0)).unwrap_or(0));
         Ok(LocalSummary {
             schema_version: SCHEMA_VERSION,
             sessions,
@@ -1151,5 +1175,171 @@ impl KnowledgeStore {
             visited_sites,
             catalogue_counts,
         })
+    }
+
+    pub fn seed_offline_databases(&self) -> Result<(), String> {
+        let mut conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let tx = conn.transaction().map_err(|e| e.to_string())?;
+        {
+            let mut stmt = tx
+                .prepare(
+                    "INSERT OR REPLACE INTO canon_texts
+                     (id, title, author, extent, complete_offline, paragraphs_json, online_url)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                )
+                .map_err(|e| e.to_string())?;
+            for c in crate::canon_texts::all_offline_canon_texts() {
+                let pjson = serde_json::to_string(&c.paragraphs).unwrap_or_else(|_| "[]".into());
+                stmt.execute(params![
+                    c.id,
+                    c.title,
+                    c.author,
+                    c.extent,
+                    if c.complete_offline { 1 } else { 0 },
+                    pjson,
+                    c.online_url
+                ])
+                .map_err(|e| e.to_string())?;
+            }
+        }
+        {
+            let mut stmt = tx
+                .prepare(
+                    "INSERT OR REPLACE INTO explore_entities
+                     (id, kind, title, subtitle, era, summary, core_teachings_json, key_texts_json, practice_path, online_url)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                )
+                .map_err(|e| e.to_string())?;
+            for e in crate::canon_texts::all_offline_explore_entities() {
+                let ct = serde_json::to_string(&e.core_teachings).unwrap_or_else(|_| "[]".into());
+                let kt = serde_json::to_string(&e.key_texts).unwrap_or_else(|_| "[]".into());
+                stmt.execute(params![
+                    e.id, e.kind, e.title, e.subtitle, e.era, e.summary, ct, kt, e.practice_path, e.online_url
+                ])
+                .map_err(|e| e.to_string())?;
+            }
+        }
+        tx.commit().map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn get_canon_text_from_db(&self, raw_id: &str) -> Result<Option<crate::canon_texts::CanonTextEntry>, String> {
+        let id = raw_id.strip_prefix("canon:").unwrap_or(raw_id).trim();
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let row = conn.query_row(
+            "SELECT id, title, author, extent, complete_offline, paragraphs_json, online_url FROM canon_texts WHERE id = ?1",
+            params![id],
+            |r| {
+                let pjson: String = r.get(5)?;
+                let paragraphs: Vec<String> = serde_json::from_str(&pjson).unwrap_or_default();
+                Ok(crate::canon_texts::CanonTextEntry {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    author: r.get(2)?,
+                    extent: r.get(3)?,
+                    complete_offline: r.get::<_, i64>(4)? != 0,
+                    paragraphs,
+                    online_url: r.get(6)?,
+                })
+            },
+        );
+        match row {
+            Ok(entry) => Ok(Some(entry)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    pub fn list_explore_entities(&self, kind: &str, query: &str) -> Result<Vec<crate::canon_texts::ExploreEntity>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, kind, title, subtitle, era, summary, core_teachings_json, key_texts_json, practice_path, online_url
+                 FROM explore_entities ORDER BY kind ASC, title ASC",
+            )
+            .map_err(|e| e.to_string())?;
+        let q = query.trim().to_lowercase();
+        let k = kind.trim().to_lowercase();
+        let rows = stmt
+            .query_map([], |r| {
+                let ct: String = r.get(6)?;
+                let kt: String = r.get(7)?;
+                Ok(crate::canon_texts::ExploreEntity {
+                    id: r.get(0)?,
+                    kind: r.get(1)?,
+                    title: r.get(2)?,
+                    subtitle: r.get(3)?,
+                    era: r.get(4)?,
+                    summary: r.get(5)?,
+                    core_teachings: serde_json::from_str(&ct).unwrap_or_default(),
+                    key_texts: serde_json::from_str(&kt).unwrap_or_default(),
+                    practice_path: r.get(8)?,
+                    online_url: r.get(9)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for item in rows.flatten() {
+            if !k.is_empty() && k != "all" && item.kind != k {
+                continue;
+            }
+            if !q.is_empty() {
+                let hay = format!("{} {} {} {}", item.title, item.subtitle, item.era, item.summary).to_lowercase();
+                if !hay.contains(&q) {
+                    continue;
+                }
+            }
+            out.push(item);
+        }
+        Ok(out)
+    }
+
+    pub fn get_explore_entity(&self, id: &str) -> Result<Option<crate::canon_texts::ExploreEntity>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let row = conn.query_row(
+            "SELECT id, kind, title, subtitle, era, summary, core_teachings_json, key_texts_json, practice_path, online_url
+             FROM explore_entities WHERE id = ?1",
+            params![id],
+            |r| {
+                let ct: String = r.get(6)?;
+                let kt: String = r.get(7)?;
+                Ok(crate::canon_texts::ExploreEntity {
+                    id: r.get(0)?,
+                    kind: r.get(1)?,
+                    title: r.get(2)?,
+                    subtitle: r.get(3)?,
+                    era: r.get(4)?,
+                    summary: r.get(5)?,
+                    core_teachings: serde_json::from_str(&ct).unwrap_or_default(),
+                    key_texts: serde_json::from_str(&kt).unwrap_or_default(),
+                    practice_path: r.get(8)?,
+                    online_url: r.get(9)?,
+                })
+            },
+        );
+        match row {
+            Ok(e) => Ok(Some(e)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    pub fn database_inventory(&self, db_path: &str) -> Result<serde_json::Value, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let count_sql = |sql: &str| -> i64 { conn.query_row(sql, [], |r| r.get(0)).unwrap_or(0) };
+        Ok(serde_json::json!({
+            "db_path": db_path,
+            "engine": "SQLite 3 (WAL, 100% 离线本地可读)",
+            "databases": [
+                {"key": "canon_texts", "name": "大正藏首批经文全文", "count": count_sql("SELECT COUNT(*) FROM canon_texts"), "tab": "canon", "sub": "canon"},
+                {"key": "explore_entities", "name": "宗派导览与祖师大德", "count": count_sql("SELECT COUNT(*) FROM explore_entities"), "tab": "canon", "sub": "explore"},
+                {"key": "sites", "name": "全球双语数字道场", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='site'"), "tab": "sites", "sub": ""},
+                {"key": "masters", "name": "近现代 20 位高僧大德", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='master'"), "tab": "canon", "sub": "master"},
+                {"key": "research", "name": "研究文献与公开影音", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='research'"), "tab": "canon", "sub": "research"},
+                {"key": "films", "name": "佛教影视 100", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='film'"), "tab": "media", "sub": "film"},
+                {"key": "videos", "name": "佛学视频精选 100", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='video'"), "tab": "media", "sub": "video"},
+                {"key": "personal", "name": "本机修学/笔记/收藏/建院", "count": count_sql("SELECT COUNT(*) FROM practice_sessions") + count_sql("SELECT COUNT(*) FROM study_notes") + count_sql("SELECT COUNT(*) FROM bookmarks") + count_sql("SELECT COUNT(*) FROM custom_sanctuaries"), "tab": "notes", "sub": ""}
+            ]
+        }))
     }
 }

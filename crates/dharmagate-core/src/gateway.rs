@@ -73,6 +73,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/practice/audio/{file}", get(practice_audio_file))
         .route("/practice/audio/background/{file}", get(practice_background_audio_file))
         .route("/api/local/summary", get(local_summary))
+        .route("/api/local/databases", get(local_databases))
+        .route("/api/explore/entities", get(list_explore_entities))
+        .route("/api/explore/entities/{id}", get(get_explore_entity))
         .route("/api/local/search", get(local_search))
         .route("/api/local/sessions", get(list_sessions).post(create_session))
         .route("/api/local/sessions/{id}", delete(remove_session))
@@ -433,9 +436,39 @@ async fn local_memory(State(st): State<Arc<AppState>>) -> impl IntoResponse {
     }
 }
 
-async fn canon_text(Path(id): Path<String>) -> impl IntoResponse {
-    match get_offline_canon_text(&id) {
-        Some(entry) => (StatusCode::OK, Json(json!({"ok": true, "entry": entry}))),
+async fn local_databases(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let db_path = st.config.db_path.display().to_string();
+    match st.store.database_inventory(&db_path) {
+        Ok(inv) => (StatusCode::OK, Json(json!({"ok": true, "inventory": inv}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_explore_entities(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<SearchQuery>,
+) -> impl IntoResponse {
+    match st.store.list_explore_entities(&q.kind, &q.q) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn get_explore_entity(
+    State(st): State<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> impl IntoResponse {
+    match st.store.get_explore_entity(&id) {
+        Ok(Some(entity)) => (StatusCode::OK, Json(json!({"ok": true, "entity": entity}))),
+        Ok(None) => (StatusCode::NOT_FOUND, Json(json!({"ok": false, "error": "entity not found"}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> impl IntoResponse {
+    let from_db = st.store.get_canon_text_from_db(&id).ok().flatten();
+    match from_db.or_else(|| get_offline_canon_text(&id)) {
+        Some(entry) => (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite", "entry": entry}))),
         None => {
             let clean = id.strip_prefix("canon:").unwrap_or(&id).trim();
             (

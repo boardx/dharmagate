@@ -406,12 +406,13 @@
 
       <!-- TAB: CANON & GLOBAL20 -->
       <section id="tab-canon" hidden>
-        <h1>典藏经目、原句证据检索与近现代 20 人研究总目</h1>
+        <h1>典藏经目、宗派祖师、原句证据检索与近现代 20 人</h1>
         <div class="row">
-          <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">大正藏首批 (12)</button>
+          <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">大正藏全文 (12)</button>
+          <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (20)</button>
           <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代20人 (20)</button>
           <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献与影音 (889)</button>
-          <input id="canon-filter" type="search" placeholder="检索经名、原句（如：五蘊皆空 / 應無所住 / 因緣）、大德…">
+          <input id="canon-filter" type="search" placeholder="检索经名、宗派、祖师、原句（如：五蘊皆空 / 净土宗 / 玄奘）…">
           <button class="primary" onclick="runEvidenceSentenceSearch()">原句证据检索</button>
         </div>
         <div id="evidence-hits" class="list" hidden></div>
@@ -692,7 +693,10 @@ function switchTab(tab) {
   if (tab === 'avatar') loadAvatarData();
   if (tab === 'practice') loadSessions();
   if (tab === 'sites') loadSites(document.getElementById('sites-filter').value);
-  if (tab === 'canon') loadCatalogueTab('canon', state.canonKind);
+  if (tab === 'canon') {
+    if (state.canonKind === 'explore') loadExploreTab();
+    else loadCatalogueTab('canon', state.canonKind);
+  }
   if (tab === 'media') loadCatalogueTab('media', state.mediaKind);
   if (tab === 'notes') loadNotesAndBookmarks();
 }
@@ -701,18 +705,69 @@ document.getElementById('zen-back-home').onclick = () => switchTab('home');
 
 async function loadSummary() {
   try {
-    const {summary} = await (await fetch('/api/local/summary')).json();
+    const [{summary}, {inventory}] = await Promise.all([
+      fetch('/api/local/summary').then(r => r.json()),
+      fetch('/api/local/databases').then(r => r.json()),
+    ]);
     const c = summary.catalogue_counts || {};
     const totalCat = Object.values(c).reduce((a, b) => a + b, 0);
-    document.getElementById('home-stats').innerHTML = [
+    document.getElementById('home-stats').innerHTML = (inventory?.databases || []).map(db =>
+      `<button class="stat" style="text-align:left;cursor:pointer;" onclick="openOfflineDatabase('${esc(db.tab)}','${esc(db.sub)}')"><strong>${esc(db.count)}</strong><span>${esc(db.name)} · 离线可读</span></button>`
+    ).join('') || [
       [totalCat, 'SQLite 本地索引'],
-      [`${c.site || 0}`, '全球双语道场'],
-      [`${(c.film || 0) + (c.video || 0)}`, '影视与视频课'],
-      [`${(c.canon || 0) + (c.master || 0) + (c.research || 0)}`, '典藏与研究文献'],
-      [`${summary.sessions} 次`, `修学（${summary.total_minutes}分钟）`],
-      [`${summary.bookmarks} / ${summary.notes}`, '收藏 / 笔记'],
     ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('');
   } catch {}
+}
+
+function openOfflineDatabase(tab, sub) {
+  switchTab(tab);
+  if (tab === 'canon' && sub === 'explore') loadExploreTab();
+  else if (tab === 'canon' && sub) loadCatalogueTab('canon', sub);
+  else if (tab === 'media' && sub) loadCatalogueTab('media', sub);
+}
+
+const exploreCache = new Map();
+async function loadExploreTab() {
+  state.canonKind = 'explore';
+  ['canon', 'explore', 'master', 'research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === 'explore'));
+  const q = document.getElementById('canon-filter')?.value.trim() || '';
+  const {items} = await (await fetch(`/api/explore/entities?q=${encodeURIComponent(q)}`)).json();
+  const box = document.getElementById('canon-list');
+  if (!items || !items.length) { box.innerHTML = '<div class="item">未找到匹配的宗派或祖师。</div>'; return; }
+  items.forEach(it => exploreCache.set(it.id, it));
+  box.innerHTML = items.map(it => {
+    const kindLabel = it.kind === 'school' ? '宗派导览' : '祖师大德';
+    return `<div class="item"><div><span class="badge">${kindLabel}</span>` +
+      `<button class="item-title-btn" onclick="openExploreReader('${esc(it.id)}')">${esc(it.title)}</button>` +
+      `<small>${esc(it.subtitle)} · ${esc(it.era)}</small></div>` +
+      `<div class="row"><button class="primary" style="padding:3px 10px;font-size:12.5px;" onclick="openExploreReader('${esc(it.id)}')">离线精读</button></div></div>`;
+  }).join('');
+}
+
+function openExploreReader(id) {
+  const it = exploreCache.get(id);
+  if (!it) return;
+  const overlay = document.getElementById('reader-overlay');
+  document.getElementById('reader-title').textContent = it.title;
+  document.getElementById('reader-meta').textContent = `${it.kind === 'school' ? '宗派导览' : '祖师大德'} · ${it.era} · 本机离线 SQLite 数据库`;
+  const body = document.getElementById('reader-body');
+  const teachings = (it.core_teachings || []).map(t => `<p>• ${esc(t)}</p>`).join('');
+  const texts = (it.key_texts || []).map(t => {
+    const m = t.match(/T\d{2}n\d{4}/);
+    return m
+      ? `<button class="ghost" style="margin:2px 6px 2px 0;" onclick="openSutraById('${m[0]}','${esc(t)}')">离线精读：${esc(t)}</button>`
+      : `<span class="badge">${esc(t)}</span>`;
+  }).join('');
+  body.innerHTML =
+    `<p><strong>时代与概述：</strong>${esc(it.summary)}</p>` +
+    `<p><strong>核心教义：</strong></p>${teachings}` +
+    `<p><strong>修学路径：</strong>${esc(it.practice_path)}</p>` +
+    `<div style="margin-top:10px;"><strong>代表典籍（点击直接离线打开）：</strong><div style="margin-top:6px;">${texts}</div></div>`;
+  document.getElementById('reader-actions').innerHTML =
+    `<div class="row"><button onclick="bookmarkItem('page','${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏到本机</button>` +
+    `<button onclick="askAiAboutItem('${esc(it.title)}','${esc(it.subtitle)}')">问本机 AI</button></div>` +
+    `<button class="ghost" onclick="openExternalUrl('${esc(it.online_url)}')">在浏览器查看在线版 ↗</button>`;
+  overlay.hidden = false;
 }
 
 const itemCache = new Map();
@@ -1041,8 +1096,9 @@ document.getElementById('sites-filter').oninput = e => loadSites(e.target.value)
 
 async function loadCatalogueTab(tabName, kind) {
   if (tabName === 'canon') {
+    if (kind === 'explore') { await loadExploreTab(); return; }
     state.canonKind = kind;
-    ['canon','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
+    ['canon','explore','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
     const q = document.getElementById('canon-filter').value;
     const {items} = await (await fetch(`/api/local/search?kind=${kind}&limit=80&q=${encodeURIComponent(q)}`)).json();
     renderCatalogueItems(document.getElementById('canon-list'), items, false);
