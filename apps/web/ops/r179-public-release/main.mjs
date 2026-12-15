@@ -1,6 +1,6 @@
 import {createCanonThemeFixWorker} from '../../src/canon-theme-fix.mjs';
 import {accountAccessRecovery} from '../../src/account-auth/access-recovery.mjs';
-import {BRAND_MONASTERY_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
+import {BRAND_MONASTERY_WEBP_PATH, BRAND_ZEN_GATE_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
 import {createCanonSearchRuntime} from '../../src/evidence-search/r2-runtime.mjs';
 import {enhanceLoginResponse} from '../../src/login-enhancement.mjs';
 import {TIMER_FULLSCREEN_SCRIPT_PATH, enhanceTimerResponse, timerFullscreenScriptResponse} from '../../src/timer-fullscreen.mjs';
@@ -30,7 +30,7 @@ export function attach(base) {
     approvalKey: 'canon/approvals/literal/T08n0251.json'});
   return {async fetch(request, env, ctx) {
     const {pathname} = new URL(request.url);
-    if (pathname === BRAND_MONASTERY_WEBP_PATH && ['GET', 'HEAD'].includes(request.method)) {
+    if ((pathname === BRAND_ZEN_GATE_WEBP_PATH || pathname === BRAND_MONASTERY_WEBP_PATH) && ['GET', 'HEAD'].includes(request.method)) {
       return brandMonasteryResponse(request.method);
     }
     if (pathname === TIMER_FULLSCREEN_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {

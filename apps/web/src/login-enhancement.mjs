@@ -1,4 +1,4 @@
-import {BRAND_MONASTERY_WEBP_PATH} from './brand-monastery-art.mjs';
+import {BRAND_ZEN_GATE_WEBP_PATH} from './brand-monastery-art.mjs';
 
 const LOGIN_PATHS = new Set(['/zh/login', '/zh/login/', '/en/login', '/en/login/', '/login', '/login/']);
 
@@ -14,8 +14,8 @@ const BRAND_HEADER_REPLACEMENT =
 
 const HERO_AND_PILLARS_HTML =
   `<figure class="dg-login-hero">` +
-    `<img src="${BRAND_MONASTERY_WEBP_PATH}" alt="达摩之门古刹山门与青松石径水墨插画" width="760" height="506" decoding="async">` +
-    `<figcaption><span class="dg-hero-seal">山门晨曦</span><span>一门深入 · 万法归源 · 让每一次求知都有出处</span></figcaption>` +
+    `<img src="${BRAND_ZEN_GATE_WEBP_PATH}" alt="达摩之门极简抽象水墨禅门插画" width="880" height="550" decoding="async">` +
+    `<figcaption><span class="dg-hero-seal">禅门初启</span><span>一门深入 · 万法归源 · 让每一次求知都有出处</span></figcaption>` +
   `</figure>` +
   `<div class="dg-login-pillars" aria-label="核心修学空间">` +
     `<div class="dg-pillar">` +
@@ -53,10 +53,10 @@ header{max-width:1180px;padding:18px 32px;border-bottom:1px solid #d7dcd0}
 h1{font-size:38px;line-height:1.28;letter-spacing:.04em;margin:10px 0 12px;color:var(--ink)}
 h1 br{display:none}
 .intro>p{max-width:520px;margin:0 0 18px;font-size:15px;color:var(--muted)}
-.dg-login-hero{margin:0 0 18px;border-radius:16px;overflow:hidden;border:1px solid #d5dacb;background:#233c33;box-shadow:0 14px 36px rgba(35,60,51,.12);position:relative}
-.dg-login-hero img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center 46%}
-.dg-login-hero figcaption{position:absolute;inset:auto 0 0 0;padding:28px 16px 12px;background:linear-gradient(180deg,rgba(20,34,27,0) 0%,rgba(20,34,27,.82) 72%,rgba(20,34,27,.92) 100%);color:#f6f3ea;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.04em}
-.dg-hero-seal{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:rgba(175,140,74,.28);border:1px solid rgba(223,189,126,.65);color:#f3d79e;font-family:"Songti SC",serif;font-size:11.5px;letter-spacing:.12em}
+.dg-login-hero{margin:0 0 18px;border-radius:16px;overflow:hidden;border:1px solid #d5dacb;background:#f4f1e8;box-shadow:0 12px 32px rgba(35,60,51,.08);position:relative}
+.dg-login-hero img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center center}
+.dg-login-hero figcaption{padding:10px 16px;background:rgba(248,246,240,.92);border-top:1px solid #e0e3d8;color:#3c5247;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.04em}
+.dg-hero-seal{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:#eef2e8;border:1px solid #cdd7c5;color:var(--green);font-family:"Songti SC",serif;font-size:11.5px;letter-spacing:.12em}
 .dg-login-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .dg-pillar{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border-radius:12px;background:rgba(255,254,250,.82);border:1px solid #d9dfd1;box-shadow:0 4px 14px rgba(35,60,51,.04)}
 .dg-pillar-icon{flex:none;width:30px;height:30px;border-radius:8px;background:#eef2e8;color:var(--green);display:grid;place-items:center;border:1px solid #d6dfd0}
