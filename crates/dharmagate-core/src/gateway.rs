@@ -24,6 +24,10 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
+use dharmagate_compute::model_routing::{
+    resolve_model_route, RoutingPolicy, RoutingSlot, OFFLINE_MODEL_CATALOG,
+};
+use dharmagate_compute::offline_envelope::OfflineInferenceEnvelope;
 use dharmagate_compute::spatial_audio::{compute_zen_spatial_audio, ListenerPose, SoundSourcePos};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -72,6 +76,8 @@ struct AudioQuery {
 pub fn build_router(state: Arc<AppState>) -> Router {
     let mut app = Router::new()
         .route("/health", get(health))
+        .route("/api/capabilities", get(desktop_capabilities))
+        .route("/api/model-routing/resolve", post(desktop_model_routing_resolve))
         .route("/zen3d.bundle.js", get(zen3d_bundle))
         .route("/_dharmagate/brand/xuanzang-gate.webp", get(brand_xuanzang_gate_webp))
         .route("/_dharmagate/brand/zen-gate.webp", get(brand_zen_gate_webp))
@@ -157,6 +163,62 @@ async fn health() -> Json<Value> {
     }))
 }
 
+#[derive(Deserialize)]
+struct DesktopModelRoutingInput {
+    slot: String,
+    #[serde(default)]
+    installed_models: Vec<String>,
+    #[serde(default)]
+    policy: RoutingPolicy,
+}
+
+fn parse_routing_slot(raw: &str) -> Option<RoutingSlot> {
+    match raw.trim().to_lowercase().as_str() {
+        "chat" => Some(RoutingSlot::Chat),
+        "embedding" => Some(RoutingSlot::Embedding),
+        "tts" => Some(RoutingSlot::Tts),
+        "asr" => Some(RoutingSlot::Asr),
+        "ocr" => Some(RoutingSlot::Ocr),
+        "vision_seg" | "visionseg" => Some(RoutingSlot::VisionSeg),
+        "image_gen" | "imagegen" => Some(RoutingSlot::ImageGen),
+        "depth" => Some(RoutingSlot::Depth),
+        _ => None,
+    }
+}
+
+async fn desktop_capabilities() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "contractVersion": "1.0.0",
+            "surface": "desktop",
+            "version": CURRENT_VERSION,
+            "platform": current_platform_key(),
+            "catalogCount": OFFLINE_MODEL_CATALOG.len(),
+            "offlinePolicy": RoutingPolicy::default(),
+        })),
+    )
+}
+
+async fn desktop_model_routing_resolve(
+    Json(input): Json<DesktopModelRoutingInput>,
+) -> impl IntoResponse {
+    let Some(slot) = parse_routing_slot(&input.slot) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "ok": false,
+                "error": format!("invalid routing slot: {}", input.slot)
+            })),
+        );
+    };
+    let decision = resolve_model_route(slot, &input.installed_models, &input.policy);
+    let envelope = OfflineInferenceEnvelope::from_decision(&decision, None);
+    let status = StatusCode::from_u16(envelope.http_status).unwrap_or(StatusCode::SERVICE_UNAVAILABLE);
+    (status, Json(json!(envelope)))
+}
+
 async fn updater_check(State(st): State<Arc<AppState>>) -> impl IntoResponse {
     let result = check_for_updates(&st.updater).await;
     (StatusCode::OK, Json(json!({"ok": true, "result": result})))
@@ -215,6 +277,23 @@ async fn tts_speak(
     State(st): State<Arc<AppState>>,
     Json(req): Json<TtsSpeakRequest>,
 ) -> impl IntoResponse {
+    if locate_qwen3_tts_runtime().is_none() {
+        let decision = resolve_model_route(
+            RoutingSlot::Tts,
+            &Vec::<String>::new(),
+            &RoutingPolicy::default(),
+        );
+        let env = OfflineInferenceEnvelope::from_decision(&decision, None);
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({
+                "ok": false,
+                "error": env.user_message,
+                "model_required": env.required_model_id,
+                "routing": env
+            })),
+        );
+    }
     let cache_dir = st
         .config
         .db_path
@@ -222,7 +301,15 @@ async fn tts_speak(
         .unwrap_or_else(|| std::path::Path::new("."))
         .join("tts-cache");
     match synthesize_qwen3_tts(&cache_dir, &req).await {
-        Ok(res) => (StatusCode::OK, Json(json!({"ok": true, "result": res}))),
+        Ok(res) => {
+            let decision = resolve_model_route(
+                RoutingSlot::Tts,
+                &["qwen3-tts-0.6b-customvoice"],
+                &RoutingPolicy::default(),
+            );
+            let env = OfflineInferenceEnvelope::from_decision(&decision, None);
+            (StatusCode::OK, Json(json!({"ok": true, "result": res, "routing": env})))
+        }
         Err(e) => {
             let model_required = if e.starts_with("MODEL_REQUIRED:") {
                 e.split(':').nth(1).map(|s| s.to_string())
@@ -234,8 +321,13 @@ async fn tts_speak(
                 .nth(2)
                 .unwrap_or(&e)
                 .to_string();
+            let status = if model_required.is_some() {
+                StatusCode::SERVICE_UNAVAILABLE
+            } else {
+                StatusCode::BAD_REQUEST
+            };
             (
-                StatusCode::BAD_REQUEST,
+                status,
                 Json(json!({"ok": false, "error": clean_msg, "model_required": model_required})),
             )
         }
@@ -748,6 +840,27 @@ struct EvidenceSearchInput {
     mode: String,
 }
 
+fn cross_module_links_for_edition(edition_id: &str) -> Value {
+    let (explore_id, site_id) = match edition_id {
+        "T08n0251" => ("patriarch:xuanzang", "DG-28"),
+        "T08n0235" => ("school:chan-zen", "DG-01"),
+        "T12n0366" => ("school:pureland-tradition", "DG-01"),
+        "T15n0602" => ("school:theravada", "DG-28"),
+        "T16n0677" => ("school:yogacara", "DG-28"),
+        "T22n1429" | "T24n1484" => ("school:vinaya", "DG-01"),
+        "T30n1564" | "T30n1568" => ("school:madhyamaka", "DG-28"),
+        "T32n1666" => ("school:huayan", "DG-01"),
+        _ => ("patriarch:shakyamuni", "DG-28"),
+    };
+    json!({
+        "canon": format!("canon:{}", edition_id),
+        "practiceChant": format!("/practice/chant?unit={}", edition_id),
+        "explore": explore_id,
+        "monastery": site_id,
+        "media": "film"
+    })
+}
+
 async fn evidence_search(
     State(st): State<Arc<AppState>>,
     Json(input): Json<EvidenceSearchInput>,
@@ -756,15 +869,41 @@ async fn evidence_search(
     if q.is_empty() {
         return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "query is required"})));
     }
-    let sentence_hits = search_offline_canon_sentences(q, 20);
+    let raw_sentences = search_offline_canon_sentences(q, 20);
+    let enriched_sentences: Vec<Value> = raw_sentences
+        .into_iter()
+        .map(|mut hit| {
+            let edition_id = hit.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let title = hit.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+            let translator = hit.get("author").and_then(Value::as_str).unwrap_or("").to_string();
+            let locator = hit.get("locator").and_then(Value::as_str).unwrap_or("").to_string();
+            let quote = hit.get("snippet").and_then(Value::as_str).unwrap_or("").to_string();
+            let unified = json!({
+                "editionId": edition_id,
+                "title": title,
+                "translator": translator,
+                "locator": locator,
+                "quote": quote,
+                "sourceOrigin": "local_sqlite",
+                "verified": !edition_id.is_empty() && !quote.is_empty(),
+                "provenanceLabel": format!("《{}》 · {} · {} · 本机 SQLite 核验", title, edition_id, locator),
+                "deepLinks": cross_module_links_for_edition(&edition_id),
+            });
+            if let Some(obj) = hit.as_object_mut() {
+                obj.insert("unifiedCitation".into(), unified);
+            }
+            hit
+        })
+        .collect();
     let catalogue_hits = st.store.hybrid_search(q, None, 15).unwrap_or_default();
     (
         StatusCode::OK,
         Json(json!({
             "ok": true,
+            "citationContractVersion": "1.0",
             "query": q,
             "mode": if input.mode.is_empty() { "phrase" } else { input.mode.as_str() },
-            "sentences": sentence_hits,
+            "sentences": enriched_sentences,
             "catalogue": catalogue_hits
         })),
     )
@@ -965,7 +1104,15 @@ async fn ai_chat(
                 detail: resp.answer.chars().take(280).collect(),
                 progress_pct: 100,
             });
-            (StatusCode::OK, Json(json!(resp)))
+            let local_llm_used = resp.provider.to_lowercase().contains("ollama");
+            let installed: Vec<&str> = if local_llm_used { vec!["qwen3.5-4b-q4"] } else { vec![] };
+            let decision = resolve_model_route(RoutingSlot::Chat, &installed, &RoutingPolicy::default());
+            let routing = OfflineInferenceEnvelope::from_decision(&decision, None);
+            let mut val = json!(resp);
+            if let Some(obj) = val.as_object_mut() {
+                obj.insert("routing".into(), json!(routing));
+            }
+            (StatusCode::OK, Json(val))
         }
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
@@ -1084,5 +1231,76 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: Strin
         let _ = st.zen_bus.send(
             json!({"type": "peer-left", "room": room, "peer": peer, "from": peer, "peer_count": remaining}).to_string(),
         );
+    }
+}
+
+#[cfg(test)]
+mod m2_isolated_negative_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn negative_offline_privacy_lock_chat_degrades_with_zero_exfil() {
+        let resp = desktop_model_routing_resolve(Json(DesktopModelRoutingInput {
+            slot: "chat".into(),
+            installed_models: vec![],
+            policy: RoutingPolicy {
+                privacy_lock: true,
+                allow_cloud_fallback: false,
+                is_offline: true,
+            },
+        }))
+        .await
+        .into_response();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let bytes = axum::body::to_bytes(resp.into_body(), 16 * 1024).await.unwrap();
+        let v: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(v["exfiltrates_to_cloud"], json!(false));
+        assert_eq!(v["target"], json!("degraded_local"));
+        assert_eq!(v["reason_code"], json!("DEGRADED_LEXICAL_ONLY"));
+        assert_eq!(v["degraded"], json!(true));
+    }
+
+    #[tokio::test]
+    async fn negative_missing_qwen3_tts_returns_503_model_required_and_zero_exfil() {
+        let resp = desktop_model_routing_resolve(Json(DesktopModelRoutingInput {
+            slot: "tts".into(),
+            installed_models: vec![],
+            policy: RoutingPolicy {
+                privacy_lock: true,
+                allow_cloud_fallback: false,
+                is_offline: true,
+            },
+        }))
+        .await
+        .into_response();
+        assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let bytes = axum::body::to_bytes(resp.into_body(), 16 * 1024).await.unwrap();
+        let v: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(v["ok"], json!(false));
+        assert_eq!(v["exfiltrates_to_cloud"], json!(false));
+        assert_eq!(v["target"], json!("blocked_install_required"));
+        assert_eq!(v["required_model_id"], json!("qwen3-tts-0.6b-customvoice"));
+    }
+
+    #[tokio::test]
+    async fn negative_invalid_slot_rejected_with_400() {
+        let resp = desktop_model_routing_resolve(Json(DesktopModelRoutingInput {
+            slot: "unknown_slot".into(),
+            installed_models: vec![],
+            policy: RoutingPolicy::default(),
+        }))
+        .await
+        .into_response();
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn negative_non_https_open_url_rejected() {
+        for bad in ["file:///etc/passwd", "javascript:alert(1)", "http://127.0.0.1:17420/health"] {
+            let resp = system_open_url(Json(OpenUrlInput { url: bad.into() }))
+                .await
+                .into_response();
+            assert_eq!(resp.status(), StatusCode::BAD_REQUEST, "must reject {}", bad);
+        }
     }
 }

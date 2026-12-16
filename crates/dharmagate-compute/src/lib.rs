@@ -1,4 +1,6 @@
 pub mod crdt;
+pub mod model_routing;
+pub mod offline_envelope;
 pub mod search;
 pub mod spatial_audio;
 

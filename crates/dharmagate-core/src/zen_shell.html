@@ -75,6 +75,21 @@
   .reader-box.paper-theme .sutra-para:hover { background: rgba(46,78,66,.06); }
   .reader-box.paper-theme .sutra-para.speaking { background: rgba(158,82,50,.1); border-left-color: #9e5232; }
   .reader-topbar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px clamp(18px, 4vw, 48px); background: #1b2b24; border-bottom: 1px solid var(--line); }
+  .reader-progress-track { flex: none; height: 3px; background: rgba(255,255,255,.08); width: 100%; }
+  .reader-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2e4e42, #b2813f, #9e5232); transition: width .15s ease; }
+  .sutra-para.find-hit { background: rgba(158,82,50,.16); border-left-color: #9e5232; }
+  .wsx-spine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 12px; }
+  .wsx-card { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); display: flex; align-items: flex-start; gap: 10px; cursor: pointer; text-align: left; }
+  .wsx-card:hover { border-color: var(--gold); background: rgba(223,189,126,.1); }
+  .wsx-seal { width: 30px; height: 30px; border-radius: 7px; flex: none; display: grid; place-items: center; font: 600 15px/1 "Songti SC", serif; }
+  .wsx-wen { background: rgba(158,82,50,.22); border: 1px solid rgba(214,132,96,.5); color: #f4c8b0; }
+  .wsx-si { background: rgba(46,107,80,.26); border: 1px solid rgba(114,196,154,.45); color: #c8f0da; }
+  .wsx-xiu { background: rgba(178,129,63,.24); border: 1px solid rgba(223,189,126,.5); color: #f4d89f; }
+  .wsx-status-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; background: rgba(46,78,66,.22); border: 1px solid rgba(223,189,126,.25); font-size: 12px; color: #dbe6de; margin-bottom: 10px; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .quick-chip { padding: 3px 10px; font-size: 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--muted); cursor: pointer; }
+  .quick-chip:hover { border-color: var(--gold); color: var(--ink); }
+  @media (max-width: 760px) { .wsx-spine { grid-template-columns: 1fr; } }
   .reader-tts-bar { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px clamp(18px, 4vw, 48px); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line); font-size: 13px; }
   .reader-box.paper-theme .reader-tts-bar { background: rgba(158,82,50,.05); border-color: #e0d8c7; }
   .reader-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 28px clamp(18px, 6vw, 80px) 64px; font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; line-height: 2.1; letter-spacing: 0.05em; }
@@ -256,8 +271,27 @@
     <main class="card" id="workspace-pane">
       <!-- TAB: HOME -->
       <section id="tab-home">
-        <h1>达摩之门 · 本地优先修学与佛学工作台</h1>
-        <p style="margin:4px 0 10px;color:var(--muted)">集成 Rust 混合检索、本机 SQLite 持久化数据库（1,202 条离线索引）、禅修 3D 空间与本机优先证据 AI。</p>
+        <h1>达摩之门 · 玄奘翻经院本地修学工作台</h1>
+        <div class="wsx-status-strip" id="wsx-runtime-strip" role="status" aria-live="polite">
+          <span class="badge" style="background:rgba(46,107,80,.35);color:#c8f0da;">本地离线核心</span>
+          <span>隐私锁已开启 · 离线推理绝不静默外发</span>
+          <span id="wsx-models-pill" class="pill">本地模型：检测中…</span>
+          <span id="wsx-lancedb-pill" class="pill">LanceDB 记忆：加载中…</span>
+        </div>
+        <div class="wsx-spine" aria-label="闻思修三慧主线">
+          <button class="wsx-card" type="button" onclick="switchTab('canon')">
+            <span class="wsx-seal wsx-wen">闻</span>
+            <div><strong>闻 · 经藏对勘与传记</strong><small style="display:block;color:var(--muted);margin-top:2px;">12 部大正藏全文、20 宗派祖师、889 文献与影视</small></div>
+          </button>
+          <button class="wsx-card" type="button" onclick="switchTab('practice')">
+            <span class="wsx-seal wsx-si">思</span>
+            <div><strong>思 · 全屏静坐与诵持</strong><small style="display:block;color:var(--muted);margin-top:2px;">原版自动全屏计时、念佛、禅音与 Qwen3-TTS 朗读</small></div>
+          </button>
+          <button class="wsx-card" type="button" onclick="switchTab('zen')">
+            <span class="wsx-seal wsx-xiu">修</span>
+            <div><strong>修 · 81 道场 3D 共修</strong><small style="display:block;color:var(--muted);margin-top:2px;">3D 禅境、自由建院联机、Avatar 与 LanceDB 记忆</small></div>
+          </button>
+        </div>
         <form id="home-search-form" class="row" style="margin-bottom:10px;">
           <input id="home-search-input" type="search" placeholder="全站本地检索：峨眉山、Nalanda、心经、明月、印顺、DG-28、T01n0008…">
           <button type="submit" class="primary">毫秒检索</button>
@@ -417,6 +451,15 @@
       <section id="tab-sites" hidden>
         <h1>81 处全球双语道场档案</h1>
         <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"></div>
+        <div class="quick-chips" aria-label="道场快捷筛选">
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('')">全部 (81)</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('那烂陀')">那烂陀</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('峨眉')">峨眉山</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('天台')">天台山</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('禅')">禅宗祖庭</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('净土')">净土道场</button>
+          <button class="quick-chip" type="button" onclick="filterSitesQuick('印度')">印度圣地</button>
+        </div>
         <div id="sites-list" class="list"></div>
       </section>
 
@@ -442,6 +485,14 @@
           <button class="tab-btn active" id="media-sub-film" onclick="loadCatalogueTab('media','film')">佛教影视 (100)</button>
           <button class="tab-btn" id="media-sub-video" onclick="loadCatalogueTab('media','video')">佛学视频精选 (100)</button>
           <input id="media-filter" type="search" placeholder="检索片名、讲师、宗派…">
+        </div>
+        <div class="quick-chips" aria-label="影视快捷筛选">
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('')">全部</button>
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('玄奘')">玄奘</button>
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('禅')">禅宗</button>
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('佛陀')">佛陀传</button>
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('纪录')">纪录片</button>
+          <button class="quick-chip" type="button" onclick="filterMediaQuick('高僧')">高僧大德</button>
         </div>
         <div id="media-list" class="list"></div>
       </section>
@@ -526,8 +577,10 @@
         <button class="primary" onclick="closeReader()">返回主界面 (Esc)</button>
       </div>
     </div>
-    <div class="reader-tts-bar" aria-label="离线语音朗读控制">
+    <div class="reader-progress-track" aria-hidden="true"><div class="reader-progress-fill" id="reader-progress-fill"></div></div>
+    <div class="reader-tts-bar" aria-label="离线语音朗读与页内检索控制">
       <button class="primary" id="tts-play-all-btn" onclick="playAllReaderParagraphs()">▶ 朗读全文</button>
+      <button class="ghost" id="tts-pause-btn" onclick="togglePauseReaderTts()">⏸ 暂停/继续</button>
       <button class="ghost" id="tts-play-sel-btn" onclick="playSelectedReaderText()">朗读选中</button>
       <button class="ghost" id="tts-stop-btn" onclick="stopReaderTts()">■ 停止</button>
       <select id="tts-voice-select" aria-label="离线语音音色" style="font-size:12.5px;padding:4px 8px;"></select>
@@ -537,6 +590,9 @@
         <option value="1.0">1.0x 标准</option>
         <option value="1.2">1.2x 明快</option>
       </select>
+      <input id="reader-find-input" type="search" placeholder="经文内查找…" oninput="findInReader(this.value)" style="max-width:150px;padding:4px 8px;font-size:12.5px;">
+      <button class="ghost" type="button" onclick="copyReaderCitation()">复制出处</button>
+      <button class="ghost" type="button" onclick="askAiSelectionFromReader()">划词问AI</button>
       <span id="tts-status-pill" class="pill">离线语音就绪（点击段落或划选经句可朗读）</span>
     </div>
     <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
@@ -895,24 +951,104 @@ function recordLanceEvent(event_type, item_id, title, detail = '', progress_pct 
   }).catch(() => {});
 }
 
+function formatEventTime(msStr) {
+  const n = Number(msStr);
+  if (!n || Number.isNaN(n)) return '';
+  const d = new Date(n);
+  const pad = x => String(x).padStart(2, '0');
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 async function loadLanceDbHistory() {
   const box = document.getElementById('lancedb-events-list');
-  if (!box) return;
   const kind = document.getElementById('lancedb-type-filter')?.value || 'all';
   const q = document.getElementById('lancedb-search')?.value.trim() || '';
   try {
     const res = await (await fetch(`/api/lancedb/events?kind=${encodeURIComponent(kind)}&q=${encodeURIComponent(q)}&limit=50`)).json();
     const s = res.stats || {};
+    const summaryText = `LanceDB：打开 ${s.sutra_open || 0} · 看过 ${s.sutra_view || 0} · 读过 ${s.sutra_read || 0} · 提问 ${s.ai_question || 0}`;
     const pill = document.getElementById('lancedb-stats-pill');
-    if (pill) pill.textContent = `LanceDB：打开 ${s.sutra_open || 0} · 看过 ${s.sutra_view || 0} · 读过 ${s.sutra_read || 0} · 提问 ${s.ai_question || 0}`;
+    if (pill) pill.textContent = summaryText;
+    const homePill = document.getElementById('wsx-lancedb-pill');
+    if (homePill) homePill.textContent = summaryText;
+    if (!box) return;
     const labels = { sutra_open: '打开佛经', sutra_view: '看过佛经', sutra_read: '读过/听过', ai_question: '问过问题' };
     box.innerHTML = (res.items || []).length
       ? res.items.map(ev => `<div class="item"><div><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong>${esc(ev.title || ev.item_id)}</strong>` +
-          `<small>${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div>` +
+          `<small>${formatEventTime(ev.created_at) ? `${formatEventTime(ev.created_at)} · ` : ''}${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div>` +
           (ev.item_id && ev.item_id.startsWith('T') ? `<button class="ghost" onclick="openSutraById('${esc(ev.item_id)}','${esc(ev.title)}')">重读</button>` : '') +
           `</div>`).join('')
       : '<div class="item">暂无 LanceDB 轨迹记录；打开佛经、滚动阅读、语音朗读或提问后会自动写入本机 LanceDB。</div>';
   } catch {}
+}
+
+function filterSitesQuick(kw) {
+  const inp = document.getElementById('sites-filter');
+  if (inp) inp.value = kw;
+  loadSites(kw);
+}
+
+function filterMediaQuick(kw) {
+  const inp = document.getElementById('media-filter');
+  if (inp) inp.value = kw;
+  loadCatalogueTab('media', state.mediaKind);
+}
+
+function togglePauseReaderTts() {
+  if (!activeTtsAudio) { setTtsStatus('当前没有正在播放的语音'); return; }
+  if (activeTtsAudio.paused) {
+    activeTtsAudio.play().catch(() => {});
+    setTtsStatus('继续朗读 · Qwen3-TTS 0.6B CustomVoice');
+  } else {
+    activeTtsAudio.pause();
+    setTtsStatus('已暂停朗读（点击「暂停/继续」可原地续播）');
+  }
+}
+
+function findInReader(kw) {
+  const q = String(kw || '').trim();
+  document.querySelectorAll('.sutra-para.find-hit').forEach(el => el.classList.remove('find-hit'));
+  if (!q) return;
+  let first = null;
+  let hits = 0;
+  readerParagraphs.forEach((p, idx) => {
+    if (p.includes(q)) {
+      const el = document.getElementById(`sutra-para-${idx}`);
+      if (el) {
+        el.classList.add('find-hit');
+        if (!first) first = el;
+        hits++;
+      }
+    }
+  });
+  if (first) first.scrollIntoView({behavior: 'smooth', block: 'center'});
+  setTtsStatus(hits ? `页内找到 ${hits} 处匹配「${q}」` : `未在当前经文中找到「${q}」`);
+}
+
+async function copyReaderCitation() {
+  const sel = window.getSelection()?.toString()?.trim() || '';
+  const excerpt = sel || readerParagraphs[0] || '';
+  const title = document.getElementById('reader-title')?.textContent || currentReaderMeta.title;
+  const meta = document.getElementById('reader-meta')?.textContent || currentReaderMeta.id;
+  const text = `「${excerpt.slice(0, 140)}」——《${title}》（${meta} · 达摩之门本机 SQLite 核验）`;
+  try {
+    await navigator.clipboard.writeText(text);
+    setTtsStatus('已复制标准出处引文到剪贴板');
+  } catch {
+    setTtsStatus(text.slice(0, 80));
+  }
+}
+
+function askAiSelectionFromReader() {
+  const sel = window.getSelection()?.toString()?.trim() || '';
+  const title = document.getElementById('reader-title')?.textContent || currentReaderMeta.title;
+  const prompt = sel ? `请结合《${title}》逐句解释这段经文：「${sel.slice(0, 260)}」` : `请简明讲解《${title}》的核心要义与修学方法`;
+  closeReader();
+  const inp = document.getElementById('chat-input');
+  if (inp) {
+    inp.value = prompt;
+    document.getElementById('chat-form')?.dispatchEvent(new Event('submit', {cancelable: true}));
+  }
 }
 document.getElementById('reader-overlay').addEventListener('click', e => {
   if (e.target.id === 'reader-overlay') closeReader();
@@ -1133,6 +1269,8 @@ async function loadLocalModels() {
     if (!catalog) return;
     const navBtn = document.getElementById('nav-models-btn');
     if (navBtn) navBtn.textContent = `本地模型 (${catalog.ready_count}/${catalog.total_count})`;
+    const wsxModPill = document.getElementById('wsx-models-pill');
+    if (wsxModPill) wsxModPill.textContent = `本地模型：${catalog.ready_count}/${catalog.total_count} 就绪`;
     const note = document.getElementById('models-dir-note');
     if (note) note.textContent = `本机模型目录：${catalog.models_dir}（自动复用本机 Ollama 与 WorkspaceX 共享模型）`;
     const box = document.getElementById('models-list');
@@ -1204,15 +1342,46 @@ async function runEvidenceSentenceSearch() {
     box.innerHTML = `<div class="item">未在内置 12 部经典原句中直接命中「${esc(q)}」，可查看下方目录匹配或在浏览器打开在线全文检索。</div>`;
     return;
   }
-  box.innerHTML = sents.map(s => `<div class="item"><div><span class="badge">${esc(s.id)}</span><strong>${esc(s.title)}</strong> <small>${esc(s.locator)} · ${esc(s.author)}</small>`+
-    `<div style="margin-top:4px;font-family:'Songti SC',serif">${esc(s.snippet)}</div></div>`+
-    `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}')">精读全文</button></div>`).join('');
+  box.innerHTML = sents.map(s => {
+    const uc = s.unifiedCitation || {};
+    const dl = uc.deepLinks || {};
+    const m = String(s.locator || '').match(/(\d+)/);
+    const paraIdx = m ? Math.max(0, parseInt(m[1], 10) - 1) : 0;
+    const prov = uc.provenanceLabel || `《${s.title}》 · ${s.id} · ${s.locator}`;
+    return `<div class="item" style="flex-direction:column;align-items:stretch;"><div>` +
+      `<span class="badge">SQLite 核验</span><strong style="color:var(--gold)">${esc(prov)}</strong> <small style="display:inline;margin-left:6px;">${esc(s.author)}</small>` +
+      `<div style="margin:6px 0 8px;font-family:'Songti SC',serif;line-height:1.8;">${esc(s.snippet)}</div></div>` +
+      `<div class="row">` +
+      `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}',${paraIdx})">精读定位本段</button>` +
+      `<button class="ghost" onclick="startChantForSutra('${esc(s.title)}')">去诵持</button>` +
+      (dl.explore ? `<button class="ghost" onclick="openExploreById('${esc(dl.explore)}')">关联宗派/祖师</button>` : '') +
+      (dl.monastery ? `<button class="ghost" onclick="switchTab('sites');filterSitesQuick('${esc(dl.monastery)}')">关联道场 (${esc(dl.monastery)})</button>` : '') +
+      `</div></div>`;
+  }).join('');
 }
 
-function openSutraById(id, title) {
+async function openExploreById(id) {
+  if (!exploreCache.has(id)) {
+    try {
+      const res = await (await fetch(`/api/explore/entities/${encodeURIComponent(id)}`)).json();
+      if (res.ok && res.entity) exploreCache.set(id, res.entity);
+    } catch {}
+  }
+  if (exploreCache.has(id)) openExploreReader(id);
+  else { switchTab('canon'); loadExploreTab(); }
+}
+
+async function openSutraById(id, title, targetParaIdx = -1) {
   const key = 'canon:' + id;
   if (!itemCache.has(key)) itemCache.set(key, {id: key, kind: 'canon', title, subtitle: id, url: `/canon/zh?unit=${id}`});
-  openItemReader(key);
+  await openItemReader(key);
+  if (targetParaIdx >= 0) {
+    const el = document.getElementById(`sutra-para-${targetParaIdx}`);
+    if (el) {
+      el.classList.add('find-hit');
+      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+  }
 }
 
 // --- Passwordless Email Auth Modal & Session Persistence (Rounds 6-8) ---
@@ -1393,6 +1562,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 function startChantForSutra(title) {
+  recordLanceEvent('sutra_read', currentReaderMeta.id || 'chant', title, `转入原版念佛诵持《${title}》`, 100);
   closeReader();
   switchTab('practice');
   loadPracticeView('/practice/chant', 'chant');
@@ -1528,6 +1698,8 @@ document.getElementById('reader-body')?.addEventListener('scroll', () => {
   if (!el || !currentReaderMeta.id) return;
   const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
   const pct = Math.min(100, Math.round((el.scrollTop / maxScroll) * 100));
+  const bar = document.getElementById('reader-progress-fill');
+  if (bar) bar.style.width = `${pct}%`;
   const bucket = pct >= 90 ? 100 : pct >= 50 ? 50 : pct >= 15 ? 25 : 0;
   const key = `${currentReaderMeta.id}:${bucket}`;
   if (bucket > 0 && key !== lastViewLoggedKey) {
@@ -1568,6 +1740,15 @@ document.getElementById('chat-form').onsubmit = async e => {
       c.textContent = '出处：' + resp.citations.map(h => `[${h.id}] ${h.title}`).join(' · ');
       a.appendChild(c);
     }
+    if (resp.routing) {
+      const r = document.createElement('div'); r.className = 'cite';
+      r.style.opacity = '0.85';
+      const label = resp.routing.degraded
+        ? `离线词法降级 (${resp.routing.reason_code}) · 隐私锁未外发`
+        : `本机模型 (${resp.routing.model_id}) · 隐私锁未外发`;
+      r.textContent = `路由状态：${label}`;
+      a.appendChild(r);
+    }
   } catch (err) { a.textContent = '请求失败：' + err.message; }
   log.scrollTop = log.scrollHeight;
 };
@@ -1589,6 +1770,11 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (!document.getElementById('reader-overlay').hidden) {
+    const body = document.getElementById('reader-body');
+    if (e.key === 'j' || e.key === 'J') { body?.scrollBy({top: 220, behavior: 'smooth'}); return; }
+    if (e.key === 'k' || e.key === 'K') { body?.scrollBy({top: -220, behavior: 'smooth'}); return; }
+  }
   if (e.key === 'f' || e.key === 'F') { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); }
   if (e.key === 'b' || e.key === 'B') ringBell();
   if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
@@ -2029,6 +2215,7 @@ async function triggerOneClickUpgrade() {
   await loadAvatarData();
   await checkAuthSession();
   loadLocalModels();
+  loadLanceDbHistory();
   setTimeout(() => checkAppUpdates(true), 2500);
   const inviteParam = new URLSearchParams(window.location.search).get('invite');
   if (inviteParam) enterSanctuary(inviteParam);

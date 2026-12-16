@@ -1,4 +1,3 @@
-use crate::model_hub::{dharmagate_models_root, workspacex_models_root};
 use serde::{Deserialize, Serialize};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -83,25 +82,7 @@ pub fn list_offline_voices() -> Vec<TtsVoiceInfo> {
 /// Locates the locally installed Qwen3-TTS 0.6B CustomVoice runtime (`speech` binary + `model.gguf`).
 /// Checks ~/.dharmagate/models/ first, then reuses shared ~/.workspacex/models/ so users never download twice.
 pub fn locate_qwen3_tts_runtime() -> Option<(PathBuf, PathBuf)> {
-    let exe_name = if cfg!(target_os = "windows") {
-        "speech.exe"
-    } else {
-        "speech"
-    };
-    let candidates = [
-        dharmagate_models_root().join("qwen3-tts-0.6b-customvoice"),
-        dharmagate_models_root().join("qwen3-tts-q5-k"),
-        workspacex_models_root().join("qwen3-tts-0.6b-customvoice"),
-        workspacex_models_root().join("qwen3-tts-q5-k"),
-    ];
-    for dir in candidates {
-        let bin = dir.join(exe_name);
-        let model = dir.join("model.gguf");
-        if bin.is_file() && model.is_file() {
-            return Some((bin, model));
-        }
-    }
-    None
+    crate::model_hub::speech_runtime()
 }
 
 pub fn stop_speaking(state: &TtsState) {
@@ -143,10 +124,12 @@ pub async fn synthesize_qwen3_tts(
     }
 
     let (speech_bin, model_gguf) = locate_qwen3_tts_runtime().ok_or_else(|| {
-        "MODEL_REQUIRED:qwen3-tts-0.6b-customvoice:朗读佛经需要本机模型 Qwen3-TTS 0.6B CustomVoice（2.49 GB），请先在「本地模型」中按需下载安装。".to_string()
+        "MODEL_REQUIRED:qwen3-tts-0.6b-customvoice:朗读佛经需要本机模型 Qwen3-TTS 0.6B CustomVoice（2.49 GB），请在「本地模型」中检查朗读程序和权重。".to_string()
     })?;
 
-    let valid_voices = ["uncle_fu", "serena", "vivian", "dylan", "eric", "aiden", "ryan", "ono_anna", "sohee"];
+    let valid_voices = [
+        "uncle_fu", "serena", "vivian", "dylan", "eric", "aiden", "ryan", "ono_anna", "sohee",
+    ];
     let voice = if valid_voices.contains(&req.voice.as_str()) {
         req.voice.clone()
     } else {

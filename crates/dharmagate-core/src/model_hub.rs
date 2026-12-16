@@ -1,7 +1,9 @@
+mod readiness;
+
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -13,7 +15,7 @@ pub struct LocalModelSpec {
     pub name: String,
     pub size_label: String,
     pub usage: String,
-    pub tier: String, // "base" | "zh_plus" | "optional"
+    pub tier: String,    // "base" | "zh_plus" | "optional"
     pub runtime: String, // "ollama" | "speech_cpp" | "onnx" | "diffusers"
     pub ollama_names: Vec<String>,
     pub local_dir_names: Vec<String>,
@@ -140,7 +142,7 @@ pub fn canonical_model_catalog() -> Vec<LocalModelSpec> {
             tier: "base".into(),
             runtime: "speech_cpp".into(),
             ollama_names: vec![],
-            local_dir_names: vec!["qwen3-tts-0.6b-customvoice".into(), "qwen3-tts-q5-k".into()],
+            local_dir_names: readiness::TTS_DIRS.map(String::from).to_vec(),
             download_url: "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice/resolve/main/config.json".into(),
             download_filename: "config.json".into(),
         },
@@ -160,31 +162,40 @@ pub fn canonical_model_catalog() -> Vec<LocalModelSpec> {
     ]
 }
 
-fn dir_has_files(p: &Path) -> bool {
-    p.is_dir()
-        && std::fs::read_dir(p)
-            .ok()
-            .and_then(|mut it| it.next())
-            .is_some()
+fn model_roots() -> [(PathBuf, &'static str); 2] {
+    [
+        (dharmagate_models_root(), "dharmagate"),
+        (workspacex_models_root(), "workspacex_shared"),
+    ]
 }
 
-/// Finds installed local directory for a model (checks ~/.dharmagate/models then shared ~/.workspacex/models).
 pub fn find_local_model_dir(spec: &LocalModelSpec) -> Option<(PathBuf, &'static str)> {
-    let dg_root = dharmagate_models_root();
-    for name in &spec.local_dir_names {
-        let p = dg_root.join(name);
-        if dir_has_files(&p) {
-            return Some((p, "dharmagate"));
-        }
-    }
-    let wx_root = workspacex_models_root();
-    for name in &spec.local_dir_names {
-        let p = wx_root.join(name);
-        if dir_has_files(&p) {
-            return Some((p, "workspacex_shared"));
+    let roots = model_roots();
+    readiness::find_package(
+        &roots
+            .each_ref()
+            .map(|(path, source)| (path.as_path(), *source)),
+        &spec.local_dir_names,
+        &spec.runtime,
+        &spec.download_filename,
+    )
+}
+
+pub(crate) fn speech_runtime() -> Option<(PathBuf, PathBuf)> {
+    for (root, _) in model_roots() {
+        for name in readiness::TTS_DIRS {
+            if let Some(files) = readiness::speech_files(&root.join(name)) {
+                return Some(files);
+            }
         }
     }
     None
+}
+
+impl LocalModelSpec {
+    fn can_install(&self) -> bool {
+        self.runtime == "ollama" || readiness::single_weight(&self.runtime, &self.download_filename)
+    }
 }
 
 async fn fetch_ollama_installed_names(ollama_base: &str) -> Vec<String> {
@@ -208,7 +219,11 @@ async fn fetch_ollama_installed_names(ollama_base: &str) -> Vec<String> {
         .and_then(|m| m.as_array())
         .map(|arr| {
             arr.iter()
-                .filter_map(|x| x.get("name").and_then(|n| n.as_str()).map(|s| s.to_string()))
+                .filter_map(|x| {
+                    x.get("name")
+                        .and_then(|n| n.as_str())
+                        .map(|s| s.to_string())
+                })
                 .collect()
         })
         .unwrap_or_default()
@@ -219,53 +234,53 @@ pub async fn list_models_with_status(
     hub: &Arc<ModelHubState>,
 ) -> serde_json::Value {
     let ollama_names = fetch_ollama_installed_names(ollama_base).await;
-    let installs = hub.installs.lock().ok().map(|g| g.clone()).unwrap_or_default();
+    let installs = hub
+        .installs
+        .lock()
+        .ok()
+        .map(|g| g.clone())
+        .unwrap_or_default();
     let catalog = canonical_model_catalog();
     let mut ready_count = 0usize;
     let mut items = Vec::with_capacity(catalog.len());
 
     for spec in &catalog {
-        let mut installed = false;
-        let mut source = "not_installed";
-        let mut local_path = String::new();
-
-        if spec.runtime == "ollama" {
-            for want in &spec.ollama_names {
-                if let Some(found) = ollama_names.iter().find(|m| m.starts_with(want)) {
-                    installed = true;
-                    source = "ollama";
-                    local_path = format!("ollama://{}", found);
-                    break;
-                }
-            }
-        }
-        if !installed {
-            if let Some((path, src)) = find_local_model_dir(spec) {
-                installed = true;
-                source = src;
-                local_path = path.display().to_string();
-            }
-        }
-        if installed {
+        let (source, local_path) =
+            if let Some(tag) = readiness::ollama_tag(&spec.ollama_names, &ollama_names) {
+                ("ollama", format!("ollama://{tag}"))
+            } else if let Some((path, source)) = find_local_model_dir(spec) {
+                (source, path.display().to_string())
+            } else {
+                ("not_installed", String::new())
+            };
+        let installed = source != "not_installed";
+        // A downloaded weight alone has no callable runtime in this client.
+        let ready = installed && matches!(spec.runtime.as_str(), "ollama" | "speech_cpp");
+        if ready {
             ready_count += 1;
         }
 
-        let prog = installs.get(&spec.id).cloned().unwrap_or(ModelInstallProgress {
-            state: if installed { "installed".into() } else { "idle".into() },
-            progress_pct: if installed { 100 } else { 0 },
-            message: if installed {
-                if source == "workspacex_shared" {
-                    "已就绪（复用本机 WorkspaceX 共享模型，零重复下载）".into()
-                } else if source == "ollama" {
-                    format!("已就绪（Ollama {}）", local_path.trim_start_matches("ollama://"))
-                } else {
-                    "已安装于本机模型目录".into()
-                }
-            } else {
-                "未安装（按需点击一键下载）".into()
-            },
-            error: None,
-        });
+        // Recompute completed jobs from disk/tags so removal and offline changes
+        // override any stale success message left in the in-memory progress map.
+        let prog = installs.get(&spec.id)
+            .filter(|p| p.state == "downloading" || (p.state == "error" && !installed))
+            .cloned()
+            .unwrap_or_else(|| ModelInstallProgress {
+                state: if installed { "installed".into() } else { "idle".into() },
+                progress_pct: if installed { 100 } else { 0 },
+                message: match (source, ready) {
+                    ("ollama", _) => format!("Ollama 已登记 {}", local_path.trim_start_matches("ollama://")),
+                    ("workspacex_shared", true) => "已找到 WorkspaceX 共享朗读程序和权重".into(),
+                    ("dharmagate", true) => "已找到本机朗读程序和权重".into(),
+                    ("not_installed", _) if spec.runtime == "speech_cpp" =>
+                        "请在模型目录放置可执行的 speech（Windows 为 speech.exe）和有效的 model.gguf".into(),
+                    ("not_installed", _) if !spec.can_install() =>
+                        "当前下载源仅提供配置，无法验证完整模型包".into(),
+                    ("not_installed", _) => "未检测到完整安装".into(),
+                    _ => "已找到权重，客户端尚未接入对应运行时".into(),
+                },
+                error: None,
+            });
 
         items.push(serde_json::json!({
             "id": spec.id,
@@ -276,6 +291,8 @@ pub async fn list_models_with_status(
             "tier": spec.tier,
             "runtime": spec.runtime,
             "installed": installed,
+            "ready": ready,
+            "can_install": spec.can_install(),
             "source": source,
             "local_path": local_path,
             "progress": prog,
@@ -300,6 +317,10 @@ pub async fn start_model_install(
         .find(|m| m.id == model_id)
         .ok_or_else(|| format!("未知模型 ID：{}", model_id))?;
 
+    if !spec.can_install() {
+        return Err("当前来源仅提供配置文件，请准备完整模型包后刷新状态".into());
+    }
+
     let initial = ModelInstallProgress {
         state: "downloading".into(),
         progress_pct: 1,
@@ -307,6 +328,9 @@ pub async fn start_model_install(
         error: None,
     };
     if let Ok(mut guard) = hub.installs.lock() {
+        if let Some(current) = guard.get(&spec.id).filter(|p| p.state == "downloading") {
+            return Ok(current.clone());
+        }
         guard.insert(spec.id.clone(), initial.clone());
     }
 
@@ -399,6 +423,10 @@ async fn pull_ollama_model(
             }
         }
     }
+    let tags = fetch_ollama_installed_names(ollama_base).await;
+    if readiness::ollama_tag(&spec.ollama_names, &tags).is_none() {
+        return Err("拉取结束后未找到对应的 Ollama 模型".into());
+    }
     Ok(format!("已通过 Ollama 安装完成：{}", model_name))
 }
 
@@ -428,8 +456,10 @@ async fn download_file_model(
     if !resp.status().is_success() {
         return Err(format!("下载源返回状态码 {}", resp.status()));
     }
-    let total = resp.content_length().unwrap_or(0);
-    let mut file = tokio::fs::File::create(&dest_file)
+    let total = resp.content_length();
+    // Only expose the final name to discovery after the complete stream is flushed.
+    let partial = dest_file.with_extension("part");
+    let mut file = tokio::fs::File::create(&partial)
         .await
         .map_err(|e| e.to_string())?;
     let mut stream = resp.bytes_stream();
@@ -438,7 +468,7 @@ async fn download_file_model(
         let bytes = chunk.map_err(|e| e.to_string())?;
         file.write_all(&bytes).await.map_err(|e| e.to_string())?;
         done += bytes.len() as u64;
-        let pct = if total > 0 {
+        let pct = if let Some(total) = total.filter(|n| *n > 0) {
             ((done.saturating_mul(100)) / total).min(99) as u8
         } else {
             50
@@ -456,12 +486,37 @@ async fn download_file_model(
         }
     }
     file.flush().await.map_err(|e| e.to_string())?;
-    Ok(format!("已安装 {} 至 {}", spec.name, dest_dir.display()))
+    drop(file);
+    if done == 0 || total.is_some_and(|n| n != done) {
+        return Err("下载的模型文件为空或长度不符".into());
+    }
+    tokio::fs::rename(&partial, &dest_file)
+        .await
+        .map_err(|e| format!("保存模型文件失败：{}", e))?;
+    Ok(format!(
+        "已保存 {} 权重至 {}",
+        spec.name,
+        dest_dir.display()
+    ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn config_only_sources_cannot_report_install_success() {
+        let mut blocked = 0;
+        for spec in canonical_model_catalog() {
+            if spec.download_filename.ends_with(".json") {
+                assert!(!spec.can_install(), "{}", spec.id);
+                blocked += 1;
+            } else {
+                assert!(spec.can_install(), "{}", spec.id);
+            }
+        }
+        assert_eq!(blocked, 4);
+    }
 
     #[test]
     fn catalog_contains_all_eight_required_models() {

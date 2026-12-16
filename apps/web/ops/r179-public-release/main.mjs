@@ -2,9 +2,12 @@ import {createCanonThemeFixWorker} from '../../src/canon-theme-fix.mjs';
 import {accountAccessRecovery} from '../../src/account-auth/access-recovery.mjs';
 import {BRAND_MONASTERY_WEBP_PATH, BRAND_XUANZANG_GATE_WEBP_PATH, BRAND_ZEN_GATE_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
 import {createCanonSearchRuntime} from '../../src/evidence-search/r2-runtime.mjs';
+import {enrichEvidenceSearchResponse} from '../../src/evidence-search/citation-bridge.mjs';
+import {CAPABILITY_ENDPOINT_PATH, MODEL_ROUTING_ENDPOINT_PATH, handleCapabilitiesRequest, handleModelRoutingRequest} from '../../src/capability-endpoint.mjs';
 import {enhanceLoginResponse} from '../../src/login-enhancement.mjs';
 import {INVITE_UX_SCRIPT_PATH, enhanceInviteRegistrationResponse, inviteUxScriptResponse} from '../../src/invite-registration-enhancement.mjs';
 import {TIMER_FULLSCREEN_SCRIPT_PATH, enhanceTimerResponse, timerFullscreenScriptResponse} from '../../src/timer-fullscreen.mjs';
+import {WEN_SI_XIU_STYLE_PATH, enhanceWenSiXiuResponse, wenSiXiuCssResponse} from '../../src/wen-si-xiu-enhancer.mjs';
 import {XUANZANG_SITE_CSS_PATH, enhanceSiteWideBrandResponse, xuanzangSiteCssResponse} from '../../src/xuanzang-site-brand.mjs';
 import {createPublicPortalApplication} from '../../src/portal-routes.mjs';
 import {SITE_NAV_STYLE_PATH} from '../../src/site-navigation.mjs';
@@ -44,7 +47,19 @@ export function attach(base) {
     if (pathname === XUANZANG_SITE_CSS_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return xuanzangSiteCssResponse(request.method);
     }
-    if (searchPaths.has(pathname)) return search.fetch(request, env, ctx);
+    if (pathname === WEN_SI_XIU_STYLE_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return wenSiXiuCssResponse(request.method);
+    }
+    if (pathname === CAPABILITY_ENDPOINT_PATH) {
+      return handleCapabilitiesRequest(request);
+    }
+    if (pathname === MODEL_ROUTING_ENDPOINT_PATH) {
+      return handleModelRoutingRequest(request);
+    }
+    if (searchPaths.has(pathname)) {
+      const searchRes = await search.fetch(request, env, ctx);
+      return enrichEvidenceSearchResponse(request, searchRes);
+    }
     const response = await themed.fetch(request, env, ctx);
     const recovered = accountAccessRecovery(request, response);
     if (recovered !== response) {
@@ -56,7 +71,8 @@ export function attach(base) {
     let out = await enhanceTimerResponse(request, response);
     out = await enhanceInviteRegistrationResponse(request, out);
     if (out.status === 200) {
-      return enhanceSiteWideBrandResponse(request, out);
+      out = await enhanceSiteWideBrandResponse(request, out);
+      return enhanceWenSiXiuResponse(request, out);
     }
     if (out.status !== 404 || !portalPaths.has(pathname) ||
         !['GET', 'HEAD'].includes(request.method) || out.headers.has('set-cookie') ||
@@ -65,6 +81,7 @@ export function attach(base) {
     const fallback = await portal.fetch(request);
     if (!fallback) return out;
     if (out.body) void out.body.cancel().catch(() => {});
-    return enhanceSiteWideBrandResponse(request, fallback);
+    const brandedFallback = await enhanceSiteWideBrandResponse(request, fallback);
+    return enhanceWenSiXiuResponse(request, brandedFallback);
   }};
 }
