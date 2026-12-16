@@ -280,12 +280,13 @@ test('E2E-8: External URL opener strictly rejects non-https schemes', async () =
 });
 
 test('E2E-9: Capabilities, offline zero-exfil routing, unified citations, LanceDB & Model Hub work end-to-end', async () => {
-  const cap = await (await fetch(`${BASE}/api/capabilities`)).json();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const cap = await (await fetch(`${baseUrl}/api/capabilities`)).json();
   assert.equal(cap.ok, true);
   assert.equal(cap.surface, 'desktop');
   assert.equal(cap.catalogCount, 8);
 
-  const ttsMissing = await fetch(`${BASE}/api/model-routing/resolve`, {
+  const ttsMissing = await fetch(`${baseUrl}/api/model-routing/resolve`, {
     method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({slot: 'tts', installed_models: [], policy: {privacy_lock: true, allow_cloud_fallback: false, is_offline: true}}),
   });
@@ -294,7 +295,7 @@ test('E2E-9: Capabilities, offline zero-exfil routing, unified citations, LanceD
   assert.equal(ttsJson.exfiltrates_to_cloud, false);
   assert.equal(ttsJson.required_model_id, 'qwen3-tts-0.6b-customvoice');
 
-  const ev = await (await fetch(`${BASE}/api/evidence-search/search`, {
+  const ev = await (await fetch(`${baseUrl}/api/evidence-search/search`, {
     method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({query: '觀自在', mode: 'phrase'}),
   })).json();
@@ -304,7 +305,7 @@ test('E2E-9: Capabilities, offline zero-exfil routing, unified citations, LanceD
   assert.equal(uc.editionId, 'T08n0251');
   assert.ok(uc.deepLinks?.canon && uc.deepLinks?.explore && uc.deepLinks?.monastery);
 
-  const models = await (await fetch(`${BASE}/api/models`)).json();
+  const models = await (await fetch(`${baseUrl}/api/models`)).json();
   assert.equal(models.ok, true);
   assert.equal(models.catalog.total_count, 8);
 });
