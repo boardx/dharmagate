@@ -127,6 +127,13 @@ export function renderZenSocialPage(request) {
     </div>
     <div id="mood-card" style="margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(223,189,126,0.12);border:1px solid var(--border);font-size:12.5px;display:none;"></div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div class="row" style="justify-content:center;margin-bottom:8px;" aria-label="禅密科学声场与宋代摇签">
+        <button type="button" onclick="playWebSacred('bowl')">🥣 藏钵 136Hz</button>
+        <button type="button" onclick="playWebSacred('vajra')">⚡ 金刚铃</button>
+        <button type="button" onclick="playWebSacred('mokugyo')">🪵 清心木鱼</button>
+        <button type="button" id="web-alpha-btn" onclick="toggleWebBinaural()">🧠 α 10Hz 脑波</button>
+        <button type="button" onclick="shakeWebFortune()">🏮 摇正见签</button>
+      </div>
       <div class="timer" id="co-timer">20:00</div>
       <div class="row" style="justify-content:center;">
         <select id="co-mins"><option value="10">10 分钟</option><option value="15">15 分钟</option><option value="20" selected>20 分钟</option><option value="30">30 分钟</option></select>
@@ -163,10 +170,21 @@ export function renderZenSocialPage(request) {
       <div class="dl-card">
         <img src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门离线客户端">
         <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-          <strong style="color:#efe3c8;display:block;">达摩之门 Mac / Windows 离线客户端</strong>
-          4,885 部离线全藏 · Qwen3-TTS 语音读经 · 本机个人学佛大脑
+          <strong style="color:#efe3c8;display:block;">达摩之门 Mac / Windows 离线客户端 v0.3.0</strong>
+          4,885 部离线全藏 · Qwen3-TTS 语音读经 · 禅密科学声场
           <a href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener" style="color:var(--gold);display:inline-block;margin-left:4px;">下载桌面客户端 ↗</a>
         </div>
+      </div>
+      <div id="feedback" style="margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(223,189,126,0.08);border:1px solid rgba(223,189,126,0.34);">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <strong style="font-size:13.5px;color:#f6e7c8;">🎙️ 语音 / 文字 · AI 智能反馈台</strong>
+          <button type="button" id="web-fb-rec" style="font-size:11.5px;padding:3px 9px;" onclick="toggleWebFeedbackVoice()">🎙️ 语音口述</button>
+        </div>
+        <textarea id="web-fb-input" rows="2" placeholder="语音口述或输入您的建议/问题，AI 自动识别类型并生成结构化需求…" style="width:100%;background:rgba(0,0,0,0.22);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:7px 9px;font-size:12.5px;resize:vertical;"></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="primary" style="font-size:12px;padding:5px 11px;" onclick="analyzeWebFeedback()">✨ AI 归类并生成结构化需求</button>
+        </div>
+        <div id="web-fb-out" style="display:none;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(16,28,23,0.75);border:1px solid var(--border);font-size:12px;line-height:1.55;"></div>
       </div>
     </div>
   </aside>
@@ -270,6 +288,92 @@ function copyShare() {
   const text = '诚邀同修进入达摩之门 3D 共修禅室一起上香打坐 · 房间口令：' + roomCode + ' · ' + location.href;
   navigator.clipboard?.writeText(text).catch(()=>{});
   addLog('系统', '已复制微信邀请文案，可直接粘贴发给 5 位好友');
+}
+let webAc = null, webBinNodes = [], webBinOn = false, webFbRec = null;
+function playWebSacred(kind) {
+  try {
+    if (!webAc) webAc = new (window.AudioContext || window.webkitAudioContext)();
+    if (webAc.state === 'suspended') webAc.resume();
+    const now = webAc.currentTime;
+    const map = {
+      bowl: [[136.1, 0.28, 6.2], [137.4, 0.16, 5.8], [375, 0.10, 4.2]],
+      vajra: [[3136, 0.16, 3.2], [3141.5, 0.10, 2.9], [6272, 0.05, 2.0]],
+      mokugyo: [[520, 0.24, 0.09], [1040, 0.10, 0.06]],
+    };
+    (map[kind] || map.bowl).forEach(([f, a, d]) => {
+      const o = webAc.createOscillator(), g = webAc.createGain();
+      o.type = kind === 'mokugyo' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.0005, now);
+      g.gain.linearRampToValueAtTime(a, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      o.connect(g).connect(webAc.destination); o.start(now); o.stop(now + d + 0.04);
+    });
+    const labels = { bowl: '🥣 喜马拉雅 136.1Hz 藏钵声起', vajra: '⚡ 密宗金刚铃清音回荡', mokugyo: '🪵 轻敲清心木鱼 · 摄心一处' };
+    addLog('声场', labels[kind] || '法器清音');
+  } catch {}
+}
+function toggleWebBinaural() {
+  const btn = document.getElementById('web-alpha-btn');
+  if (webBinOn) {
+    webBinNodes.forEach(n => { try { n.stop(); } catch {} });
+    webBinNodes = []; webBinOn = false;
+    if (btn) btn.textContent = '🧠 α 10Hz 脑波';
+    addLog('声场', '已柔和关闭 α 10Hz 双耳节拍');
+    return;
+  }
+  try {
+    if (!webAc) webAc = new (window.AudioContext || window.webkitAudioContext)();
+    if (webAc.state === 'suspended') webAc.resume();
+    const g = webAc.createGain(); g.gain.value = 0.045; g.connect(webAc.destination);
+    [[216, -1], [226, 1]].forEach(([f, p]) => {
+      const o = webAc.createOscillator(), pan = webAc.createStereoPanner();
+      o.frequency.value = f; pan.pan.value = p;
+      o.connect(pan).connect(g); o.start(); webBinNodes.push(o);
+    });
+    webBinOn = true;
+    if (btn) btn.textContent = '🧠 α 10Hz · 开';
+    addLog('声场', '🎧 已开启科学 α 10Hz 双耳节拍（216/226Hz），建议佩戴耳机体验止观专注');
+  } catch {}
+}
+function shakeWebFortune() {
+  const slips = [
+    '上上签 · 应无所住：今日遇事轻拿轻放，心无挂碍即得轻安。',
+    '上吉签 · 随处作主：不随烦恼起舞，当下观呼吸三息即见清明。',
+    '妙慧签 · 缘起中道：善待每一次相遇，敬一盏茶、赞叹一位同修。',
+  ];
+  const pick = slips[Math.floor(Math.random() * slips.length)];
+  playWebSacred('bowl');
+  addLog('宋代禅签', '🏮 ' + pick);
+}
+function toggleWebFeedbackVoice() {
+  const btn = document.getElementById('web-fb-rec'), inp = document.getElementById('web-fb-input');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { addLog('反馈', '当前浏览器不支持内置语音转写，请直接输入文字由 AI 归类。'); inp?.focus(); return; }
+  if (webFbRec) { try { webFbRec.stop(); } catch {} webFbRec = null; if (btn) btn.textContent = '🎙️ 语音口述'; return; }
+  const rec = new SR(); rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true;
+  webFbRec = rec;
+  if (btn) btn.textContent = '⏹ 停止录音';
+  rec.onresult = (ev) => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; if (inp) inp.value = t; };
+  rec.onend = () => { webFbRec = null; if (btn) btn.textContent = '🎙️ 语音口述'; };
+  try { rec.start(); } catch {}
+}
+function analyzeWebFeedback() {
+  const txt = (document.getElementById('web-fb-input')?.value || '').trim();
+  const out = document.getElementById('web-fb-out');
+  if (!txt || !out) return;
+  const low = txt.toLowerCase();
+  const cat = /崩溃|打不开|报错|bug|错误|没反应/.test(low) ? '缺陷反馈 (Bug)'
+    : /声音|引磬|藏钵|木鱼|脑波|咒|音频/.test(low) ? '声学与法器'
+    : /3d|道场|共修|聊天|邀请|社交/.test(low) ? '3D 社交与道场'
+    : /经|ai|模型|检索/.test(low) ? '经藏与 AI 质量'
+    : /界面|美观|颜色|布局|首页|图片/.test(low) ? '界面体验 (UX)' : '功能需求';
+  const pri = cat.includes('Bug') ? 'P0 紧急' : 'P1 高';
+  out.style.display = 'block';
+  out.innerHTML = '<div><strong style="color:var(--gold);">[' + cat + ' · ' + pri + ']</strong> 结构化需求已生成</div>'
+    + '<div style="margin-top:4px;color:var(--ink);"><strong>原始反馈：</strong>' + txt.replace(/</g, '&lt;') + '</div>'
+    + '<div style="margin-top:4px;color:var(--muted);"><strong>验收目标：</strong>同步在 Mac/Win 离线客户端与线上浏览器端完成优化，并通过实机 E2E 回归验证。</div>';
+  addLog('AI 反馈台', '✓ 已识别为「' + cat + '」并生成结构化需求卡片');
 }
 const cv = document.getElementById('lotus-stage'), ctx = cv.getContext('2d');
 const stars = Array.from({ length: 40 }, (_, i) => ({ x: ((i * 113) % 620) + 10, y: ((i * 67) % 300) + 10, r: (i % 3) * 0.5 + 0.6, p: i * 0.6 }));

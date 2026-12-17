@@ -185,6 +185,37 @@ try {
   assert.ok(giantAudit.renderedInitial <= 120 && giantAudit.renderedInitial >= 10);
   await page.keyboard.press('Escape');
 
+  // 7d. R28-R40 Upgrade Verification: Song Markdown, Sacred Sound Studio, Voice/Text AI Feedback, Version v0.3.0
+  const r40Audit = await page.evaluate(() => {
+    const md = window.renderSongMarkdown('### 正见\n\n**缘起中道**与*般若空性*\n\n1. 观照\n> 云在飞，空在容');
+    return {
+      mdValid: md.includes('<h3>') && md.includes('<strong>') && md.includes('<ol>') && md.includes('<blockquote>'),
+      hasSoundBtn: !!document.getElementById('sound-studio-btn'),
+      hasFeedbackFab: !!document.getElementById('feedback-fab'),
+      ver: document.getElementById('upd-cur-ver')?.textContent || '',
+    };
+  });
+  await page.click('#sound-studio-btn');
+  await page.waitForSelector('#sound-studio-overlay:not([hidden])');
+  await page.click('button:has-text("藏钵深定")');
+  const soundStatus = await page.textContent('#ss-status-pill');
+  await page.click('button:has-text("柔和淡出停止")');
+  await page.click('#sound-studio-overlay button:has-text("完成调音")');
+
+  await page.click('#feedback-fab');
+  await page.waitForSelector('#feedback-overlay:not([hidden])');
+  await page.fill('#fb-raw-input', '希望 3D 共修房可以一键分享到微信并支持藏钵声场。');
+  await page.click('#fb-analyze-btn');
+  await page.waitForSelector('#fb-result-card:not([hidden])', { timeout: 15000 });
+  const fbCat = await page.textContent('#fb-res-category');
+  await page.click('#feedback-overlay button:has-text("关闭")');
+  console.log('7d) R28-R40 Markdown + Sound Studio + Feedback + Version:', { ...r40Audit, soundStatus, fbCat });
+  assert.equal(r40Audit.mdValid, true);
+  assert.equal(r40Audit.hasSoundBtn, true);
+  assert.equal(r40Audit.hasFeedbackFab, true);
+  assert.ok(soundStatus?.includes('θ 6Hz'), `Expected theta 6Hz active, got: ${soundStatus}`);
+  assert.ok(fbCat && fbCat.length > 0);
+
   // 8. Live Cloudflare Web interactive E2E check (desktop + timer tick)
   const webPage = await ctx.newPage();
   const webErrors = [];
@@ -224,6 +255,26 @@ try {
   }));
   console.log('8b) Cloudflare /zh/social 390px mobile:', mobileWeb);
   assert.equal(mobileWeb.overflowX, false, `Mobile 390px overflowed: sw=${mobileWeb.sw}`);
+
+  // 8c. Live Cloudflare Homepage (https://dharmagate.us/) Hero Art & Prominent Client Download CTA check
+  await webPage.setViewportSize({ width: 1440, height: 900 });
+  const homeResp = await webPage.goto('https://dharmagate.us/', { waitUntil: 'domcontentloaded' });
+  await webPage.waitForSelector('#dg-client-download-cta', { timeout: 10000 });
+  const homeAudit = await webPage.evaluate(() => {
+    const img = document.querySelector('#dg-song-hero-art img');
+    const dl = document.querySelector('#dg-client-download-cta a[href*="releases"]');
+    return {
+      hasDownloadCard: !!document.getElementById('dg-client-download-cta'),
+      hasReleaseLink: !!dl,
+      heroImgSrc: img?.getAttribute('src') || '',
+      heroImgComplete: !!(img && img.complete && img.naturalWidth > 0),
+    };
+  });
+  console.log('8c) Cloudflare https://dharmagate.us/ homepage overhaul:', { status: homeResp?.status(), ...homeAudit });
+  assert.equal(homeResp?.status(), 200);
+  assert.equal(homeAudit.hasDownloadCard, true);
+  assert.equal(homeAudit.hasReleaseLink, true);
+  assert.ok(homeAudit.heroImgSrc.includes('song-hero-gate.webp'));
 
   console.log('Console errors:', consoleErrors);
   console.log('Page errors:', pageErrors);

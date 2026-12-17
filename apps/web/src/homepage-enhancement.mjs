@@ -168,7 +168,7 @@ const CLIENT_CTA_HTML = `
 <div class="dg-hero-download-card" id="dg-client-download-cta" aria-label="下载达摩之门本地桌面客户端">
   <div class="dg-hero-download-top">
     <span class="dg-hero-download-badge">✦ 达摩之门桌面客户端 · macOS &amp; Windows</span>
-    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v0.2.2 · 100% 离线隐私</span>
+    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v0.3.0 · 100% 离线隐私</span>
   </div>
   <h2 class="dg-hero-download-title">下载本地客户端，离线精读 4,885 部全藏与 3D 宋风共修</h2>
   <p class="dg-hero-download-sub">内置本机正觉 AI（Qwen3.5 + TTS 诵经）、禅密科学双耳声场与 81 道场 3D 莲华共修，断网亦可安心修学。</p>
