@@ -197,9 +197,9 @@ try {
   });
   await page.click('#sound-studio-btn');
   await page.waitForSelector('#sound-studio-overlay:not([hidden])');
-  await page.click('button:has-text("藏钵深定")');
+  await page.click('#sound-studio-overlay button:has-text("藏钵深定")');
   const soundStatus = await page.textContent('#ss-status-pill');
-  await page.click('button:has-text("柔和淡出停止")');
+  await page.click('#sound-studio-overlay button:has-text("柔和淡出停止")');
   await page.click('#sound-studio-overlay button:has-text("完成调音")');
 
   await page.click('#feedback-fab');
