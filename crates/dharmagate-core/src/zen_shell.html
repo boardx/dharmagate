@@ -82,6 +82,10 @@
   .canon-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
   .incense-glow { animation: incensePulse 1.2s ease-out; }
   @keyframes incensePulse { 0% { box-shadow: 0 0 0 0 rgba(212,180,122,0.7); } 100% { box-shadow: 0 0 0 18px rgba(212,180,122,0); } }
+  .emote-hud { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 16; display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgba(18, 30, 25, 0.82); backdrop-filter: blur(12px); border: 1px solid rgba(223,189,126,0.38); box-shadow: 0 10px 28px rgba(0,0,0,0.35); pointer-events: auto; }
+  .emote-hud button { border-radius: 999px; padding: 5px 11px; font-size: 12.5px; background: rgba(255,255,255,0.06); border: 1px solid rgba(223,189,126,0.22); color: var(--ink); cursor: pointer; transition: transform 0.14s, background 0.14s; }
+  .emote-hud button:hover { transform: translateY(-2px); background: rgba(223,189,126,0.22); }
+  .emote-hud[hidden], body.pure-mode .emote-hud { display: none !important; }
   .footer { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; font-size: 12px; color: var(--muted); }
   .reader-overlay { position: fixed; inset: 0; z-index: 60; background: #14221c; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
   .reader-box { width: 100vw; height: 100vh; max-height: 100vh; background: #16221d; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; }
@@ -296,6 +300,14 @@
       <div class="controls" style="pointer-events:auto;margin-top:14px;">
         <button id="zen-timer-btn" class="primary">开始静坐 (20:00)</button>
         <button id="zen-back-home">返回首页总览</button>
+      </div>
+      <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
+        <button type="button" onclick="sendZenEmote('bow')" title="快捷键 1">🙏 合十</button>
+        <button type="button" onclick="sendZenEmote('meditate')" title="快捷键 2">🧘 入定</button>
+        <button type="button" onclick="offerRoomIncense()" title="快捷键 3">🕯️ 上香</button>
+        <button type="button" onclick="sendZenEmote('bell')" title="快捷键 4">🔔 击磬</button>
+        <button type="button" onclick="sendZenEmote('tea')" title="快捷键 5">🍵 奉茶</button>
+        <button type="button" onclick="sendZenEmote('lantern')" title="快捷键 6">🪷 放灯</button>
       </div>
     </section>
 
@@ -1962,6 +1974,14 @@ window.addEventListener('keydown', e => {
   if (e.key === 'f' || e.key === 'F') { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); }
   if (e.key === 'b' || e.key === 'B') ringBell();
   if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+  if (state.tab === 'zen') {
+    if (e.key === '1') sendZenEmote('bow');
+    else if (e.key === '2') sendZenEmote('meditate');
+    else if (e.key === '3') offerRoomIncense();
+    else if (e.key === '4') sendZenEmote('bell');
+    else if (e.key === '5') sendZenEmote('tea');
+    else if (e.key === '6') sendZenEmote('lantern');
+  }
 });
 
 // --- 7. Sanctuary Builder (81 Monasteries), Avatar Designer & WebRTC 3D Spatial Voice ---
@@ -2192,10 +2212,25 @@ function appendRoomChat(who, text) {
   }
 }
 
+function sendZenEmote(emoteType) {
+  const labels = { bow: '🙏 合十礼佛', meditate: '🧘 盘腿入定', incense: '🕯️ 敬上心香', bell: '🔔 击磬回向', tea: '🍵 奉茶结缘', lantern: '🪷 放莲花灯' };
+  if (emoteType === 'bell' || emoteType === 'lantern') ringBell();
+  else strikeWoodblock();
+  zen3d?.triggerEmote?.(emoteType);
+  appendRoomChat(myAvatar.display_name || '我', labels[emoteType] || '🙏 随喜');
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({ type: 'emote', from: peerId, name: myAvatar.display_name || '行者', emote: emoteType }));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+}
+
 function sendRoomChatText(txt) {
   const clean = txt.trim();
   if (!clean) return;
   appendRoomChat(myAvatar.display_name || '我', clean);
+  zen3d?.showChatBubble?.(clean);
   if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
   setTimeout(() => {
     if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name || '行者', text: clean}));
@@ -2297,6 +2332,11 @@ function connectZenRoom(roomCode) {
       if (voiceActive && !rtcPeers.has(msg.from)) startWebRtcOffer(msg.from);
     } else if (msg.type === 'chat') {
       appendRoomChat(msg.name || '同修', msg.text || '');
+      zen3d?.showChatBubble?.(msg.text || '', msg.from);
+    } else if (msg.type === 'emote') {
+      const labels = { bow: '🙏 合十礼佛', meditate: '🧘 盘腿入定', incense: '🕯️ 敬上心香', bell: '🔔 击磬回向', tea: '🍵 奉茶结缘', lantern: '🪷 放莲花灯' };
+      zen3d?.triggerEmote?.(msg.emote || 'bow', msg.from);
+      appendRoomChat(msg.name || '同修', labels[msg.emote] || '🙏 随喜');
     } else if (msg.type === 'layout' && Array.isArray(msg.layout)) {
       zen3d?.loadLayout(msg.layout);
     } else if (msg.type === 'rtc-offer' && msg.to === peerId) {

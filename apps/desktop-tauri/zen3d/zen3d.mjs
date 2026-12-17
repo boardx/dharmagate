@@ -657,9 +657,86 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   const seatMeshes = [];
   const groundRipples = [];
   const incenseBeams = [];
+  const floatingLanterns = [];
+  const chatBubbles = [];
+  let activeEmote = null; // { type, age, duration }
   let incenseStickCount = 0;
   let localMoveTarget = null;
   let localSeatIndex = 2;
+
+  // Round 2: 3D Floating Chat/Emote Bubble above any Avatar (CanvasTexture Sprite)
+  function spawnAvatarBubble(targetMesh, text) {
+    if (!targetMesh || !text) return;
+    const label = String(text).slice(0, 26);
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 128;
+    const ctx = cv.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = 'rgba(20, 34, 29, 0.88)';
+      ctx.strokeStyle = 'rgba(223, 189, 126, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(14, 18, 484, 88, 28);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f6f1e6';
+      ctx.font = 'bold 30px "PingFang SC", "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 256, 62);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 1, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(2.15, 0.54, 1);
+    sp.position.set(targetMesh.position.x, targetMesh.position.y + 1.85, targetMesh.position.z);
+    scene.add(sp);
+    chatBubbles.push({ sprite: sp, target: targetMesh, age: 0, tex, mat });
+  }
+
+  // Round 2: 3D Sky/Water Lotus Lantern release (光遇级放灯仪式)
+  function spawnFloatingLantern(originX = 0, originZ = 0) {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.12, 0.08, 14),
+      new THREE.MeshStandardMaterial({ color: 0xf6c478, emissive: 0xd98a2b, emissiveIntensity: 0.9 })
+    );
+    g.add(base);
+    const flame = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfff0b8 })
+    );
+    flame.position.y = 0.1; g.add(flame);
+    const pl = new THREE.PointLight(0xffcb74, 1.4, 5);
+    pl.position.y = 0.14; g.add(pl);
+    g.position.set(originX + (Math.random() - 0.5) * 0.5, 0.45, originZ + (Math.random() - 0.5) * 0.5);
+    scene.add(g);
+    floatingLanterns.push({ group: g, age: 0, driftX: (Math.random() - 0.5) * 0.25, driftZ: -0.18 - Math.random() * 0.2 });
+  }
+
+  function triggerEmoteVisual(emoteType, actorMesh = null, customLabel = '') {
+    const target = actorMesh || localAvatarMesh;
+    const labels = {
+      bow: '🙏 合十礼佛',
+      meditate: '🧘 盘腿入定',
+      incense: '🕯️ 敬上心香',
+      bell: '🔔 击磬回向',
+      tea: '🍵 奉茶结缘',
+      lantern: '🪷 放莲花灯',
+    };
+    const bubbleText = customLabel || labels[emoteType] || '🙏 随喜赞叹';
+    if (target) {
+      spawnAvatarBubble(target, bubbleText);
+      spawnGroundRipple(target.position.x, target.position.z, emoteType === 'lantern' ? 0xfbbf24 : 0xffe099);
+    }
+    if (emoteType === 'incense') triggerIncenseVisual();
+    if (emoteType === 'bell') triggerBellVisual();
+    if (emoteType === 'lantern') {
+      spawnFloatingLantern(target ? target.position.x : 0, target ? target.position.z : 0);
+    }
+    if (target === localAvatarMesh) {
+      activeEmote = { type: emoteType, age: 0, duration: 2.0 };
+    }
+  }
 
   function spawnGroundRipple(x, z, colorHex = 0xffe099) {
     const ring = new THREE.Mesh(
@@ -946,6 +1023,51 @@ export function createZen3DEngine(canvas, callbacks = {}) {
         incenseBeams.splice(i, 1);
       }
     }
+    // Floating 3D Lotus Lanterns rising into the night/dawn sky
+    for (let i = floatingLanterns.length - 1; i >= 0; i--) {
+      const fl = floatingLanterns[i];
+      fl.age += dt;
+      fl.group.position.y += dt * 0.42;
+      fl.group.position.x += fl.driftX * dt;
+      fl.group.position.z += fl.driftZ * dt;
+      fl.group.rotation.y += dt * 0.8;
+      if (fl.age > 11) {
+        scene.remove(fl.group);
+        floatingLanterns.splice(i, 1);
+      }
+    }
+    // Floating 3D Chat/Emote Bubbles
+    for (let i = chatBubbles.length - 1; i >= 0; i--) {
+      const cb = chatBubbles[i];
+      cb.age += dt;
+      if (cb.target) {
+        cb.sprite.position.set(cb.target.position.x, cb.target.position.y + 1.85 + cb.age * 0.08, cb.target.position.z);
+      }
+      if (cb.age > 3.2) cb.mat.opacity = Math.max(0, 1 - (cb.age - 3.2) / 1.2);
+      if (cb.age > 4.4) {
+        scene.remove(cb.sprite);
+        cb.tex.dispose();
+        cb.mat.dispose();
+        chatBubbles.splice(i, 1);
+      }
+    }
+    // Local Avatar Emote Animation (bow / meditate levitate / tea / lantern)
+    if (activeEmote && localAvatarMesh) {
+      activeEmote.age += dt;
+      const p = activeEmote.age / activeEmote.duration;
+      if (activeEmote.type === 'bow') {
+        localAvatarMesh.rotation.x = Math.sin(p * Math.PI) * 0.34;
+      } else if (activeEmote.type === 'meditate') {
+        localAvatarMesh.position.y = 0.16 + Math.sin(p * Math.PI) * 0.22;
+      } else if (activeEmote.type === 'tea' || activeEmote.type === 'lantern') {
+        localAvatarMesh.position.y = 0.16 + Math.sin(p * Math.PI * 2) * 0.08;
+      }
+      if (activeEmote.age >= activeEmote.duration) {
+        localAvatarMesh.rotation.x = 0;
+        localAvatarMesh.position.y = 0.16;
+        activeEmote = null;
+      }
+    }
 
     // Smooth remote peer interpolation
     for (const [, rec] of remotePeers) {
@@ -1048,6 +1170,14 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     },
     triggerBell: triggerBellVisual,
     triggerIncense: triggerIncenseVisual,
+    triggerEmote(emoteType, peerIdOpt = null, customLabel = '') {
+      const actor = peerIdOpt && remotePeers.get(peerIdOpt) ? remotePeers.get(peerIdOpt).mesh : localAvatarMesh;
+      triggerEmoteVisual(emoteType, actor, customLabel);
+    },
+    showChatBubble(text, peerIdOpt = null) {
+      const actor = peerIdOpt && remotePeers.get(peerIdOpt) ? remotePeers.get(peerIdOpt).mesh : localAvatarMesh;
+      spawnAvatarBubble(actor, text);
+    },
     sitOnSeat(idx) {
       const seat = seatMeshes[idx];
       if (!seat) return;
