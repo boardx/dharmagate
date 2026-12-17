@@ -53,6 +53,26 @@
   .zen-stat-chip:hover { border-color: var(--gold); color: var(--ink); }
   .zen-group { padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 6px; }
   .zen-group-title { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; opacity: 0.88; font-weight: 600; }
+  .rv-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .rv-step { padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.035); border: 1px solid rgba(223,189,126,0.18); text-align: left; cursor: pointer; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
+  .rv-step:hover { border-color: var(--gold); background: rgba(223,189,126,0.1); transform: translateY(-1px); }
+  .rv-step strong { display: block; font-size: 12.5px; color: var(--gold); }
+  .rv-step small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .main-grid.zen-layout.zen-drawer-collapsed { grid-template-columns: 0px 1fr 0px; gap: 0; }
+  .main-grid.zen-layout.zen-drawer-collapsed #zen-sidebar { display: none; }
+  body.meditating .zen-top-floating { border-color: rgba(223,189,126,0.8); box-shadow: 0 0 24px rgba(223,189,126,0.28); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(223,189,126,0.22); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(223,189,126,0.45); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cmdk-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(6,12,10,0.62); backdrop-filter: blur(10px); display: flex; align-items: flex-start; justify-content: center; padding-top: 13vh; pointer-events: auto; }
+  .cmdk-backdrop[hidden] { display: none !important; }
+  .cmdk-box { width: min(560px, 92vw); background: rgba(18,30,25,0.96); border: 1px solid rgba(223,189,126,0.42); border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); overflow: hidden; display: flex; flex-direction: column; }
+  .cmdk-box input { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 16px; font-size: 15px; background: transparent; color: #fff; outline: none; }
+  .cmdk-list { max-height: 320px; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .cmdk-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: 0; background: transparent; color: var(--ink); text-align: left; font-size: 13.5px; cursor: pointer; }
+  .cmdk-item:hover, .cmdk-item.active { background: rgba(223,189,126,0.16); color: #fff; }
+  .cmdk-item small { color: var(--muted); font-size: 11.5px; }
   .zen-top-floating { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; background: rgba(16,28,23,0.76); backdrop-filter: blur(14px); border: 1px solid rgba(223,189,126,0.34); pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
   .zen-top-floating[hidden], body.pure-mode .zen-top-floating { display: none !important; }
   .card { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
@@ -234,10 +254,13 @@
   <div class="main-grid" id="main-grid">
     <!-- Left Zen Space picker (only visible in 3D Zen mode) -->
     <aside class="card" id="zen-sidebar" hidden style="padding:10px 12px;gap:7px;">
-      <div class="row" style="gap:4px;">
-        <button class="tab-btn active" id="zsub-party" type="button" onclick="switchZenSub('party')">🪷 共修派对</button>
-        <button class="tab-btn" id="zsub-spaces" type="button" onclick="switchZenSub('spaces')">🏯 8 处禅境</button>
-        <button class="tab-btn" id="zsub-build" type="button" onclick="switchZenSub('build')">🪵 摆放</button>
+      <div class="row" style="gap:4px;justify-content:space-between;">
+        <div style="display:flex;gap:3px;">
+          <button class="tab-btn active" id="zsub-party" type="button" onclick="switchZenSub('party')">🪷 共修</button>
+          <button class="tab-btn" id="zsub-spaces" type="button" onclick="switchZenSub('spaces')">🏯 禅境</button>
+          <button class="tab-btn" id="zsub-build" type="button" onclick="switchZenSub('build')">🪵 摆放</button>
+        </div>
+        <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="toggleZenDrawer()" title="收起左侧面板进入全景">收起</button>
       </div>
       <div id="zen-sub-spaces" hidden style="display:flex;flex-direction:column;gap:6px;">
         <div id="space-list" style="display:flex;flex-direction:column;gap:5px;"></div>
@@ -329,11 +352,11 @@
           <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">纪要</button>
         </div>
         <div class="row" style="gap:4px;margin-top:5px;">
-          <button class="ghost" type="button" onclick="sendRoomChant(1)">念佛 +1</button>
-          <button class="ghost" type="button" onclick="sendRoomChant(7)">+7</button>
-          <button class="ghost" type="button" onclick="sendRoomChant(108)">+108</button>
-          <button class="ghost" type="button" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()" title="开启后 AI 主持人自动用 Qwen3-TTS 语音开示">🔊语音</button>
-          <button class="ghost" type="button" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕专注</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(1)">+1</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(7)">+7</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(108)">+108</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()" title="开启后 AI 主持人自动用 Qwen3-TTS 语音开示">🔊语音</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕专注</button>
         </div>
       </details>
 
@@ -357,6 +380,7 @@
     <!-- Center 3D Stage (only visible in 3D Zen mode — moved cleanly to top pill so center 3D scene & Avatars are 100% unobstructed!) -->
     <section class="center-stage" id="zen-stage" hidden style="justify-content:flex-start;padding-top:8px;">
       <div class="zen-top-floating" id="zen-top-bar">
+        <button id="zen-drawer-restore" class="ghost" type="button" hidden onclick="toggleZenDrawer()" style="padding:3px 8px;font-size:11.5px;">展开面板</button>
         <span id="zen-stage-hall-banner" style="color:var(--gold);font-size:12.5px;font-weight:600;">松风茅蓬 · 安住当下</span>
         <span style="opacity:0.35;">|</span>
         <span class="breath-label" id="breath-label" style="font-size:12.5px;margin:0;letter-spacing:0.06em;">吸气 · 安住当下</span>
@@ -388,14 +412,23 @@
         </div>
         <div class="zen-hero-verse" id="home-daily-verse">
           <div style="min-width:0;">
-            <div style="font-size:11.5px;color:var(--gold);letter-spacing:0.08em;">今日正见一偈 · 《金刚般若波罗蜜经》</div>
-            <blockquote>「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
-            <div style="font-size:12px;color:var(--muted);">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
+            <div style="font-size:11.5px;color:var(--gold);letter-spacing:0.08em;" id="daily-verse-source">今日正见一偈 · 《金刚般若波罗蜜经》</div>
+            <blockquote id="daily-verse-text">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
+            <div style="font-size:12px;color:var(--muted);" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-            <button class="primary" type="button" onclick="quickAskAi('请以正知正见白话浅解《金刚经》「应无所住而生其心」，并给一个今天在工作与生活中就能修的1分钟正念练习')">请 AI 浅解</button>
-            <button class="ghost" type="button" onclick="openCanonReader('T08n0235')">诵读原经</button>
+          <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+            <button class="primary" type="button" onclick="askDailyVerseAi()">请 AI 浅解</button>
+            <div style="display:flex;gap:4px;">
+              <button class="ghost" type="button" onclick="openDailyVerseSutra()">读原经</button>
+              <button class="ghost" type="button" onclick="rotateDailyVerse()" title="换一则正见偈语">↻</button>
+            </div>
           </div>
+        </div>
+        <div class="rv-ladder" aria-label="正知见系统学习路径">
+          <button class="rv-step" type="button" onclick="quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
         </div>
         <div class="wsx-spine" aria-label="闻思修三慧主线">
           <button class="wsx-card" type="button" onclick="switchTab('canon')">
@@ -852,6 +885,14 @@
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
 
+<!-- Apple Spotlight Command Palette (Cmd+K) -->
+<div class="cmdk-backdrop" id="cmdk-modal" hidden onclick="if(event.target===this)closeCmdK()">
+  <div class="cmdk-box" role="dialog" aria-label="达摩之门快捷指令面板">
+    <input id="cmdk-input" placeholder="输入经名、功能、或直接提问 AI（如：心经 / 上香 / 怎么静坐）…" autocomplete="off">
+    <div class="cmdk-list" id="cmdk-list"></div>
+  </div>
+</div>
+
 <!-- Fullscreen Scrollable Offline Sutra & Archive Reader with Offline Voice TTS -->
 <div class="reader-overlay" id="reader-overlay" hidden>
   <div class="reader-box paper-theme" id="reader-box">
@@ -1222,7 +1263,7 @@ async function loadSummary() {
     ]);
     const c = summary.catalogue_counts || {};
     const totalCat = Object.values(c).reduce((a, b) => a + b, 0);
-    document.getElementById('home-stats').innerHTML = (inventory?.databases || []).slice(0, 6).map(db =>
+    document.getElementById('home-stats').innerHTML = (inventory?.databases || []).slice(0, 5).map(db =>
       `<button class="zen-stat-chip" type="button" onclick="openOfflineDatabase('${esc(db.tab)}','${esc(db.sub)}')"><strong>${esc(db.count)}</strong><span>${esc(db.name.replace(/（.*）|·.*/g,''))}</span></button>`
     ).join('') || `<span class="zen-stat-chip"><strong>${esc(totalCat)}</strong><span>本机离线全藏</span></span>`;
   } catch {}
@@ -1338,7 +1379,7 @@ async function loadLanceDbHistory() {
   try {
     const res = await (await fetch(`/api/lancedb/events?kind=${encodeURIComponent(kind)}&q=${encodeURIComponent(q)}&limit=50`)).json();
     const s = res.stats || {};
-    const summaryText = `LanceDB：打开 ${s.sutra_open || 0} · 看过 ${s.sutra_view || 0} · 读过 ${s.sutra_read || 0} · 提问 ${s.ai_question || 0}`;
+    const summaryText = `修学足迹：已阅 ${s.sutra_open || 0} · 诵读 ${s.sutra_read || 0} · 问道 ${s.ai_question || 0}`;
     const pill = document.getElementById('lancedb-stats-pill');
     if (pill) pill.textContent = summaryText;
     const homePill = document.getElementById('wsx-lancedb-pill');
@@ -2190,6 +2231,13 @@ document.getElementById('home-search-form').onsubmit = async e => {
   const {items} = await (await fetch(`/api/local/search?limit=20&q=${encodeURIComponent(q)}`)).json();
   box.hidden = false;
   renderCatalogueItems(box, items, false);
+  const aiBanner = document.createElement('div');
+  aiBanner.className = 'item';
+  aiBanner.style.borderColor = 'rgba(223,189,126,0.45)';
+  aiBanner.style.background = 'rgba(223,189,126,0.08)';
+  aiBanner.innerHTML = `<div><strong style="color:var(--gold);">✨ 本机 AI 善知识直答</strong><small>结合全藏经证为你解答「${esc(q)}」</small></div><button class="primary" type="button">问 AI 导师</button>`;
+  aiBanner.querySelector('button').onclick = () => quickAskAi(q);
+  box.prepend(aiBanner);
 };
 
 // --- 4. Timer, Chanting & Sessions ---
@@ -2203,11 +2251,11 @@ function setTimerMinutes(mins) {
   state.timerInitialSec = mins * 60; state.timerSec = mins * 60; renderTimer();
 }
 function toggleTimer() {
-  if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; renderTimer(); return; }
-  ringBell(); state.timerRunning = true;
+  if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; document.body.classList.remove('meditating'); renderTimer(); return; }
+  ringBell(); state.timerRunning = true; document.body.classList.add('meditating');
   state.timerHandle = setInterval(() => {
     if (state.timerSec > 0) { state.timerSec--; renderTimer(); }
-    else { clearInterval(state.timerHandle); state.timerRunning = false; ringBell(); saveCurrentPractice('timer'); state.timerSec = state.timerInitialSec; renderTimer(); }
+    else { clearInterval(state.timerHandle); state.timerRunning = false; document.body.classList.remove('meditating'); ringBell(); saveCurrentPractice('timer'); state.timerSec = state.timerInitialSec; renderTimer(); }
   }, 1000);
   renderTimer();
 }
@@ -2419,6 +2467,7 @@ document.getElementById('zen-timer-btn').onclick = toggleTimer;
 document.getElementById('pure-btn').onclick = () => { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (!document.getElementById('cmdk-modal')?.hidden) { closeCmdK(); return; }
     if (document.body.classList.contains('timer-fullscreen')) { setTimerFullscreen(false); return; }
     if (!document.getElementById('updater-overlay').hidden) { closeUpdaterModal(); return; }
     if (!document.getElementById('auth-overlay').hidden) { closeAuthModal(); return; }
@@ -2428,13 +2477,7 @@ window.addEventListener('keydown', e => {
   }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    const pick = prompt('快捷指令（输入数字）：\n1. ✦ 灵犀星图  2. 🪷 佛友瞬间  3. 3D 派对\n4. 📖 4,885全藏  5. 🧠 个人学佛大脑  6. 🕯️ 一起上香');
-    if (pick === '1') switchTab('planet');
-    else if (pick === '2') switchTab('moments');
-    else if (pick === '3') switchTab('zen');
-    else if (pick === '4') switchTab('canon');
-    else if (pick === '5') switchTab('notes');
-    else if (pick === '6') { switchTab('zen'); offerRoomIncense(); }
+    openCmdK();
     return;
   }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -3573,7 +3616,96 @@ async function triggerOneClickUpgrade() {
     list.appendChild(btn);
   });
   loadSummary();
+  renderDailyVerse(new Date().getDate() % DAILY_VERSES.length);
 })();
+
+// --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
+const DAILY_VERSES = [
+  { source: '《金刚般若波罗蜜经》', id: 'T08n0235', text: '「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」', tip: '今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。' },
+  { source: '《般若波罗蜜多心经》', id: 'T08n0251', text: '「照见五蕴皆空，度一切苦厄。色不异空，空不异色。」', tip: '静坐五分钟，如实觉察身心感受的生灭变化，不抗拒、不攀缘。' },
+  { source: '《四谛经》', id: 'T01n0032', text: '「如实知苦、知苦集、知苦灭、知苦灭道，是为正见。」', tip: '今天觉察一次情绪起伏：看清触发它的念头（集），而不是责怪自己。' },
+  { source: '《中论·观四谛品》', id: 'T30n1564', text: '「众因缘生法，我说即是空，亦为是假名，亦是中道义。」', tip: '凡事看因缘条件而非贴固定标签，心量自然柔和宽广。' },
+  { source: '《佛说阿弥陀经》', id: 'T12n0366', text: '「执持名号，若一日……若七日，一心不乱。」', tip: '繁忙间隙，轻念十声佛号，把散乱的心稳稳带回当下这一口呼吸。' },
+  { source: '《四十二章经》', id: 'T17n0784', text: '「佛言：人怀爱欲，不见道者，譬如澄水，致手搅之，众人共临，无有睹其影者。」', tip: '做重要决定前，先停三十秒让心水澄清，再温和回应。' },
+  { source: '《大乘起信论》', id: 'T32n1666', text: '「心生则种种法生，心灭则种种法灭。」', tip: '临睡前复盘今日最宁静的一刻，带着感恩与回向安然入眠。' },
+];
+let dailyVerseIdx = 0;
+function renderDailyVerse(idx) {
+  dailyVerseIdx = ((idx % DAILY_VERSES.length) + DAILY_VERSES.length) % DAILY_VERSES.length;
+  const v = DAILY_VERSES[dailyVerseIdx];
+  const s = document.getElementById('daily-verse-source');
+  const t = document.getElementById('daily-verse-text');
+  const tip = document.getElementById('daily-verse-tip');
+  if (s) s.textContent = `今日正见一偈 · ${v.source}`;
+  if (t) t.textContent = v.text;
+  if (tip) tip.textContent = `实修提示：${v.tip}`;
+}
+function rotateDailyVerse() { renderDailyVerse(dailyVerseIdx + 1); }
+function askDailyVerseAi() {
+  const v = DAILY_VERSES[dailyVerseIdx];
+  quickAskAi(`请以正知正见白话浅解${v.source}${v.text}，并结合「${v.tip}」给出今天能落地的实修一步`);
+}
+function openDailyVerseSutra() {
+  const v = DAILY_VERSES[dailyVerseIdx];
+  openCanonReader(v.id);
+}
+function toggleZenDrawer() {
+  const grid = document.getElementById('main-grid');
+  const collapsed = grid.classList.toggle('zen-drawer-collapsed');
+  const btn = document.getElementById('zen-drawer-restore');
+  if (btn) btn.hidden = !collapsed;
+}
+const CMDK_ACTIONS = [
+  { label: '✦ 进入莲华灵犀星图', hint: 'AI 佛缘 3D 社交', run: () => switchTab('planet') },
+  { label: '🪷 进入 3D 共修派对', hint: '6 席莲座 · 上香打坐', run: () => switchTab('zen') },
+  { label: '🕯️ 立即去 3D 禅室上一炷香', hint: '发愿祈福', run: () => { switchTab('zen'); offerRoomIncense(); } },
+  { label: '📖 检索 4,885 部中文全藏', hint: '大正藏 · 离线阅读', run: () => switchTab('canon') },
+  { label: '📜 立即诵读《般若波罗蜜多心经》', hint: 'T08n0251 · TTS 朗读', run: () => openCanonReader('T08n0251') },
+  { label: '📜 立即诵读《金刚般若波罗蜜经》', hint: 'T08n0235 · TTS 朗读', run: () => openCanonReader('T08n0235') },
+  { label: '🧠 查看个人学佛大脑与修习路径', hint: 'Qwen3-Embedding + LanceDB', run: () => switchTab('notes') },
+  { label: '🪷 佛友瞬间广场', hint: '随喜赞叹 · AI 配经文', run: () => switchTab('moments') },
+  { label: '🔔 轻击清越引磬', hint: '快捷键 B', run: () => ringBell() },
+  { label: '🧘 全屏静坐计时器', hint: '闻思修 · 思慧', run: () => switchTab('practice') },
+];
+function openCmdK() {
+  const m = document.getElementById('cmdk-modal');
+  const inp = document.getElementById('cmdk-input');
+  if (!m || !inp) return;
+  m.hidden = false; inp.value = ''; renderCmdK('');
+  setTimeout(() => inp.focus(), 20);
+}
+function closeCmdK() {
+  const m = document.getElementById('cmdk-modal');
+  if (m) m.hidden = true;
+}
+function renderCmdK(query) {
+  const list = document.getElementById('cmdk-list');
+  if (!list) return;
+  const q = (query || '').trim().toLowerCase();
+  const matched = CMDK_ACTIONS.filter(a => !q || a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q));
+  list.innerHTML = '';
+  if (q) {
+    const aiBtn = document.createElement('button');
+    aiBtn.className = 'cmdk-item active';
+    aiBtn.innerHTML = `<span>✨ 请本机 AI 善知识回答「${esc(query.trim())}」</span><small>回车直达</small>`;
+    aiBtn.onclick = () => { closeCmdK(); quickAskAi(query.trim()); };
+    list.appendChild(aiBtn);
+  }
+  matched.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'cmdk-item' + (!q && i === 0 ? ' active' : '');
+    btn.innerHTML = `<span>${esc(a.label)}</span><small>${esc(a.hint)}</small>`;
+    btn.onclick = () => { closeCmdK(); a.run(); };
+    list.appendChild(btn);
+  });
+}
+document.getElementById('cmdk-input')?.addEventListener('input', e => renderCmdK(e.target.value));
+document.getElementById('cmdk-input')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    document.querySelector('#cmdk-list .cmdk-item.active, #cmdk-list .cmdk-item')?.click();
+  }
+});
 </script>
 </body>
 </html>
