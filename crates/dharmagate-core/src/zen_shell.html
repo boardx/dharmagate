@@ -264,6 +264,24 @@
   .msg.user { background: rgba(46,107,80,.35); align-self: flex-end; }
   .cite { font-size: 11.5px; color: var(--gold); margin-top: 4px; }
   .ai-answer-text { white-space: pre-wrap; line-height: 1.7; font-size: 13.5px; color: var(--ink); }
+  .md-rich { white-space: normal !important; line-height: 1.76; font-size: 13.5px; color: var(--ink); word-break: break-word; }
+  .md-rich h1, .md-rich h2, .md-rich h3, .md-rich h4 { font-family: "Songti SC", "STSong", Georgia, serif; color: var(--gold); margin: 12px 0 6px; line-height: 1.4; letter-spacing: 0.03em; }
+  .md-rich h1 { font-size: 16.5px; border-bottom: 1px solid rgba(223,189,126,0.22); padding-bottom: 4px; }
+  .md-rich h2 { font-size: 15.5px; }
+  .md-rich h3, .md-rich h4 { font-size: 14.5px; }
+  .md-rich h1:first-child, .md-rich h2:first-child, .md-rich h3:first-child { margin-top: 0; }
+  .md-rich p { margin: 0 0 8px; }
+  .md-rich p:last-child { margin-bottom: 0; }
+  .md-rich strong { color: #f6dfad; font-weight: 650; }
+  .md-rich em { color: #d5e2d8; font-style: italic; }
+  .md-rich ul, .md-rich ol { margin: 6px 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .md-rich li { line-height: 1.68; }
+  .md-rich li::marker { color: var(--gold); }
+  .md-rich blockquote { margin: 8px 0; padding: 7px 12px; border-left: 2.5px solid var(--gold); background: rgba(223,189,126,0.07); border-radius: 0 8px 8px 0; color: #eae2d0; font-family: "Songti SC", Georgia, serif; }
+  .md-rich code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.08); color: #f3dfb6; }
+  .md-rich hr { border: 0; border-top: 1px solid rgba(223,189,126,0.2); margin: 10px 0; }
+  #tab-planet, #tab-moments, #tab-sites, #tab-canon, #tab-notes, #tab-avatar, #tab-models { max-width: 1220px; margin: 0 auto; width: 100%; }
+  @media (min-width: 1060px) { #moments-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; } }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -1466,7 +1484,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.2.0</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.2.1</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -1600,6 +1618,65 @@ const state = {
 let zen3d = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function renderSongMarkdown(raw) {
+  const text = String(raw ?? '').replace(/\r\n/g, '\n').trim();
+  if (!text) return '';
+  const fmtInline = (line) => {
+    let s = esc(line);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    return s;
+  };
+  const lines = text.split('\n');
+  let html = '', inUl = false, inOl = false, inQuote = false;
+  const closeLists = () => {
+    if (inUl) { html += '</ul>'; inUl = false; }
+    if (inOl) { html += '</ol>'; inOl = false; }
+    if (inQuote) { html += '</blockquote>'; inQuote = false; }
+  };
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) { closeLists(); continue; }
+    if (/^---+$|^\*\*\*+$/.test(line)) { closeLists(); html += '<hr>'; continue; }
+    const hm = line.match(/^(#{1,4})\s+(.+)$/);
+    if (hm) {
+      closeLists();
+      const lvl = hm[1].length;
+      html += `<h${lvl}>${fmtInline(hm[2])}</h${lvl}>`;
+      continue;
+    }
+    const qm = line.match(/^>\s?(.*)$/);
+    if (qm) {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (!inQuote) { html += '<blockquote>'; inQuote = true; }
+      html += `<p>${fmtInline(qm[1])}</p>`;
+      continue;
+    }
+    const ulm = line.match(/^[-*•]\s+(.+)$/);
+    if (ulm) {
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (inQuote) { html += '</blockquote>'; inQuote = false; }
+      if (!inUl) { html += '<ul>'; inUl = true; }
+      html += `<li>${fmtInline(ulm[1])}</li>`;
+      continue;
+    }
+    const olm = line.match(/^\d+[.)、]\s+(.+)$/);
+    if (olm) {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inQuote) { html += '</blockquote>'; inQuote = false; }
+      if (!inOl) { html += '<ol>'; inOl = true; }
+      html += `<li>${fmtInline(olm[1])}</li>`;
+      continue;
+    }
+    closeLists();
+    html += `<p>${fmtInline(line)}</p>`;
+  }
+  closeLists();
+  return html;
+}
+window.renderSongMarkdown = renderSongMarkdown;
 const setStatus = msg => { const sb = document.getElementById('status-bar'); if (sb) sb.textContent = msg; if (msg && msg.length > 3) window.showZenToast?.(msg); };
 
 // --- 1. Real Three.js WebGL 3D Zen Sanctuary Engine ---
@@ -2055,7 +2132,8 @@ async function askAiSelectionFromReader() {
       method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({ query: prompt, include_memory: true }),
     })).json();
-    body.textContent = res.answer || '本机已检出相关经证，可在主界面展开完整经证列表。';
+    body.classList.add('md-rich');
+    body.innerHTML = renderSongMarkdown(res.answer || '本机已检出相关经证，可在主界面展开完整经证列表。');
   } catch (err) {
     body.textContent = '本机离线 AI 暂未响应：' + err.message;
   }
@@ -3109,8 +3187,8 @@ document.getElementById('chat-form').onsubmit = async e => {
     })).json();
     a.innerHTML = '';
     const bodyEl = document.createElement('div');
-    bodyEl.className = 'ai-answer-text';
-    bodyEl.textContent = resp.answer || resp.error || '暂未获取到回应。';
+    bodyEl.className = 'ai-answer-text md-rich';
+    bodyEl.innerHTML = renderSongMarkdown(resp.answer || resp.error || '暂未获取到回应。');
     a.appendChild(bodyEl);
 
     if (resp.citations?.length) {

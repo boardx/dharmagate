@@ -28,6 +28,9 @@ install_bundle() {
   cp "$bin" "$target_app/Contents/MacOS/dharmagate-desktop-tauri"
   chmod +x "$target_app/Contents/MacOS/dharmagate-desktop-tauri"
   cp "$repo_root/apps/desktop-tauri/src-tauri/icons/icon.icns" "$target_app/Contents/Resources/icon.icns"
+  local app_ver
+  app_ver="$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$repo_root/Cargo.toml" | head -n1)"
+  app_ver="${app_ver:-0.2.1}"
   cat > "$target_app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -36,8 +39,8 @@ install_bundle() {
   <key>CFBundleName</key><string>${display_name}</string>
   <key>CFBundleDisplayName</key><string>${display_name}</string>
   <key>CFBundleIdentifier</key><string>${bundle_id}</string>
-  <key>CFBundleVersion</key><string>0.2.0</string>
-  <key>CFBundleShortVersionString</key><string>0.2.0</string>
+  <key>CFBundleVersion</key><string>${app_ver}</string>
+  <key>CFBundleShortVersionString</key><string>${app_ver}</string>
   <key>CFBundleExecutable</key><string>dharmagate-desktop-tauri</string>
   <key>CFBundleIconFile</key><string>icon.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
