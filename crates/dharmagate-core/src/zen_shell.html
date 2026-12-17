@@ -443,12 +443,15 @@
         <option value="dusk">暮色</option>
         <option value="night">月夜</option>
       </select>
-      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:72px;font-size:12px;">
+      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:74px;font-size:12px;">
         <option value="yinqing">引磬</option>
-        <option value="bowl">唱钵</option>
+        <option value="bowl">藏钵</option>
+        <option value="vajra">金刚铃</option>
         <option value="temple">寺钟</option>
+        <option value="mokugyo">木鱼</option>
       </select>
       <button id="bell-btn" title="击磬 (B)">🔔</button>
+      <button id="sound-studio-btn" class="ghost" type="button" onclick="openSoundStudio()" title="禅密科学声场调音台（法器/藏钵/双耳脑波/Om共鸣）">🎧</button>
       <button id="mute-all-btn" class="ghost" type="button" onclick="toggleMuteAll()" title="全局静音 (M)">🔊</button>
       <button id="ai-toggle-btn" class="ghost" type="button" onclick="toggleAiSidebar()" title="展开/收起 AI 伴修">AI伴修</button>
       <button id="pure-btn" title="纯净沉浸 (F)">纯净</button>
@@ -1494,7 +1497,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.2.3</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.2.4</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -1511,6 +1514,114 @@
         <button type="button" id="upd-install-btn" class="primary" onclick="triggerOneClickUpgrade()" hidden>一键下载并升级</button>
       </div>
       <button type="button" class="ghost" onclick="openExternalUrl('https://github.com/boardx/dharmagate/releases')">GitHub 发布页 ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sacred Sound Studio Modal (Zen · Buddhist · Vajrayana · Mantra · Psychoacoustic Science) -->
+<div class="modal-backdrop" id="sound-studio-overlay" hidden onclick="if(event.target===this)closeSoundStudio()">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sound-studio-title" style="width:min(740px,95vw);max-height:90vh;overflow:auto;padding:18px;gap:12px;background:#121f1a;border:1px solid rgba(223,189,126,0.44);">
+    <div class="row" style="justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="song-seal">音</span>
+        <div>
+          <h2 id="sound-studio-title" style="margin:0;font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f6e7c8;">禅密科学声场调音台 · Sacred Sound Studio</h2>
+          <small style="color:var(--muted);">融合禅宗法器物理建模 · 密宗 136.1Hz Om 共鸣 · 咒语节拍 · 科学脑波双耳节拍与 1/f 粉红噪音</small>
+        </div>
+      </div>
+      <button class="ghost" type="button" onclick="closeSoundStudio()">关闭</button>
+    </div>
+
+    <div>
+      <div style="font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:0.06em;">一 · 一键声学修学场景（自动平滑 1.2s 淡入，防爆音保护）</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('morning_zen')">
+          <strong style="color:#f6e7c8;">🌅 清晨止观</strong><small style="color:var(--muted);font-size:11px;">引磬 · 松风 1/f · α 10Hz</small>
+        </button>
+        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('tibetan_samadhi')">
+          <strong style="color:#f6e7c8;">🏔️ 藏钵深定</strong><small style="color:var(--muted);font-size:11px;">136.1Hz 藏钵 · Om 共鸣 · θ 6Hz</small>
+        </button>
+        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('vajra_clarity')">
+          <strong style="color:#f6e7c8;">⚡ 金刚净心</strong><small style="color:var(--muted);font-size:11px;">金刚铃 · 432Hz 调律 · γ 40Hz</small>
+        </button>
+        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('rain_sleep')">
+          <strong style="color:#f6e7c8;">🌧️ 夜雨安眠</strong><small style="color:var(--muted);font-size:11px;">古刹大钟 · 夜雨粉红 · δ 2.5Hz</small>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:0.06em;">二 · 禅佛密宗法器物理建模试音（实时 WebAudio 泛音合成）</div>
+      <div class="row" style="gap:7px;flex-wrap:wrap;">
+        <button type="button" class="ghost" onclick="auditionInstrument('yinqing')">🔔 禅宗引磬 (2093Hz 拍频)</button>
+        <button type="button" class="ghost" onclick="auditionInstrument('bowl')">🥣 喜马拉雅藏钵 (136.1Hz Om)</button>
+        <button type="button" class="ghost" onclick="auditionInstrument('vajra')">⚡ 密宗金刚铃 (3136Hz 般若)</button>
+        <button type="button" class="ghost" onclick="auditionInstrument('temple')">🏯 古刹青铜大钟 (110Hz 洪钟)</button>
+        <button type="button" class="ghost" onclick="auditionInstrument('mokugyo')">🪵 空腔清心木鱼 (双腔共振)</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+      <div class="item" style="flex-direction:column;gap:8px;">
+        <div class="row" style="justify-content:space-between;width:100%;">
+          <strong style="font-size:13px;color:#f6e7c8;">🧠 科学脑波双耳节拍（Binaural Beats）</strong>
+          <span class="badge">🎧 建议佩戴耳机</span>
+        </div>
+        <select id="ss-binaural-mode" onchange="updateSacredSoundMix()" aria-label="双耳节拍模式" style="width:100%;">
+          <option value="off">关闭双耳节拍</option>
+          <option value="alpha">α 波 10 Hz · 止观清明专注（216 / 226 Hz）</option>
+          <option value="theta">θ 波 6 Hz · 深度禅定观照（216 / 222 Hz）</option>
+          <option value="delta">δ 波 2.5 Hz · 安眠身心修复（136.1 / 138.6 Hz）</option>
+          <option value="gamma">γ 波 40 Hz · 慈悲觉知清明（216 / 256 Hz）</option>
+        </select>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
+          <span>双耳节拍音量</span>
+          <input id="ss-binaural-vol" type="range" min="0" max="100" value="35" oninput="updateSacredSoundMix()" style="width:150px;">
+        </label>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="ss-breath-sync" type="checkbox" checked onchange="updateSacredSoundMix()">
+          <span>开启 4-4-6 呼吸包络声场联动（14秒自然起伏）</span>
+        </label>
+      </div>
+
+      <div class="item" style="flex-direction:column;gap:8px;">
+        <strong style="font-size:13px;color:#f6e7c8;">🎼 多轨独立混音台（动态压缩防爆音）</strong>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
+          <span>🍃 自然松风 + 1/f 粉红噪音</span>
+          <input id="ss-nature-vol" type="range" min="0" max="100" value="45" oninput="updateSacredSoundMix()" style="width:140px;">
+        </label>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
+          <span>🕉️ 密宗 136.1Hz Om 低频共鸣</span>
+          <input id="ss-drone-vol" type="range" min="0" max="100" value="30" oninput="updateSacredSoundMix()" style="width:140px;">
+        </label>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
+          <span>🔔 法器主音量</span>
+          <input id="ss-inst-vol" type="range" min="10" max="100" value="75" oninput="updateSacredSoundMix()" style="width:140px;">
+        </label>
+      </div>
+    </div>
+
+    <div class="item" style="flex-direction:column;gap:7px;">
+      <div class="row" style="justify-content:space-between;width:100%;align-items:center;">
+        <strong style="font-size:13px;color:#f6e7c8;">📿 咒语共鸣节拍导引（Mantra Cadence）</strong>
+        <div class="row" style="gap:5px;">
+          <select id="ss-mantra-select" aria-label="选择咒语" style="font-size:12px;">
+            <option value="om_mani">六字大明咒 · 嗡嘛呢呗美吽</option>
+            <option value="amitabha">净土圣号 · 南无阿弥陀佛</option>
+            <option value="heart_mantra">般若心咒 · 揭谛揭谛波罗揭谛</option>
+          </select>
+          <button id="ss-mantra-btn" type="button" class="primary" style="font-size:12px;padding:4px 11px;" onclick="toggleMantraCadence()">启动咒语导引</button>
+        </div>
+      </div>
+      <div id="ss-mantra-display" style="font:600 18px/1.6 'Songti SC',Georgia,serif;color:var(--gold);letter-spacing:0.22em;text-align:center;padding:6px 0;">嗡 · 嘛 · 呢 · 呗 · 美 · 吽</div>
+    </div>
+
+    <div class="row" style="justify-content:space-between;align-items:center;">
+      <span id="ss-status-pill" class="pill" style="color:var(--gold);">声场待机 · 点击上方场景即刻开启</span>
+      <div class="row" style="gap:8px;">
+        <button type="button" class="ghost" onclick="stopAllSacredSound()">⏹ 柔和淡出停止</button>
+        <button type="button" class="primary" onclick="closeSoundStudio()">完成调音</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1798,16 +1909,45 @@ function toggleLotus() {
   document.getElementById('lotus-btn').textContent = state.showLotus ? '呼吸金莲：开' : '呼吸金莲：关';
 }
 
-// --- 2. Multi-Layer Spatial WebAudio (Singing Bowl Bell, Wooden Fish, Pine Wind + Mountain Brook) ---
+// --- 2. Professional Sacred Sound Engine (Zen · Buddhist · Vajrayana · Mantra · Psychoacoustic Science) ---
+const sacredSound = {
+  master: null,
+  compressor: null,
+  instVol: 0.75,
+  natureVol: 0.45,
+  droneVol: 0.30,
+  binauralVol: 0.35,
+  binauralMode: 'off',
+  breathSync: true,
+  active: false,
+  layers: { natureGain: null, droneGain: null, binauralGain: null, nodes: [] },
+  mantraTimer: null,
+  mantraIdx: 0,
+};
+
 function ensureAudio() {
   if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+  if (!sacredSound.master) {
+    const ac = state.audioCtx;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 18;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.25;
+    const master = ac.createGain();
+    master.gain.value = state.mutedAll ? 0.0001 : 0.92;
+    master.connect(comp).connect(ac.destination);
+    sacredSound.compressor = comp;
+    sacredSound.master = master;
+  }
 }
 function playSampleAudio(url, volume = 0.72, fallbackFn = null) {
   if (state.mutedAll) return;
   try {
     const audio = new Audio(url);
-    audio.volume = volume;
+    audio.volume = Math.min(1, Math.max(0.05, volume * sacredSound.instVol));
     audio.play().catch(() => { if (fallbackFn) fallbackFn(); });
   } catch {
     if (fallbackFn) fallbackFn();
@@ -1818,23 +1958,23 @@ function playAuthenticYinqingSynth() {
   if (state.mutedAll) return;
   ensureAudio();
   const ac = state.audioCtx, now = ac.currentTime;
-  // Authentic Chinese Buddhist Temple Yinqing (引磬): crisp metallic striker transient + shimmering high bronze partials
   const master = ac.createGain();
-  master.gain.setValueAtTime(0.42, now);
-  master.connect(ac.destination);
+  master.gain.setValueAtTime(0.45 * sacredSound.instVol, now);
+  master.connect(sacredSound.master);
   const clickOsc = ac.createOscillator(), clickGain = ac.createGain();
   clickOsc.type = 'triangle';
   clickOsc.frequency.setValueAtTime(5280, now);
   clickOsc.frequency.exponentialRampToValueAtTime(2640, now + 0.018);
-  clickGain.gain.setValueAtTime(0.28, now);
-  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+  clickGain.gain.setValueAtTime(0.24, now);
+  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
   clickOsc.connect(clickGain).connect(master);
   clickOsc.start(now); clickOsc.stop(now + 0.04);
+  // Inharmonic temple bell partials (1 : 2.756 : 5.404 + shimmer beat pair)
   const partials = [
-    [2093.0, 0.24, 5.2],
-    [2096.2, 0.16, 4.9],
-    [4186.0, 0.09, 3.6],
-    [5712.0, 0.045, 2.4],
+    [2093.0, 0.24, 5.4],
+    [2096.2, 0.16, 5.0],
+    [4186.0, 0.08, 3.6],
+    [5768.3, 0.045, 2.4],
     [8120.0, 0.02, 1.5],
   ];
   partials.forEach(([freq, amp, dur]) => {
@@ -1849,63 +1989,371 @@ function playAuthenticYinqingSynth() {
   });
 }
 
-function ringBell() {
+function playTibetanBowlSynth() {
+  if (state.mutedAll) return;
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.58 * sacredSound.instVol, now);
+  master.connect(sacredSound.master);
+  // Himalayan Singing Bowl grounded in 136.1 Hz (Om / C#3) with warm slow-beat partials
+  const partials = [
+    [136.1, 0.34, 8.2],
+    [137.4, 0.22, 7.8],
+    [375.0, 0.14, 6.2],
+    [377.2, 0.10, 5.8],
+    [735.0, 0.06, 4.4],
+    [1120.0, 0.03, 2.8],
+  ];
+  partials.forEach(([freq, amp, dur]) => {
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0004, now);
+    gain.gain.linearRampToValueAtTime(amp, now + 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain).connect(master);
+    osc.start(now); osc.stop(now + dur + 0.08);
+  });
+}
+
+function playVajraBellSynth() {
+  if (state.mutedAll) return;
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.36 * sacredSound.instVol, now);
+  master.connect(sacredSound.master);
+  // Vajrayana Ghanta (金刚铃): crystalline silver-bronze high clarity overtones
+  const partials = [
+    [3136.0, 0.22, 4.2],
+    [3141.5, 0.15, 3.9],
+    [6272.0, 0.08, 2.6],
+    [8640.0, 0.035, 1.7],
+  ];
+  partials.forEach(([freq, amp, dur]) => {
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0004, now);
+    gain.gain.linearRampToValueAtTime(amp, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain).connect(master);
+    osc.start(now); osc.stop(now + dur + 0.05);
+  });
+}
+
+function playTempleBronzeBellSynth() {
+  if (state.mutedAll) return;
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.62 * sacredSound.instVol, now);
+  master.connect(sacredSound.master);
+  // Deep monastery bronze bell (hum 110Hz + strike 220Hz + tierce 261.6Hz + fifth 329.6Hz)
+  const partials = [
+    [110.0, 0.36, 9.6],
+    [110.8, 0.20, 9.0],
+    [220.0, 0.24, 7.2],
+    [261.6, 0.12, 5.6],
+    [329.6, 0.08, 4.4],
+    [440.0, 0.05, 3.2],
+  ];
+  partials.forEach(([freq, amp, dur]) => {
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0004, now);
+    gain.gain.linearRampToValueAtTime(amp, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain).connect(master);
+    osc.start(now); osc.stop(now + dur + 0.08);
+  });
+}
+
+function playHollowMokugyoSynth() {
+  if (state.mutedAll) return;
+  ensureAudio();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.55 * sacredSound.instVol, now);
+  master.connect(sacredSound.master);
+  // Dual-cavity resonant hollow woodblock
+  [[520, 0.28, 0.11], [1040, 0.14, 0.07]].forEach(([f, a, d]) => {
+    const osc = ac.createOscillator(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f * 1.18, now);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.88, now + d);
+    bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6.5;
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(a, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    osc.connect(bp).connect(g).connect(master);
+    osc.start(now); osc.stop(now + d + 0.02);
+  });
+}
+
+function ringBell(overrideStyle) {
   zen3d?.triggerBell();
   if (state.mutedAll) return;
-  const style = state.bellStyle || 'yinqing';
+  const style = overrideStyle || state.bellStyle || 'yinqing';
   if (style === 'bowl') {
-    playSampleAudio('/practice/audio/81678a3c51945602-instrument.mp3', 0.72, () =>
-      playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.72, playAuthenticYinqingSynth)
-    );
+    playTibetanBowlSynth();
+    playSampleAudio('/practice/audio/81678a3c51945602-instrument.mp3', 0.28);
+  } else if (style === 'vajra') {
+    playVajraBellSynth();
   } else if (style === 'temple') {
-    playSampleAudio('/practice/audio/597daa4f6296526e-instrument.mp3', 0.70, () =>
-      playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.72, playAuthenticYinqingSynth)
-    );
+    playTempleBronzeBellSynth();
+    playSampleAudio('/practice/audio/597daa4f6296526e-instrument.mp3', 0.25);
+  } else if (style === 'mokugyo') {
+    strikeWoodblock();
   } else {
     playAuthenticYinqingSynth();
-    playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.22);
+    playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.18);
   }
 }
 
 function strikeWoodblock() {
   if (state.mutedAll) return;
-  playSampleAudio('/practice/audio/1d9ff7584363-mokugyo.mp3', 0.78, () => {
-    ensureAudio();
-    const ac = state.audioCtx, now = ac.currentTime;
-    const osc = ac.createOscillator(), gain = ac.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(680, now);
-    osc.frequency.exponentialRampToValueAtTime(360, now + 0.055);
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
-    osc.connect(gain).connect(ac.destination);
-    osc.start(now); osc.stop(now + 0.11);
-  });
+  playHollowMokugyoSynth();
+  playSampleAudio('/practice/audio/1d9ff7584363-mokugyo.mp3', 0.35);
 }
-function toggleAmbientAudio() {
+
+function createPinkNoiseBuffer(ac, seconds = 4) {
+  const len = ac.sampleRate * seconds;
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const out = buf.getChannelData(0);
+  // Paul Kellet scientific 1/f pink noise filter
+  let b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + white * 0.0555179;
+    b1 = 0.99332 * b1 + white * 0.0750759;
+    b2 = 0.96900 * b2 + white * 0.1538520;
+    b3 = 0.86650 * b3 + white * 0.3104856;
+    b4 = 0.55000 * b4 + white * 0.5329522;
+    b5 = -0.7616 * b5 - white * 0.0168980;
+    out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+    b6 = white * 0.115926;
+  }
+  return buf;
+}
+
+function startSacredSoundLayers() {
   ensureAudio();
-  state.audioOn = !state.audioOn;
+  stopSacredSoundLayersImmediate();
+  const ac = state.audioCtx, now = ac.currentTime;
+  const nodes = [];
+  const pinkBuf = createPinkNoiseBuffer(ac, 4);
+
+  // Layer 1: 1/f Scientific Pink Noise + Pine Wind & Mountain Brook
+  const natureGain = ac.createGain();
+  natureGain.gain.setValueAtTime(0.0001, now);
+  natureGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, sacredSound.natureVol * 0.24), now + 1.2);
+  const panner = ac.createStereoPanner();
+  natureGain.connect(panner).connect(sacredSound.master);
+
+  const wind = ac.createBufferSource(); wind.buffer = pinkBuf; wind.loop = true;
+  const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 340; wf.Q.value = 0.7;
+  const lfo = ac.createOscillator(), lfoGain = ac.createGain();
+  lfo.frequency.value = sacredSound.breathSync ? (1 / 14) : 0.11;
+  lfoGain.gain.value = 105;
+  lfo.connect(lfoGain).connect(wf.frequency); lfo.start();
+  wind.connect(wf).connect(natureGain); wind.start();
+
+  const brook = ac.createBufferSource(); brook.buffer = pinkBuf; brook.loop = true;
+  const bf = ac.createBiquadFilter(); bf.type = 'highpass'; bf.frequency.value = 1500;
+  const bg = ac.createGain(); bg.gain.value = 0.22;
+  brook.connect(bf).connect(bg).connect(natureGain); brook.start();
+  nodes.push(wind, brook, lfo);
+  state.panner = panner;
+
+  // Layer 2: Vajrayana 136.1 Hz Om Harmonic Drone (with 4-4-6 breath envelope modulation)
+  const droneGain = ac.createGain();
+  droneGain.gain.setValueAtTime(0.0001, now);
+  droneGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, sacredSound.droneVol * 0.14), now + 1.2);
+  const droneLp = ac.createBiquadFilter(); droneLp.type = 'lowpass'; droneLp.frequency.value = 460;
+  droneLp.connect(droneGain).connect(sacredSound.master);
+  [136.1, 272.2, 408.3].forEach((f, idx) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = idx === 0 ? 'sine' : 'triangle';
+    o.frequency.value = f;
+    g.gain.value = idx === 0 ? 0.65 : (idx === 1 ? 0.24 : 0.10);
+    o.connect(g).connect(droneLp); o.start();
+    nodes.push(o);
+  });
+  if (sacredSound.breathSync) {
+    const brLfo = ac.createOscillator(), brG = ac.createGain();
+    brLfo.frequency.value = 1 / 14; // 4s inhale + 4s hold + 6s exhale = 14s
+    brG.gain.value = 90;
+    brLfo.connect(brG).connect(droneLp.frequency); brLfo.start();
+    nodes.push(brLfo);
+  }
+
+  // Layer 3: True Stereo Psychoacoustic Binaural Beats (α 10Hz / θ 6Hz / δ 2.5Hz / γ 40Hz)
+  const binauralGain = ac.createGain();
+  binauralGain.gain.setValueAtTime(0.0001, now);
+  const binMap = {
+    alpha: [216.0, 226.0],
+    theta: [216.0, 222.0],
+    delta: [136.1, 138.6],
+    gamma: [216.0, 256.0],
+  };
+  const pair = binMap[sacredSound.binauralMode];
+  if (pair && sacredSound.binauralVol > 0.01) {
+    binauralGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, sacredSound.binauralVol * 0.11), now + 1.2);
+    binauralGain.connect(sacredSound.master);
+    const oL = ac.createOscillator(), pL = ac.createStereoPanner();
+    oL.type = 'sine'; oL.frequency.value = pair[0]; pL.pan.value = -1;
+    oL.connect(pL).connect(binauralGain); oL.start();
+    const oR = ac.createOscillator(), pR = ac.createStereoPanner();
+    oR.type = 'sine'; oR.frequency.value = pair[1]; pR.pan.value = 1;
+    oR.connect(pR).connect(binauralGain); oR.start();
+    nodes.push(oL, oR);
+  }
+
+  sacredSound.layers = { natureGain, droneGain, binauralGain, nodes };
+  sacredSound.active = true;
+  state.audioOn = true;
+  state.ambientNodes = nodes;
+  updateSpatialAudio();
+  syncSoundStudioBadges();
+}
+
+function stopSacredSoundLayersImmediate() {
+  (sacredSound.layers.nodes || []).forEach(n => { try { n.stop(); } catch {} });
+  sacredSound.layers = { natureGain: null, droneGain: null, binauralGain: null, nodes: [] };
+  state.ambientNodes = [];
+}
+
+function stopAllSacredSound() {
+  if (sacredSound.mantraTimer) { clearInterval(sacredSound.mantraTimer); sacredSound.mantraTimer = null; }
+  const mb = document.getElementById('ss-mantra-btn'); if (mb) mb.textContent = '启动咒语导引';
+  if (state.audioCtx && sacredSound.active) {
+    const now = state.audioCtx.currentTime;
+    ['natureGain', 'droneGain', 'binauralGain'].forEach(k => {
+      const g = sacredSound.layers[k];
+      if (g) {
+        try {
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(Math.max(0.0002, g.gain.value), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+        } catch {}
+      }
+    });
+    setTimeout(stopSacredSoundLayersImmediate, 850);
+  } else {
+    stopSacredSoundLayersImmediate();
+  }
+  sacredSound.active = false;
+  state.audioOn = false;
+  syncSoundStudioBadges();
+  setStatus('禅密科学声场已柔和淡出');
+}
+
+function syncSoundStudioBadges() {
   const ab = document.getElementById('audio-btn'); if (ab) ab.textContent = state.audioOn ? '声场：开' : '声场：关';
   const pb = document.getElementById('zen-pine-btn'); if (pb) { pb.textContent = state.audioOn ? '🍃松风·开' : '🍃松风'; pb.style.borderColor = state.audioOn ? 'var(--gold)' : ''; }
-  if (!state.audioOn) { state.ambientNodes.forEach(n => { try { n.stop(); } catch {} }); state.ambientNodes = []; return; }
-  const ac = state.audioCtx, buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), data = buf.getChannelData(0);
-  let last = 0; for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
-  // Layer 1: Pine wind with slow breathing LFO
-  const wind = ac.createBufferSource(); wind.buffer = buf; wind.loop = true;
-  const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 360; wf.Q.value = 0.8;
-  const panner = ac.createStereoPanner(), wg = ac.createGain(); wg.gain.value = 0.16;
-  const lfo = ac.createOscillator(), lfoGain = ac.createGain();
-  lfo.frequency.value = 0.12; lfoGain.gain.value = 110;
-  lfo.connect(lfoGain).connect(wf.frequency); lfo.start();
-  wind.connect(wf).connect(panner).connect(wg).connect(ac.destination); wind.start();
-  // Layer 2: Soft mountain brook shimmer
-  const brook = ac.createBufferSource(); brook.buffer = buf; brook.loop = true;
-  const bf = ac.createBiquadFilter(); bf.type = 'highpass'; bf.frequency.value = 1400;
-  const bp = ac.createStereoPanner(); bp.pan.value = 0.35;
-  const bg = ac.createGain(); bg.gain.value = 0.035;
-  brook.connect(bf).connect(bp).connect(bg).connect(ac.destination); brook.start();
-  state.ambientNodes.push(wind, brook, lfo); state.panner = panner; updateSpatialAudio();
+  const sp = document.getElementById('ss-status-pill');
+  if (sp) {
+    const bLabel = { off: '未启脑波', alpha: 'α 10Hz 止观', theta: 'θ 6Hz 禅定', delta: 'δ 2.5Hz 安眠', gamma: 'γ 40Hz 觉知' }[sacredSound.binauralMode] || '未启脑波';
+    sp.textContent = sacredSound.active ? `运行中 · ${bLabel}${sacredSound.breathSync ? ' · 4-4-6 呼吸同步' : ''}` : '声场待机 · 点击上方场景即刻开启';
+  }
 }
+
+function toggleAmbientAudio() {
+  if (state.audioOn) { stopAllSacredSound(); return; }
+  startSacredSoundLayers();
+  setStatus('已开启禅密科学声场（松风 1/f 粉红噪音 + Om 共鸣）');
+}
+
+function openSoundStudio() {
+  const ov = document.getElementById('sound-studio-overlay');
+  if (ov) ov.hidden = false;
+  syncSoundStudioBadges();
+}
+function closeSoundStudio() {
+  const ov = document.getElementById('sound-studio-overlay');
+  if (ov) ov.hidden = true;
+}
+function auditionInstrument(style) {
+  state.bellStyle = style;
+  const sel = document.getElementById('bell-style-select');
+  if (sel) sel.value = style;
+  ringBell(style);
+  const names = { yinqing: '禅宗引磬', bowl: '喜马拉雅藏钵 (136.1Hz)', vajra: '密宗金刚铃', temple: '古刹青铜大钟', mokugyo: '空腔清心木鱼' };
+  setStatus(`已切换并试音：${names[style] || style}`);
+}
+function updateSacredSoundMix() {
+  sacredSound.binauralMode = document.getElementById('ss-binaural-mode')?.value || 'off';
+  sacredSound.binauralVol = (Number(document.getElementById('ss-binaural-vol')?.value) || 0) / 100;
+  sacredSound.natureVol = (Number(document.getElementById('ss-nature-vol')?.value) || 0) / 100;
+  sacredSound.droneVol = (Number(document.getElementById('ss-drone-vol')?.value) || 0) / 100;
+  sacredSound.instVol = (Number(document.getElementById('ss-inst-vol')?.value) || 75) / 100;
+  sacredSound.breathSync = !!document.getElementById('ss-breath-sync')?.checked;
+  if (sacredSound.active) startSacredSoundLayers();
+  else syncSoundStudioBadges();
+}
+function applySacredPreset(preset) {
+  const map = {
+    morning_zen:     { inst: 'yinqing', bin: 'alpha', nat: 55, drone: 25, binV: 35, sync: true, label: '🌅 清晨止观（引磬 · α 10Hz · 松风）' },
+    tibetan_samadhi: { inst: 'bowl',    bin: 'theta', nat: 30, drone: 62, binV: 42, sync: true, label: '🏔️ 藏钵深定（136.1Hz 藏钵 · Om · θ 6Hz）' },
+    vajra_clarity:   { inst: 'vajra',   bin: 'gamma', nat: 20, drone: 40, binV: 32, sync: false, label: '⚡ 金刚净心（金刚铃 · γ 40Hz 觉知）' },
+    rain_sleep:      { inst: 'temple',  bin: 'delta', nat: 72, drone: 35, binV: 38, sync: true, label: '🌧️ 夜雨安眠（古刹大钟 · 1/f 夜雨 · δ 2.5Hz）' },
+  };
+  const cfg = map[preset]; if (!cfg) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('ss-binaural-mode', cfg.bin);
+  setVal('ss-nature-vol', cfg.nat);
+  setVal('ss-drone-vol', cfg.drone);
+  setVal('ss-binaural-vol', cfg.binV);
+  const cb = document.getElementById('ss-breath-sync'); if (cb) cb.checked = cfg.sync;
+  sacredSound.binauralMode = cfg.bin;
+  sacredSound.natureVol = cfg.nat / 100;
+  sacredSound.droneVol = cfg.drone / 100;
+  sacredSound.binauralVol = cfg.binV / 100;
+  sacredSound.breathSync = cfg.sync;
+  auditionInstrument(cfg.inst);
+  startSacredSoundLayers();
+  setStatus(`已切换声学场景：${cfg.label}`);
+}
+function toggleMantraCadence() {
+  const btn = document.getElementById('ss-mantra-btn');
+  const disp = document.getElementById('ss-mantra-display');
+  if (sacredSound.mantraTimer) {
+    clearInterval(sacredSound.mantraTimer);
+    sacredSound.mantraTimer = null;
+    if (btn) btn.textContent = '启动咒语导引';
+    return;
+  }
+  const dict = {
+    om_mani: ['嗡', '嘛', '呢', '呗', '美', '吽'],
+    amitabha: ['南', '无', '阿', '弥', '陀', '佛'],
+    heart_mantra: ['揭', '谛', '揭', '谛', '波', '罗', '揭', '谛'],
+  };
+  const key = document.getElementById('ss-mantra-select')?.value || 'om_mani';
+  const syls = dict[key] || dict.om_mani;
+  sacredSound.mantraIdx = 0;
+  if (btn) btn.textContent = '停止导引';
+  const tick = () => {
+    const idx = sacredSound.mantraIdx % syls.length;
+    if (disp) {
+      disp.innerHTML = syls.map((s, i) => i === idx ? `<span style="color:#fff;text-shadow:0 0 14px #dfbd7e;font-size:23px;">${s}</span>` : `<span style="opacity:0.45;">${s}</span>`).join(' · ');
+    }
+    if (idx === 0) playTibetanBowlSynth();
+    else playHollowMokugyoSynth();
+    sacredSound.mantraIdx++;
+  };
+  tick();
+  sacredSound.mantraTimer = setInterval(tick, 1450);
+}
+window.openSoundStudio = openSoundStudio;
+window.closeSoundStudio = closeSoundStudio;
+window.auditionInstrument = auditionInstrument;
+window.updateSacredSoundMix = updateSacredSoundMix;
+window.applySacredPreset = applySacredPreset;
+window.stopAllSacredSound = stopAllSacredSound;
+window.toggleMantraCadence = toggleMantraCadence;
 async function updateSpatialAudio() {
   if (!state.currentSpace) return;
   const pose = zen3d?.getPose() || { x: 0, z: 0, yaw: 0 };
