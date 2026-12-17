@@ -218,6 +218,15 @@
   .merit-seals-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
   .merit-seal-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; border: 1px solid rgba(212,180,122,0.22); background: rgba(255,255,255,0.03); color: var(--muted); }
   .merit-seal-pill.unlocked { border-color: rgba(223,189,126,0.65); background: rgba(212,180,122,0.14); color: #f8f3e6; }
+  /* --- Round 27: 4 AI Mentor Personas & Song Sutra Calligraphy Copy Mode --- */
+  .ai-persona-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 4px; }
+  .ai-persona-btn { padding: 4px 2px; border-radius: 8px; border: 1px solid rgba(212,180,122,0.2); background: rgba(255,255,255,0.03); color: var(--muted); font-size: 11px; text-align: center; cursor: pointer; }
+  .ai-persona-btn.active { border-color: var(--gold); background: rgba(212,180,122,0.18); color: #f8f3e6; font-weight: 600; }
+  .copy-studio { flex: none; padding: 12px clamp(18px, 6vw, 80px); border-bottom: 1px solid rgba(158,82,50,0.22); background: linear-gradient(90deg, rgba(212,180,122,0.12), rgba(46,107,80,0.08)); display: flex; flex-direction: column; gap: 8px; }
+  .copy-studio[hidden] { display: none !important; }
+  .copy-target-line { font: 500 20px/1.7 "Songti SC", Georgia, serif; letter-spacing: 0.14em; }
+  .copy-char-ok { color: #b2813f; text-shadow: 0 0 8px rgba(212,180,122,0.45); }
+  .copy-char-todo { opacity: 0.42; }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -1335,6 +1344,12 @@
           <button type="button" class="ghost" style="padding:2px 7px;font-size:11px;" onclick="toggleAiSidebar()" title="收起侧栏">收起</button>
         </div>
       </div>
+      <div class="ai-persona-bar" id="ai-persona-bar" aria-label="切换 AI 善知识人格">
+        <button type="button" class="ai-persona-btn active" onclick="switchAiPersona('xuanzang',this)">玄奘·正见</button>
+        <button type="button" class="ai-persona-btn" onclick="switchAiPersona('linji',this)">临济·禅机</button>
+        <button type="button" class="ai-persona-btn" onclick="switchAiPersona('zhaozhou',this)">赵州·茶禅</button>
+        <button type="button" class="ai-persona-btn" onclick="switchAiPersona('lianchi',this)">莲池·净土</button>
+      </div>
       <div class="ai-quick-chips" aria-label="实修快捷提问">
         <button type="button" onclick="quickAskAi('请以正知正见用白话讲解《心经》五蕴皆空，并给一个今天能做的实修小练习')">心经实修</button>
         <button type="button" onclick="quickAskAi('打坐时杂念很多、坐不住怎么办？请给具体温和的止观方法')">打坐杂念</button>
@@ -1402,9 +1417,18 @@
       </select>
       <input id="reader-find-input" type="search" placeholder="经文内查找…" oninput="findInReader(this.value)" style="max-width:140px;padding:4px 8px;font-size:12.5px;">
       <button class="ghost" type="button" onclick="copyReaderCitation()">复制出处</button>
+      <button class="ghost" type="button" onclick="toggleReaderCopyMode()">✍️ 抄经临摹</button>
       <button class="primary" type="button" onclick="askAiSelectionFromReader()">✨ 随堂 AI 浅解</button>
       <span class="tts-wave-bars" id="tts-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span id="tts-status-pill" class="pill">离线语音就绪（点击段落或划选经句可朗读）</span>
+    </div>
+    <div class="copy-studio" id="reader-copy-box" hidden aria-label="宋刻抄经临摹模式">
+      <div class="row" style="justify-content:space-between;">
+        <span style="font-size:12px;color:#9e5232;font-weight:600;">✍️ 宋刻静心抄经 · 逐字输入即现泥金光彩（完成后莲池正念 +5）</span>
+        <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="toggleReaderCopyMode()">收起抄经</button>
+      </div>
+      <div class="copy-target-line" id="copy-target-line"></div>
+      <input id="copy-sutra-input" placeholder="请静心逐字抄写上方经句…" oninput="onCopySutraInput(this.value)" style="font-size:16px;padding:8px 12px;font-family:'Songti SC',Georgia,serif;letter-spacing:0.08em;">
     </div>
     <div class="reader-main-wrap">
       <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
@@ -4549,6 +4573,55 @@ function answerZenKoan(choice) {
   } else {
     strikeWoodblock();
     if (fb) fb.textContent = `🌿 再观照一下：${k.tip}`;
+  }
+}
+// --- Round 27: 4 AI Mentor Personas & Song Sutra Calligraphy Copy Mode ---
+const AI_PERSONAS = {
+  xuanzang: { title: '玄奘 · 正觉引导师', ring: 'linear-gradient(135deg,#dfbd7e,#9e3f2b)', hello: '阿弥陀佛。贫僧愿依经律论正知正见，与你共探缘起中道与日常实修。' },
+  linji: { title: '临济 · 直指禅师', ring: 'linear-gradient(135deg,#86efac,#2e6b50)', hello: '随处作主，立处皆真！当下这一念莫向外求，有甚困惑直道来。' },
+  zhaozhou: { title: '赵州 · 吃茶禅翁', ring: 'linear-gradient(135deg,#f6d48b,#7d6847)', hello: '来来来，先吃茶去 🍵。喝完这盏清茶，我们再慢慢聊你心里的事。' },
+  lianchi: { title: '莲池 · 净土导师', ring: 'linear-gradient(135deg,#f3dfb6,#b2813f)', hello: '南无阿弥陀佛 🪷。心净则佛土净，愿陪你以柔和安稳之心修习念佛与观照。' },
+};
+function switchAiPersona(key, btn) {
+  const p = AI_PERSONAS[key]; if (!p) return;
+  document.querySelectorAll('#ai-persona-bar .ai-persona-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const h2 = document.querySelector('#ai-aside h2'); if (h2) h2.textContent = p.title;
+  const ring = document.querySelector('#ai-aside .ai-avatar-ring'); if (ring) ring.style.background = p.ring;
+  const log = document.getElementById('chat-log');
+  if (log) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = p.hello; log.appendChild(m); log.scrollTop = log.scrollHeight; }
+  strikeWoodblock();
+  setStatus(`已切换 AI 善知识为「${p.title}」`);
+}
+let copyTargetVerse = '观自在菩萨行深般若波罗蜜多时照见五蕴皆空度一切苦厄';
+function toggleReaderCopyMode() {
+  const box = document.getElementById('reader-copy-box');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (!box.hidden) {
+    const firstPara = (document.querySelector('#reader-body .sutra-para')?.textContent || '').replace(/▶.*$/,'').replace(/[^\u4e00-\u9fff]/g,'').slice(0, 24);
+    copyTargetVerse = firstPara.length >= 8 ? firstPara : '观自在菩萨行深般若波罗蜜多时照见五蕴皆空度一切苦厄';
+    const inp = document.getElementById('copy-sutra-input'); if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+    onCopySutraInput('');
+  }
+}
+function onCopySutraInput(val) {
+  const line = document.getElementById('copy-target-line');
+  if (!line) return;
+  const clean = (val || '').replace(/\s+/g, '');
+  let matched = 0;
+  line.innerHTML = Array.from(copyTargetVerse).map((ch, i) => {
+    const ok = clean[i] === ch;
+    if (ok) matched++;
+    return `<span class="${ok ? 'copy-char-ok' : 'copy-char-todo'}">${esc(ch)}</span>`;
+  }).join('');
+  if (clean.length > 0 && clean[clean.length - 1] === copyTargetVerse[clean.length - 1]) strikeWoodblock();
+  if (matched === copyTargetVerse.length && copyTargetVerse.length > 0) {
+    ringBell();
+    mokugyoToday += 5;
+    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+    refreshZenLotusPond();
+    setStatus('🪷 抄经圆满！泥金满卷，莲池正念 +5');
   }
 }
 function updateSongShichenGreeting() {
