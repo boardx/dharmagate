@@ -497,7 +497,8 @@
         <span class="breath-label" id="breath-label" style="font-size:12.5px;margin:0;letter-spacing:0.06em;">吸气 · 安住当下</span>
         <span class="timer-display" id="timer-display" style="font-size:20px;margin:0;min-width:62px;text-align:center;">20:00</span>
         <button id="zen-timer-btn" class="primary" style="padding:4px 12px;font-size:12.5px;">开始静坐</button>
-        <button type="button" class="ghost" onclick="playGuqinChime()" style="padding:4px 8px;">🎵</button>
+        <button type="button" id="zen-pine-btn" class="ghost" onclick="toggleAmbientAudio()" style="padding:4px 8px;" title="开启/关闭松风山泉声场">🍃松风</button>
+        <button type="button" class="ghost" onclick="playGuqinChime()" style="padding:4px 8px;" title="古琴清音">🎵</button>
         <button id="zen-back-home" class="ghost" style="padding:4px 8px;">首页</button>
       </div>
       <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
@@ -515,8 +516,12 @@
       <!-- TAB: HOME -->
       <section id="tab-home">
         <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-          <h1>达摩之门 · 玄奘翻经院</h1>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h1>达摩之门 · 玄奘翻经院</h1>
+            <span class="pill" id="song-shichen-pill" style="color:var(--gold);border-color:rgba(212,180,122,0.38);">时辰安禅</span>
+          </div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="ghost" style="padding:2px 9px;font-size:11.5px;color:#c8f0da;border-color:rgba(134,239,172,0.35);" onclick="startQuick15MinZen()">🧘 今日 15 分定课</button>
             <span id="wsx-models-pill" class="pill">本机模型就绪</span>
             <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学记忆</span>
           </div>
@@ -1139,7 +1144,7 @@
 
   <footer class="bar footer">
     <span id="status-bar">达摩之门 · 正知正见，实修共进 · 本机离线隐私保护</span>
-    <span>快捷键：⌘K 指令 · 1-6 法仪 · B 引磬 · F 纯净 · M 静音</span>
+    <span>快捷键：⌘K 指令 · Alt+1-8 切页 · 1-6 法仪 · B 引磬 · F 纯净 · M 静音</span>
   </footer>
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
@@ -1488,6 +1493,7 @@ function toggleAmbientAudio() {
   ensureAudio();
   state.audioOn = !state.audioOn;
   const ab = document.getElementById('audio-btn'); if (ab) ab.textContent = state.audioOn ? '声场：开' : '声场：关';
+  const pb = document.getElementById('zen-pine-btn'); if (pb) { pb.textContent = state.audioOn ? '🍃松风·开' : '🍃松风'; pb.style.borderColor = state.audioOn ? 'var(--gold)' : ''; }
   if (!state.audioOn) { state.ambientNodes.forEach(n => { try { n.stop(); } catch {} }); state.ambientNodes = []; return; }
   const ac = state.audioCtx, buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), data = buf.getChannelData(0);
   let last = 0; for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
@@ -1714,9 +1720,10 @@ async function loadLanceDbHistory() {
     if (homePill) homePill.textContent = summaryText;
     if (!box) return;
     const labels = { sutra_open: '打开佛经', sutra_view: '看过佛经', sutra_read: '读过/听过', ai_question: '问过问题' };
+    const evSeals = { sutra_open: '阅', sutra_view: '看', sutra_read: '诵', ai_question: '问' };
     box.innerHTML = (res.items || []).length
-      ? res.items.map(ev => `<div class="item"><div><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong>${esc(ev.title || ev.item_id)}</strong>` +
-          `<small>${formatEventTime(ev.created_at) ? `${formatEventTime(ev.created_at)} · ` : ''}${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div>` +
+      ? res.items.map(ev => `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">${evSeals[ev.event_type] || '记'}</span><div style="min-width:0;"><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong style="font-family:'Songti SC',Georgia,serif;">${esc(ev.title || ev.item_id)}</strong>` +
+          `<small>${formatEventTime(ev.created_at) ? `${formatEventTime(ev.created_at)} · ` : ''}${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div></div>` +
           (ev.item_id && ev.item_id.startsWith('T') ? `<button class="ghost" onclick="openSutraById('${esc(ev.item_id)}','${esc(ev.title)}')">重读</button>` : '') +
           `</div>`).join('')
       : '<div class="item">暂无 LanceDB 轨迹记录；打开佛经、滚动阅读、语音朗读或提问后会自动写入本机 LanceDB。</div>';
@@ -4145,7 +4152,20 @@ async function triggerOneClickUpgrade() {
   });
   loadSummary();
   renderDailyVerse(new Date().getDate() % DAILY_VERSES.length);
+  updateSongShichenGreeting();
 })();
+function updateSongShichenGreeting() {
+  const h = new Date().getHours();
+  const label = h < 5 ? '子丑夜静 · 万籁寂然' : h < 7 ? '卯时晨钟 · 清心早课' : h < 11 ? '辰巳清茶 · 闻思精进' : h < 14 ? '午时安禅 · 调息小憩' : h < 18 ? '未申行禅 · 历境练心' : h < 21 ? '酉戌暮鼓 · 晚课共修' : '亥时止观 · 回向安眠';
+  const el = document.getElementById('song-shichen-pill');
+  if (el) el.textContent = label;
+}
+function startQuick15MinZen() {
+  switchTab('zen');
+  setTimerMinutes(15);
+  if (!state.timerRunning) toggleTimer();
+  setStatus('🔔 已开启今日 15 分钟定课静坐 · 观息安住当下');
+}
 
 // --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
 const DAILY_VERSES = [
