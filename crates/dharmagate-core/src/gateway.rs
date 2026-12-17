@@ -2012,58 +2012,21 @@ async fn transcribe_local_asr(body: axum::body::Bytes) -> impl IntoResponse {
         }
     }
 
-    // Priority 2: macOS 100% On-Device Apple Neural Engine Speech Recognizer (requiresOnDeviceRecognition = true)
-    #[cfg(target_os = "macos")]
-    {
-        let swift_src = r#"
-import Foundation
-import Speech
-
-let args = CommandLine.arguments
-guard args.count >= 2 else { exit(2) }
-let url = URL(fileURLWithPath: args[1])
-let sem = DispatchSemaphore(value: 0)
-var resultText = ""
-var errMsg = ""
-
-SFSpeechRecognizer.requestAuthorization { status in
-    guard status == .authorized else {
-        errMsg = "请先在「系统设置 → 隐私与安全性 → 语音识别」中允许本机语音识别"
-        sem.signal()
-        return
-    }
-    guard let rec = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")), rec.isAvailable else {
-        errMsg = "本机中文语音识别引擎暂不可用"
-        sem.signal()
-        return
-    }
-    let req = SFSpeechURLRecognitionRequest(url: url)
-    if rec.supportsOnDeviceRecognition {
-        req.requiresOnDeviceRecognition = true
-    }
-    req.shouldReportPartialResults = false
-    rec.recognitionTask(with: req) { res, err in
-        if let res = res, res.isFinal {
-            resultText = res.bestTranscription.formattedString
-            sem.signal()
-        } else if let err = err {
-            errMsg = err.localizedDescription
-            sem.signal()
-        }
-    }
-}
-_ = sem.wait(timeout: .now() + 20)
-if !resultText.isEmpty {
-    print(resultText)
-    exit(0)
-} else {
-    fputs(errMsg.isEmpty ? "未识别到清晰语音，请靠近麦克风重试" : errMsg, stderr)
-    exit(1)
-}
+    // Priority 2: Local offline faster-whisper INT8 AI ASR (~/.dharmagate/asr-venv)
+    let venv_py = std::path::PathBuf::from(&home).join(".dharmagate/asr-venv/bin/python");
+    if venv_py.is_file() {
+        let py_script = r#"
+import sys
+from faster_whisper import WhisperModel
+wav_path = sys.argv[1]
+model = WhisperModel("base", device="cpu", compute_type="int8")
+segs, _ = model.transcribe(wav_path, language="zh", beam_size=3, vad_filter=True)
+text = "".join(s.text for s in segs).strip()
+print(text)
 "#;
-        let out = tokio::process::Command::new("swift")
-            .arg("-e")
-            .arg(swift_src)
+        let out = tokio::process::Command::new(&venv_py)
+            .arg("-c")
+            .arg(py_script)
             .arg(&tmp_wav)
             .output()
             .await;
@@ -2077,25 +2040,32 @@ if !resultText.isEmpty {
                         Json(json!({
                             "ok": true,
                             "text": txt,
-                            "engine": "本机神经引擎 AI 离线语音识别 (zh-CN)"
+                            "engine": "本机离线 AI 语音模型 (Whisper INT8 · zh)"
                         })),
                     );
                 }
-            }
-            Ok(o) => {
-                let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
                 return (
                     StatusCode::UNPROCESSABLE_ENTITY,
                     Json(json!({
                         "ok": false,
-                        "error": if err.is_empty() { "未识别到清晰语音，请靠近麦克风重试".to_string() } else { err }
+                        "error": "未识别到清晰人声，请靠近麦克风清晰口述后再试"
+                    })),
+                );
+            }
+            Ok(o) => {
+                let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                return (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    Json(json!({
+                        "ok": false,
+                        "error": format!("本机 AI 语音模型运行异常: {}", err.lines().last().unwrap_or("未知错误"))
                     })),
                 );
             }
             Err(e) => {
                 return (
                     StatusCode::SERVICE_UNAVAILABLE,
-                    Json(json!({"ok": false, "error": format!("本机离线 ASR 调用失败: {}", e)})),
+                    Json(json!({"ok": false, "error": format!("启动本机 AI 语音模型失败: {}", e)})),
                 );
             }
         }
