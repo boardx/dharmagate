@@ -11,6 +11,7 @@ import {WEN_SI_XIU_STYLE_PATH, enhanceWenSiXiuResponse, wenSiXiuCssResponse} fro
 import {XUANZANG_SITE_CSS_PATH, enhanceSiteWideBrandResponse, xuanzangSiteCssResponse} from '../../src/xuanzang-site-brand.mjs';
 import {createPublicPortalApplication} from '../../src/portal-routes.mjs';
 import {SITE_NAV_STYLE_PATH} from '../../src/site-navigation.mjs';
+import {isZenSocialPath, renderZenSocialPage} from '../../src/zen-social-page.mjs';
 
 const portal = createPublicPortalApplication({serveShellCss: true});
 const sourceCommit = '8ebac86d00719479db5777dc6cd77ba111c3067a';
@@ -35,6 +36,9 @@ export function attach(base) {
     approvalKey: 'canon/approvals/literal/T08n0251.json'});
   return {async fetch(request, env, ctx) {
     const {pathname} = new URL(request.url);
+    if (isZenSocialPath(pathname) && ['GET', 'HEAD'].includes(request.method)) {
+      return renderZenSocialPage(request);
+    }
     if ((pathname === BRAND_XUANZANG_GATE_WEBP_PATH || pathname === BRAND_ZEN_GATE_WEBP_PATH || pathname === BRAND_MONASTERY_WEBP_PATH) && ['GET', 'HEAD'].includes(request.method)) {
       return brandMonasteryResponse(request.method);
     }

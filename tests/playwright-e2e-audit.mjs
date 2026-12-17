@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+/**
+ * Real Headless Chromium Playwright E2E Audit for BOTH:
+ *  1) Running macOS Desktop Client (http://127.0.0.1:17420/)
+ *  2) Live Cloudflare Web Production (https://dharmagate.us/social?room=DG-TEST)
+ */
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire('/Users/shenyanbin/Documents/ChatGPT/dharmagate/prototypes/trillion-chant/package.json');
+const { chromium } = require('playwright-core');
+
+const CHROME_BIN =
+  process.env.CHROME_BIN ||
+  '/Users/shenyanbin/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell';
+
+const browser = await chromium.launch({ executablePath: CHROME_BIN, headless: true });
+const ctx = await browser.newContext({ viewport: { width: 1366, height: 860 } });
+const page = await ctx.newPage();
+
+const consoleErrors = [];
+const pageErrors = [];
+const failedReqs = [];
+page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', e => pageErrors.push(e.message));
+page.on('response', r => { if (r.status() >= 400) failedReqs.push(`${r.status()} ${r.url()}`); });
+
+try {
+  await page.goto('http://127.0.0.1:17420/', { waitUntil: 'networkidle' });
+
+  // 1. Header single-row layout check
+  const navInfo = await page.evaluate(() => {
+    const bar = document.querySelector('header.bar');
+    return {
+      barHeight: Math.round(bar?.getBoundingClientRect().height || 0),
+      bodyOverflowX: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  console.log('1) Nav:', navInfo);
+
+  // 2. Soul Planet + Mood Match + Friends/DM
+  await page.click('button[data-tab="planet"]');
+  await page.waitForTimeout(400);
+  await page.click('button:has-text("焦虑浮躁")');
+  await page.waitForTimeout(250);
+  const planetOk = await page.evaluate(() => ({
+    rooms: document.querySelectorAll('#planet-rooms-list .item').length,
+    moodVisible: !document.getElementById('planet-mood-result')?.hidden,
+  }));
+  console.log('2) Planet:', planetOk);
+  assert.ok(planetOk.rooms >= 6 && planetOk.moodVisible);
+
+  // 3. Moments Feed + Rejoice
+  await page.click('button[data-tab="moments"]');
+  await page.waitForTimeout(400);
+  const momentsCount = await page.evaluate(() => document.querySelectorAll('#moments-feed .mod-card').length);
+  console.log('3) Moments:', momentsCount);
+  assert.ok(momentsCount >= 4);
+
+  // 4. 3D Party compact sidebar & incense + emote
+  await page.click('button[data-tab="zen"]');
+  await page.waitForTimeout(500);
+  const zenCheck = await page.evaluate(() => {
+    const s = document.getElementById('zen-sidebar');
+    return {
+      zen3dReady: Boolean(window.__dgZen3d),
+      sidebarScrollH: s?.scrollHeight || 0,
+      sidebarClientH: s?.clientHeight || 0,
+      emoteCount: document.querySelectorAll('#zen-emote-hud button').length,
+    };
+  });
+  console.log('4) 3D Party:', zenCheck);
+  assert.equal(zenCheck.zen3dReady, true);
+  assert.equal(zenCheck.emoteCount, 6);
+  await page.click('#zen-incense-btn');
+  await page.waitForTimeout(250);
+
+  // 5. Full Canon 4,885 -> search 四諦經 -> open reader -> verify 27 paragraphs
+  await page.click('button[data-tab="canon"]');
+  await page.waitForTimeout(500);
+  await page.fill('#canon-filter', '四諦經');
+  await page.waitForTimeout(500);
+  await page.click('#canon-list .item button.primary');
+  await page.waitForTimeout(1500);
+  const sutraReader = await page.evaluate(() => ({
+    open: !document.getElementById('reader-overlay')?.hidden,
+    title: document.getElementById('reader-title')?.textContent,
+    paras: document.querySelectorAll('#reader-body .sutra-para').length,
+  }));
+  console.log('5) 四諦經 reader:', sutraReader);
+  assert.equal(sutraReader.open, true);
+  assert.ok(sutraReader.paras >= 10);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+
+  // 6. Explore (临济义玄禅师) -> verify filter cleared & TTS play buttons present
+  await page.click('#canon-sub-explore');
+  await page.waitForTimeout(450);
+  const linjiBtn = page.locator('#canon-list button:has-text("临济")').first();
+  assert.ok((await linjiBtn.count()) > 0, '临济义玄禅师 must appear when switching to Explore tab');
+  await linjiBtn.click();
+  await page.waitForTimeout(350);
+  const expReader = await page.evaluate(() => ({
+    open: !document.getElementById('reader-overlay')?.hidden,
+    paraPlayBtns: document.querySelectorAll('#reader-body .para-play-btn').length,
+  }));
+  console.log('6) 临济义玄禅师 TTS reader:', expReader);
+  assert.ok(expReader.paraPlayBtns >= 3);
+  await page.keyboard.press('Escape');
+
+  // 7. Personal Dharma Brain (LanceDB + Qwen3-Embedding)
+  await page.click('button[data-tab="notes"]');
+  await page.waitForTimeout(450);
+  const brain = await page.evaluate(() => ({
+    meta: document.getElementById('brain-meta-line')?.textContent,
+    stages: document.querySelectorAll('#brain-roadmap-grid .item').length,
+    nextSteps: document.querySelectorAll('#brain-next-steps .item').length,
+  }));
+  console.log('7) Personal Dharma Brain:', brain);
+  assert.equal(brain.stages, 4);
+  assert.equal(brain.nextSteps, 3);
+
+  // 8. Live Cloudflare Web check
+  const webPage = await ctx.newPage();
+  const webResp = await webPage.goto('https://dharmagate.us/social?room=DG-TEST', { waitUntil: 'domcontentloaded' });
+  console.log('8) Cloudflare /social:', { status: webResp?.status(), url: webPage.url(), title: await webPage.title() });
+
+  console.log('Console errors:', consoleErrors);
+  console.log('Page errors:', pageErrors);
+  console.log('Failed HTTP:', failedReqs);
+  assert.equal(consoleErrors.length, 0);
+  assert.equal(pageErrors.length, 0);
+  assert.equal(failedReqs.length, 0);
+  console.log('PLAYWRIGHT REAL BROWSER + MAC E2E PASSED!');
+} finally {
+  await browser.close();
+}

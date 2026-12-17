@@ -15,7 +15,7 @@ function esc(s) {
 }
 
 export function isZenSocialPath(pathname) {
-  return pathname === '/social' || pathname === '/social/' || pathname === '/zen-social' || pathname === '/zen-social/';
+  return /^\/(?:(?:zh|en)\/)?(?:social|zen-social)\/?$/.test(String(pathname || ''));
 }
 
 export function renderZenSocialPage(request) {
@@ -101,7 +101,16 @@ export function renderZenSocialPage(request) {
 </main>
 <script>
 const roomCode = ${JSON.stringify(room)};
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dg-social-' + roomCode) : null;
 let incenseCount = 0, sec = 1200, timerHandle = null, rot = 0, beams = [];
+if (bc) {
+  bc.onmessage = (ev) => {
+    const m = ev.data || {};
+    if (m.type === 'incense') { incenseCount++; document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香'; beams.push({ age: 0 }); strikeYinqing(); addLog(m.who || '同修', '🕯️ 敬上心香一炷 · ' + (m.wish || '愿身心安乐')); }
+    else if (m.type === 'chat') { addLog(m.who || '同修', m.text || ''); }
+    else if (m.type === 'timer' && !timerHandle) { sec = m.sec || 1200; toggleTimer(true); }
+  };
+}
 function strikeYinqing() {
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)(), now = ac.currentTime;
@@ -123,6 +132,7 @@ function offerIncense() {
   document.getElementById('wish-input').value = '';
   incenseCount++; document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香';
   beams.push({ age: 0 }); strikeYinqing(); addLog('我', '🕯️ 敬上心香一炷 · ' + w);
+  bc?.postMessage({ type: 'incense', who: '同修', wish: w });
 }
 function aiIcebreaker() {
   const topics = [
@@ -133,7 +143,7 @@ function aiIcebreaker() {
   strikeYinqing();
   addLog('玄奘小沙弥 (AI)', topics[Math.floor(Math.random() * topics.length)]);
 }
-function sendMsg(t) { addLog('我', t); }
+function sendMsg(t) { addLog('我', t); bc?.postMessage({ type: 'chat', who: '同修', text: t }); }
 document.getElementById('chat-form').onsubmit = e => {
   e.preventDefault(); const inp = document.getElementById('chat-in');
   if (inp.value.trim()) { sendMsg(inp.value.trim()); inp.value = ''; }
