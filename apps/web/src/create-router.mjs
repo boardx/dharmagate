@@ -5,6 +5,7 @@ import {isEventPath} from './operations-workbench/event-paths.mjs';
 import {isGuideRoute} from './operations-workbench/guide-paths.mjs';
 import {isWaymarkRoute} from './operations-workbench/waymark-paths.mjs';
 import {stewardSiteId} from './earth/steward-page.mjs';
+import {isZenSocialPath, renderZenSocialPage} from './zen-social-page.mjs';
 /** Additive home integration. Every legacy path keeps its original Request/env/ctx. */
 export function createRouter(legacy, landingHtml, {privateStudy,operationsWorkbench,assetStorage,eventRealtime,feedbackWorkbench,publicationGate,worldEntry=false,brandEntry=false} = {}) {
   const feedback=feedbackWorkbench?.feedbackAdmin===true?feedbackWorkbench:legacy?.feedbackAdmin===true?legacy:null;
@@ -46,6 +47,9 @@ export function createRouter(legacy, landingHtml, {privateStudy,operationsWorkbe
       if (privateStudy && (url.pathname === '/study' || url.pathname.startsWith('/study/') || url.pathname.startsWith('/api/study/'))) {
         const studyResponse = await privateStudy.fetch(request);
         if (studyResponse) return studyResponse;
+      }
+      if (isZenSocialPath(url.pathname)) {
+        return renderZenSocialPage(request);
       }
       if (isLanding && isDocument) {
         const branded=showWorld&&brand&&request.method==='GET'?await brandedLanding(landingHtml,url,env.ASSETS,async path=>{

@@ -1,0 +1,187 @@
+const safeHeaders = {
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+};
+
+function esc(s) {
+  return String(s ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function isZenSocialPath(pathname) {
+  return pathname === '/social' || pathname === '/social/' || pathname === '/zen-social' || pathname === '/zen-social/';
+}
+
+export function renderZenSocialPage(request) {
+  const url = new URL(request.url);
+  const room = (url.searchParams.get('room') || url.searchParams.get('invite') || 'DG-SOUL-CHAN').trim().slice(0, 32);
+  const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>达摩之门 · 莲华灵犀 3D 佛学社交派对</title>
+<style>
+  :root { --bg:#16241f; --card:rgba(24,39,34,0.88); --ink:#f6f1e6; --muted:#b8c7be; --gold:#dfbd7e; --accent:#2e6b50; --border:rgba(223,189,126,0.28); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Noto Sans SC",system-ui,sans-serif; background:radial-gradient(circle at 50% 15%, #233c33, #0f1a16 75%); color:var(--ink); min-height:100vh; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-bottom:1px solid var(--border); background:rgba(15,26,22,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--gold); text-decoration:none; }
+  main { max-width:1120px; margin:0 auto; padding:18px; display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 14px 36px rgba(0,0,0,0.28); }
+  h1,h2 { margin:0 0 8px; color:var(--gold); }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; background:rgba(223,189,126,0.16); color:var(--gold); border:1px solid var(--border); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button { padding:8px 14px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); cursor:pointer; font-size:13.5px; }
+  button.primary { background:var(--accent); border-color:rgba(134,239,172,0.45); font-weight:600; }
+  button:hover { filter:brightness(1.12); }
+  input, select { padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--ink); font-size:13.5px; }
+  canvas { width:100%; height:310px; border-radius:14px; display:block; background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.6), rgba(9,16,13,0.95)); cursor:grab; }
+  #chat-log { max-height:200px; overflow:auto; display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+  .msg { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); font-size:13px; line-height:1.55; }
+  .timer { font-size:38px; font-weight:700; color:var(--gold); letter-spacing:0.06em; text-align:center; margin:8px 0; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">✦ 达摩之门 · 莲华灵犀 3D 佛学派对</a>
+  <div class="row">
+    <span class="pill" id="room-badge">房间 ${esc(room)}</span>
+    <span class="pill" id="incense-badge">共上 0 炷香</span>
+    <a href="/canon/zh" style="color:var(--ink);text-decoration:none;font-size:13px;">4,885 全藏</a>
+    <a href="/practice/timer" style="color:var(--ink);text-decoration:none;font-size:13px;">静坐计时</a>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+      <div>
+        <h1 style="font-size:20px;">3D 莲华共修禅堂 · 邀 5 位同修一起上香打坐</h1>
+        <small style="color:var(--muted);">拖拽旋转 3D 莲华星盘 · 点击席位落座 · 一键复制微信邀请</small>
+      </div>
+      <button class="primary" type="button" onclick="copyShare()">复制微信邀请</button>
+    </div>
+    <canvas id="lotus-stage" width="640" height="320"></canvas>
+    <div class="row" style="margin-top:10px;">
+      <input id="wish-input" placeholder="发愿祈福（可选，如：愿身心安乐）" style="flex:1;">
+      <button class="primary" type="button" onclick="offerIncense()">🕯️ 一起上香</button>
+      <button type="button" onclick="strikeYinqing()">🔔 敲引磬</button>
+      <button type="button" onclick="aiIcebreaker()">🤖 AI 破冰</button>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div class="timer" id="co-timer">20:00</div>
+      <div class="row" style="justify-content:center;">
+        <select id="co-mins"><option value="10">10 分钟</option><option value="15">15 分钟</option><option value="20" selected>20 分钟</option><option value="30">30 分钟</option></select>
+        <button class="primary" type="button" id="co-start-btn" onclick="toggleTimer()">开始同步打坐</button>
+      </div>
+    </div>
+  </section>
+  <aside class="card">
+    <h2>禅室轻声交流 & 礼仪互动</h2>
+    <div class="row" style="margin-bottom:6px;">
+      <button type="button" onclick="sendMsg('阿弥陀佛 🙏')">🙏 阿弥陀佛</button>
+      <button type="button" onclick="sendMsg('随喜赞叹 🪷')">🪷 随喜赞叹</button>
+      <button type="button" onclick="sendMsg('吃茶去 🍵')">🍵 吃茶去</button>
+    </div>
+    <div id="chat-log">
+      <div class="msg"><strong>玄奘小沙弥 (AI)</strong>：欢迎来到房间 ${esc(room)}！先点「一起上香」敬上一炷心香，再和同修们一起静坐 20 分钟吧。</div>
+    </div>
+    <form id="chat-form" class="row">
+      <input id="chat-in" placeholder="发一句轻声问候或分享当下心得…" style="flex:1;">
+      <button class="primary" type="submit">发送</button>
+    </form>
+  </aside>
+</main>
+<script>
+const roomCode = ${JSON.stringify(room)};
+let incenseCount = 0, sec = 1200, timerHandle = null, rot = 0, beams = [];
+function strikeYinqing() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), now = ac.currentTime;
+    [[2093,0.18,4.6],[2096.2,0.12,4.3],[4186,0.06,3.1]].forEach(([f,a,d])=>{
+      const o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.setValueAtTime(f,now);
+      g.gain.setValueAtTime(0.0005,now); g.gain.linearRampToValueAtTime(a,now+0.005); g.gain.exponentialRampToValueAtTime(0.0001,now+d);
+      o.connect(g).connect(ac.destination); o.start(now); o.stop(now+d+0.05);
+    });
+  } catch {}
+}
+function addLog(who, txt) {
+  const box = document.getElementById('chat-log');
+  const d = document.createElement('div'); d.className = 'msg';
+  d.innerHTML = '<strong>' + who + '</strong>：' + txt.replace(/</g,'&lt;');
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function offerIncense() {
+  const w = document.getElementById('wish-input').value.trim() || '愿身心安乐，法喜充满';
+  document.getElementById('wish-input').value = '';
+  incenseCount++; document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香';
+  beams.push({ age: 0 }); strikeYinqing(); addLog('我', '🕯️ 敬上心香一炷 · ' + w);
+}
+function aiIcebreaker() {
+  const topics = [
+    '欢迎各位同修吃茶！今天破冰话题：最近一周，有没有哪一个瞬间让你突然觉得心静下来了？',
+    '《心经》说「心无挂碍，无挂碍故，无有恐怖」。今天你最想放下哪一件小挂碍？',
+    '临济禅师说「随处作主，立处皆真」。今晚共坐 20 分钟，一起把注意力带回当下这一口呼吸。',
+  ];
+  strikeYinqing();
+  addLog('玄奘小沙弥 (AI)', topics[Math.floor(Math.random() * topics.length)]);
+}
+function sendMsg(t) { addLog('我', t); }
+document.getElementById('chat-form').onsubmit = e => {
+  e.preventDefault(); const inp = document.getElementById('chat-in');
+  if (inp.value.trim()) { sendMsg(inp.value.trim()); inp.value = ''; }
+};
+function toggleTimer() {
+  const btn = document.getElementById('co-start-btn');
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; btn.textContent = '继续打坐'; return; }
+  if (sec <= 0 || btn.textContent === '开始同步打坐') sec = Number(document.getElementById('co-mins').value) * 60;
+  strikeYinqing(); btn.textContent = '暂停打坐';
+  timerHandle = setInterval(() => {
+    sec = Math.max(0, sec - 1);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
+    document.getElementById('co-timer').textContent = m + ':' + s;
+    if (sec === 0) { clearInterval(timerHandle); timerHandle = null; strikeYinqing(); btn.textContent = '开始同步打坐'; addLog('共修', '🔔 本次同步静坐圆满，愿以此功德回向十方众生！'); }
+  }, 1000);
+}
+function copyShare() {
+  const text = '诚邀同修进入达摩之门 3D 共修禅室一起上香打坐 · 房间口令：' + roomCode + ' · ' + location.href;
+  navigator.clipboard?.writeText(text).catch(()=>{});
+  addLog('系统', '已复制微信邀请文案，可直接粘贴发给 5 位好友');
+}
+const cv = document.getElementById('lotus-stage'), ctx = cv.getContext('2d');
+function loop() {
+  requestAnimationFrame(loop); rot += 0.008;
+  const w = cv.width, h = cv.height, cx = w/2, cy = h/2 + 20;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(223,189,126,0.22)';
+  ctx.beginPath(); ctx.ellipse(cx, cy, 170, 62, 0, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 6; i++) {
+    const a = rot + (i / 6) * Math.PI * 2;
+    const x = cx + Math.cos(a) * 150, y = cy + Math.sin(a) * 52;
+    ctx.fillStyle = i === 5 ? '#fbbf24' : '#86efac';
+    ctx.beginPath(); ctx.arc(x, y, i === 5 ? 10 : 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6f1e6'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(i === 5 ? 'AI 导师' : '禅席 ' + (i + 1), x, y - 14);
+  }
+  ctx.fillStyle = '#dfbd7e'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f6f1e6'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('青铜香炉', cx, cy + 28);
+  for (let i = beams.length - 1; i >= 0; i--) {
+    beams[i].age += 0.02;
+    ctx.strokeStyle = 'rgba(255,224,150,' + Math.max(0, 1 - beams[i].age) + ')';
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 180 * beams[i].age); ctx.stroke();
+    if (beams[i].age >= 1) beams.splice(i, 1);
+  }
+}
+loop();
+</script>
+</body>
+</html>`;
+  return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: safeHeaders });
+}
