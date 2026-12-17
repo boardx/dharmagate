@@ -90,6 +90,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/_dharmagate/brand/zen-gate.webp", get(brand_zen_gate_webp))
         .route("/_dharmagate/brand/monastery.webp", get(brand_monastery_webp))
         .route("/_dharmagate/brand/world.webp", get(brand_world_webp))
+        .route("/_dharmagate/art/{file}", get(zen_art_asset))
         .route("/practice", get(practice_timer_page))
         .route("/practice/timer", get(practice_timer_page))
         .route("/practice/chant", get(practice_chant_page))
@@ -506,6 +507,32 @@ async fn brand_world_webp() -> impl IntoResponse {
         ],
         include_bytes!("../../../apps/web/public/_dharmagate/brand/world.webp").as_slice(),
     )
+}
+
+async fn zen_art_asset(Path(file): Path<String>) -> impl IntoResponse {
+    let bytes: Option<&'static [u8]> = match file.as_str() {
+        "hero-dharma-gate.jpg" => Some(include_bytes!("../assets/art/hero-dharma-gate.jpg")),
+        "brain-lotus-path.jpg" => Some(include_bytes!("../assets/art/brain-lotus-path.jpg")),
+        "wen-sutra-scroll.jpg" => Some(include_bytes!("../assets/art/wen-sutra-scroll.jpg")),
+        "si-zen-meditation.jpg" => Some(include_bytes!("../assets/art/si-zen-meditation.jpg")),
+        "xiu-3d-sanctuary.jpg" => Some(include_bytes!("../assets/art/xiu-3d-sanctuary.jpg")),
+        "moments-tea-incense.jpg" => Some(include_bytes!("../assets/art/moments-tea-incense.jpg")),
+        "planet-soul-cosmos.jpg" => Some(include_bytes!("../assets/art/planet-soul-cosmos.jpg")),
+        "ai-xuanzang-guide.jpg" => Some(include_bytes!("../assets/art/ai-xuanzang-guide.jpg")),
+        _ => None,
+    };
+    match bytes {
+        Some(data) => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "image/jpeg"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            data,
+        )
+            .into_response(),
+        None => (StatusCode::NOT_FOUND, "art not found").into_response(),
+    }
 }
 
 async fn practice_timer_page() -> Html<&'static str> {

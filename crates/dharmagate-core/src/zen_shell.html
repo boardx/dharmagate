@@ -73,6 +73,33 @@
   .cmdk-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: 0; background: transparent; color: var(--ink); text-align: left; font-size: 13.5px; cursor: pointer; }
   .cmdk-item:hover, .cmdk-item.active { background: rgba(223,189,126,0.16); color: #fff; }
   .cmdk-item small { color: var(--muted); font-size: 11.5px; }
+  /* --- Song Dynasty Aesthetics & Nano Banana Visual Art System (Round 4) --- */
+  .song-banner { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(212,180,122,0.34); background: #13201b; margin-bottom: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
+  .song-banner::after { content: ""; position: absolute; inset: 4px; border-radius: 12px; border: 1px solid rgba(212,180,122,0.14); pointer-events: none; z-index: 3; }
+  .song-banner-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; opacity: 0.92; animation: songKenBurns 26s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+  .song-banner-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,24,20,0.94) 0%, rgba(15,27,22,0.78) 54%, rgba(15,27,22,0.18) 100%); pointer-events: none; z-index: 1; }
+  .song-banner-content { position: relative; z-index: 2; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .song-seal { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: linear-gradient(145deg, #a8422d, #8a3120); border: 1px solid rgba(246,241,230,0.52); color: #f6f1e6; font: 600 13px/1 "Songti SC", "STSong", Georgia, serif; box-shadow: 0 2px 8px rgba(158,63,43,0.45); flex-shrink: 0; }
+  .song-smoke-svg { position: absolute; right: 18px; bottom: 0; width: 72px; height: 110px; pointer-events: none; z-index: 2; opacity: 0.42; }
+  .song-smoke-path { fill: none; stroke: rgba(246,241,230,0.65); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 90; animation: smokeRise 7s ease-in-out infinite; }
+  @keyframes songKenBurns { 0% { transform: scale(1) translate3d(0,0,0); } 100% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); } }
+  @keyframes smokeRise { 0% { stroke-dashoffset: 180; opacity: 0; transform: translateY(8px); } 45% { opacity: 0.75; } 100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-16px); } }
+  @keyframes lotusBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,180,122,0.38); } 50% { box-shadow: 0 0 0 7px rgba(212,180,122,0.04); } }
+  .wsx-card.has-art { position: relative; overflow: hidden; min-height: 98px; align-items: flex-end; padding: 12px 14px; background: #13201b; border-color: rgba(212,180,122,0.28); transition: transform 0.22s ease, border-color 0.22s ease; }
+  .wsx-card.has-art img.wsx-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; transition: transform 0.55s ease, opacity 0.3s ease; z-index: 0; }
+  .wsx-card.has-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,24,20,0.22) 0%, rgba(13,24,20,0.88) 88%); z-index: 1; pointer-events: none; }
+  .wsx-card.has-art:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .wsx-card.has-art:hover img.wsx-art-bg { transform: scale(1.08); opacity: 0.88; }
+  .wsx-card.has-art > * { position: relative; z-index: 2; }
+  .ai-avatar-ring { width: 38px; height: 38px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, #dfbd7e, #9e3f2b); animation: lotusBreath 4.2s ease-in-out infinite; flex-shrink: 0; }
+  .ai-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .brain-stage-card { position: relative; padding: 12px 13px; border-radius: 13px; background: rgba(16,28,23,0.78); backdrop-filter: blur(10px); border: 1px solid rgba(212,180,122,0.25); display: flex; flex-direction: column; gap: 7px; transition: border-color 0.2s, transform 0.2s; }
+  .brain-stage-card.is-active { border-color: rgba(223,189,126,0.72); box-shadow: 0 0 20px rgba(223,189,126,0.16); }
+  .brain-stage-card.is-done { border-color: rgba(134,239,172,0.45); }
+  .brain-stage-card:hover { transform: translateY(-2px); }
+  .brain-progress-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .brain-progress-fill { height: 100%; border-radius: 999px; transition: width 0.8s cubic-bezier(.22,1,.36,1); }
+  @media (prefers-reduced-motion: reduce) { .song-banner-bg, .song-smoke-path, .ai-avatar-ring { animation: none !important; } }
   .zen-top-floating { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; background: rgba(16,28,23,0.76); backdrop-filter: blur(14px); border: 1px solid rgba(223,189,126,0.34); pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
   .zen-top-floating[hidden], body.pure-mode .zen-top-floating { display: none !important; }
   .card { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
@@ -410,17 +437,28 @@
             <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学记忆</span>
           </div>
         </div>
-        <div class="zen-hero-verse" id="home-daily-verse">
-          <div style="min-width:0;">
-            <div style="font-size:11.5px;color:var(--gold);letter-spacing:0.08em;" id="daily-verse-source">今日正见一偈 · 《金刚般若波罗蜜经》</div>
-            <blockquote id="daily-verse-text">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
-            <div style="font-size:12px;color:var(--muted);" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
-            <button class="primary" type="button" onclick="askDailyVerseAi()">请 AI 浅解</button>
-            <div style="display:flex;gap:4px;">
-              <button class="ghost" type="button" onclick="openDailyVerseSutra()">读原经</button>
-              <button class="ghost" type="button" onclick="rotateDailyVerse()" title="换一则正见偈语">↻</button>
+        <div class="song-banner" id="home-daily-verse">
+          <img class="song-banner-bg" src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门晨曦水墨禅门">
+          <div class="song-banner-scrim"></div>
+          <svg class="song-smoke-svg" viewBox="0 0 72 110" aria-hidden="true">
+            <path class="song-smoke-path" d="M36 108 C24 84, 48 64, 34 40 C22 22, 42 10, 36 2"/>
+            <path class="song-smoke-path" style="animation-delay:-3.2s;opacity:0.55;" d="M44 108 C54 82, 30 60, 44 36 C54 18, 34 8, 42 2"/>
+          </svg>
+          <div class="song-banner-content">
+            <div style="min-width:0;max-width:74%;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="song-seal">正</span>
+                <span style="font-size:12px;color:var(--gold);letter-spacing:0.1em;font-family:'Songti SC',Georgia,serif;" id="daily-verse-source">今日正见一偈 · 《金刚般若波罗蜜经》</span>
+              </div>
+              <blockquote id="daily-verse-text" style="margin:4px 0 6px;font:500 17px/1.65 'Songti SC','STSong',Georgia,serif;color:#f8f3e6;letter-spacing:0.05em;text-shadow:0 2px 12px rgba(0,0,0,0.6);">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
+              <div style="font-size:12px;color:#d6ddd7;" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+              <button class="primary" type="button" onclick="askDailyVerseAi()">请 AI 浅解</button>
+              <div style="display:flex;gap:5px;">
+                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="openDailyVerseSutra()">读原经</button>
+                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="rotateDailyVerse()" title="换一则正见偈语">↻</button>
+              </div>
             </div>
           </div>
         </div>
@@ -431,17 +469,20 @@
           <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
         </div>
         <div class="wsx-spine" aria-label="闻思修三慧主线">
-          <button class="wsx-card" type="button" onclick="switchTab('canon')">
-            <span class="wsx-seal wsx-wen">闻</span>
-            <div><strong>闻 · 经藏正见</strong><small style="display:block;color:var(--muted);margin-top:2px;">4,885 部中文全藏、20 宗派祖师与 889 文献</small></div>
+          <button class="wsx-card has-art" type="button" onclick="switchTab('canon')">
+            <img class="wsx-art-bg" src="/_dharmagate/art/wen-sutra-scroll.jpg" alt="闻·盛唐写经">
+            <span class="song-seal">闻</span>
+            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">闻 · 经藏正见</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">4,885 部中文全藏、20 宗派祖师</small></div>
           </button>
-          <button class="wsx-card" type="button" onclick="switchTab('practice')">
-            <span class="wsx-seal wsx-si">思</span>
-            <div><strong>思 · 静坐诵持</strong><small style="display:block;color:var(--muted);margin-top:2px;">全屏静坐计时、清越引磬与 Qwen3-TTS 听经</small></div>
+          <button class="wsx-card has-art" type="button" onclick="switchTab('practice')">
+            <img class="wsx-art-bg" src="/_dharmagate/art/si-zen-meditation.jpg" alt="思·青铜引磬与檀香">
+            <span class="song-seal">思</span>
+            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">思 · 静坐诵持</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">全屏静坐计时、清越引磬与听经</small></div>
           </button>
-          <button class="wsx-card" type="button" onclick="switchTab('zen')">
-            <span class="wsx-seal wsx-xiu">修</span>
-            <div><strong>修 · 3D 莲华共修</strong><small style="display:block;color:var(--muted);margin-top:2px;">81 道场 3D 共修房、上香打坐与灵犀善友</small></div>
+          <button class="wsx-card has-art" type="button" onclick="switchTab('zen')">
+            <img class="wsx-art-bg" src="/_dharmagate/art/xiu-3d-sanctuary.jpg" alt="修·暮色莲池亭阁">
+            <span class="song-seal">修</span>
+            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">修 · 3D 莲华共修</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">81 道场 3D 禅堂、上香放灯</small></div>
           </button>
         </div>
         <form id="home-search-form" class="row" style="margin-bottom:10px;">
@@ -509,12 +550,19 @@
 
       <!-- TAB: SOUL PLANET (3D Interactive Lotus Starfield & AI Affinity Party Hall) -->
       <section id="tab-planet" hidden>
-        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div>
-            <h1 style="margin:0;">✦ 莲华灵犀星图 · AI 佛缘 3D 社交派对</h1>
-            <small style="color:var(--muted);">拖拽旋转 3D 缘分星球，点击任意同修或 AI 善知识，一键入席上香、奉茶、同步打坐</small>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="莲华灵犀星海">
+          <div class="song-banner-scrim"></div>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">缘</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">莲华灵犀星图 · AI 佛缘 3D 社交派对</h1>
+              </div>
+              <small style="color:#d0d8d1;">拖拽旋转 3D 缘分星球，点击任意同修或 AI 善知识，一键入席上香、奉茶、同步打坐</small>
+            </div>
+            <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
           </div>
-          <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
         </div>
         <div id="planet-daily-sign" style="padding:10px 14px;border-radius:12px;background:rgba(212,180,122,0.12);border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:8px;">正在感应你的本机修学轨迹与今日佛缘…</div>
         <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;" aria-label="AI 心境感应">
@@ -560,7 +608,22 @@
 
       <!-- TAB: DHARMA MOMENTS (Soul Moments Feed & AI Verse Polish) -->
       <section id="tab-moments" hidden>
-        <h1>🪷 佛友瞬间广场 · 随喜赞叹与 AI 经文印证</h1>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/moments-tea-incense.jpg" alt="宋代点茶焚香意境">
+          <div class="song-banner-scrim"></div>
+          <svg class="song-smoke-svg" viewBox="0 0 72 110" aria-hidden="true">
+            <path class="song-smoke-path" d="M36 108 C24 84, 48 64, 34 40 C22 22, 42 10, 36 2"/>
+          </svg>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">茶</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">佛友瞬间广场 · 点茶焚香与 AI 经文印证</h1>
+              </div>
+              <small style="color:#d0d8d1;">以宋代四雅「点茶、焚香、挂画、插花」之清静心，记录早课静坐、抄经感悟与随喜赞叹</small>
+            </div>
+          </div>
+        </div>
         <form id="moment-form" class="mod-card" style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
           <textarea id="moment-content" rows="2" placeholder="分享此刻的早课静坐、抄经感悟或上香祈福…" style="width:100%;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--ink);font-family:inherit;"></textarea>
           <div class="row" style="flex-wrap:wrap;">
@@ -712,7 +775,20 @@
 
       <!-- TAB: SITES -->
       <section id="tab-sites" hidden>
-        <h1>81 处全球双语道场档案</h1>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/xiu-3d-sanctuary.jpg" alt="81 处全球双语道场暮色莲池">
+          <div class="song-banner-scrim"></div>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">寺</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">81 处全球双语道场 · 山水参访志</h1>
+              </div>
+              <small style="color:#d0d8d1;">离线参访峨眉山、天台山、那烂陀 M9 等 81 处古今祖庭，随时在任一道场一键建院联机共修</small>
+            </div>
+            <button class="primary" type="button" onclick="switchTab('builder')">🏛️ 建院联机</button>
+          </div>
+        </div>
         <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"></div>
         <div class="quick-chips" aria-label="道场快捷筛选">
           <button class="quick-chip" type="button" onclick="filterSitesQuick('')">全部 (81)</button>
@@ -729,7 +805,19 @@
 
       <!-- TAB: CANON & GLOBAL20 -->
       <section id="tab-canon" hidden>
-        <h1>中文经律论全藏（4,885 部）、宗派祖师与近现代 20 人</h1>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/wen-sutra-scroll.jpg" alt="中文经律论全藏盛唐写经">
+          <div class="song-banner-scrim"></div>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">藏</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">中文经律论全藏（4,885 部）· 宋刻翻经院</h1>
+              </div>
+              <small style="color:#d0d8d1;">含大正藏 2,459 部、卍续藏 1,236 部、20 宗派祖师与 889 研究文献，离线检索与 Qwen3-TTS 语音诵读</small>
+            </div>
+          </div>
+        </div>
         <div class="row">
           <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">中文全藏 (4,885)</button>
           <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (20)</button>
@@ -795,18 +883,24 @@
 
       <!-- TAB: NOTES & BOOKMARKS -->
       <section id="tab-notes" hidden>
-        <h1>🧠 个人学佛组织大脑 · 修习路径图与本机记忆</h1>
-        <div id="dharma-brain-panel" class="mod-card" style="margin-bottom:12px;">
-          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div>
-              <strong style="font-size:15px;color:var(--gold);">个人学佛组织大脑（LanceDB + Qwen3-Embedding 0.6B）</strong>
-              <small id="brain-meta-line" style="display:block;color:var(--muted);">正在聚合你的读经、提问与静坐向量记忆…</small>
+        <div class="song-banner" id="dharma-brain-panel" style="margin-bottom:12px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/brain-lotus-path.jpg" alt="宋代青绿山水闻思修证修学路径">
+          <div class="song-banner-scrim" style="background:linear-gradient(180deg, rgba(13,24,20,0.82) 0%, rgba(13,24,20,0.68) 42%, rgba(13,24,20,0.94) 100%);"></div>
+          <div style="position:relative;z-index:2;padding:16px 18px;">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="song-seal" style="width:32px;height:32px;font-size:15px;">觉</span>
+                <div>
+                  <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">个人学佛组织大脑 · 闻思修证画卷</h1>
+                  <small id="brain-meta-line" style="display:block;color:#d0d8d1;margin-top:2px;">正在聚合你的读经、提问与静坐向量记忆…</small>
+                </div>
+              </div>
+              <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadPersonalDharmaBrain()">刷新画卷</button>
             </div>
-            <button class="ghost" type="button" onclick="loadPersonalDharmaBrain()">刷新大脑</button>
+            <div id="brain-roadmap-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
+            <div style="font-size:12.5px;color:var(--gold);margin-bottom:7px;font-weight:600;letter-spacing:0.05em;">✦ 今日为你定制的修学一步（点击即入境界）</div>
+            <div id="brain-next-steps" class="list"></div>
           </div>
-          <div id="brain-roadmap-grid" class="module-grid" style="margin-bottom:10px;"></div>
-          <div style="font-size:13px;color:var(--gold);margin-bottom:6px;font-weight:600;">✨ 为你定制的下一步修习建议（点击即执行）</div>
-          <div id="brain-next-steps" class="list"></div>
         </div>
         <h2 style="margin-top:4px;">记录研读笔记与备份</h2>
         <form id="note-form" class="row" style="margin-bottom:8px;">
@@ -853,14 +947,14 @@
     <!-- Right Grounded Local AI Assistant -->
     <aside class="card" id="ai-aside" aria-label="本机 AI 禅修引导师">
       <div class="row" style="justify-content:space-between;align-items:center;">
-        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-          <h2 style="margin:0;white-space:nowrap;">本机 AI 禅修引导师</h2>
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <div class="ai-avatar-ring"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="玄奘正觉 AI 引导师"></div>
+          <div style="min-width:0;">
+            <h2 style="margin:0;white-space:nowrap;font-size:15px;letter-spacing:0.04em;">正觉 AI 禅修引导师</h2>
+            <span class="pill" id="ai-pill" style="font-size:10.5px;padding:1px 7px;display:inline-block;margin-top:2px;">本机离线检测中…</span>
+          </div>
         </div>
         <button type="button" class="ghost" style="padding:2px 7px;font-size:11px;" onclick="toggleAiSidebar()" title="收起侧栏">收起</button>
-      </div>
-      <div class="row" style="justify-content:space-between;align-items:center;margin-top:-4px;">
-        <span class="pill" id="ai-pill" style="font-size:11px;">本机离线检测中…</span>
-        <span style="font-size:11px;color:var(--muted);">隐私不外发</span>
       </div>
       <div class="ai-quick-chips" aria-label="实修快捷提问">
         <button type="button" onclick="quickAskAi('请以正知正见用白话讲解《心经》五蕴皆空，并给一个今天能做的实修小练习')">心经实修</button>
@@ -2291,13 +2385,16 @@ async function loadPersonalDharmaBrain() {
     }
     const grid = document.getElementById('brain-roadmap-grid');
     if (grid) {
-      grid.innerHTML = (b.roadmap || []).map(st => {
+      const seals = ['闻', '思', '修', '证'];
+      grid.innerHTML = (b.roadmap || []).map((st, idx) => {
         const badgeColor = st.status === 'done' ? '#86efac' : st.status === 'active' ? '#dfbd7e' : 'var(--muted)';
-        const statusText = st.status === 'done' ? '✓ 已完成' : st.status === 'active' ? '● 当前阶段' : '待开启';
-        return `<div class="item" style="flex-direction:column;align-items:stretch;gap:6px;">` +
-          `<div class="row" style="justify-content:space-between;"><strong>${esc(st.title)}</strong><span style="font-size:11.5px;color:${badgeColor};">${statusText} (${st.progress_pct}%)</span></div>` +
-          `<small style="color:var(--muted);">${esc(st.desc)}</small>` +
-          `<div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${st.progress_pct}%;background:${badgeColor};"></div></div>` +
+        const statusText = st.status === 'done' ? '✓ 已圆满' : st.status === 'active' ? '● 当前修学' : '待开启';
+        const stateCls = st.status === 'done' ? 'is-done' : st.status === 'active' ? 'is-active' : '';
+        return `<div class="brain-stage-card ${stateCls}">` +
+          `<div class="row" style="justify-content:space-between;align-items:center;"><span class="song-seal" style="width:24px;height:24px;font-size:12px;">${seals[idx] || '道'}</span><span style="font-size:11px;color:${badgeColor};font-weight:600;">${statusText} · ${st.progress_pct}%</span></div>` +
+          `<strong style="font-size:13.5px;color:#f8f3e6;font-family:'Songti SC',Georgia,serif;letter-spacing:0.03em;">${esc(st.title)}</strong>` +
+          `<small style="color:#c8d2ca;line-height:1.45;font-size:11.5px;">${esc(st.desc)}</small>` +
+          `<div class="brain-progress-bar"><div class="brain-progress-fill" style="width:${st.progress_pct}%;background:linear-gradient(90deg, ${badgeColor}, #f6f1e6);"></div></div>` +
           `</div>`;
       }).join('');
     }
