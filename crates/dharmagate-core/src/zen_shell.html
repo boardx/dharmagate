@@ -180,6 +180,25 @@
   .reader-overlay { position: fixed; inset: 0; z-index: 60; background: #14221c; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
   .reader-box { width: 100vw; height: 100vh; max-height: 100vh; background: #16221d; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; }
   .reader-box.paper-theme { background: #f6f1e6; color: #1f302b; }
+  .reader-box.paper-theme #reader-title, .reader-box.celadon-theme #reader-title { color: #1d332a !important; }
+  .reader-box.celadon-theme { background: #e8efe9; color: #1a2d26; }
+  .reader-box.celadon-theme .reader-topbar, .reader-box.celadon-theme .reader-footer { background: #dde7df; border-color: #c5d4c8; }
+  .reader-box.celadon-theme small, .reader-box.celadon-theme .reader-meta { color: #4d6259; }
+  .reader-box.celadon-theme button:not(.primary), .reader-box.celadon-theme select { color: #1a2d26; border-color: #b4c7b8; background: rgba(244,249,245,.92); }
+  .reader-box.celadon-theme .sutra-para:hover { background: rgba(46,78,66,.07); }
+  .reader-box.celadon-theme .sutra-para.speaking { background: rgba(158,82,50,.11); border-left-color: #9e5232; }
+  .reader-main-wrap { flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden; }
+  .reader-body { flex: 1; overflow: auto; padding: 26px clamp(20px, 8vw, 120px) 64px; font-family: "Songti SC", "STSong", Georgia, serif; line-height: 2.05; letter-spacing: 0.04em; }
+  .reader-ai-drawer { width: 340px; flex-shrink: 0; border-left: 1px solid rgba(158,82,50,0.22); background: rgba(16,28,23,0.96); color: #eef2ec; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .reader-ai-drawer[hidden] { display: none !important; }
+  .reader-top-btn { position: fixed; right: 26px; bottom: 72px; z-index: 65; width: 42px; height: 42px; border-radius: 50%; background: rgba(46,107,80,0.88); color: #fff; border: 1px solid rgba(223,189,126,0.55); box-shadow: 0 6px 18px rgba(0,0,0,0.28); display: grid; place-items: center; font-size: 16px; cursor: pointer; }
+  .tts-wave-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; margin-right: 4px; vertical-align: middle; }
+  .tts-wave-bars span { width: 2.5px; height: 4px; background: #9e3f2b; border-radius: 2px; transition: height 0.2s; }
+  .tts-wave-bars.playing span { animation: wavePulse 0.9s ease-in-out infinite alternate; }
+  .tts-wave-bars.playing span:nth-child(2) { animation-delay: 0.18s; }
+  .tts-wave-bars.playing span:nth-child(3) { animation-delay: 0.36s; }
+  .tts-wave-bars.playing span:nth-child(4) { animation-delay: 0.54s; }
+  @keyframes wavePulse { 0% { height: 4px; } 100% { height: 14px; } }
   .reader-box.paper-theme .reader-topbar, .reader-box.paper-theme .reader-footer { background: #f0e9da; border-color: #dad3c4; }
   .reader-box.paper-theme small, .reader-box.paper-theme .reader-meta { color: #5f6961; }
   .reader-box.paper-theme button:not(.primary), .reader-box.paper-theme select { color: #1f302b; border-color: #c6bead; background: rgba(255,253,248,.92); }
@@ -1042,20 +1061,25 @@
 <div class="reader-overlay" id="reader-overlay" hidden>
   <div class="reader-box paper-theme" id="reader-box">
     <div class="reader-topbar">
-      <div>
-        <h2 id="reader-title" style="margin:0;color:var(--gold);font-size:22px;">经藏精读</h2>
-        <small id="reader-meta" class="reader-meta"></small>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="song-seal">经</span>
+        <div>
+          <h2 id="reader-title" style="margin:0;color:var(--gold);font-size:21px;font-family:'Songti SC',Georgia,serif;letter-spacing:0.06em;">经藏精读</h2>
+          <small id="reader-meta" class="reader-meta"></small>
+        </div>
       </div>
       <div class="row">
         <button class="ghost" onclick="setReaderFont(18)">小字</button>
         <button class="ghost" onclick="setReaderFont(22)">中字</button>
         <button class="ghost" onclick="setReaderFont(28)">大字</button>
-        <button class="ghost" onclick="document.getElementById('reader-box').classList.toggle('paper-theme')">宣纸 / 暗夜</button>
+        <button class="ghost" id="reader-theme-btn" onclick="cycleReaderTheme()">素宣 / 天青 / 墨夜</button>
+        <button class="ghost" type="button" onclick="saveReaderExcerptToBrain()" title="将选中经句或当前经典摘录至个人学佛大脑">✍️ 摘录入脑</button>
         <button class="primary" onclick="closeReader()">返回主界面 (Esc)</button>
       </div>
     </div>
     <div class="reader-progress-track" aria-hidden="true"><div class="reader-progress-fill" id="reader-progress-fill"></div></div>
     <div class="reader-tts-bar" aria-label="离线语音朗读与页内检索控制">
+      <button class="ghost" type="button" onclick="ringBell()" title="开卷前轻击引磬摄心">🔔 开经磬</button>
       <button class="primary" id="tts-play-all-btn" onclick="playAllReaderParagraphs()">▶ 朗读全文</button>
       <button class="ghost" id="tts-pause-btn" onclick="togglePauseReaderTts()">⏸ 暂停/继续</button>
       <button class="ghost" id="tts-play-sel-btn" onclick="playSelectedReaderText()">朗读选中</button>
@@ -1067,12 +1091,26 @@
         <option value="1.0">1.0x 标准</option>
         <option value="1.2">1.2x 明快</option>
       </select>
-      <input id="reader-find-input" type="search" placeholder="经文内查找…" oninput="findInReader(this.value)" style="max-width:150px;padding:4px 8px;font-size:12.5px;">
+      <input id="reader-find-input" type="search" placeholder="经文内查找…" oninput="findInReader(this.value)" style="max-width:140px;padding:4px 8px;font-size:12.5px;">
       <button class="ghost" type="button" onclick="copyReaderCitation()">复制出处</button>
-      <button class="ghost" type="button" onclick="askAiSelectionFromReader()">划词问AI</button>
+      <button class="primary" type="button" onclick="askAiSelectionFromReader()">✨ 随堂 AI 浅解</button>
+      <span class="tts-wave-bars" id="tts-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span id="tts-status-pill" class="pill">离线语音就绪（点击段落或划选经句可朗读）</span>
     </div>
-    <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
+    <div class="reader-main-wrap">
+      <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
+      <aside class="reader-ai-drawer" id="reader-ai-drawer" hidden aria-label="随堂正见 AI 释义抽屉">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="ai-avatar-ring" style="width:30px;height:30px;"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="AI导师"></div>
+            <strong style="color:#efe3c8;font-family:'Songti SC',serif;">随堂正见释义</strong>
+          </div>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;color:#d0d8d1;" onclick="document.getElementById('reader-ai-drawer').hidden=true">收起</button>
+        </div>
+        <div id="reader-ai-body" style="flex:1;overflow:auto;font-size:13.5px;line-height:1.75;white-space:pre-wrap;color:#e6ece7;">划选任意经句后点击「✨ 随堂 AI 浅解」，即可不中断读经心流、就地查看正见白话浅解与出处。</div>
+      </aside>
+      <button class="reader-top-btn" type="button" title="回到卷首" onclick="document.getElementById('reader-body')?.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    </div>
     <div class="row reader-footer" id="reader-actions" style="justify-content:space-between;"></div>
   </div>
 </div>
@@ -1597,15 +1635,44 @@ async function copyReaderCitation() {
   }
 }
 
-function askAiSelectionFromReader() {
+const READER_THEMES = ['paper-theme', 'celadon-theme', 'night-theme'];
+let readerThemeIdx = 0;
+function cycleReaderTheme() {
+  const box = document.getElementById('reader-box');
+  if (!box) return;
+  readerThemeIdx = (readerThemeIdx + 1) % READER_THEMES.length;
+  box.classList.remove('paper-theme', 'celadon-theme', 'night-theme');
+  if (READER_THEMES[readerThemeIdx] !== 'night-theme') box.classList.add(READER_THEMES[readerThemeIdx]);
+}
+async function saveReaderExcerptToBrain() {
+  const sel = window.getSelection()?.toString()?.trim() || '';
+  const title = document.getElementById('reader-title')?.textContent || currentReaderMeta.title || '经典摘录';
+  const content = sel ? `《${title}》摘录：「${sel.slice(0, 300)}」` : `精读《${title}》并存入个人学佛大脑`;
+  try {
+    await fetch('/api/local/notes', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ title, content }),
+    });
+    setTtsStatus('✓ 已摘录至个人学佛大脑与本机笔记');
+  } catch {}
+}
+async function askAiSelectionFromReader() {
   const sel = window.getSelection()?.toString()?.trim() || '';
   const title = document.getElementById('reader-title')?.textContent || currentReaderMeta.title;
-  const prompt = sel ? `请结合《${title}》逐句解释这段经文：「${sel.slice(0, 260)}」` : `请简明讲解《${title}》的核心要义与修学方法`;
-  closeReader();
-  const inp = document.getElementById('chat-input');
-  if (inp) {
-    inp.value = prompt;
-    document.getElementById('chat-form')?.dispatchEvent(new Event('submit', {cancelable: true}));
+  const prompt = sel ? `请以正知正见结合《${title}》逐句浅解这段经文，并给一个当下实修提醒：「${sel.slice(0, 260)}」` : `请以正知正见简明讲解《${title}》的核心要义与日常实修方法`;
+  const drawer = document.getElementById('reader-ai-drawer');
+  const body = document.getElementById('reader-ai-body');
+  if (!drawer || !body) return;
+  drawer.hidden = false;
+  body.textContent = `正在请本机正觉 AI 结合《${title}》浅解…\n\n提问：${prompt}`;
+  try {
+    const res = await (await fetch('/api/ai/chat', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ prompt }),
+    })).json();
+    body.textContent = res.answer || '本机已检出相关经证，可在主界面展开完整经证列表。';
+  } catch (err) {
+    body.textContent = '本机离线 AI 暂未响应：' + err.message;
   }
 }
 document.getElementById('reader-overlay').addEventListener('click', e => {
@@ -1755,6 +1822,8 @@ async function loadOfflineTtsVoices() {
 function setTtsStatus(text) {
   const el = document.getElementById('tts-status-pill');
   if (el) el.textContent = text;
+  const wave = document.getElementById('tts-wave-bars');
+  if (wave) wave.classList.toggle('playing', /朗读|正在播放|合成/.test(text || ''));
 }
 
 function clearSpeakingHighlight() {
