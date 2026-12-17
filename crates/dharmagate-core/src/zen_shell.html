@@ -129,6 +129,10 @@
   .site-art-card:hover .site-art-head img { transform: scale(1.07); }
   .site-art-head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,24,20,0.08) 25%, rgba(16,28,23,0.92) 100%); }
   .site-art-seal { position: absolute; top: 8px; left: 8px; z-index: 2; }
+  .canon-row { transition: border-color 0.16s, background 0.16s; border-left: 2px solid transparent; }
+  .canon-row:hover { border-left-color: var(--gold); background: rgba(212,180,122,0.06); }
+  .canon-cache-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 6px 0 10px; }
+  .canon-cache-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2e6b50, #dfbd7e); transition: width 0.6s ease; }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
   #brain-next-steps .item:hover { transform: translateX(2px); border-left-color: #dfbd7e; }
@@ -933,6 +937,16 @@
             <option value="ZS">正史佛教资料 (1)</option>
           </select>
         </div>
+        <div class="row" style="gap:5px;margin:4px 0;" aria-label="高频核心经典直达">
+          <span style="font-size:11.5px;color:var(--gold);">核心直读：</span>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T08n0251','般若波羅蜜多心經')">心经</button>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T08n0235','金剛般若波羅蜜經')">金刚经</button>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T01n0032','四諦經')">四谛经</button>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T30n1564','中論')">中论</button>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T12n0366','佛說阿彌陀經')">阿弥陀经</button>
+          <button class="quick-chip" type="button" onclick="openCanonReader('T09n0262','妙法蓮華經')">法华经</button>
+        </div>
+        <div class="canon-cache-track" title="本机全藏离线缓存进度"><div class="canon-cache-fill" id="canon-cache-fill"></div></div>
         <div id="evidence-hits" class="list" hidden></div>
         <div id="canon-list" class="list"></div>
         <div id="canon-scroll-sentinel" style="text-align:center;padding:12px;font-size:12.5px;color:var(--muted);" hidden>下滑自动加载更多经典…</div>
@@ -2362,12 +2376,18 @@ function setCanonCollection(col) {
 
 function renderCanonRowHtml(it) {
   const sub = [it.id, it.author, it.extent].filter(Boolean).join(' · ');
+  const col = it.collection || 'T';
+  const sealMap = { T: '大', X: '卍', J: '嘉', B: '补', ZW: '外', N: '南' };
+  const sealChar = sealMap[col] || '藏';
   const statusBadge = it.offline_cached
-    ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">已离线缓存</span>`
-    : `<span class="badge">${esc(it.collection || 'T')}</span>`;
-  return `<div class="item"><div>${statusBadge}<strong>${esc(it.title)}</strong><small>${esc(sub)}</small></div>` +
-    `<div class="row">` +
+    ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">● 已离线可读</span>`
+    : `<span class="badge">${esc(col)}</span>`;
+  return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
+    `<span class="song-seal" style="width:26px;height:26px;font-size:12px;">${sealChar}</span>` +
+    `<div style="min-width:0;">${statusBadge}<strong style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;font-size:14.5px;">${esc(it.title)}</strong><small>${esc(sub)}</small></div></div>` +
+    `<div class="row" style="flex-shrink:0;">` +
     `<button class="primary" type="button" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读经典</button>` +
+    `<button class="ghost" type="button" onclick="quickAskAi('请以正知正见用白话导读《${esc(it.title)}》（${esc(it.id)}）的缘起背景、核心教义与实修要点')">✨ 导读</button>` +
     `<button class="ghost" type="button" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏</button>` +
     `</div></div>`;
 }
@@ -2405,6 +2425,8 @@ async function pollCanonCacheStatus() {
     if (!st.ok) return;
     const cachedChip = document.querySelector('#canon-collection-bar [data-col="cached"]');
     if (cachedChip) cachedChip.textContent = `本机已缓存全文 (${st.cached})`;
+    const fill = document.getElementById('canon-cache-fill');
+    if (fill && st.total) fill.style.width = `${Math.min(100, Math.max(2, (st.cached / st.total) * 100)).toFixed(1)}%`;
     const btn = document.getElementById('canon-cache-all-btn');
     if (btn) {
       btn.textContent = st.running
