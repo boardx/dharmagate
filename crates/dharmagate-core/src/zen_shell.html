@@ -149,6 +149,8 @@
   @keyframes aiDotPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.15); } }
   .zen-toast { position: fixed; bottom: 54px; right: 24px; z-index: 130; max-width: 380px; padding: 9px 15px; border-radius: 12px; background: rgba(16,28,23,0.92); backdrop-filter: blur(14px); border: 1px solid rgba(212,180,122,0.48); color: #f6efe0; font-size: 12.5px; box-shadow: 0 12px 32px rgba(0,0,0,0.4); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
   .zen-toast.show { opacity: 1; transform: translateY(0); }
+  .explore-thumb { width: 52px; height: 42px; border-radius: 9px; object-fit: cover; border: 1px solid rgba(212,180,122,0.34); flex-shrink: 0; }
+  .section-seal-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -1053,11 +1055,11 @@
           <button type="submit" class="primary">保存笔记</button>
           <a href="/api/local/export" download="dharmagate-local-backup.json" style="text-decoration:none"><button type="button">导出 JSON 备份</button></a>
         </form>
-        <h2>我的笔记</h2>
+        <h2 class="section-seal-head"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">记</span><span>我的研读笔记</span></h2>
         <div id="notes-list" class="list"></div>
-        <h2 style="margin-top:10px;">我的收藏</h2>
+        <h2 class="section-seal-head"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">藏</span><span>我的经典收藏</span></h2>
         <div id="bookmarks-list" class="list"></div>
-        <h2 style="margin-top:10px;">我的道场参访足迹</h2>
+        <h2 class="section-seal-head"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">迹</span><span>我的道场参访足迹</span></h2>
         <div id="visits-list" class="list"></div>
         <h2 style="margin-top:14px;">本机 LanceDB 修学记忆轨迹（打开 / 看过 / 读过 / 问过）</h2>
         <div class="row" style="margin-bottom:6px;">
@@ -1573,12 +1575,20 @@ async function loadExploreTab() {
   const box = document.getElementById('canon-list');
   if (!items || !items.length) { box.innerHTML = '<div class="item">未找到匹配的宗派或祖师。</div>'; return; }
   items.forEach(it => exploreCache.set(it.id, it));
-  box.innerHTML = items.map(it => {
+  const arts = ['/_dharmagate/art/wen-sutra-scroll.jpg', '/_dharmagate/art/card-notes-brush.jpg', '/_dharmagate/art/hero-dharma-gate.jpg', '/_dharmagate/art/card-sites-mountain.jpg'];
+  box.innerHTML = items.map((it, idx) => {
     const kindLabel = it.kind === 'school' ? '宗派导览' : '祖师大德';
-    return `<div class="item"><div><span class="badge">${kindLabel}</span>` +
-      `<button class="item-title-btn" onclick="openExploreReader('${esc(it.id)}')">${esc(it.title)}</button>` +
-      `<small>${esc(it.subtitle)} · ${esc(it.era)}</small></div>` +
-      `<div class="row"><button class="primary" style="padding:3px 10px;font-size:12.5px;" onclick="openExploreReader('${esc(it.id)}')">离线精读</button></div></div>`;
+    const seal = it.kind === 'school' ? '宗' : '祖';
+    return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
+      `<img class="explore-thumb" src="${arts[idx % arts.length]}" alt="${esc(it.title)}" loading="lazy">` +
+      `<span class="song-seal" style="width:24px;height:24px;font-size:11.5px;">${seal}</span>` +
+      `<div style="min-width:0;"><span class="badge">${kindLabel}</span>` +
+      `<button class="item-title-btn" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;" onclick="openExploreReader('${esc(it.id)}')">${esc(it.title)}</button>` +
+      `<small>${esc(it.subtitle)} · ${esc(it.era)}</small></div></div>` +
+      `<div class="row" style="flex-shrink:0;">` +
+      `<button class="primary" style="padding:4px 10px;font-size:12px;" onclick="openExploreReader('${esc(it.id)}')">离线精读</button>` +
+      `<button class="ghost" style="padding:4px 8px;font-size:12px;" onclick="quickAskAi('请以正知正见讲解「${esc(it.title)}」的核心教法、代表公案与现代人日常实修的下手处')">✨ 法脉</button>` +
+      `</div></div>`;
   }).join('');
 }
 
@@ -1586,6 +1596,7 @@ function openExploreReader(id) {
   const it = exploreCache.get(id);
   if (!it) return;
   const overlay = document.getElementById('reader-overlay');
+  const aiDr = document.getElementById('reader-ai-drawer'); if (aiDr) aiDr.hidden = true;
   document.getElementById('reader-title').textContent = it.title;
   document.getElementById('reader-meta').textContent = `${it.kind === 'school' ? '宗派导览' : '祖师大德'} · ${it.era} · 本机离线 SQLite 数据库`;
   const body = document.getElementById('reader-body');
@@ -1804,6 +1815,7 @@ async function openItemReader(itemId) {
   const it = itemCache.get(itemId);
   if (!it) return;
   const overlay = document.getElementById('reader-overlay');
+  const aiDr = document.getElementById('reader-ai-drawer'); if (aiDr) aiDr.hidden = true;
   const titleEl = document.getElementById('reader-title');
   const metaEl = document.getElementById('reader-meta');
   const bodyEl = document.getElementById('reader-body');
