@@ -197,6 +197,11 @@
         <option value="dusk">暮色</option>
         <option value="night">月夜</option>
       </select>
+      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:96px;font-size:12px;">
+        <option value="yinqing">清越引磬</option>
+        <option value="bowl">唱钵实录</option>
+        <option value="temple">青铜寺钟</option>
+      </select>
       <button id="bell-btn">引磬</button>
       <button id="audio-btn">声场：关</button>
       <button id="pure-btn">纯净模式 (F)</button>
@@ -301,6 +306,12 @@
         <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">🤖 AI 破冰</button>
         <button class="ghost" type="button" onclick="summonAiHost('meditate')">🧘 AI 引导</button>
         <button class="ghost" type="button" onclick="summonAiHost('sutra')">📜 AI 领诵</button>
+      </div>
+      <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
+        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
+        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
+        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
+        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('愿诸同修安乐')">回向安乐</button>
       </div>
       <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
       <form id="zen-inline-chat-form" class="row">
@@ -962,31 +973,84 @@ function ensureAudio() {
   if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
 }
-function ringBell() {
+function playSampleAudio(url, volume = 0.72, fallbackFn = null) {
+  if (state.mutedAll) return;
+  try {
+    const audio = new Audio(url);
+    audio.volume = volume;
+    audio.play().catch(() => { if (fallbackFn) fallbackFn(); });
+  } catch {
+    if (fallbackFn) fallbackFn();
+  }
+}
+
+function playAuthenticYinqingSynth() {
+  if (state.mutedAll) return;
   ensureAudio();
-  zen3d?.triggerBell();
   const ac = state.audioCtx, now = ac.currentTime;
-  // Harmonic Tibetan singing bowl / temple bell partials with 7s shimmer tail
-  [[432, 0.20, 7.2], [867, 0.11, 5.4], [1298, 0.06, 4.1], [2165, 0.03, 2.8]].forEach(([freq, amp, dur]) => {
+  // Authentic Chinese Buddhist Temple Yinqing (引磬): crisp metallic striker transient + shimmering high bronze partials
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.42, now);
+  master.connect(ac.destination);
+  const clickOsc = ac.createOscillator(), clickGain = ac.createGain();
+  clickOsc.type = 'triangle';
+  clickOsc.frequency.setValueAtTime(5280, now);
+  clickOsc.frequency.exponentialRampToValueAtTime(2640, now + 0.018);
+  clickGain.gain.setValueAtTime(0.28, now);
+  clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+  clickOsc.connect(clickGain).connect(master);
+  clickOsc.start(now); clickOsc.stop(now + 0.04);
+  const partials = [
+    [2093.0, 0.24, 5.2],
+    [2096.2, 0.16, 4.9],
+    [4186.0, 0.09, 3.6],
+    [5712.0, 0.045, 2.4],
+    [8120.0, 0.02, 1.5],
+  ];
+  partials.forEach(([freq, amp, dur]) => {
     const osc = ac.createOscillator(), gain = ac.createGain();
-    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(amp, now + 0.025);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.linearRampToValueAtTime(amp, now + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(gain).connect(ac.destination); osc.start(now); osc.stop(now + dur + 0.1);
+    osc.connect(gain).connect(master);
+    osc.start(now); osc.stop(now + dur + 0.05);
   });
 }
+
+function ringBell() {
+  zen3d?.triggerBell();
+  if (state.mutedAll) return;
+  const style = state.bellStyle || 'yinqing';
+  if (style === 'bowl') {
+    playSampleAudio('/practice/audio/81678a3c51945602-instrument.mp3', 0.72, () =>
+      playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.72, playAuthenticYinqingSynth)
+    );
+  } else if (style === 'temple') {
+    playSampleAudio('/practice/audio/597daa4f6296526e-instrument.mp3', 0.70, () =>
+      playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.72, playAuthenticYinqingSynth)
+    );
+  } else {
+    playAuthenticYinqingSynth();
+    playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.22);
+  }
+}
+
 function strikeWoodblock() {
-  ensureAudio();
-  const ac = state.audioCtx, now = ac.currentTime;
-  const osc = ac.createOscillator(), gain = ac.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(760, now);
-  osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
-  gain.gain.setValueAtTime(0.24, now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-  osc.connect(gain).connect(ac.destination);
-  osc.start(now); osc.stop(now + 0.12);
+  if (state.mutedAll) return;
+  playSampleAudio('/practice/audio/1d9ff7584363-mokugyo.mp3', 0.78, () => {
+    ensureAudio();
+    const ac = state.audioCtx, now = ac.currentTime;
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.055);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(now); osc.stop(now + 0.11);
+  });
 }
 function toggleAmbientAudio() {
   ensureAudio();
