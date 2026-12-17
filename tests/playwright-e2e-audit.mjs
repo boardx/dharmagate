@@ -58,7 +58,7 @@ try {
   await page.click('button[data-tab="planet"]');
   await page.waitForTimeout(400);
   await page.click('button:has-text("焦虑浮躁")');
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => !document.getElementById('planet-mood-result')?.hidden, { timeout: 6000 });
   const planetOk = await page.evaluate(() => ({
     rooms: document.querySelectorAll('#planet-rooms-list .item').length,
     moodVisible: !document.getElementById('planet-mood-result')?.hidden,

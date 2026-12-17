@@ -12,7 +12,8 @@ import path from 'node:path';
 const PORT = 17491;
 const BASE = `http://127.0.0.1:${PORT}`;
 const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-e2e-soul-'));
-const BIN = path.resolve('target/debug/dharmagate-core');
+const BIN = [path.resolve('target/release/dharmagate-core'), path.resolve('target/debug/dharmagate-core')].find(p => fs.existsSync(p));
+assert.ok(BIN, 'Missing dharmagate-core binary in target/release or target/debug');
 
 const srv = spawn(BIN, [], {
   env: {
