@@ -70,12 +70,21 @@ export function renderZenSocialPage(request) {
     </div>
     <canvas id="lotus-stage" width="640" height="320"></canvas>
     <div class="row" style="margin-top:10px;">
+      <input id="my-nick" value="行者" maxlength="12" style="max-width:90px;" aria-label="我的法号">
       <input id="wish-input" placeholder="发愿祈福（可选，如：愿身心安乐）" style="flex:1;">
       <button class="primary" type="button" onclick="offerIncense()">🕯️ 一起上香</button>
       <button type="button" onclick="releaseLantern()">🪷 放莲灯</button>
       <button type="button" onclick="strikeYinqing()">🔔 敲引磬</button>
       <button type="button" onclick="aiIcebreaker()">🤖 AI 破冰</button>
     </div>
+    <div class="row" style="margin-top:8px;">
+      <span style="font-size:12px;color:var(--gold);">此刻心境：</span>
+      <button type="button" onclick="pickMood('焦虑浮躁','心无挂碍，无挂碍故，无有恐怖 — 建议先共坐 10 分钟数息。')">🌫️ 焦虑</button>
+      <button type="button" onclick="pickMood('疲惫倦怠','其国众生，无有众苦，但受诸乐 — 放一盏莲灯温柔休息。')">🌙 疲惫</button>
+      <button type="button" onclick="pickMood('感恩祈福','若人发心供养三宝、慈悲一切众生，其福无量 — 敬上一炷心香！')">🕯️ 祈福</button>
+      <button type="button" onclick="pickMood('澄明欢喜','随处作主，立处皆真 — 吃茶去，和同修聊两句！')">🪷 欢喜</button>
+    </div>
+    <div id="mood-card" style="margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(223,189,126,0.12);border:1px solid var(--border);font-size:12.5px;display:none;"></div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
       <div class="timer" id="co-timer">20:00</div>
       <div class="row" style="justify-content:center;">
@@ -98,6 +107,12 @@ export function renderZenSocialPage(request) {
       <input id="chat-in" placeholder="发一句轻声问候或分享当下心得…" style="flex:1;">
       <button class="primary" type="submit">发送</button>
     </form>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <h2 style="font-size:15px;">🪷 佛友瞬间精选</h2>
+      <div class="msg"><strong>慧明行者</strong>：今晨在松风禅堂共坐 20 分钟，开静引磬响起那一刻特别清凉。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="this.textContent='🙏 已随喜'">🙏 随喜</button></div>
+      <div class="msg" style="margin-top:6px;"><strong>青莲居士</strong>：晚课放了一盏莲花灯，愿十方同修身心安乐。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="this.textContent='🙏 已随喜'">🙏 随喜</button></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);">需要 4,885 部离线全藏、Qwen3-TTS 语音读经与个人学佛大脑？<a href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener" style="color:var(--gold);">下载 Mac / Windows 桌面客户端 ↗</a></div>
+    </div>
   </aside>
 </main>
 <script>
@@ -128,18 +143,24 @@ function addLog(who, txt) {
   d.innerHTML = '<strong>' + who + '</strong>：' + txt.replace(/</g,'&lt;');
   box.appendChild(d); box.scrollTop = box.scrollHeight;
 }
-function releaseLantern() {
-  beams.push({ age: 0, lantern: true });
+function myName() { return (document.getElementById('my-nick')?.value || '').trim() || '行者'; }
+function pickMood(m, tip) {
+  const box = document.getElementById('mood-card');
+  if (box) { box.style.display = 'block'; box.textContent = '✦ ' + m + ' · ' + tip; }
   strikeYinqing();
-  addLog('我', '🪷 放出一盏金色莲花灯，愿照破无明、身心轻安');
-  bc?.postMessage({ type: 'chat', who: '同修', text: '🪷 放出一盏金色莲花灯' });
+}
+function releaseLantern() {
+  beams.push({ age: 0, lantern: true, dx: (Math.random() - 0.5) * 90 });
+  strikeYinqing();
+  addLog(myName(), '🪷 放出一盏金色莲花灯，愿照破无明、身心轻安');
+  bc?.postMessage({ type: 'chat', who: myName(), text: '🪷 放出一盏金色莲花灯' });
 }
 function offerIncense() {
   const w = document.getElementById('wish-input').value.trim() || '愿身心安乐，法喜充满';
   document.getElementById('wish-input').value = '';
   incenseCount++; document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香';
-  beams.push({ age: 0 }); strikeYinqing(); addLog('我', '🕯️ 敬上心香一炷 · ' + w);
-  bc?.postMessage({ type: 'incense', who: '同修', wish: w });
+  beams.push({ age: 0 }); strikeYinqing(); addLog(myName(), '🕯️ 敬上心香一炷 · ' + w);
+  bc?.postMessage({ type: 'incense', who: myName(), wish: w });
 }
 function aiIcebreaker() {
   const topics = [
@@ -190,10 +211,16 @@ function loop() {
   ctx.fillStyle = '#dfbd7e'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#f6f1e6'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('青铜香炉', cx, cy + 28);
   for (let i = beams.length - 1; i >= 0; i--) {
-    beams[i].age += 0.02;
-    ctx.strokeStyle = 'rgba(255,224,150,' + Math.max(0, 1 - beams[i].age) + ')';
-    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 180 * beams[i].age); ctx.stroke();
-    if (beams[i].age >= 1) beams.splice(i, 1);
+    const b = beams[i]; b.age += 0.015;
+    if (b.lantern) {
+      const lx = cx + (b.dx || 0) * b.age, ly = cy - 170 * b.age;
+      ctx.fillStyle = 'rgba(255,224,130,' + Math.max(0, 1 - b.age) + ')';
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.strokeStyle = 'rgba(255,224,150,' + Math.max(0, 1 - b.age) + ')';
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 180 * b.age); ctx.stroke();
+    }
+    if (b.age >= 1) beams.splice(i, 1);
   }
 }
 loop();

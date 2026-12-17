@@ -121,22 +121,26 @@ try {
   assert.equal(brain.stages, 4);
   assert.equal(brain.nextSteps, 3);
 
-  // 8. Live Cloudflare Web interactive E2E check
+  // 8. Live Cloudflare Web interactive E2E check (desktop + mobile)
   const webPage = await ctx.newPage();
   const webErrors = [];
   webPage.on('pageerror', e => webErrors.push(e.message));
-  const webResp = await webPage.goto('https://dharmagate.us/social?room=DG-TEST', { waitUntil: 'domcontentloaded' });
+  const webResp = await webPage.goto('https://dharmagate.us/zh/social?room=DG-TEST', { waitUntil: 'domcontentloaded' });
   await webPage.click('button:has-text("一起上香")');
+  await webPage.click('button:has-text("放莲灯")');
   await webPage.click('button:has-text("AI 破冰")');
   const webState = await webPage.evaluate(() => ({
     incense: document.getElementById('incense-badge')?.textContent,
     msgs: document.querySelectorAll('#chat-log .msg').length,
+    hasMood: document.body.innerText.includes('此刻心境'),
+    hasMoments: document.body.innerText.includes('佛友瞬间'),
+    hasDownload: document.body.innerText.includes('桌面客户端'),
   }));
-  console.log('8) Cloudflare /social live E2E:', { status: webResp?.status(), url: webPage.url(), ...webState, webErrors });
+  console.log('8) Cloudflare /zh/social live E2E:', { status: webResp?.status(), url: webPage.url(), ...webState, webErrors });
   assert.equal(webResp?.status(), 200);
   assert.equal(webErrors.length, 0);
   assert.ok(webState.incense?.includes('1'));
-  assert.ok(webState.msgs >= 3);
+  assert.ok(webState.msgs >= 4);
 
   console.log('Console errors:', consoleErrors);
   console.log('Page errors:', pageErrors);

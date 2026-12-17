@@ -20,7 +20,8 @@
   body.timer-fullscreen #practice-iframe { position: fixed !important; inset: 0 !important; z-index: 95 !important; width: 100vw !important; height: 100vh !important; min-height: 100vh !important; border: 0 !important; border-radius: 0 !important; }
   .pure-hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .4s; letter-spacing: .08em; }
   .bar, .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .bar::-webkit-scrollbar { display: none; }
   .brand { font: 600 15px Georgia, "Songti SC", serif; color: var(--gold); letter-spacing: .04em; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
   .nav-tabs { display: flex; gap: 2px; flex-wrap: nowrap; align-items: center; flex-shrink: 0; }
   .tab-btn { font-size: 12px; padding: 4px 7px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
@@ -328,6 +329,7 @@
 
     <!-- Center 3D Stage (only visible in 3D Zen mode) -->
     <section class="center-stage" id="zen-stage" hidden>
+      <div class="pill" id="zen-stage-hall-banner" style="margin-bottom:8px;background:rgba(18,30,25,0.72);color:var(--gold);font-size:12.5px;">松风茅蓬 · 3D 莲华共修堂</div>
       <div class="breath-label" id="breath-label">吸气 · 安住当下</div>
       <div class="timer-display" id="timer-display">20:00</div>
       <div class="controls" style="pointer-events:auto;margin-top:14px;">
@@ -2845,6 +2847,8 @@ function joinPlanetRoom(roomCode, roomName, theme, lighting) {
   }
   connectZenRoom(roomCode);
   document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
+  const hb = document.getElementById('zen-stage-hall-banner');
+  if (hb) hb.textContent = `${roomName} · ${roomCode}`;
   switchTab('zen');
   zen3d?.setViewMode?.('courtyard');
   setStatus(`已随缘入席「${roomName}」· 点击 3D 莲花蒲团即可落座`);
@@ -3184,6 +3188,8 @@ function connectZenRoom(roomCode) {
   roomWs.onopen = () => {
     broadcastPresence();
     document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
+  const hb = document.getElementById('zen-stage-hall-banner');
+  if (hb) hb.textContent = `${roomName} · ${roomCode}`;
   };
   roomWs.onclose = () => {
     if (activeRoomCode === roomCode) {
