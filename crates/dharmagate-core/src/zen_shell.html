@@ -282,6 +282,16 @@
   .md-rich hr { border: 0; border-top: 1px solid rgba(223,189,126,0.2); margin: 10px 0; }
   #tab-planet, #tab-moments, #tab-sites, #tab-canon, #tab-notes, #tab-avatar, #tab-models { max-width: 1220px; margin: 0 auto; width: 100%; }
   @media (min-width: 1060px) { #moments-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; } }
+  .feedback-fab { position: fixed; right: 20px; bottom: 42px; z-index: 42; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: linear-gradient(135deg, rgba(46,78,66,0.95), rgba(27,48,40,0.95)); color: #f6e7c8; border: 1.5px solid rgba(223,189,126,0.68); box-shadow: 0 10px 28px rgba(0,0,0,0.42), 0 0 0 1px rgba(223,189,126,0.18); font-size: 13px; font-weight: 600; cursor: pointer; backdrop-filter: blur(10px); transition: transform 0.16s ease, box-shadow 0.16s ease; pointer-events: auto; }
+  .feedback-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,0.5), 0 0 18px rgba(223,189,126,0.28); }
+  .feedback-fab-dot { width: 8px; height: 8px; border-radius: 50%; background: #e8b85c; box-shadow: 0 0 8px #e8b85c; animation: onlinePulse 2s ease-in-out infinite; }
+  body.pure-mode .feedback-fab { display: none !important; }
+  .fb-voice-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(223,189,126,0.24); flex-wrap: wrap; }
+  .fb-rec-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: linear-gradient(135deg, #2e6b50, #23503c); color: #fff; border: 1px solid rgba(223,189,126,0.42); font-weight: 600; cursor: pointer; }
+  .fb-rec-btn.recording { background: linear-gradient(135deg, #b53a2a, #8d291c); border-color: #ff9c8a; animation: incensePulse 1.3s ease-out infinite; }
+  .fb-struct-card { padding: 12px 14px; border-radius: 12px; background: rgba(223,189,126,0.07); border: 1px solid rgba(223,189,126,0.34); display: flex; flex-direction: column; gap: 8px; }
+  .fb-pri-p0 { background: rgba(201,74,56,0.26) !important; color: #ffb3a6 !important; }
+  .fb-pri-p1 { background: rgba(223,189,126,0.24) !important; color: #f6dfad !important; }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -1484,7 +1494,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.2.1</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.2.3</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -1501,6 +1511,77 @@
         <button type="button" id="upd-install-btn" class="primary" onclick="triggerOneClickUpgrade()" hidden>一键下载并升级</button>
       </div>
       <button type="button" class="ghost" onclick="openExternalUrl('https://github.com/boardx/dharmagate/releases')">GitHub 发布页 ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prominent Floating Voice/Text AI Feedback Button -->
+<button id="feedback-fab" class="feedback-fab" type="button" onclick="openFeedbackModal()" title="语音录音或文字提交反馈，AI 自动归类并提炼结构化需求">
+  <span class="feedback-fab-dot" aria-hidden="true"></span>
+  <span>🎙️ 语音 / 文字反馈</span>
+</button>
+
+<!-- Voice + Text AI Structured Feedback Modal -->
+<div class="modal-backdrop" id="feedback-overlay" hidden onclick="if(event.target===this)closeFeedbackModal()">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" style="width:min(680px,95vw);max-height:90vh;overflow:auto;padding:18px;gap:12px;background:#13201b;border:1px solid rgba(223,189,126,0.42);">
+    <div class="row" style="justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="song-seal">谏</span>
+        <div>
+          <h2 id="feedback-modal-title" style="margin:0;font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f6e7c8;">语音 / 文字 · AI 智能需求反馈台</h2>
+          <small style="color:var(--muted);">支持语音口述或文字输入，本机 AI 自动识别反馈类型并总结为清晰可执行的结构化需求</small>
+        </div>
+      </div>
+      <button class="ghost" type="button" onclick="closeFeedbackModal()">关闭</button>
+    </div>
+
+    <div class="fb-voice-bar">
+      <div class="row" style="gap:8px;">
+        <button id="fb-rec-btn" class="fb-rec-btn" type="button" onclick="toggleFeedbackVoiceRecord()">🎙️ 开始语音口述</button>
+        <span id="fb-voice-status" style="font-size:12.5px;color:var(--muted);">点击录音直接口述你的想法、问题或建议</span>
+      </div>
+      <span id="fb-voice-timer" class="pill" style="font-family:ui-monospace,monospace;">00:00</span>
+    </div>
+
+    <div class="row" style="gap:5px;flex-wrap:wrap;" aria-label="快捷反馈场景">
+      <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;" onclick="prefillFeedbackHint('声音与法器：')">🔊 声音与法器</button>
+      <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;" onclick="prefillFeedbackHint('界面美观与布局层次：')">🎨 界面体验</button>
+      <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;" onclick="prefillFeedbackHint('经藏阅读与 AI 问答：')">📖 经藏与 AI</button>
+      <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;" onclick="prefillFeedbackHint('3D 道场与社交共修：')">🪷 3D 社交</button>
+      <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;" onclick="prefillFeedbackHint('遇到问题 / Bug：')">🐛 缺陷反馈</button>
+    </div>
+
+    <textarea id="fb-raw-input" rows="3" placeholder="可直接语音口述，或在此输入你的反馈、痛点或新想法…例如：「希望能按禅宗、密宗和科学脑波调节静坐背景音，而且首页要有明显的客户端下载入口」" style="width:100%;resize:vertical;"></textarea>
+
+    <div class="row" style="justify-content:space-between;align-items:center;">
+      <small id="fb-context-hint" style="color:var(--muted);">当前页面上下文将自动附带</small>
+      <button id="fb-analyze-btn" class="primary" type="button" onclick="analyzeFeedbackWithAi()">✨ AI 识别分类并生成结构化需求</button>
+    </div>
+
+    <div id="fb-result-card" class="fb-struct-card" hidden>
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div class="row" style="gap:6px;">
+          <span class="badge" id="fb-res-category">功能需求</span>
+          <span class="badge fb-pri-p1" id="fb-res-priority">P1 高</span>
+          <span class="pill" id="fb-res-module" style="font-size:11px;">归属模块</span>
+        </div>
+        <small id="fb-res-engine" style="color:var(--muted);font-size:11px;">AI 已结构化</small>
+      </div>
+      <input id="fb-res-title" type="text" placeholder="需求标题" style="font-weight:600;color:#f6e7c8;">
+      <textarea id="fb-res-req" rows="3" placeholder="结构化需求描述（可微调）"></textarea>
+      <div id="fb-res-ac" style="font-size:12px;color:#d8e3da;line-height:1.6;"></div>
+      <div class="row" style="justify-content:flex-end;gap:8px;">
+        <button class="ghost" type="button" onclick="analyzeFeedbackWithAi()">重新提炼</button>
+        <button id="fb-submit-btn" class="primary" type="button" onclick="submitStructuredFeedback()">✓ 确认提交至产品 Backlog</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <strong style="font-size:13px;color:var(--gold);">📋 已提交的结构化需求记录</strong>
+        <button class="ghost" type="button" style="font-size:11px;padding:2px 8px;" onclick="loadFeedbackHistory()">刷新</button>
+      </div>
+      <div id="fb-history-list" class="list" style="max-height:165px;overflow:auto;"></div>
     </div>
   </div>
 </div>
@@ -1606,6 +1687,8 @@ function clearAiChat() {
   const log = document.getElementById('chat-log');
   if (log) log.innerHTML = '<div class="msg">阿弥陀佛。对话已清净归零，请随时向我请教经文正见与当下实修。</div>';
 }
+
+
 </script>
 <script>
 const state = {
@@ -4853,6 +4936,194 @@ function clearAiChat() {
   const log = document.getElementById('chat-log');
   if (log) log.innerHTML = '<div class="msg">阿弥陀佛。对话已清净归零，请随时向我请教经文正见与当下实修。</div>';
 }
+
+// --- Round 30: Voice + Text AI Structured Feedback Studio ---
+let fbRecActive = false, fbRecognition = null, fbMediaRecorder = null, fbRecSec = 0, fbRecTimer = null;
+let fbLastStructured = null, fbSourceMode = 'text';
+
+function openFeedbackModal() {
+  const ov = document.getElementById('feedback-overlay');
+  if (!ov) return;
+  ov.hidden = false;
+  const ctx = document.getElementById('fb-context-hint');
+  if (ctx) ctx.textContent = `当前页面：${state?.tab || 'home'} · 版本 ${document.getElementById('upd-cur-ver')?.textContent || 'v0.2.3'}`;
+  loadFeedbackHistory();
+}
+function closeFeedbackModal() {
+  stopFeedbackVoiceRecord();
+  const ov = document.getElementById('feedback-overlay');
+  if (ov) ov.hidden = true;
+}
+function prefillFeedbackHint(prefix) {
+  const ta = document.getElementById('fb-raw-input');
+  if (!ta) return;
+  if (!ta.value.startsWith(prefix)) ta.value = prefix + ta.value;
+  ta.focus();
+}
+function stopFeedbackVoiceRecord() {
+  fbRecActive = false;
+  if (fbRecTimer) { clearInterval(fbRecTimer); fbRecTimer = null; }
+  try { fbRecognition?.stop?.(); } catch {}
+  try { if (fbMediaRecorder && fbMediaRecorder.state !== 'inactive') fbMediaRecorder.stop(); } catch {}
+  const btn = document.getElementById('fb-rec-btn');
+  if (btn) { btn.classList.remove('recording'); btn.textContent = '🎙️ 开始语音口述'; }
+}
+async function toggleFeedbackVoiceRecord() {
+  if (fbRecActive) {
+    stopFeedbackVoiceRecord();
+    const st = document.getElementById('fb-voice-status');
+    if (st) st.textContent = '录音已结束，可点击下方「AI 识别分类」提炼为结构化需求';
+    return;
+  }
+  fbRecActive = true;
+  fbSourceMode = 'voice';
+  fbRecSec = 0;
+  const btn = document.getElementById('fb-rec-btn');
+  const st = document.getElementById('fb-voice-status');
+  const tm = document.getElementById('fb-voice-timer');
+  const ta = document.getElementById('fb-raw-input');
+  if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止录音'; }
+  if (tm) tm.textContent = '00:00';
+  fbRecTimer = setInterval(() => {
+    fbRecSec++;
+    if (tm) tm.textContent = `${String(Math.floor(fbRecSec/60)).padStart(2,'0')}:${String(fbRecSec%60).padStart(2,'0')}`;
+  }, 1000);
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      const rec = new SR();
+      fbRecognition = rec;
+      rec.lang = 'zh-CN';
+      rec.continuous = true;
+      rec.interimResults = true;
+      const baseText = ta ? ta.value.trim() : '';
+      rec.onresult = (ev) => {
+        let transcript = '';
+        for (let i = 0; i < ev.results.length; i++) transcript += ev.results[i][0].transcript;
+        if (ta) ta.value = (baseText ? baseText + ' ' : '') + transcript;
+      };
+      rec.onerror = () => {
+        if (st) st.textContent = '语音实时转写受当前环境限制，可直接补充文字后由 AI 结构化';
+      };
+      rec.start();
+      if (st) st.textContent = '正在聆听中文语音并实时转写…说完请点击「停止录音」';
+      return;
+    } catch {}
+  }
+  // Fallback: capture raw audio via MediaRecorder so mic recording still works natively
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    fbMediaRecorder = new MediaRecorder(stream);
+    fbMediaRecorder.onstop = () => stream.getTracks().forEach(t => t.stop());
+    fbMediaRecorder.start();
+    if (st) st.textContent = '已开启本机麦克风录音（支持补充关键词后由 AI 提炼需求）';
+  } catch {
+    stopFeedbackVoiceRecord();
+    if (st) st.textContent = '未检测到麦克风权限，可直接在下方文字框输入反馈并由 AI 智能归类';
+  }
+}
+async function analyzeFeedbackWithAi() {
+  const ta = document.getElementById('fb-raw-input');
+  const text = (ta?.value || '').trim();
+  if (!text) { setStatus('请先语音口述或输入您的反馈内容'); ta?.focus(); return; }
+  const btn = document.getElementById('fb-analyze-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '✨ AI 正在识别分类并结构化…'; }
+  try {
+    const resp = await (await fetch('/api/feedback/analyze', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, source_mode: fbSourceMode, current_tab: state?.tab || 'home' }),
+    })).json();
+    if (!resp.ok) throw new Error(resp.error || '分析失败');
+    fbLastStructured = resp;
+    const card = document.getElementById('fb-result-card');
+    if (card) card.hidden = false;
+    const cat = document.getElementById('fb-res-category'); if (cat) cat.textContent = resp.category || '功能需求';
+    const pri = document.getElementById('fb-res-priority');
+    if (pri) {
+      pri.textContent = resp.priority || 'P1 高';
+      pri.className = 'badge ' + ((resp.priority || '').includes('P0') ? 'fb-pri-p0' : 'fb-pri-p1');
+    }
+    const mod = document.getElementById('fb-res-module'); if (mod) mod.textContent = resp.suggested_module || '核心体验';
+    const eng = document.getElementById('fb-res-engine'); if (eng) eng.textContent = `引擎：${resp.ai_engine || '本机 AI'}`;
+    const ttl = document.getElementById('fb-res-title'); if (ttl) ttl.value = resp.title || '';
+    const req = document.getElementById('fb-res-req'); if (req) req.value = resp.structured_requirement || '';
+    const ac = document.getElementById('fb-res-ac');
+    if (ac) {
+      const list = Array.isArray(resp.acceptance_criteria) ? resp.acceptance_criteria : [];
+      ac.innerHTML = list.length ? `<strong>验收标准：</strong><ul style="margin:4px 0 0;padding-left:18px;">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    }
+    setStatus(`AI 已归类为「${resp.category}」并生成结构化需求`);
+  } catch (e) {
+    setStatus('AI 归类暂未响应：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 识别分类并生成结构化需求'; }
+  }
+}
+async function submitStructuredFeedback() {
+  const raw = (document.getElementById('fb-raw-input')?.value || '').trim();
+  const title = (document.getElementById('fb-res-title')?.value || '').trim();
+  const req = (document.getElementById('fb-res-req')?.value || '').trim();
+  if (!title && !raw) return;
+  const btn = document.getElementById('fb-submit-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '正在写入 Backlog…'; }
+  try {
+    const resp = await (await fetch('/api/feedback', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        raw_text: raw,
+        source_mode: fbSourceMode,
+        current_tab: state?.tab || 'home',
+        category: document.getElementById('fb-res-category')?.textContent || '功能需求',
+        priority: document.getElementById('fb-res-priority')?.textContent || 'P1 高',
+        title,
+        suggested_module: document.getElementById('fb-res-module')?.textContent || '核心体验',
+        structured_requirement: req,
+        acceptance_criteria: fbLastStructured?.acceptance_criteria || [],
+      }),
+    })).json();
+    if (!resp.ok) throw new Error(resp.error || '提交失败');
+    ringBell?.();
+    setStatus('✓ 结构化需求已提交并保存至本机产品 Backlog');
+    document.getElementById('fb-raw-input').value = '';
+    document.getElementById('fb-result-card').hidden = true;
+    fbSourceMode = 'text';
+    await loadFeedbackHistory();
+  } catch (e) {
+    setStatus('提交反馈失败：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✓ 确认提交至产品 Backlog'; }
+  }
+}
+async function loadFeedbackHistory() {
+  const box = document.getElementById('fb-history-list');
+  if (!box) return;
+  try {
+    const resp = await (await fetch('/api/feedback')).json();
+    const items = resp.items || [];
+    if (!items.length) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">暂无反馈记录，欢迎语音或文字提出您的第一条建议。</div>';
+      return;
+    }
+    box.innerHTML = items.slice(0, 8).map(it => {
+      const d = it.data || {};
+      return `<div class="item" style="flex-direction:column;gap:4px;">
+        <div class="row" style="justify-content:space-between;width:100%;">
+          <div><span class="badge">${esc(d.category || '反馈')}</span><span class="badge">${esc(d.priority || 'P1')}</span><strong style="font-size:12.5px;">${esc(d.title || '用户建议')}</strong></div>
+          <small>${esc((it.created_at || '').slice(0, 16))}</small>
+        </div>
+        <small style="white-space:pre-wrap;line-height:1.5;">${esc(d.structured_requirement || d.raw_text || '')}</small>
+      </div>`;
+    }).join('');
+  } catch {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">读取历史反馈中…</div>';
+  }
+}
+window.openFeedbackModal = openFeedbackModal;
+window.closeFeedbackModal = closeFeedbackModal;
+window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
+window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
+window.submitStructuredFeedback = submitStructuredFeedback;
 </script>
 </body>
 </html>

@@ -159,6 +159,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/social/moments/ai-polish", post(ai_polish_moment))
         .route("/api/social/friends", get(list_social_friends).post(add_social_friend))
         .route("/api/social/dm/{peer_id}", get(list_social_dm).post(send_social_dm))
+        .route("/api/feedback/analyze", post(analyze_feedback))
+        .route("/api/feedback", get(list_feedback).post(submit_feedback))
         .route("/ws/zen-room", get(ws_zen_room))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
@@ -1753,6 +1755,199 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: Strin
             json!({"type": "peer-left", "room": room, "peer": peer, "from": peer, "peer_count": remaining}).to_string(),
         );
     }
+}
+
+#[derive(Deserialize)]
+struct FeedbackAnalyzeInput {
+    text: String,
+    #[serde(default)]
+    source_mode: String,
+    #[serde(default)]
+    current_tab: String,
+}
+
+#[derive(Deserialize)]
+struct FeedbackSubmitInput {
+    raw_text: String,
+    #[serde(default)]
+    source_mode: String,
+    #[serde(default)]
+    current_tab: String,
+    category: String,
+    priority: String,
+    title: String,
+    suggested_module: String,
+    structured_requirement: String,
+    #[serde(default)]
+    acceptance_criteria: Vec<String>,
+}
+
+fn classify_feedback_deterministic(raw: &str, current_tab: &str) -> Value {
+    let t = raw.trim();
+    let lower = t.to_lowercase();
+    let (category, module, priority) = if lower.contains("崩溃") || lower.contains("打不开") || lower.contains("无法") || lower.contains("报错") || lower.contains("bug") || lower.contains("错误") || lower.contains("卡死") || lower.contains("没反应") {
+        ("缺陷反馈 (Bug)", if current_tab.is_empty() { "核心稳定性" } else { current_tab }, "P0 紧急")
+    } else if lower.contains("声音") || lower.contains("引磬") || lower.contains("木鱼") || lower.contains("唱钵") || lower.contains("咒") || lower.contains("双耳") || lower.contains("音频") || lower.contains("朗读") || lower.contains("tts") {
+        ("声学与法器", "禅密科学声场与 TTS 诵经", "P1 高")
+    } else if lower.contains("3d") || lower.contains("道场") || lower.contains("共修") || lower.contains("聊天") || lower.contains("邀请") || lower.contains("灵犀") || lower.contains("社交") || lower.contains("朋友") || lower.contains("形象") {
+        ("3D 社交与道场", "3D 莲华灵犀社交与派对道场", "P1 高")
+    } else if lower.contains("经") || lower.contains("检索") || lower.contains("ai") || lower.contains("markdown") || lower.contains("回答") || lower.contains("模型") || lower.contains("大脑") {
+        ("经藏与 AI 质量", "4,885 离线全藏与正觉 AI 引导师", "P1 高")
+    } else if lower.contains("界面") || lower.contains("排版") || lower.contains("颜色") || lower.contains("美观") || lower.contains("拥挤") || lower.contains("动画") || lower.contains("图片") || lower.contains("首页") || lower.contains("ux") || lower.contains("ui") {
+        ("界面体验 (UX)", "宋风视觉与交互层次", "P1 高")
+    } else {
+        ("功能需求", "达摩之门产品体验", "P2 中")
+    };
+    let short_title: String = t.chars().take(24).collect();
+    let title = if t.chars().count() > 24 {
+        format!("【{}】{}…", category.split(' ').next().unwrap_or(category), short_title)
+    } else {
+        format!("【{}】{}", category.split(' ').next().unwrap_or(category), short_title)
+    };
+    let structured = format!(
+        "背景与痛点：用户在「{}」场景反馈——「{}」。\n期望目标：优化「{}」链路，提供清晰直观、低心智负担且符合宋风禅意审美的交互体验。",
+        if current_tab.is_empty() { "主界面" } else { current_tab },
+        t,
+        module
+    );
+    let ac = vec![
+        format!("复现并定位「{}」对应的核心交互或渲染问题", module),
+        "在 Mac 本地客户端与线上浏览器端同步完成改造并保持离线可用".to_string(),
+        "通过 Playwright 实机回归验证，0 控制台错误且体验流畅".to_string(),
+    ];
+    json!({
+        "ok": true,
+        "ai_engine": "local-song-classifier",
+        "category": category,
+        "priority": priority,
+        "title": title,
+        "suggested_module": module,
+        "structured_requirement": structured,
+        "acceptance_criteria": ac
+    })
+}
+
+async fn analyze_feedback(
+    State(_st): State<Arc<AppState>>,
+    Json(input): Json<FeedbackAnalyzeInput>,
+) -> impl IntoResponse {
+    let text = input.text.trim();
+    if text.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "请先录音或输入反馈内容"})));
+    }
+    let fallback = classify_feedback_deterministic(text, &input.current_tab);
+
+    // Attempt local Ollama structured JSON classification with tight timeout (6s)
+    let prompt = format!(
+        "你是达摩之门（AI 原生 3D 佛学修学与社交平台）的资深产品经理。请将用户的原始反馈归类并提炼为明确的结构化需求，只输出合法 JSON，不要输出任何额外解释。\n\
+        JSON 字段要求：\n\
+        - category: 从 [\"功能需求\",\"界面体验 (UX)\",\"缺陷反馈 (Bug)\",\"声学与法器\",\"经藏与 AI 质量\",\"3D 社交与道场\"] 中选 1 个\n\
+        - priority: 从 [\"P0 紧急\",\"P1 高\",\"P2 中\"] 中选 1 个\n\
+        - title: 18字以内的精准需求标题\n\
+        - suggested_module: 归属模块名称\n\
+        - structured_requirement: 100字以内，包含「背景痛点 + 期望方案」\n\
+        - acceptance_criteria: 字符串数组，2-3条可验收标准\n\
+        当前页面：{}\n输入方式：{}\n用户原始反馈：{}",
+        if input.current_tab.is_empty() { "首页" } else { &input.current_tab },
+        if input.source_mode.is_empty() { "text" } else { &input.source_mode },
+        text
+    );
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(6))
+        .build();
+    if let Ok(cli) = client {
+        let body = json!({
+            "model": "qwen3.5:4b",
+            "stream": false,
+            "format": "json",
+            "messages": [
+                {"role": "system", "content": "只返回合法 JSON 对象。"},
+                {"role": "user", "content": prompt}
+            ]
+        });
+        if let Ok(resp) = cli.post("http://127.0.0.1:11434/api/chat").json(&body).send().await {
+            if resp.status().is_success() {
+                if let Ok(v) = resp.json::<Value>().await {
+                    if let Some(content) = v.pointer("/message/content").and_then(|c| c.as_str()) {
+                        if let Ok(parsed) = serde_json::from_str::<Value>(content.trim()) {
+                            let cat = parsed.get("category").and_then(|x| x.as_str()).unwrap_or_else(|| fallback["category"].as_str().unwrap_or("功能需求"));
+                            let pri = parsed.get("priority").and_then(|x| x.as_str()).unwrap_or_else(|| fallback["priority"].as_str().unwrap_or("P1 高"));
+                            let title = parsed.get("title").and_then(|x| x.as_str()).filter(|s| !s.trim().is_empty()).unwrap_or_else(|| fallback["title"].as_str().unwrap_or("用户反馈需求"));
+                            let module = parsed.get("suggested_module").and_then(|x| x.as_str()).filter(|s| !s.trim().is_empty()).unwrap_or_else(|| fallback["suggested_module"].as_str().unwrap_or("核心体验"));
+                            let req_txt = parsed.get("structured_requirement").and_then(|x| x.as_str()).filter(|s| !s.trim().is_empty()).unwrap_or_else(|| fallback["structured_requirement"].as_str().unwrap_or(text));
+                            let ac = parsed.get("acceptance_criteria").and_then(|x| x.as_array()).cloned().filter(|a| !a.is_empty()).unwrap_or_else(|| fallback["acceptance_criteria"].as_array().cloned().unwrap_or_default());
+                            return (StatusCode::OK, Json(json!({
+                                "ok": true,
+                                "ai_engine": "ollama:qwen3.5:4b",
+                                "category": cat,
+                                "priority": pri,
+                                "title": title,
+                                "suggested_module": module,
+                                "structured_requirement": req_txt,
+                                "acceptance_criteria": ac
+                            })));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    (StatusCode::OK, Json(fallback))
+}
+
+async fn submit_feedback(
+    State(st): State<Arc<AppState>>,
+    Json(input): Json<FeedbackSubmitInput>,
+) -> impl IntoResponse {
+    if input.raw_text.trim().is_empty() && input.title.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "反馈内容不能为空"})));
+    }
+    let payload = json!({
+        "raw_text": input.raw_text.trim(),
+        "source_mode": if input.source_mode.is_empty() { "text" } else { &input.source_mode },
+        "current_tab": input.current_tab,
+        "category": input.category,
+        "priority": input.priority,
+        "title": input.title,
+        "suggested_module": input.suggested_module,
+        "structured_requirement": input.structured_requirement,
+        "acceptance_criteria": input.acceptance_criteria,
+        "version": CURRENT_VERSION,
+        "status": "已入 Backlog"
+    });
+    match st.store.add_note(NewNoteInput {
+        ref_type: "feedback".to_string(),
+        ref_id: input.category.clone(),
+        ref_title: input.title.clone(),
+        content: payload.to_string(),
+    }) {
+        Ok(saved) => (StatusCode::CREATED, Json(json!({"ok": true, "id": saved.id, "created_at": saved.updated_at, "item": payload}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_feedback(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let notes = st.store.list_notes(150).unwrap_or_default();
+    let mut items = Vec::new();
+    for n in notes {
+        if n.ref_type == "feedback" {
+            let parsed = serde_json::from_str::<Value>(&n.content).unwrap_or_else(|_| json!({
+                "title": n.ref_title,
+                "structured_requirement": n.content,
+                "category": n.ref_id,
+                "priority": "P2 中",
+                "status": "已入 Backlog"
+            }));
+            items.push(json!({
+                "id": n.id,
+                "created_at": n.updated_at,
+                "data": parsed
+            }));
+        }
+    }
+    (StatusCode::OK, Json(json!({"ok": true, "total": items.len(), "items": items})))
 }
 
 #[cfg(test)]
