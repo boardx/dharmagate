@@ -36,8 +36,17 @@
   button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 550; }
   button.primary:hover { background: var(--accent-hover); }
   button.ghost { background: transparent; border-color: var(--line); color: var(--muted); padding: 3px 8px; font-size: 12px; }
-  .main-grid { display: grid; grid-template-columns: 1fr 330px; gap: 12px; min-height: 0; }
-  .main-grid.zen-layout { grid-template-columns: 280px 1fr 330px; }
+  .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 12px; min-height: 0; transition: grid-template-columns 0.22s ease; }
+  .main-grid.ai-collapsed { grid-template-columns: 1fr 0px; gap: 0; }
+  .main-grid.ai-collapsed #ai-aside { display: none; }
+  .main-grid.zen-layout { grid-template-columns: 292px 1fr 310px; }
+  .main-grid.zen-layout.ai-collapsed { grid-template-columns: 292px 1fr 0px; }
+  .item button, .mod-card button { white-space: nowrap; flex-shrink: 0; }
+  .ai-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .ai-quick-chips button { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; background: rgba(223,189,126,0.1); border: 1px solid rgba(223,189,126,0.28); color: var(--gold); cursor: pointer; }
+  .ai-quick-chips button:hover { background: rgba(223,189,126,0.22); }
+  .zen-top-floating { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; background: rgba(16,28,23,0.76); backdrop-filter: blur(14px); border: 1px solid rgba(223,189,126,0.34); pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .zen-top-floating[hidden], body.pure-mode .zen-top-floating { display: none !important; }
   .card { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
   .card h1, .card h2, .card h3 { margin: 0; font-family: Georgia, "Songti SC", serif; color: var(--gold); }
   .card h1 { font-size: 24px; }
@@ -183,36 +192,34 @@
       <span class="pill" id="ai-pill">Rust Local Core</span>
     </div>
     <nav class="nav-tabs" id="nav-tabs" aria-label="主导航">
-      <button class="tab-btn active" data-tab="home">首页总览</button>
-      <button class="tab-btn" data-tab="planet">✦ 灵犀星图</button>
-      <button class="tab-btn" data-tab="moments">佛友瞬间</button>
-      <button class="tab-btn" data-tab="zen">3D 派对</button>
-      <button class="tab-btn" data-tab="builder">建院联机</button>
-      <button class="tab-btn" data-tab="avatar">Avatar</button>
-      <button class="tab-btn" data-tab="practice">修学诵持</button>
+      <button class="tab-btn active" data-tab="home">首页</button>
+      <button class="tab-btn" data-tab="planet">✦ 灵犀</button>
+      <button class="tab-btn" data-tab="moments">瞬间</button>
+      <button class="tab-btn" data-tab="zen">3D 共修</button>
+      <button class="tab-btn" data-tab="canon">正见经藏</button>
+      <button class="tab-btn" data-tab="practice">静坐诵持</button>
       <button class="tab-btn" data-tab="sites">81 道场</button>
-      <button class="tab-btn" data-tab="canon">典藏全藏</button>
-      <button class="tab-btn" data-tab="media">影视视频</button>
-      <button class="tab-btn" data-tab="notes">笔记收藏</button>
-      <button class="tab-btn" data-tab="models" id="nav-models-btn">本地模型</button>
+      <button class="tab-btn" data-tab="notes">学佛大脑</button>
+      <button class="tab-btn" data-tab="avatar">形象</button>
+      <button class="tab-btn" data-tab="models" id="nav-models-btn">模型</button>
     </nav>
     <div class="controls">
-      <select id="lighting-select" aria-label="天光">
+      <select id="lighting-select" aria-label="天光" style="max-width:68px;">
         <option value="dawn">晨曦</option>
         <option value="noon">清昼</option>
         <option value="dusk">暮色</option>
         <option value="night">月夜</option>
       </select>
-      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:96px;font-size:12px;">
+      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:86px;font-size:12px;">
         <option value="yinqing">清越引磬</option>
         <option value="bowl">唱钵实录</option>
         <option value="temple">青铜寺钟</option>
       </select>
       <button id="bell-btn">引磬</button>
       <button id="mute-all-btn" class="ghost" type="button" onclick="toggleMuteAll()" title="全局静音 (M)">🔊</button>
-      <button id="audio-btn">声场</button>
-      <button id="pure-btn">纯净(F)</button>
-      <button id="update-btn" class="ghost" onclick="openUpdaterModal()" title="检查更新与一键升级">v0.2.0</button>
+      <button id="ai-toggle-btn" class="ghost" type="button" onclick="toggleAiSidebar()" title="展开/收起 AI 伴修">AI伴修</button>
+      <button id="pure-btn" title="纯净沉浸 (F)">纯净</button>
+      <button id="update-btn" class="ghost" onclick="openUpdaterModal()" title="检查更新与一键升级">v0.2</button>
       <button id="auth-btn" class="primary" onclick="openAuthModal()">登录</button>
     </div>
   </header>
@@ -327,17 +334,17 @@
       </div>
     </aside>
 
-    <!-- Center 3D Stage (only visible in 3D Zen mode) -->
-    <section class="center-stage" id="zen-stage" hidden>
-      <div class="pill" id="zen-stage-hall-banner" style="margin-bottom:8px;background:rgba(18,30,25,0.72);color:var(--gold);font-size:12.5px;">松风茅蓬 · 3D 莲华共修堂</div>
-      <div class="breath-label" id="breath-label">吸气 · 安住当下</div>
-      <div class="timer-display" id="timer-display">20:00</div>
-      <div class="controls" style="pointer-events:auto;margin-top:14px;">
-        <button id="zen-timer-btn" class="primary">开始静坐 (20:00)</button>
-        <button id="zen-back-home">返回首页总览</button>
-        <button type="button" class="ghost" onclick="playGuqinChime()">🎵 古琴清音</button>
+    <!-- Center 3D Stage (only visible in 3D Zen mode — moved cleanly to top pill so center 3D scene & Avatars are 100% unobstructed!) -->
+    <section class="center-stage" id="zen-stage" hidden style="justify-content:flex-start;padding-top:8px;">
+      <div class="zen-top-floating" id="zen-top-bar">
+        <span id="zen-stage-hall-banner" style="color:var(--gold);font-size:12.5px;font-weight:600;">松风茅蓬 · 安住当下</span>
+        <span style="opacity:0.35;">|</span>
+        <span class="breath-label" id="breath-label" style="font-size:12.5px;margin:0;letter-spacing:0.06em;">吸气 · 安住当下</span>
+        <span class="timer-display" id="timer-display" style="font-size:20px;margin:0;min-width:62px;text-align:center;">20:00</span>
+        <button id="zen-timer-btn" class="primary" style="padding:4px 12px;font-size:12.5px;">开始静坐</button>
+        <button type="button" class="ghost" onclick="playGuqinChime()" style="padding:4px 8px;">🎵</button>
+        <button id="zen-back-home" class="ghost" style="padding:4px 8px;">首页</button>
       </div>
-      <div style="margin-top:6px;font-size:11.5px;color:rgba(246,241,230,0.72);text-shadow:0 1px 4px rgba(0,0,0,0.6);">点地面漫步 · 点蒲团入座 · 1-6 法仪 · L 换天光 · V 切视角 · F 纯净</div>
       <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
         <button type="button" onclick="sendZenEmote('bow')" title="快捷键 1">🙏 合十</button>
         <button type="button" onclick="sendZenEmote('meditate')" title="快捷键 2">🧘 入定</button>
@@ -652,6 +659,7 @@
           <button class="quick-chip" type="button" onclick="filterSitesQuick('禅')">禅宗祖庭</button>
           <button class="quick-chip" type="button" onclick="filterSitesQuick('净土')">净土道场</button>
           <button class="quick-chip" type="button" onclick="filterSitesQuick('印度')">印度圣地</button>
+          <button class="quick-chip" type="button" onclick="switchTab('builder')" style="border-color:rgba(218,176,105,0.45);color:var(--gold);">🏛️ 建院联机与房间</button>
         </div>
         <div id="sites-list" class="list"></div>
       </section>
@@ -663,7 +671,8 @@
           <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">中文全藏 (4,885)</button>
           <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (20)</button>
           <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代20人 (20)</button>
-          <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献与影音 (889)</button>
+          <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献 (889)</button>
+          <button class="tab-btn" id="canon-sub-media" onclick="switchTab('media')">影视与视频</button>
           <input id="canon-filter" type="search" placeholder="检索全部 4,885 部经名、经号、译者或原句（如：心经 / 法华经 / T09n0262 / 五蘊皆空）…">
           <button class="primary" onclick="runEvidenceSentenceSearch()">原句证据检索</button>
         </div>
@@ -779,21 +788,30 @@
     </main>
 
     <!-- Right Grounded Local AI Assistant -->
-    <aside class="card" aria-label="本机 AI 禅修引导师">
-      <h2>本机 AI 禅修引导师</h2>
+    <aside class="card" id="ai-aside" aria-label="本机 AI 禅修引导师">
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">本机 AI 禅修引导师</h2>
+        <button type="button" class="ghost" style="padding:2px 7px;font-size:11px;" onclick="toggleAiSidebar()" title="收起侧栏">收起</button>
+      </div>
+      <div class="ai-quick-chips" aria-label="实修快捷提问">
+        <button type="button" onclick="quickAskAi('请以正知正见用白话讲解《心经》五蕴皆空，并给一个今天能做的实修小练习')">心经实修</button>
+        <button type="button" onclick="quickAskAi('打坐时杂念很多、坐不住怎么办？请给具体温和的止观方法')">打坐杂念</button>
+        <button type="button" onclick="quickAskAi('请结合四圣谛与八正道，给我一句今日在工作与生活中的正见提醒')">今日正见</button>
+        <button type="button" onclick="quickAskAi('为我安排一个今晚 15 分钟的读经+静坐+回向极简功课')">15分钟功课</button>
+      </div>
       <div class="chat-log" id="chat-log">
-        <div class="msg">可向我请教经文释义、实修方法或祖师公案。回答优先结合本机藏经与大德讲记，全程离线隐私不外发。</div>
+        <div class="msg">阿弥陀佛。可点击上方实修主题，或直接向我请教经文正见、禅修方法与日常对治。全程本机离线保护隐私。</div>
       </div>
       <form id="chat-form" class="row">
-        <input id="chat-input" placeholder="问：心经五蕴皆空怎么修 / 金刚经 / 禅坐杂念" autocomplete="off">
+        <input id="chat-input" placeholder="问正见、经文或当下困惑…" autocomplete="off">
         <button type="submit" class="primary">发送</button>
       </form>
     </aside>
   </div>
 
   <footer class="bar footer">
-    <span id="status-bar">DharmaGate Rust Local Core · 离线优先 · 全部数据存于本机 SQLite</span>
-    <span>快捷键：F 切换纯净禅修沉浸 · Space 暂停/开始静坐</span>
+    <span id="status-bar">达摩之门 · 正知正见，实修共进 · 本机离线隐私保护</span>
+    <span>快捷键：⌘K 指令 · 1-6 法仪 · B 引磬 · F 纯净 · M 静音</span>
   </footer>
 </div>
 <div class="pure-hint">按 F 或 Esc 退出纯净禅修模式</div>
@@ -1090,7 +1108,7 @@ function strikeWoodblock() {
 function toggleAmbientAudio() {
   ensureAudio();
   state.audioOn = !state.audioOn;
-  document.getElementById('audio-btn').textContent = state.audioOn ? '声场：开' : '声场：关';
+  const ab = document.getElementById('audio-btn'); if (ab) ab.textContent = state.audioOn ? '声场：开' : '声场：关';
   if (!state.audioOn) { state.ambientNodes.forEach(n => { try { n.stop(); } catch {} }); state.ambientNodes = []; return; }
   const ac = state.audioCtx, buf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), data = buf.getChannelData(0);
   let last = 0; for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
@@ -2335,8 +2353,27 @@ document.getElementById('chat-form').onsubmit = async e => {
 document.getElementById('lighting-select').onchange = e => { state.lighting = e.target.value; zen3d?.setLighting(state.lighting); };
 document.getElementById('rhythm-select').onchange = e => { zen3d?.setRhythm(e.target.value); };
 document.getElementById('quality-select').onchange = e => { zen3d?.setQuality(e.target.value); };
+function toggleAiSidebar() {
+  const g = document.getElementById('main-grid');
+  if (!g) return;
+  const collapsed = g.classList.toggle('ai-collapsed');
+  const btn = document.getElementById('ai-toggle-btn');
+  if (btn) btn.textContent = collapsed ? '展开AI' : 'AI伴修';
+}
+
+function quickAskAi(promptText) {
+  const g = document.getElementById('main-grid');
+  if (g?.classList.contains('ai-collapsed')) toggleAiSidebar();
+  const inp = document.getElementById('chat-input');
+  if (inp) {
+    inp.value = promptText;
+    document.getElementById('chat-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+}
+
 document.getElementById('bell-btn').onclick = ringBell;
-document.getElementById('audio-btn').onclick = toggleAmbientAudio;
+const audioBtnEl = document.getElementById('audio-btn');
+if (audioBtnEl) audioBtnEl.onclick = toggleAmbientAudio;
 document.getElementById('zen-timer-btn').onclick = toggleTimer;
 document.getElementById('pure-btn').onclick = () => { if (state.tab !== 'zen') switchTab('zen'); document.body.classList.toggle('pure-mode'); };
 window.addEventListener('keydown', e => {
