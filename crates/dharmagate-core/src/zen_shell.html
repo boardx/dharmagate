@@ -203,6 +203,7 @@
         <option value="temple">青铜寺钟</option>
       </select>
       <button id="bell-btn">引磬</button>
+      <button id="mute-all-btn" class="ghost" type="button" onclick="toggleMuteAll()" title="全局静音 (M)">🔊</button>
       <button id="audio-btn">声场：关</button>
       <button id="pure-btn">纯净模式 (F)</button>
       <button id="update-btn" class="ghost" onclick="openUpdaterModal()" title="检查更新与一键升级">v0.2.0</button>
@@ -306,6 +307,7 @@
         <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">🤖 AI 破冰</button>
         <button class="ghost" type="button" onclick="summonAiHost('meditate')">🧘 AI 引导</button>
         <button class="ghost" type="button" onclick="summonAiHost('sutra')">📜 AI 领诵</button>
+        <button class="ghost" type="button" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕 专注</button>
       </div>
       <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
         <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
@@ -315,7 +317,7 @@
       </div>
       <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
       <form id="zen-inline-chat-form" class="row">
-        <input id="zen-inline-chat-input" placeholder="禅室轻声交流…" style="font-size:12.5px;padding:4px 8px;">
+        <input id="zen-inline-chat-input" placeholder="轻声交流（输入 @AI 可召唤禅室导师）…" style="font-size:12.5px;padding:4px 8px;">
         <button type="submit" class="ghost">发</button>
       </form>
     </aside>
@@ -2277,7 +2279,19 @@ window.addEventListener('keydown', e => {
     document.body.classList.remove('pure-mode');
     return;
   }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const pick = prompt('快捷指令（输入数字）：\n1. ✦ 灵犀星图  2. 🪷 佛友瞬间  3. 3D 派对\n4. 📖 4,885全藏  5. 🧠 个人学佛大脑  6. 🕯️ 一起上香');
+    if (pick === '1') switchTab('planet');
+    else if (pick === '2') switchTab('moments');
+    else if (pick === '3') switchTab('zen');
+    else if (pick === '4') switchTab('canon');
+    else if (pick === '5') switchTab('notes');
+    else if (pick === '6') { switchTab('zen'); offerRoomIncense(); }
+    return;
+  }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (e.key === 'm' || e.key === 'M') { toggleMuteAll(); return; }
   if (!document.getElementById('reader-overlay').hidden) {
     const body = document.getElementById('reader-body');
     if (e.key === 'j' || e.key === 'J') { body?.scrollBy({top: 220, behavior: 'smooth'}); return; }
@@ -2612,11 +2626,49 @@ function sendZenEmote(emoteType) {
   }, roomWs?.readyState === 1 ? 0 : 250);
 }
 
+function toggleMuteAll() {
+  state.mutedAll = !state.mutedAll;
+  const btn = document.getElementById('mute-all-btn');
+  if (btn) btn.textContent = state.mutedAll ? '🔇' : '🔊';
+  if (state.mutedAll && state.audioOn) toggleAmbientAudio();
+  setStatus(state.mutedAll ? '已开启全局静音（按 M 恢复）' : '已恢复法器与环境声音');
+}
+
+function toggleZenDnd() {
+  state.zenDnd = !state.zenDnd;
+  const btn = document.getElementById('zen-dnd-btn');
+  if (btn) btn.textContent = state.zenDnd ? '🔔 退出专注' : '🔕 专注';
+  setStatus(state.zenDnd ? '已开启止观静默专注：屏蔽聊天弹幕气泡，仅保留引磬与同步计时' : '已恢复 3D 禅室轻声弹幕');
+}
+
+function isPureSpeech(txt) {
+  const blocked = ['赌博', '诈骗', '加微信刷单', '色情'];
+  return !blocked.some(w => txt.includes(w));
+}
+
 function sendRoomChatText(txt) {
   const clean = txt.trim();
   if (!clean) return;
+  if (!isPureSpeech(clean)) {
+    setStatus('净土社区温和提醒：请保持清净友善言辞 🙏');
+    return;
+  }
   appendRoomChat(myAvatar.display_name || '我', clean);
-  zen3d?.showChatBubble?.(clean);
+  if (!state.zenDnd) zen3d?.showChatBubble?.(clean);
+  if (clean.startsWith('@AI') || clean.startsWith('@ai') || clean.startsWith('＠AI')) {
+    const q = clean.replace(/^[@＠][aA][iI]\s*/, '').trim();
+    const code = currentSanctuary?.invite_code || activeRoomCode || 'public-zen';
+    fetch('/api/social/ai-host', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ room_code: code, mode: 'ask', prompt: q || '请为大家开示一句当下安心的禅语' }),
+    }).then(r => r.json()).then(res => {
+      if (res.ok && res.message) {
+        appendRoomChat(res.host_name || '玄奘小沙弥 (AI)', res.message);
+        if (!state.zenDnd) zen3d?.showChatBubble?.(res.message.slice(0, 24), 'ai-host');
+        playGuqinChime();
+      }
+    }).catch(() => {});
+  }
   if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
   setTimeout(() => {
     if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name || '行者', text: clean}));
@@ -2817,7 +2869,9 @@ async function loadMoments(tag = '#全部', chipBtn = null) {
         (m.sutra_quote ? `<div style="padding:6px 10px;border-left:2px solid var(--gold);background:rgba(212,180,122,0.08);font-size:12.5px;color:var(--gold);">${esc(m.sutra_quote)}</div>` : '') +
         `<div class="row" style="justify-content:space-between;margin-top:2px;">` +
         `<button type="button" class="ghost" onclick="rejoiceMoment(${m.id}, this)">🙏 随喜赞叹 (${m.rejoice_count || 0})</button>` +
-        `<div class="row" style="flex:1;max-width:340px;"><input id="mc-in-${m.id}" placeholder="写一句结缘鼓励…" style="font-size:12px;padding:4px 8px;"><button type="button" class="ghost" onclick="commentMoment(${m.id})">回复</button></div>` +
+        `<button type="button" class="ghost" onclick="befriendSoul('moment-${m.id}','${esc(m.author_name)}','${esc(m.tradition)}','${esc(m.content.slice(0,30))}','DG-SOUL-CHAN')">结缘</button>` +
+        `<button type="button" class="ghost" onclick="askAiAboutItem('${esc(m.tag)}','${esc(m.content.slice(0,60))}')">✨ AI印证</button>` +
+        `<div class="row" style="flex:1;max-width:260px;"><input id="mc-in-${m.id}" placeholder="写一句结缘鼓励…" style="font-size:12px;padding:4px 8px;"><button type="button" class="ghost" onclick="commentMoment(${m.id})">回复</button></div>` +
         `</div>` +
         (commentsHtml ? `<div style="border-top:1px solid var(--border);padding-top:4px;">${commentsHtml}</div>` : '') +
         `</div>`;
