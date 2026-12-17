@@ -27,7 +27,8 @@
   .tab-btn:hover { background: rgba(223,189,126,.14); }
   .tab-btn.active { background: var(--accent); color: #fff; font-weight: 550; }
   .pill { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .controls { display: flex; gap: 4px; flex-wrap: nowrap; align-items: center; flex-shrink: 0; }
+  .bar button, .bar select { padding: 4px 7px; font-size: 12px; white-space: nowrap; }
   button, select, input, textarea { font: inherit; color: var(--ink); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
   button, select { cursor: pointer; }
   button:hover, select:hover { background: rgba(223,189,126,.16); }
@@ -208,10 +209,10 @@
       </select>
       <button id="bell-btn">引磬</button>
       <button id="mute-all-btn" class="ghost" type="button" onclick="toggleMuteAll()" title="全局静音 (M)">🔊</button>
-      <button id="audio-btn">声场：关</button>
-      <button id="pure-btn">纯净模式 (F)</button>
+      <button id="audio-btn">声场</button>
+      <button id="pure-btn">纯净(F)</button>
       <button id="update-btn" class="ghost" onclick="openUpdaterModal()" title="检查更新与一键升级">v0.2.0</button>
-      <button id="auth-btn" class="primary" onclick="openAuthModal()">无密码登录</button>
+      <button id="auth-btn" class="primary" onclick="openAuthModal()">登录</button>
     </div>
   </header>
 
@@ -2894,11 +2895,13 @@ function startPlanetCanvasLoop() {
     }
   });
   const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width === 460) { cv.width = 460 * dpr; cv.height = 320 * dpr; ctx?.scale(dpr, dpr); }
   function drawPlanet() {
     requestAnimationFrame(drawPlanet);
     if (state.tab !== 'planet' || !ctx) return;
     if (!planetDragging) planetRotY += 0.0045;
-    const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, R = 112;
+    const w = 460, h = 320, cx = w / 2, cy = h / 2, R = 112;
     ctx.clearRect(0, 0, w, h);
     // Subtle wireframe globe
     ctx.strokeStyle = 'rgba(223,189,126,0.16)';

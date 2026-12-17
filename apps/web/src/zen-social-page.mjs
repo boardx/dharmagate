@@ -72,6 +72,7 @@ export function renderZenSocialPage(request) {
     <div class="row" style="margin-top:10px;">
       <input id="wish-input" placeholder="发愿祈福（可选，如：愿身心安乐）" style="flex:1;">
       <button class="primary" type="button" onclick="offerIncense()">🕯️ 一起上香</button>
+      <button type="button" onclick="releaseLantern()">🪷 放莲灯</button>
       <button type="button" onclick="strikeYinqing()">🔔 敲引磬</button>
       <button type="button" onclick="aiIcebreaker()">🤖 AI 破冰</button>
     </div>
@@ -126,6 +127,12 @@ function addLog(who, txt) {
   const d = document.createElement('div'); d.className = 'msg';
   d.innerHTML = '<strong>' + who + '</strong>：' + txt.replace(/</g,'&lt;');
   box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function releaseLantern() {
+  beams.push({ age: 0, lantern: true });
+  strikeYinqing();
+  addLog('我', '🪷 放出一盏金色莲花灯，愿照破无明、身心轻安');
+  bc?.postMessage({ type: 'chat', who: '同修', text: '🪷 放出一盏金色莲花灯' });
 }
 function offerIncense() {
   const w = document.getElementById('wish-input').value.trim() || '愿身心安乐，法喜充满';

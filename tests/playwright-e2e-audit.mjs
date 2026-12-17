@@ -37,6 +37,7 @@ try {
     };
   });
   console.log('1) Nav:', navInfo);
+  assert.ok(navInfo.barHeight <= 68, `Header bar too tall: ${navInfo.barHeight}px`);
 
   // 2. Soul Planet + Mood Match + Friends/DM
   await page.click('button[data-tab="planet"]');
@@ -120,10 +121,22 @@ try {
   assert.equal(brain.stages, 4);
   assert.equal(brain.nextSteps, 3);
 
-  // 8. Live Cloudflare Web check
+  // 8. Live Cloudflare Web interactive E2E check
   const webPage = await ctx.newPage();
+  const webErrors = [];
+  webPage.on('pageerror', e => webErrors.push(e.message));
   const webResp = await webPage.goto('https://dharmagate.us/social?room=DG-TEST', { waitUntil: 'domcontentloaded' });
-  console.log('8) Cloudflare /social:', { status: webResp?.status(), url: webPage.url(), title: await webPage.title() });
+  await webPage.click('button:has-text("一起上香")');
+  await webPage.click('button:has-text("AI 破冰")');
+  const webState = await webPage.evaluate(() => ({
+    incense: document.getElementById('incense-badge')?.textContent,
+    msgs: document.querySelectorAll('#chat-log .msg').length,
+  }));
+  console.log('8) Cloudflare /social live E2E:', { status: webResp?.status(), url: webPage.url(), ...webState, webErrors });
+  assert.equal(webResp?.status(), 200);
+  assert.equal(webErrors.length, 0);
+  assert.ok(webState.incense?.includes('1'));
+  assert.ok(webState.msgs >= 3);
 
   console.log('Console errors:', consoleErrors);
   console.log('Page errors:', pageErrors);
