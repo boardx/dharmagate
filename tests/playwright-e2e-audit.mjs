@@ -68,7 +68,7 @@ try {
 
   // 3. Moments Feed + Rejoice
   await page.click('button[data-tab="moments"]');
-  await page.waitForTimeout(400);
+  await page.waitForSelector('#moments-feed .mod-card', { timeout: 6000 });
   const momentsCount = await page.evaluate(() => document.querySelectorAll('#moments-feed .mod-card').length);
   console.log('3) Moments:', momentsCount);
   assert.ok(momentsCount >= 4);
@@ -124,9 +124,9 @@ try {
   assert.ok(expReader.paraPlayBtns >= 3);
   await page.keyboard.press('Escape');
 
-  // 7. Personal Dharma Brain (LanceDB + Qwen3-Embedding)
+  // 7. Personal Dharma Brain (LanceDB + Qwen3-Embedding + 3 SVG Pillar Rings)
   await page.click('button[data-tab="notes"]');
-  await page.waitForTimeout(450);
+  await page.waitForSelector('#brain-roadmap-grid .brain-stage-card', { timeout: 8000 });
   const brain = await page.evaluate(() => ({
     meta: document.getElementById('brain-meta-line')?.textContent,
     stages: document.querySelectorAll('#brain-roadmap-grid .brain-stage-card, #brain-roadmap-grid .item').length,
@@ -135,7 +135,39 @@ try {
   }));
   console.log('7) Personal Dharma Brain:', brain);
   assert.equal(brain.stages, 4);
+  assert.equal(brain.pillarRings, 3);
   assert.equal(brain.nextSteps, 3);
+
+  // 7c. Round 19 Matrix: 81 Sites Song Gallery, 8 Local Models, Spotlight Cmd+K, Centered Updater Modal & 12-Shichen
+  await page.click('button[data-tab="sites"]');
+  await page.waitForSelector('#sites-list .site-art-card', { timeout: 6000 });
+  const sitesCount = await page.evaluate(() => document.querySelectorAll('#sites-list .site-art-card').length);
+  await page.click('button[data-tab="models"]');
+  await page.waitForSelector('#models-list .item', { timeout: 6000 });
+  const modelsCount = await page.evaluate(() => document.querySelectorAll('#models-list .item').length);
+  await page.click('button[data-tab="home"]');
+  await page.waitForTimeout(250);
+  const vBefore = await page.textContent('#daily-verse-text');
+  await page.click('#home-daily-verse button[title*="换一则"]');
+  const vAfter = await page.textContent('#daily-verse-text');
+  const shichen = await page.textContent('#song-shichen-pill');
+  await page.keyboard.press('Meta+k');
+  await page.waitForTimeout(200);
+  const cmdkVisible = await page.evaluate(() => !document.getElementById('cmdk-modal')?.hidden);
+  await page.keyboard.press('Escape');
+  await page.click('#update-btn');
+  await page.waitForTimeout(250);
+  const updaterRect = await page.evaluate(() => {
+    const c = document.querySelector('#updater-overlay .updater-card');
+    return c ? Math.round(c.getBoundingClientRect().width) : 0;
+  });
+  await page.keyboard.press('Escape');
+  console.log('7c) Song Matrix:', { sitesCount, modelsCount, verseRotated: vBefore !== vAfter, shichen, cmdkVisible, updaterWidth: updaterRect });
+  assert.equal(sitesCount, 81);
+  assert.equal(modelsCount, 8);
+  assert.equal(vBefore !== vAfter, true);
+  assert.equal(cmdkVisible, true);
+  assert.ok(updaterRect > 300 && updaterRect <= 600, `Updater card width invalid: ${updaterRect}`);
 
   // 7b. Giant 60-juan sutra (T01n0026 中阿含經) progressive chunk render speed & paper contrast
   const tGiant0 = Date.now();
@@ -181,6 +213,17 @@ try {
   assert.equal(webState.hasMood, true);
   assert.equal(webState.hasMoments, true);
   assert.equal(webState.hasDownload, true);
+
+  // 8b. Live Cloudflare Web 390px Mobile Responsive zero-overflow check
+  await webPage.setViewportSize({ width: 390, height: 844 });
+  await webPage.waitForTimeout(300);
+  const mobileWeb = await webPage.evaluate(() => ({
+    w: window.innerWidth,
+    sw: document.documentElement.scrollWidth,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  console.log('8b) Cloudflare /zh/social 390px mobile:', mobileWeb);
+  assert.equal(mobileWeb.overflowX, false, `Mobile 390px overflowed: sw=${mobileWeb.sw}`);
 
   console.log('Console errors:', consoleErrors);
   console.log('Page errors:', pageErrors);
