@@ -42,9 +42,17 @@
   .main-grid.zen-layout { grid-template-columns: 292px 1fr 310px; }
   .main-grid.zen-layout.ai-collapsed { grid-template-columns: 292px 1fr 0px; }
   .item button, .mod-card button { white-space: nowrap; flex-shrink: 0; }
-  .ai-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .ai-quick-chips button { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; background: rgba(223,189,126,0.1); border: 1px solid rgba(223,189,126,0.28); color: var(--gold); cursor: pointer; }
-  .ai-quick-chips button:hover { background: rgba(223,189,126,0.22); }
+  .ai-quick-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .ai-quick-chips button { font-size: 11.5px; padding: 6px 8px; border-radius: 10px; background: rgba(223,189,126,0.09); border: 1px solid rgba(223,189,126,0.24); color: var(--gold); cursor: pointer; text-align: center; transition: background 0.15s, border-color 0.15s; }
+  .ai-quick-chips button:hover { background: rgba(223,189,126,0.22); border-color: rgba(223,189,126,0.5); }
+  .zen-hero-verse { padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(46,107,80,0.22), rgba(223,189,126,0.1)); border: 1px solid rgba(223,189,126,0.3); display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .zen-hero-verse blockquote { margin: 4px 0 2px; font: 500 16px/1.6 Georgia, "Songti SC", serif; color: #f6efe0; letter-spacing: 0.03em; }
+  .zen-stat-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .zen-stat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.045); border: 1px solid var(--line); font-size: 12px; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+  .zen-stat-chip strong { color: #fff; font-weight: 600; }
+  .zen-stat-chip:hover { border-color: var(--gold); color: var(--ink); }
+  .zen-group { padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 6px; }
+  .zen-group-title { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; opacity: 0.88; font-weight: 600; }
   .zen-top-floating { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; background: rgba(16,28,23,0.76); backdrop-filter: blur(14px); border: 1px solid rgba(223,189,126,0.34); pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
   .zen-top-floating[hidden], body.pure-mode .zen-top-floating { display: none !important; }
   .card { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
@@ -189,7 +197,6 @@
         <circle cx="20" cy="28" r="3.1" fill="#af8c4a"/>
       </svg>
       <span>达摩之门</span>
-      <span class="pill" id="ai-pill">Rust Local Core</span>
     </div>
     <nav class="nav-tabs" id="nav-tabs" aria-label="主导航">
       <button class="tab-btn active" data-tab="home">首页</button>
@@ -204,18 +211,18 @@
       <button class="tab-btn" data-tab="models" id="nav-models-btn">模型</button>
     </nav>
     <div class="controls">
-      <select id="lighting-select" aria-label="天光" style="max-width:68px;">
+      <select id="lighting-select" aria-label="天光" style="max-width:58px;">
         <option value="dawn">晨曦</option>
         <option value="noon">清昼</option>
         <option value="dusk">暮色</option>
         <option value="night">月夜</option>
       </select>
-      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:86px;font-size:12px;">
-        <option value="yinqing">清越引磬</option>
-        <option value="bowl">唱钵实录</option>
-        <option value="temple">青铜寺钟</option>
+      <select id="bell-style-select" aria-label="法器音色" onchange="state.bellStyle=this.value;ringBell()" style="max-width:72px;font-size:12px;">
+        <option value="yinqing">引磬</option>
+        <option value="bowl">唱钵</option>
+        <option value="temple">寺钟</option>
       </select>
-      <button id="bell-btn">引磬</button>
+      <button id="bell-btn" title="击磬 (B)">🔔</button>
       <button id="mute-all-btn" class="ghost" type="button" onclick="toggleMuteAll()" title="全局静音 (M)">🔊</button>
       <button id="ai-toggle-btn" class="ghost" type="button" onclick="toggleAiSidebar()" title="展开/收起 AI 伴修">AI伴修</button>
       <button id="pure-btn" title="纯净沉浸 (F)">纯净</button>
@@ -273,64 +280,77 @@
           <button class="ghost" onclick="saveSanctuaryLayout()">保存布局</button>
         </div>
       </div>
-      <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:6px;">
-      <div class="row">
-        <span class="pill" id="zen-room-pill">未联机</span>
-        <span class="pill" id="zen-peers-pill">1/6 人在席</span>
-        <span class="pill" id="zen-incense-total">共上 0 炷香</span>
+      <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="zen-group">
+        <div class="row" style="justify-content:space-between;">
+          <span class="zen-group-title">① 共修仪式 · 敬香静坐</span>
+          <span class="pill" id="zen-room-pill" style="font-size:10.5px;">未联机</span>
+        </div>
+        <div class="row" style="gap:5px;">
+          <span class="pill" id="zen-peers-pill">1/6 人在席</span>
+          <span class="pill" id="zen-incense-total">共上 0 炷香</span>
+          <span class="pill" id="zen-chant-total">共念 0 声</span>
+        </div>
+        <div class="row">
+          <button class="primary" type="button" onclick="quickStartCoPractice()" style="flex:1;">一键建房邀好友</button>
+          <button class="ghost" type="button" onclick="copyInviteLink()">复制邀请</button>
+        </div>
+        <div class="row">
+          <input id="zen-incense-wish" placeholder="发愿祈福（如：愿身心安乐）" style="font-size:12px;padding:4px 8px;">
+          <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()">🕯️ 上香</button>
+        </div>
+        <div class="row">
+          <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:4px 6px;max-width:82px;">
+            <option value="10">10 分钟</option>
+            <option value="15">15 分钟</option>
+            <option value="20" selected>20 分钟</option>
+            <option value="30">30 分钟</option>
+            <option value="45">45 分钟</option>
+          </select>
+          <button class="primary" type="button" onclick="startSyncedMeditation()" style="flex:1;">🔔 一起打坐</button>
+          <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()">语音</button>
+        </div>
       </div>
-      <div class="row">
-        <button class="primary" type="button" onclick="quickStartCoPractice()">一键建房邀好友</button>
-        <button class="ghost" type="button" onclick="copyInviteLink()">复制微信邀请</button>
-        <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">✨ AI 纪要</button>
+
+      <details class="zen-group" open>
+        <summary class="zen-group-title" style="cursor:pointer;list-style:none;">② AI 善知识主持 · 席位与念佛 ▾</summary>
+        <div class="row" aria-label="6 席莲花禅座" style="gap:4px;margin-top:6px;">
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
+          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(5)">AI席</button>
+        </div>
+        <div class="row" style="gap:4px;margin-top:5px;">
+          <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">AI 破冰</button>
+          <button class="ghost" type="button" onclick="summonAiHost('meditate')">AI 引导</button>
+          <button class="ghost" type="button" onclick="summonAiHost('sutra')">AI 领诵</button>
+          <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">纪要</button>
+        </div>
+        <div class="row" style="gap:4px;margin-top:5px;">
+          <button class="ghost" type="button" onclick="sendRoomChant(1)">念佛 +1</button>
+          <button class="ghost" type="button" onclick="sendRoomChant(7)">+7</button>
+          <button class="ghost" type="button" onclick="sendRoomChant(108)">+108</button>
+          <button class="ghost" type="button" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()" title="开启后 AI 主持人自动用 Qwen3-TTS 语音开示">🔊语音</button>
+          <button class="ghost" type="button" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕专注</button>
+        </div>
+      </details>
+
+      <div class="zen-group">
+        <div class="zen-group-title">③ 轻声共语（@AI 召唤导师）</div>
+        <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('愿诸同修安乐')">回向安乐</button>
+        </div>
+        <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
+        <form id="zen-inline-chat-form" class="row">
+          <input id="zen-inline-chat-input" placeholder="轻声交流（@AI 提问）…" style="font-size:12px;padding:4px 8px;">
+          <button type="submit" class="ghost">发</button>
+        </form>
       </div>
-      <div class="row" aria-label="6 席莲花禅座" style="gap:4px;">
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
-        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(5)">AI席</button>
-      </div>
-      <div class="row">
-        <input id="zen-incense-wish" placeholder="发愿祈福（可选，如：愿身心安乐）" style="font-size:12px;padding:4px 8px;">
-        <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()">🕯️ 一起上香</button>
-      </div>
-      <div class="row">
-        <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:4px 6px;max-width:86px;">
-          <option value="10">10 分钟</option>
-          <option value="15">15 分钟</option>
-          <option value="20" selected>20 分钟</option>
-          <option value="30">30 分钟</option>
-          <option value="45">45 分钟</option>
-        </select>
-        <button class="primary" type="button" onclick="startSyncedMeditation()">🔔 一起打坐</button>
-        <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()">语音</button>
-      </div>
-      <div class="row">
-        <button class="ghost" type="button" onclick="sendRoomChant(1)">念佛 +1</button>
-        <button class="ghost" type="button" onclick="sendRoomChant(7)">+7</button>
-        <button class="ghost" type="button" onclick="sendRoomChant(108)">+108</button>
-        <span class="pill" id="zen-chant-total">共念 0 声</span>
-      </div>
-      <div class="row">
-        <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">🤖 AI 破冰</button>
-        <button class="ghost" type="button" onclick="summonAiHost('meditate')">🧘 AI 引导</button>
-        <button class="ghost" type="button" onclick="summonAiHost('sutra')">📜 AI 领诵</button>
-        <button class="ghost" type="button" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()" title="开启后 AI 主持人自动用 Qwen3-TTS 语音开示">🔊 语音:关</button>
-        <button class="ghost" type="button" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕 专注</button>
-      </div>
-      <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
-        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
-        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
-        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
-        <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('愿诸同修安乐')">回向安乐</button>
-      </div>
-      <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
-      <form id="zen-inline-chat-form" class="row">
-        <input id="zen-inline-chat-input" placeholder="轻声交流（输入 @AI 可召唤禅室导师）…" style="font-size:12.5px;padding:4px 8px;">
-        <button type="submit" class="ghost">发</button>
-      </form>
       </div>
     </aside>
 
@@ -359,41 +379,51 @@
     <main class="card" id="workspace-pane">
       <!-- TAB: HOME -->
       <section id="tab-home">
-        <h1>达摩之门 · 玄奘翻经院本地修学工作台</h1>
-        <div class="wsx-status-strip" id="wsx-runtime-strip" role="status" aria-live="polite">
-          <span class="badge" style="background:rgba(46,107,80,.35);color:#c8f0da;">本地离线核心</span>
-          <span>隐私锁已开启 · 离线推理绝不静默外发</span>
-          <span id="wsx-models-pill" class="pill">本地模型：检测中…</span>
-          <span id="wsx-lancedb-pill" class="pill">LanceDB 记忆：加载中…</span>
+        <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+          <h1>达摩之门 · 玄奘翻经院</h1>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span id="wsx-models-pill" class="pill">本机模型就绪</span>
+            <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学记忆</span>
+          </div>
+        </div>
+        <div class="zen-hero-verse" id="home-daily-verse">
+          <div style="min-width:0;">
+            <div style="font-size:11.5px;color:var(--gold);letter-spacing:0.08em;">今日正见一偈 · 《金刚般若波罗蜜经》</div>
+            <blockquote>「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
+            <div style="font-size:12px;color:var(--muted);">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <button class="primary" type="button" onclick="quickAskAi('请以正知正见白话浅解《金刚经》「应无所住而生其心」，并给一个今天在工作与生活中就能修的1分钟正念练习')">请 AI 浅解</button>
+            <button class="ghost" type="button" onclick="openCanonReader('T08n0235')">诵读原经</button>
+          </div>
         </div>
         <div class="wsx-spine" aria-label="闻思修三慧主线">
           <button class="wsx-card" type="button" onclick="switchTab('canon')">
             <span class="wsx-seal wsx-wen">闻</span>
-            <div><strong>闻 · 经藏对勘与传记</strong><small style="display:block;color:var(--muted);margin-top:2px;">4,885 部中文全藏（大正藏 2,459 部）、20 宗派祖师、889 文献与影视</small></div>
+            <div><strong>闻 · 经藏正见</strong><small style="display:block;color:var(--muted);margin-top:2px;">4,885 部中文全藏、20 宗派祖师与 889 文献</small></div>
           </button>
           <button class="wsx-card" type="button" onclick="switchTab('practice')">
             <span class="wsx-seal wsx-si">思</span>
-            <div><strong>思 · 全屏静坐与诵持</strong><small style="display:block;color:var(--muted);margin-top:2px;">原版自动全屏计时、念佛、禅音与 Qwen3-TTS 朗读</small></div>
+            <div><strong>思 · 静坐诵持</strong><small style="display:block;color:var(--muted);margin-top:2px;">全屏静坐计时、清越引磬与 Qwen3-TTS 听经</small></div>
           </button>
           <button class="wsx-card" type="button" onclick="switchTab('zen')">
             <span class="wsx-seal wsx-xiu">修</span>
-            <div><strong>修 · 81 道场 3D 共修</strong><small style="display:block;color:var(--muted);margin-top:2px;">3D 禅境、自由建院联机、Avatar 与 LanceDB 记忆</small></div>
+            <div><strong>修 · 3D 莲华共修</strong><small style="display:block;color:var(--muted);margin-top:2px;">81 道场 3D 共修房、上香打坐与灵犀善友</small></div>
           </button>
         </div>
         <form id="home-search-form" class="row" style="margin-bottom:10px;">
-          <input id="home-search-input" type="search" placeholder="全站本地检索：峨眉山、Nalanda、心经、明月、印顺、DG-28、T01n0008…">
+          <input id="home-search-input" type="search" placeholder="全站本地检索：心经、四谛经、峨眉山、那烂陀、印顺、T08n0251…">
           <button type="submit" class="primary">毫秒检索</button>
         </form>
         <div id="home-search-results" class="list" style="margin-bottom:10px;" hidden></div>
-        <div class="stat-grid" id="home-stats" style="margin-bottom:12px;"></div>
+        <div class="zen-stat-strip" id="home-stats"></div>
         <div class="module-grid">
           <div class="mod-card">
-            <h3>✦ 莲华灵犀星图 & 3D 社交派对</h3>
-            <p>AI 佛缘匹配、6 席 3D 莲花禅座、一起上香放灯、AI 禅室主持人破冰与 1v1 结缘私信。</p>
+            <h3>✦ 莲华灵犀星图 & 3D 派对</h3>
+            <p>AI 佛缘匹配、6 席 3D 莲花禅座、一起上香放灯与 1v1 结缘私信。</p>
             <div class="mod-actions">
               <button class="primary" onclick="switchTab('planet')">进入灵犀星图</button>
               <button onclick="switchTab('moments')">佛友瞬间</button>
-              <button onclick="switchTab('zen')">3D 派对房</button>
             </div>
           </div>
           <div class="mod-card">
@@ -790,8 +820,14 @@
     <!-- Right Grounded Local AI Assistant -->
     <aside class="card" id="ai-aside" aria-label="本机 AI 禅修引导师">
       <div class="row" style="justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">本机 AI 禅修引导师</h2>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <h2 style="margin:0;white-space:nowrap;">本机 AI 禅修引导师</h2>
+        </div>
         <button type="button" class="ghost" style="padding:2px 7px;font-size:11px;" onclick="toggleAiSidebar()" title="收起侧栏">收起</button>
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:-4px;">
+        <span class="pill" id="ai-pill" style="font-size:11px;">本机离线检测中…</span>
+        <span style="font-size:11px;color:var(--muted);">隐私不外发</span>
       </div>
       <div class="ai-quick-chips" aria-label="实修快捷提问">
         <button type="button" onclick="quickAskAi('请以正知正见用白话讲解《心经》五蕴皆空，并给一个今天能做的实修小练习')">心经实修</button>
@@ -1145,7 +1181,14 @@ function switchTab(tab) {
   state.tab = tab;
   document.querySelectorAll('#nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const isZen = tab === 'zen';
-  document.getElementById('main-grid').classList.toggle('zen-layout', isZen);
+  const grid = document.getElementById('main-grid');
+  grid.classList.toggle('zen-layout', isZen);
+  // Auto-collapse right AI sidebar on 3D Zen tab for cinematic wide 3D viewport
+  if (isZen && !grid.classList.contains('ai-collapsed')) {
+    grid.classList.add('ai-collapsed');
+    const ab = document.getElementById('ai-toggle-btn');
+    if (ab) ab.classList.remove('active');
+  }
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
   document.getElementById('workspace-pane').hidden = isZen;
@@ -1179,11 +1222,9 @@ async function loadSummary() {
     ]);
     const c = summary.catalogue_counts || {};
     const totalCat = Object.values(c).reduce((a, b) => a + b, 0);
-    document.getElementById('home-stats').innerHTML = (inventory?.databases || []).map(db =>
-      `<button class="stat" style="text-align:left;cursor:pointer;" onclick="openOfflineDatabase('${esc(db.tab)}','${esc(db.sub)}')"><strong>${esc(db.count)}</strong><span>${esc(db.name)} · 离线可读</span></button>`
-    ).join('') || [
-      [totalCat, 'SQLite 本地索引'],
-    ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('');
+    document.getElementById('home-stats').innerHTML = (inventory?.databases || []).slice(0, 6).map(db =>
+      `<button class="zen-stat-chip" type="button" onclick="openOfflineDatabase('${esc(db.tab)}','${esc(db.sub)}')"><strong>${esc(db.count)}</strong><span>${esc(db.name.replace(/（.*）|·.*/g,''))}</span></button>`
+    ).join('') || `<span class="zen-stat-chip"><strong>${esc(totalCat)}</strong><span>本机离线全藏</span></span>`;
   } catch {}
 }
 

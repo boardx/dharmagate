@@ -28,16 +28,26 @@ page.on('response', r => { if (r.status() >= 400) failedReqs.push(`${r.status()}
 try {
   await page.goto('http://127.0.0.1:17420/', { waitUntil: 'networkidle' });
 
-  // 1. Header single-row layout check
+  // 1. Header single-row layout & zero-clip check (1280px HIG guard)
   const navInfo = await page.evaluate(() => {
     const bar = document.querySelector('header.bar');
+    const btns = Array.from(bar?.querySelectorAll('button, select') || []);
+    const maxRight = Math.round(Math.max(0, ...btns.map(el => el.getBoundingClientRect().right)));
+    const tallButtons = Array.from(document.querySelectorAll('.item button, .mod-card button')).filter(b => b.getBoundingClientRect().height > 42).length;
     return {
       barHeight: Math.round(bar?.getBoundingClientRect().height || 0),
+      maxRight,
+      clipped: maxRight > window.innerWidth + 1,
+      tallButtons,
+      hasDailyVerse: !!document.getElementById('home-daily-verse'),
       bodyOverflowX: document.documentElement.scrollWidth > window.innerWidth,
     };
   });
   console.log('1) Nav:', navInfo);
-  assert.ok(navInfo.barHeight <= 68, `Header bar too tall: ${navInfo.barHeight}px`);
+  assert.ok(navInfo.barHeight <= 56, `Header bar too tall: ${navInfo.barHeight}px`);
+  assert.ok(!navInfo.clipped, `Header clipped off-screen: maxRight=${navInfo.maxRight} > 1280`);
+  assert.ok(navInfo.tallButtons === 0, `Found ${navInfo.tallButtons} vertically wrapped buttons`);
+  assert.ok(navInfo.hasDailyVerse, 'Missing daily Right-View verse hero');
 
   // 2. Soul Planet + Mood Match + Friends/DM
   await page.click('button[data-tab="planet"]');

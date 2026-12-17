@@ -354,15 +354,19 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       beads.rotation.x = Math.PI / 2.2; beads.position.set(0, isSit ? 0.68 : 1.06, 0.15); g.add(beads);
     }
 
-    // Floating Nameplate
+    // Floating Nameplate (Apple-grade sleek rounded dark-gold pill)
     const nc = document.createElement('canvas'); nc.width = 256; nc.height = 64;
     const nctx = nc.getContext('2d');
-    nctx.fillStyle = 'rgba(15,25,21,0.72)'; nctx.fillRect(16, 10, 224, 44);
-    nctx.strokeStyle = '#dfbd7e'; nctx.lineWidth = 2; nctx.strokeRect(16, 10, 224, 44);
-    nctx.fillStyle = '#f5f2e8'; nctx.font = '600 24px "PingFang SC", sans-serif'; nctx.textAlign = 'center';
-    nctx.fillText((profile.display_name || '行者').slice(0, 10), 128, 40);
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nc), transparent: true }));
-    sprite.scale.set(1.1, 0.28, 1); sprite.position.y = headY + 0.42;
+    nctx.fillStyle = 'rgba(12,20,17,0.78)';
+    nctx.beginPath();
+    if (nctx.roundRect) nctx.roundRect(24, 14, 208, 36, 18);
+    else nctx.rect(24, 14, 208, 36);
+    nctx.fill();
+    nctx.strokeStyle = 'rgba(218,176,105,0.65)'; nctx.lineWidth = 1.5; nctx.stroke();
+    nctx.fillStyle = '#f5efe0'; nctx.font = '500 20px "PingFang SC", -apple-system, sans-serif'; nctx.textAlign = 'center';
+    nctx.fillText((profile.display_name || '行者').slice(0, 10), 128, 39);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nc), transparent: true, depthTest: false }));
+    sprite.scale.set(0.86, 0.22, 1); sprite.position.y = headY + 0.38;
     g.add(sprite);
 
     g.userData.halo = halo;
@@ -919,8 +923,8 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       accessory: 'scroll',
       posture: 'sit',
     });
-    aiGuideMesh.position.set(0, 0.16, -0.55);
-    aiGuideMesh.rotation.y = 0; // faces guests around altar
+    aiGuideMesh.position.set(1.42, 0.16, -0.95);
+    aiGuideMesh.rotation.y = -0.35; // serene right-front dharma seat facing guests without blocking altar
     avatarsGroup.add(aiGuideMesh);
   }
   spawnAiGuideAvatar();
