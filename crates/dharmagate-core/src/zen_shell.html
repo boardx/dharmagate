@@ -200,6 +200,14 @@
   .mokugyo-btn { position: relative; width: 78px; height: 64px; margin: 0 auto; border: 0; background: transparent; cursor: pointer; padding: 0; }
   .mokugyo-btn.bouncing svg { animation: mokugyoBounce 0.24s cubic-bezier(.22,1,.36,1); }
   @keyframes mokugyoBounce { 0% { transform: scale(1); } 40% { transform: scale(1.16, 0.86); } 100% { transform: scale(1); } }
+  .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.8); display: inline-block; animation: onlinePulse 2.2s ease-in-out infinite; flex-shrink: 0; }
+  @keyframes onlinePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+  .koan-box { padding: 11px 14px; border-radius: 13px; background: linear-gradient(120deg, rgba(22,38,31,0.9), rgba(158,63,43,0.12)); border: 1px solid rgba(212,180,122,0.34); margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .koan-opt { padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(212,180,122,0.25); background: rgba(255,255,255,0.04); color: var(--ink); font-size: 12.5px; cursor: pointer; text-align: left; }
+  .koan-opt:hover { border-color: var(--gold); background: rgba(212,180,122,0.15); }
+  .planet-hint-pill { position: absolute; top: 18px; left: 18px; padding: 3px 9px; border-radius: 999px; background: rgba(13,24,20,0.72); border: 1px solid rgba(212,180,122,0.32); font-size: 11px; color: var(--gold); pointer-events: none; }
+  #planet-rooms-list .item { transition: transform 0.16s, border-color 0.16s; }
+  #planet-rooms-list .item:hover { transform: translateY(-1px); border-color: rgba(212,180,122,0.52); }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -794,17 +802,22 @@
           </div>
           <button type="button" class="ghost" style="flex-shrink:0;" onclick="quickAskAi('请为我解读今日灵犀禅签：' + (document.getElementById('planet-daily-sign')?.textContent || ''))">✨ AI 解签</button>
         </div>
-        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;" aria-label="AI 心境感应">
-          <span style="font-size:12.5px;color:var(--gold);">此刻心境：</span>
-          <button type="button" class="quick-chip" onclick="runMoodMatch('焦虑浮躁')">🌫️ 焦虑浮躁</button>
-          <button type="button" class="quick-chip" onclick="runMoodMatch('疲惫倦怠')">🌙 疲惫倦怠</button>
-          <button type="button" class="quick-chip" onclick="runMoodMatch('思索人生')">📜 思索人生</button>
-          <button type="button" class="quick-chip" onclick="runMoodMatch('感恩祈福')">🕯️ 感恩祈福</button>
-          <button type="button" class="quick-chip" onclick="runMoodMatch('澄明欢喜')">🪷 澄明欢喜</button>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;justify-content:space-between;" aria-label="AI 心境感应">
+          <div class="row" style="gap:6px;">
+            <span style="font-size:12.5px;color:var(--gold);">此刻心境：</span>
+            <button type="button" class="quick-chip" onclick="runMoodMatch('焦虑浮躁')">🌫️ 焦虑浮躁</button>
+            <button type="button" class="quick-chip" onclick="runMoodMatch('疲惫倦怠')">🌙 疲惫倦怠</button>
+            <button type="button" class="quick-chip" onclick="runMoodMatch('思索人生')">📜 思索人生</button>
+            <button type="button" class="quick-chip" onclick="runMoodMatch('感恩祈福')">🕯️ 感恩祈福</button>
+            <button type="button" class="quick-chip" onclick="runMoodMatch('澄明欢喜')">🪷 澄明欢喜</button>
+          </div>
+          <button type="button" class="ghost" style="border-color:rgba(212,180,122,0.45);color:var(--gold);" onclick="toggleZenKoanGame()">🎭 禅机一刻 · 趣味问答</button>
         </div>
+        <div id="planet-koan-box" class="koan-box" hidden></div>
         <div id="planet-mood-result" class="mod-card" style="margin-bottom:10px;" hidden></div>
         <div class="module-grid" style="align-items:stretch;">
           <div class="mod-card" style="padding:10px;position:relative;">
+            <span class="planet-hint-pill">拖拽 360° 旋转 · 点击星辰结缘</span>
             <canvas id="soul-planet-canvas" width="460" height="320" style="width:100%;height:300px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(10,18,15,0.92));cursor:grab;display:block;"></canvas>
             <div id="planet-selected-soul" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:12.5px;">点击星图上的发光同修或 AI 善知识查看佛缘名片</div>
           </div>
@@ -3728,6 +3741,7 @@ function startPlanetCanvasLoop() {
           `<div style="color:var(--muted);margin-top:2px;">${esc(hit.tradition)} · ${esc(hit.bio)}</div>` +
           `<div style="color:var(--gold);font-size:11.5px;margin-top:2px;">契合理由：${esc(hit.affinity_reason)}</div></div></div>` +
           `<div class="row" style="flex-wrap:wrap;">` +
+          `<button class="ghost" type="button" onclick="sendSongTeaGift('${esc(hit.name)}', this)">🍵 敬茶</button>` +
           `<button class="ghost" type="button" onclick="befriendSoul('${esc(hit.id)}','${esc(hit.name)}','${esc(hit.tradition)}','${esc(hit.bio)}','${esc(hit.room_code)}')">🙏 结缘私信</button>` +
           `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code)}','${esc(hit.room_name)}','zen-pine-hermitage','dusk')">去 TA 的 3D 房间</button></div></div>`;
       }
@@ -3842,6 +3856,7 @@ async function loadMoments(tag = '#全部', chipBtn = null) {
         (m.sutra_quote ? `<div class="moment-quote-box">${esc(m.sutra_quote)}</div>` : '') +
         `<div class="row" style="justify-content:space-between;margin-top:2px;">` +
         `<button type="button" class="ghost" onclick="rejoiceMoment(${m.id}, this)">🙏 随喜赞叹 (${m.rejoice_count || 0})</button>` +
+        `<button type="button" class="ghost" onclick="sendSongTeaGift('${esc(m.author_name)}', this)">🍵 敬茶</button>` +
         `<button type="button" class="ghost" onclick="befriendSoul('moment-${m.id}','${esc(m.author_name)}','${esc(m.tradition)}','${esc(m.content.slice(0,30))}','DG-SOUL-CHAN')">结缘</button>` +
         `<button type="button" class="ghost" onclick="askAiAboutItem('${esc(m.tag)}','${esc(m.content.slice(0,60))}')">✨ AI印证</button>` +
         `<div class="row" style="flex:1;max-width:260px;"><input id="mc-in-${m.id}" placeholder="写一句结缘鼓励…" style="font-size:12px;padding:4px 8px;"><button type="button" class="ghost" onclick="commentMoment(${m.id})">回复</button></div>` +
@@ -4430,6 +4445,61 @@ function refreshZenLotusPond() {
   const st = document.getElementById('pond-stage-text'); if (st) st.textContent = cur[2];
   const bloom = document.getElementById('pond-lotus-bloom');
   if (bloom) bloom.setAttribute('transform', `translate(120,54) scale(${cur[3]})`);
+}
+// --- Round 24: Song Tea-Gifting Social Ritual & Zen Koan Quiz Mini-Game ---
+function sendSongTeaGift(targetName, btn) {
+  ringBell();
+  mokugyoToday += 1;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  refreshZenLotusPond();
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = `🍵 敬茶予 ${targetName}`;
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top - 6}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1200);
+  }
+  setStatus(`🍵 已以宋瓷青盏向「${targetName}」敬上一杯明前清茶 · 莲池正念 +1`);
+}
+const ZEN_KOANS = [
+  { q: '赵州禅师见来访僧人，无论去过没去过，都说同一句名言。请问是哪一句？', opts: ['吃茶去', '回去睡觉', '快去诵经'], ans: 0, tip: '「吃茶去」破除分别执着，提醒人在当下日常点茶中直见本心。' },
+  { q: '《六祖坛经》风吹幡动，两位僧人争论是风动还是幡动，惠能大师如何一语道破？', opts: ['风幡俱动', '仁者心动', '本来无风'], ans: 1, tip: '「不是风动，不是幡动，仁者心动」—— 直指烦恼与分别皆由自心妄动而生。' },
+  { q: '《金刚经》中「应无所住而生其心」的「无所住」是指什么？', opts: ['什么都不做', '心不执着于境相', '不住在寺庙里'], ans: 1, tip: '「无所住」并非逃避消极，而是在历缘对境中清清楚楚、却不黏着得失。' },
+];
+let koanIdx = 0;
+function toggleZenKoanGame() {
+  const box = document.getElementById('planet-koan-box');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (!box.hidden) renderZenKoan();
+}
+function renderZenKoan() {
+  const box = document.getElementById('planet-koan-box');
+  if (!box) return;
+  const k = ZEN_KOANS[koanIdx % ZEN_KOANS.length];
+  box.innerHTML =
+    `<div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-family:'Songti SC',serif;">🎭 禅机一刻 · 公案趣味问答 (${(koanIdx % ZEN_KOANS.length) + 1}/${ZEN_KOANS.length})</strong>` +
+    `<button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="koanIdx++;renderZenKoan()">换一题 ↻</button></div>` +
+    `<div style="font-size:13.5px;color:#f6efe0;">${esc(k.q)}</div>` +
+    `<div class="row" style="gap:8px;">${k.opts.map((o, i) => `<button type="button" class="koan-opt" onclick="answerZenKoan(${i})">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join('')}</div>` +
+    `<div id="koan-feedback" style="font-size:12px;color:#86efac;"></div>`;
+}
+function answerZenKoan(choice) {
+  const k = ZEN_KOANS[koanIdx % ZEN_KOANS.length];
+  const fb = document.getElementById('koan-feedback');
+  if (choice === k.ans) {
+    ringBell();
+    mokugyoToday += 3;
+    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+    refreshZenLotusPond();
+    if (fb) fb.textContent = `🪷 善哉！答对了（莲池正念 +3）· ${k.tip}`;
+  } else {
+    strikeWoodblock();
+    if (fb) fb.textContent = `🌿 再观照一下：${k.tip}`;
+  }
 }
 function updateSongShichenGreeting() {
   const h = new Date().getHours();
