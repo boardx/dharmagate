@@ -266,6 +266,15 @@
       <div class="row">
         <button class="primary" type="button" onclick="quickStartCoPractice()">一键建房邀好友</button>
         <button class="ghost" type="button" onclick="copyInviteLink()">复制微信邀请</button>
+        <button class="ghost" type="button" onclick="shareCoPracticeToMoments()">发共修瞬间</button>
+      </div>
+      <div class="row" aria-label="6 席莲花禅座" style="gap:4px;">
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
+        <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(5)">AI席</button>
       </div>
       <div class="row">
         <input id="zen-incense-wish" placeholder="发愿祈福（可选，如：愿身心安乐）" style="font-size:12px;padding:4px 8px;">
@@ -419,6 +428,26 @@
           <div class="mod-card" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;"></div>
             <div id="planet-rooms-list" class="list" style="max-height:330px;overflow:auto;"></div>
+          </div>
+        </div>
+        <div class="module-grid" style="margin-top:10px;">
+          <div class="mod-card">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <strong>🙏 我的结缘善友</strong>
+              <span class="pill" id="friends-count-pill">0 位结缘</span>
+            </div>
+            <div id="friends-list" class="list" style="max-height:190px;overflow:auto;"></div>
+          </div>
+          <div class="mod-card" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="row" style="justify-content:space-between;">
+              <strong id="dm-peer-title">💬 轻声私信（点击左侧善友或星图节点开始）</strong>
+              <button type="button" class="ghost" style="font-size:11.5px;padding:3px 8px;" onclick="inviteDmPeerToRoom()">邀进 3D 房</button>
+            </div>
+            <div id="dm-log" class="list" style="max-height:140px;overflow:auto;font-size:12.5px;"></div>
+            <form id="dm-form" class="row">
+              <input id="dm-input" placeholder="给善友或 AI 善知识发一句轻声问候…">
+              <button type="submit" class="primary">发送</button>
+            </form>
           </div>
         </div>
       </section>
@@ -1008,7 +1037,7 @@ function switchTab(tab) {
     if (el) el.hidden = (tab !== name);
   }
   if (tab === 'home') loadSummary();
-  if (tab === 'planet') loadSoulPlanet(planetTopic);
+  if (tab === 'planet') { loadSoulPlanet(planetTopic); loadFriendsList(); }
   if (tab === 'moments') loadMoments(activeMomentTag);
   if (tab === 'builder') loadBuilderData();
   if (tab === 'avatar') loadAvatarData();
@@ -2652,7 +2681,9 @@ function startPlanetCanvasLoop() {
           `<span class="badge" style="color:var(--gold);">佛缘 ${hit.affinity_pct}%</span>` +
           `<div style="color:var(--muted);margin-top:3px;">${esc(hit.tradition)} · ${esc(hit.bio)}</div>` +
           `<div style="color:var(--gold);font-size:11.5px;margin-top:2px;">契合理由：${esc(hit.affinity_reason)}</div></div>` +
-          `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code)}','${esc(hit.room_name)}','zen-pine-hermitage','dusk')">去 TA 的 3D 房间</button></div>`;
+          `<div class="row" style="flex-wrap:wrap;">` +
+          `<button class="ghost" type="button" onclick="befriendSoul('${esc(hit.id)}','${esc(hit.name)}','${esc(hit.tradition)}','${esc(hit.bio)}','${esc(hit.room_code)}')">🙏 结缘私信</button>` +
+          `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code)}','${esc(hit.room_name)}','zen-pine-hermitage','dusk')">去 TA 的 3D 房间</button></div></div>`;
       }
     }
   });
@@ -2784,6 +2815,95 @@ async function commentMoment(id) {
   if (res.ok) {
     inp.value = '';
     loadMoments(activeMomentTag);
+  }
+}
+
+let activeDmPeer = null;
+
+async function loadFriendsList() {
+  try {
+    const res = await (await fetch('/api/social/friends')).json();
+    const items = res.items || [];
+    const pill = document.getElementById('friends-count-pill');
+    if (pill) pill.textContent = `${items.length} 位结缘`;
+    const box = document.getElementById('friends-list');
+    if (!box) return;
+    box.innerHTML = items.length
+      ? items.map(f =>
+          `<div class="item"><div><strong>${esc(f.name)}</strong> <span class="badge">${esc(f.tradition)}</span><small>${esc(f.bio || '')}</small></div>` +
+          `<button type="button" class="ghost" onclick="openDm('${esc(f.peer_id)}','${esc(f.name)}')">私信</button></div>`
+        ).join('')
+      : '<div class="item">点击上方 3D 星图中的任意同修或 AI 善知识即可结缘私信</div>';
+  } catch {}
+}
+
+async function befriendSoul(peerIdVal, name, tradition, bio, roomCode) {
+  await fetch('/api/social/friends', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ peer_id: peerIdVal, name, tradition, bio, room_code: roomCode }),
+  });
+  playGuqinChime();
+  await loadFriendsList();
+  await openDm(peerIdVal, name);
+  setStatus(`已与「${name}」结缘，可随时轻声私信或邀进 3D 派对房`);
+}
+
+async function openDm(peerIdVal, name) {
+  activeDmPeer = { peer_id: peerIdVal, name };
+  const titleEl = document.getElementById('dm-peer-title');
+  if (titleEl) titleEl.textContent = `💬 与「${name}」轻声私信`;
+  const res = await (await fetch(`/api/social/dm/${encodeURIComponent(peerIdVal)}`)).json();
+  renderDmMessages(res.items || []);
+}
+
+function renderDmMessages(items) {
+  const box = document.getElementById('dm-log');
+  if (!box) return;
+  box.innerHTML = items.length
+    ? items.map(m => `<div class="item" style="${m.is_me ? 'border-color:rgba(212,180,122,0.45);' : ''}"><div><strong>${esc(m.sender_name)}</strong>：${esc(m.text)}</div></div>`).join('')
+    : '<div class="item">发一句阿弥陀佛打个招呼吧（给 AI 善知识发私信将即时回复）</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+document.getElementById('dm-form').onsubmit = async e => {
+  e.preventDefault();
+  if (!activeDmPeer) { setStatus('请先从星图或善友列表选择一位私信对象'); return; }
+  const inp = document.getElementById('dm-input');
+  const text = inp.value.trim(); if (!text) return;
+  inp.value = '';
+  const res = await (await fetch(`/api/social/dm/${encodeURIComponent(activeDmPeer.peer_id)}`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ sender_name: myAvatar.display_name || '行者', text }),
+  })).json();
+  if (res.ok) renderDmMessages(res.items || []);
+};
+
+function inviteDmPeerToRoom() {
+  if (!activeDmPeer) { setStatus('请先选择一位善友'); return; }
+  const code = currentSanctuary?.invite_code || 'DG-SOUL-CHAN';
+  const inp = document.getElementById('dm-input');
+  if (inp) {
+    inp.value = `诚邀你来我的 3D 禅室一起上香打坐！房间口令：${code} · 链接：${buildPublicInviteUrl(code)}`;
+    document.getElementById('dm-form').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+}
+
+async function shareCoPracticeToMoments() {
+  const hall = currentSanctuary?.name || '松风共修禅室';
+  const content = `刚在「${hall}」3D 禅堂与同修共上 ${roomIncenseCount} 炷心香、共修静坐，法喜充满，愿以此功德回向十方众生！`;
+  const res = await (await fetch('/api/social/moments', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({
+      author_name: myAvatar.display_name || '行者',
+      tradition: localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观',
+      tag: '#3D共修',
+      content,
+      sutra_quote: '《华严经》：愿以此功德，普及于一切。',
+    }),
+  })).json();
+  if (res.ok) {
+    setStatus('已将本次 3D 共修回向发布到「佛友瞬间广场」');
+    switchTab('moments');
   }
 }
 
