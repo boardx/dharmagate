@@ -272,7 +272,7 @@
       <div class="row">
         <button class="primary" type="button" onclick="quickStartCoPractice()">一键建房邀好友</button>
         <button class="ghost" type="button" onclick="copyInviteLink()">复制微信邀请</button>
-        <button class="ghost" type="button" onclick="shareCoPracticeToMoments()">发共修瞬间</button>
+        <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">✨ AI 纪要</button>
       </div>
       <div class="row" aria-label="6 席莲花禅座" style="gap:4px;">
         <button class="ghost" type="button" style="padding:3px 7px;font-size:11.5px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
@@ -3078,6 +3078,34 @@ function inviteDmPeerToRoom() {
     inp.value = `诚邀你来我的 3D 禅室一起上香打坐！房间口令：${code} · 链接：${buildPublicInviteUrl(code)}`;
     document.getElementById('dm-form').dispatchEvent(new Event('submit', { cancelable: true }));
   }
+}
+
+async function generateAiCoPracticeSummary() {
+  const hall = currentSanctuary?.name || '松风共修禅室';
+  const mins = Number(document.getElementById('zen-co-minutes')?.value || 20);
+  setStatus('✨ 本机 AI 正在为你生成本次 3D 共修回向纪要并归档笔记…');
+  try {
+    const res = await (await fetch('/api/social/co-practice-summary', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ room_name: hall, incense_count: roomIncenseCount, meditation_minutes: mins }),
+    })).json();
+    if (res.ok && res.summary) {
+      appendRoomChat('AI 共修纪要', res.summary);
+      zen3d?.showChatBubble?.(res.summary.slice(0, 24), 'ai-host');
+      await fetch('/api/social/moments', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          author_name: myAvatar.display_name || '行者',
+          tradition: localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观',
+          tag: '#3D共修',
+          content: res.summary,
+          sutra_quote: '《华严经》：愿以此功德，普及于一切。',
+        }),
+      });
+      playGuqinChime();
+      setStatus('✨ 已由 AI 生成共修回向纪要，并自动同步至本机笔记与佛友瞬间！');
+    }
+  } catch (err) { setStatus('生成共修纪要失败：' + err.message); }
 }
 
 async function shareCoPracticeToMoments() {

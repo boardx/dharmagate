@@ -150,6 +150,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/ai/chat", post(ai_chat))
         .route("/api/social/planet", get(social_planet))
         .route("/api/social/mood-match", get(social_mood_match))
+        .route("/api/social/co-practice-summary", post(social_co_practice_summary))
         .route("/api/social/ai-host", post(social_ai_host))
         .route("/api/social/moments", get(list_social_moments).post(create_social_moment))
         .route("/api/social/moments/{id}/rejoice", post(rejoice_social_moment))
@@ -1325,6 +1326,51 @@ struct PlanetQuery {
 struct MoodQuery {
     #[serde(default)]
     mood: String,
+}
+
+#[derive(Deserialize)]
+struct CoPracticeSummaryInput {
+    #[serde(default)]
+    room_name: String,
+    #[serde(default)]
+    incense_count: usize,
+    #[serde(default)]
+    meditation_minutes: usize,
+}
+
+async fn social_co_practice_summary(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<CoPracticeSummaryInput>,
+) -> impl IntoResponse {
+    let hall = if req.room_name.trim().is_empty() { "松风共修禅室" } else { req.room_name.trim() };
+    let fallback = format!(
+        "今日于「{}」与同修共上 {} 炷心香、共修静坐 {} 分钟。一念清净，众力和合；愿以此共修功德，普及于一切，我等与众生，皆共成佛道。",
+        hall, req.incense_count.max(1), req.meditation_minutes.max(10)
+    );
+    let llm = grounded_dharma_chat(
+        &st.config,
+        &st.store,
+        GroundedChatRequest {
+            query: format!(
+                "请用 80 字以内温润禅意的中文，为刚在「{}」完成上香 {} 炷、静坐 {} 分钟的同修生成一段共修回向纪要：",
+                hall, req.incense_count.max(1), req.meditation_minutes.max(10)
+            ),
+            model: None,
+            include_memory: false,
+        },
+    )
+    .await;
+    let summary = match llm {
+        Ok(r) if r.provider.contains("ollama") && !r.answer.trim().is_empty() => r.answer,
+        _ => fallback,
+    };
+    let _ = st.store.add_note(NewNoteInput {
+        ref_type: "sanctuary".into(),
+        ref_id: hall.into(),
+        ref_title: format!("共修纪要 · {}", hall),
+        content: summary.clone(),
+    });
+    (StatusCode::OK, Json(json!({"ok": true, "summary": summary})))
 }
 
 async fn social_mood_match(Query(q): Query<MoodQuery>) -> impl IntoResponse {
