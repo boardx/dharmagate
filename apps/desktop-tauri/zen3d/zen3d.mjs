@@ -170,21 +170,21 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   }
   const moteGeo = new THREE.BufferGeometry();
   moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-  const moteMat = new THREE.PointsMaterial({ color: 0xf7e2b2, size: 0.09, transparent: true, opacity: 0.7 });
+  const moteMat = new THREE.PointsMaterial({ color: 0xf3d48a, size: 0.085, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false });
   const motes = new THREE.Points(moteGeo, moteMat);
   scene.add(motes);
 
-  // Incense smoke particles above burner (x=0, z=-1.6)
-  const smokeCount = 28;
+  // Incense smoke particles above burner (x=0, z=-1.6) — Song-Dynasty spiraling sandalwood wisps
+  const smokeCount = 42;
   const smokePos = new Float32Array(smokeCount * 3);
   for (let i = 0; i < smokeCount; i++) {
     smokePos[i * 3] = (Math.random() - 0.5) * 0.08;
-    smokePos[i * 3 + 1] = 0.6 + Math.random() * 1.6;
+    smokePos[i * 3 + 1] = 0.6 + Math.random() * 2.1;
     smokePos[i * 3 + 2] = -1.6 + (Math.random() - 0.5) * 0.08;
   }
   const smokeGeo = new THREE.BufferGeometry();
   smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
-  const smokeMat = new THREE.PointsMaterial({ color: 0xdce4de, size: 0.14, transparent: true, opacity: 0.32 });
+  const smokeMat = new THREE.PointsMaterial({ color: 0xeee8d8, size: 0.13, transparent: true, opacity: 0.34, depthWrite: false });
   const smokePoints = new THREE.Points(smokeGeo, smokeMat);
   scene.add(smokePoints);
 
@@ -199,7 +199,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     bamboo: new THREE.MeshStandardMaterial({ color: 0x3b6e45, roughness: 0.55 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd4a950, roughness: 0.3, metalness: 0.65 }),
     cushion: new THREE.MeshStandardMaterial({ color: 0x3a5443, roughness: 0.85 }),
-    paper: new THREE.MeshStandardMaterial({ color: 0xf7e7c4, emissive: 0xd9a14a, emissiveIntensity: 0.85 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xece3cf, emissive: 0xc29855, emissiveIntensity: 0.38, roughness: 0.85 }),
     water: new THREE.MeshStandardMaterial({ color: 0x1e443e, roughness: 0.14, metalness: 0.45, transparent: true, opacity: 0.88 }),
   };
 
@@ -925,6 +925,14 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     });
     aiGuideMesh.position.set(1.42, 0.16, -0.95);
     aiGuideMesh.rotation.y = -0.35; // serene right-front dharma seat facing guests without blocking altar
+    // Golden Song lotus dharma ring under AI Guide
+    const guideRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.46, 0.54, 32),
+      new THREE.MeshBasicMaterial({ color: 0xdfbd7e, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
+    );
+    guideRing.rotation.x = -Math.PI / 2;
+    guideRing.position.y = 0.02;
+    aiGuideMesh.add(guideRing);
     avatarsGroup.add(aiGuideMesh);
   }
   spawnAiGuideAvatar();
@@ -1066,22 +1074,22 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     for (let i = incenseBeams.length - 1; i >= 0; i--) {
       const ib = incenseBeams[i];
       ib.age += dt;
-      ib.mesh.position.y = 1.85 + ib.age * 0.9;
-      ib.mesh.scale.set(1 + ib.age * 0.35, 1 + ib.age * 0.25, 1 + ib.age * 0.35);
-      ib.mesh.material.opacity = Math.max(0, 0.55 - ib.age * 0.24);
-      if (ib.age > 2.4) {
+      ib.mesh.position.y = 1.85 + ib.age * 0.72;
+      ib.mesh.scale.set(1 + ib.age * 0.3, 1 + ib.age * 0.22, 1 + ib.age * 0.3);
+      ib.mesh.material.opacity = Math.max(0, 0.58 - ib.age * 0.16);
+      if (ib.age > 3.6) {
         scene.remove(ib.mesh);
         ib.mesh.geometry.dispose();
         ib.mesh.material.dispose();
         incenseBeams.splice(i, 1);
       }
     }
-    // Floating 3D Lotus Lanterns rising into the night/dawn sky
+    // Floating 3D Lotus Lanterns rising with gentle Song evening breeze
     for (let i = floatingLanterns.length - 1; i >= 0; i--) {
       const fl = floatingLanterns[i];
       fl.age += dt;
-      fl.group.position.y += dt * 0.42;
-      fl.group.position.x += fl.driftX * dt;
+      fl.group.position.y += dt * 0.4;
+      fl.group.position.x += (fl.driftX + Math.sin(fl.age * 2.1 + i) * 0.18) * dt;
       fl.group.position.z += fl.driftZ * dt;
       fl.group.rotation.y += dt * 0.8;
       if (fl.age > 11) {
