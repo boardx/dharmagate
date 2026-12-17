@@ -208,6 +208,16 @@
   .planet-hint-pill { position: absolute; top: 18px; left: 18px; padding: 3px 9px; border-radius: 999px; background: rgba(13,24,20,0.72); border: 1px solid rgba(212,180,122,0.32); font-size: 11px; color: var(--gold); pointer-events: none; }
   #planet-rooms-list .item { transition: transform 0.16s, border-color 0.16s; }
   #planet-rooms-list .item:hover { transform: translateY(-1px); border-color: rgba(212,180,122,0.52); }
+  /* --- Round 26: 81 Sites Pilgrim Passport & 7-Day Lotus Streak + Song Merit Seals --- */
+  .passport-bar { padding: 10px 14px; border-radius: 12px; background: linear-gradient(90deg, rgba(158,63,43,0.18), rgba(22,38,31,0.82)); border: 1px solid rgba(212,180,122,0.34); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .site-stamped-chop { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 2px 7px; border-radius: 4px; background: rgba(158,63,43,0.92); border: 1px solid rgba(246,241,230,0.65); color: #f6f1e6; font: 600 11px/1.2 "Songti SC", serif; transform: rotate(8deg); animation: stampThud 0.35s cubic-bezier(.22,1,.36,1); }
+  @keyframes stampThud { 0% { transform: scale(1.9) rotate(18deg); opacity: 0; } 100% { transform: scale(1) rotate(8deg); opacity: 1; } }
+  .streak-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .streak-day { padding: 7px 4px; border-radius: 10px; background: rgba(16,28,23,0.72); border: 1px solid rgba(212,180,122,0.18); text-align: center; font-size: 11px; color: var(--muted); }
+  .streak-day.lit { border-color: rgba(223,189,126,0.65); background: rgba(46,107,80,0.34); color: #f8f3e6; }
+  .merit-seals-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .merit-seal-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; border: 1px solid rgba(212,180,122,0.22); background: rgba(255,255,255,0.03); color: var(--muted); }
+  .merit-seal-pill.unlocked { border-color: rgba(223,189,126,0.65); background: rgba(212,180,122,0.14); color: #f8f3e6; }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -1113,6 +1123,16 @@
             <button class="primary" type="button" onclick="switchTab('builder')">🏛️ 建院联机</button>
           </div>
         </div>
+        <div class="passport-bar" id="sites-passport-bar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="song-seal">牒</span>
+            <div>
+              <strong style="color:#f6efe0;font-family:'Songti SC',serif;font-size:13.5px;">八十一道场 · 宋代云游通关文牒</strong>
+              <small id="sites-passport-meta" style="display:block;color:var(--muted);font-size:11.5px;">点击任意道场「3D 参访」即可盖下朱砂云游印章</small>
+            </div>
+          </div>
+          <span class="pill" id="sites-passport-count" style="color:var(--gold);border-color:rgba(212,180,122,0.45);">已盖章 0 / 81</span>
+        </div>
         <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"><span class="pill" id="sites-count-pill">81 处道场</span></div>
         <div class="quick-chips" aria-label="道场快捷筛选">
           <button class="quick-chip" type="button" onclick="filterSitesQuick('')">全部 (81)</button>
@@ -1244,6 +1264,8 @@
               <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadPersonalDharmaBrain()">刷新画卷</button>
             </div>
             <div id="brain-pillar-rings" class="brain-pillars-row"></div>
+            <div id="brain-streak-row" class="streak-row" aria-label="7 日莲花修行日历"></div>
+            <div id="brain-merit-seals" class="merit-seals-row" aria-label="宋代修学雅号勋章墙"></div>
             <div id="brain-roadmap-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
             <div style="font-size:12.5px;color:var(--gold);margin-bottom:7px;font-weight:600;letter-spacing:0.05em;">✦ 今日为你定制的修学一步（点击即入境界）</div>
             <div id="brain-next-steps" class="list"></div>
@@ -2643,14 +2665,20 @@ async function loadSites(q = '') {
     '/_dharmagate/art/wen-sutra-scroll.jpg',
   ];
   const themes = ['zen-mountain-pagoda', 'zen-pine-hermitage', 'zen-lotus-pavilion', 'zen-bamboo-path', 'zen-sutra-library'];
+  const stamped = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+  const pCnt = document.getElementById('sites-passport-count');
+  if (pCnt) pCnt.textContent = `已盖章 ${stamped.length} / 81`;
+  const pMeta = document.getElementById('sites-passport-meta');
+  if (pMeta) pMeta.textContent = stamped.length >= 10 ? '获封「十方云游僧」· 继续参访解锁更多古刹印记' : stamped.length > 0 ? `已收集 ${stamped.length} 枚古刹朱砂印 · 点击「3D 参访」继续集印` : '点击任意道场「3D 参访」即可盖下朱砂云游印章';
   items.forEach(it => itemCache.set(it.id, it));
   box.innerHTML = items.map((it, idx) => {
     const title = it.title || it.id;
     const seal = /印度|那烂陀|菩提|鹿野/.test(title + (it.subtitle || '')) ? '印' : /净土|莲/.test(title + (it.subtitle || '')) ? '净' : /禅/.test(title + (it.subtitle || '')) ? '禅' : '山';
     const art = artPool[idx % artPool.length];
     const theme = themes[idx % themes.length];
+    const isStamped = stamped.includes(it.id);
     return `<div class="site-art-card">` +
-      `<div class="site-art-head"><img src="${art}" alt="${esc(title)}" loading="lazy"><span class="song-seal site-art-seal">${seal}</span></div>` +
+      `<div class="site-art-head"><img src="${art}" alt="${esc(title)}" loading="lazy"><span class="song-seal site-art-seal">${seal}</span>${isStamped ? '<span class="site-stamped-chop">已参印</span>' : ''}</div>` +
       `<div class="site-art-body"><strong style="font-size:14px;color:#f6efe0;font-family:'Songti SC',Georgia,serif;">${esc(title)}</strong>` +
       `<small style="color:var(--muted);font-size:11.5px;line-height:1.45;flex:1;">${esc(it.subtitle || it.summary || '全球双语道场离线档案')}</small>` +
       `<div class="row" style="gap:5px;margin-top:4px;">` +
@@ -2662,6 +2690,8 @@ async function loadSites(q = '') {
 }
 async function visitSiteIn3D(siteId, siteName, theme) {
   try {
+    const stamped = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+    if (!stamped.includes(siteId)) { stamped.push(siteId); localStorage.setItem('dg_site_stamps', JSON.stringify(stamped)); }
     await fetch('/api/local/visits', {
       method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({ site_id: siteId, site_name: siteName }),
@@ -2669,6 +2699,7 @@ async function visitSiteIn3D(siteId, siteName, theme) {
   } catch {}
   const code = 'DG-' + String(siteId || 'SITE').replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase();
   joinPlanetRoom(code, siteName, theme || 'zen-mountain-pagoda', 'dawn');
+  setStatus(`💮 通关文牒已盖「${siteName}」朱砂云游印！`);
 }
 document.getElementById('sites-filter').oninput = e => loadSites(e.target.value);
 
@@ -2917,6 +2948,25 @@ async function loadPersonalDharmaBrain() {
         return `<div class="pillar-ring-card"><svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18" stroke="${p.color}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}"/></svg>` +
           `<div><div style="font-size:12px;color:var(--muted);">${p.name}</div><strong style="font-size:16px;color:#f8f3e6;font-family:'Songti SC',Georgia,serif;">${p.count} ${p.unit}</strong></div></div>`;
       }).join('');
+      const stEl = document.getElementById('brain-streak-row');
+      if (stEl) {
+        const days = ['六日前','五日前','四日前','三日前','前日','昨日','今日'];
+        stEl.innerHTML = days.map((d, i) => {
+          const lit = i >= 4 || (wen + xiu > 5 && i >= 2);
+          return `<div class="streak-day ${lit ? 'lit' : ''}"><div style="font-size:15px;">${lit ? '🪷' : '·'}</div><div>${d}</div></div>`;
+        }).join('');
+      }
+      const msEl = document.getElementById('brain-merit-seals');
+      if (msEl) {
+        const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]').length;
+        const badges = [
+          ['初发心', wen >= 1], ['听松客', xiu >= 1], ['翻经士', wen >= 10],
+          ['问道者', si >= 1], ['云游僧', stamps >= 1], ['清心客', mokugyoToday >= 1],
+        ];
+        msEl.innerHTML = badges.map(([name, ok]) =>
+          `<span class="merit-seal-pill ${ok ? 'unlocked' : ''}">${ok ? '💮' : '○'} ${name}</span>`
+        ).join('');
+      }
     }
     const grid = document.getElementById('brain-roadmap-grid');
     if (grid) {
