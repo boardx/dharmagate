@@ -335,6 +335,13 @@
   .dm-quick-chips button { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(223,189,126,0.22); color: #dce3dc; cursor: pointer; }
   .dm-quick-chips button:hover { background: rgba(223,189,126,0.18); border-color: rgba(223,189,126,0.5); }
   .planet-ethos-bar { margin-top: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(223,189,126,0.06); border: 1px dashed rgba(223,189,126,0.25); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  /* UI #4-#6 (v0.5.5) 3D World Strip, Reader Progress Silk & Practice Sound Strip */
+  .zen-world-pills { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 6px; pointer-events: auto; }
+  .zen-world-pills button { padding: 3px 10px; font-size: 11.5px; border-radius: 999px; background: rgba(15,26,22,0.78); backdrop-filter: blur(10px); border: 1px solid rgba(223,189,126,0.3); color: #ece5d5; cursor: pointer; transition: all 0.16s ease; }
+  .zen-world-pills button:hover, .zen-world-pills button.active { background: rgba(223,189,126,0.24); border-color: rgba(223,189,126,0.72); color: #fff6df; transform: translateY(-1px); }
+  .reader-progress-track { height: 3px; width: 100%; background: rgba(158,82,50,0.12); flex-shrink: 0; }
+  .reader-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2e6b50, #d8a65c); transition: width 0.14s ease-out; }
+  .practice-sound-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(24,40,33,0.9), rgba(14,24,20,0.92)); border: 1px solid rgba(223,189,126,0.28); }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -644,8 +651,17 @@
         <span class="timer-display" id="timer-display" style="font-size:20px;margin:0;min-width:62px;text-align:center;">20:00</span>
         <button id="zen-timer-btn" class="primary" style="padding:4px 12px;font-size:12.5px;">开始静坐</button>
         <button type="button" id="zen-pine-btn" class="ghost" onclick="toggleAmbientAudio()" style="padding:4px 8px;" title="开启/关闭松风山泉声场">🍃松风</button>
-        <button type="button" class="ghost" onclick="playGuqinChime()" style="padding:4px 8px;" title="古琴清音">🎵</button>
+        <button type="button" class="ghost" onclick="openSoundStudio()" style="padding:4px 8px;" title="打开禅密科学声场调音台">🎧声场</button>
+        <button type="button" class="ghost" onclick="zen3d?.setViewMode('courtyard')" style="padding:4px 8px;" title="切换庭院全景视角">🔭全景</button>
         <button id="zen-back-home" class="ghost" style="padding:4px 8px;">首页</button>
+      </div>
+      <div class="zen-world-pills" id="zen-world-pills" aria-label="一键切换 6 大宋风 3D 禅境">
+        <button type="button" class="active" onclick="switch3dWorldQuick('songfeng','松风临水榭 · 晨曦','dawn',this)">🏯 松风榭</button>
+        <button type="button" onclick="switch3dWorldQuick('bamboo','竹林听泉亭 · 清昼','noon',this)">🎋 竹林茶</button>
+        <button type="button" onclick="switch3dWorldQuick('lotus','莲池水阁 · 月夜放灯','night',this)">🪷 月夜莲</button>
+        <button type="button" onclick="switch3dWorldQuick('cloud','峨眉云海禅台 · 暮色','dusk',this)">☁️ 峨眉云</button>
+        <button type="button" onclick="switch3dWorldQuick('nalanda','那烂陀红砖石院 · 晨曦','dawn',this)">🏛️ 那烂陀</button>
+        <button type="button" onclick="switch3dWorldQuick('ci_en','大慈恩翻经阁 · 清昼','noon',this)">📜 翻经阁</button>
       </div>
       <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
         <button type="button" onclick="sendZenEmote('bow')" title="快捷键 1">🙏 合十</button>
@@ -1242,9 +1258,20 @@
           </div>
           <div class="row">
             <button class="ghost" type="button" onclick="ringBell()" title="试听清越引磬">🔔 试磬</button>
+            <button class="ghost" type="button" onclick="openSoundStudio()" title="打开禅密科学声场调音台">🎧 调音台</button>
             <button class="ghost" type="button" onclick="setTimerFullscreen(true)">⛶ 全屏静坐</button>
             <button class="ghost" onclick="openExternalUrl('https://dharmagate.us/practice/timer')">在线版 ↗</button>
           </div>
+        </div>
+        <div class="practice-sound-strip" aria-label="一键禅密科学静坐声场">
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--gold);font-weight:600;">🎧 一键声场：</span>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="applySacredPreset('morning_zen')">🌅 清晨止观 (α 10Hz)</button>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="applySacredPreset('tibetan_samadhi')">🏔️ 藏钵深定 (θ 6Hz)</button>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="applySacredPreset('vajra_clarity')">⚡ 金刚净心 (γ 40Hz)</button>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="applySacredPreset('rain_sleep')">🌧️ 夜雨安眠 (δ 2.5Hz)</button>
+          </div>
+          <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="stopAllSacredSound()">⏹ 淡出停止</button>
         </div>
         <iframe id="practice-iframe" src="/practice/timer" aria-label="达摩之门修学应用" allow="fullscreen; autoplay" allowfullscreen style="flex:1;width:100%;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#f6f4ed;"></iframe>
       </section>
@@ -1576,6 +1603,7 @@
       <div class="copy-grid" id="copy-target-line"></div>
       <input id="copy-sutra-input" class="copy-input-field" placeholder="请静心对照上方米字格逐字抄写（楷体显示，每字一敲清心木鱼）…" oninput="onCopySutraInput(this.value)">
     </div>
+    <div class="reader-progress-track" aria-hidden="true"><div class="reader-progress-fill" id="reader-progress-fill"></div></div>
     <div class="reader-main-wrap">
       <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
       <aside class="reader-ai-drawer" id="reader-ai-drawer" hidden aria-label="随堂正见 AI 释义抽屉">
@@ -1612,7 +1640,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.5.2</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.5.5</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -2801,6 +2829,10 @@ document.getElementById('reader-overlay').addEventListener('click', e => {
 function openCanonReader(rawId, title, sub) {
   const cleanId = String(rawId || '').replace(/^canon:/, '').trim();
   if (!cleanId) return;
+  try {
+    localStorage.setItem('dg_last_sutra_id', cleanId);
+    if (title) localStorage.setItem('dg_last_sutra_title', title);
+  } catch {}
   const key = 'canon:' + cleanId;
   itemCache.set(key, {
     id: key,
@@ -5561,6 +5593,30 @@ window.updateMomentCharCount = updateMomentCharCount;
 window.prefillMomentDraft = prefillMomentDraft;
 window.appendDedicationVerse = appendDedicationVerse;
 window.filterMomentsLocal = filterMomentsLocal;
+
+// --- UI #4 & UI #5 (v0.5.5) 3D World Quick Switcher & Reader Progress Silk ---
+function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn) {
+  document.querySelectorAll('#zen-world-pills button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const bn = document.getElementById('zen-stage-hall-banner');
+  if (bn) bn.textContent = bannerLabel;
+  zen3d?.setSpace?.(spaceId);
+  if (lightMode) {
+    zen3d?.setLighting?.(lightMode);
+    const ls = document.getElementById('lighting-select');
+    if (ls) ls.value = lightMode;
+  }
+  ringBell(spaceId === 'lotus' ? 'bowl' : 'yinqing');
+  setStatus(`已切换 3D 宋风禅境：${bannerLabel}`);
+}
+window.switch3dWorldQuick = switch3dWorldQuick;
+document.getElementById('reader-body')?.addEventListener('scroll', (e) => {
+  const el = e.target;
+  const fill = document.getElementById('reader-progress-fill');
+  if (!fill || !el) return;
+  const max = Math.max(1, el.scrollHeight - el.clientHeight);
+  fill.style.width = `${Math.min(100, Math.round((el.scrollTop / max) * 100))}%`;
+});
 
 // --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
 const DAILY_VERSES = [
