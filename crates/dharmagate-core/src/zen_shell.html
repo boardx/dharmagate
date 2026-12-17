@@ -329,6 +329,12 @@
   .home-micro-breath[hidden] { display: none !important; }
   .breath-orb { width: 148px; height: 148px; border-radius: 50%; background: radial-gradient(circle, rgba(243,223,182,0.85), rgba(46,107,80,0.45) 65%, transparent); box-shadow: 0 0 60px rgba(223,189,126,0.38); animation: orbBreathe 14s ease-in-out infinite; margin: 0 auto 18px; }
   @keyframes orbBreathe { 0%,100% { transform: scale(0.76); opacity: 0.72; } 28% { transform: scale(1.16); opacity: 1; } 57% { transform: scale(1.16); opacity: 0.96; } }
+  /* UI #2 (v0.5.1) Soul Planet 9/10 Polish */
+  .planet-stage-frame { padding: 12px; position: relative; border: 1px solid rgba(223,189,126,0.34); background: linear-gradient(155deg, rgba(20,35,29,0.92), rgba(11,19,16,0.96)); box-shadow: 0 14px 36px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .dm-quick-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 2px; }
+  .dm-quick-chips button { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(223,189,126,0.22); color: #dce3dc; cursor: pointer; }
+  .dm-quick-chips button:hover { background: rgba(223,189,126,0.18); border-color: rgba(223,189,126,0.5); }
+  .planet-ethos-bar { margin-top: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(223,189,126,0.06); border: 1px dashed rgba(223,189,126,0.25); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -910,7 +916,10 @@
               </div>
               <small style="color:#d0d8d1;">拖拽旋转 3D 缘分星球，点击任意同修或 AI 善知识，一键入席上香、奉茶、同步打坐</small>
             </div>
-            <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+              <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f6e7c8;border-color:rgba(223,189,126,0.42);" onclick="giftRandomTeaBlessing(this)">🍵 随缘奉茶结缘</button>
+              <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
+            </div>
           </div>
         </div>
         <div id="planet-daily-sign-wrap" style="padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(212,180,122,0.14),rgba(46,107,80,0.12));border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -934,10 +943,10 @@
         <div id="planet-koan-box" class="koan-box" hidden></div>
         <div id="planet-mood-result" class="mod-card" style="margin-bottom:10px;" hidden></div>
         <div class="module-grid" style="align-items:stretch;">
-          <div class="mod-card" style="padding:10px;position:relative;">
+          <div class="mod-card planet-stage-frame">
             <span class="planet-hint-pill">拖拽 360° 旋转 · 点击星辰结缘</span>
             <canvas id="soul-planet-canvas" width="460" height="320" style="width:100%;height:300px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(10,18,15,0.92));cursor:grab;display:block;"></canvas>
-            <div id="planet-selected-soul" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:12.5px;">点击星图上的发光同修或 AI 善知识查看佛缘名片</div>
+            <div id="planet-selected-soul" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.045);border:1px solid rgba(223,189,126,0.22);font-size:12.5px;">点击星图上的发光同修或 AI 善知识查看佛缘名片</div>
           </div>
           <div class="mod-card" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;"></div>
@@ -955,7 +964,15 @@
           <div class="mod-card" style="display:flex;flex-direction:column;gap:6px;">
             <div class="row" style="justify-content:space-between;">
               <strong id="dm-peer-title">💬 轻声私信（点击左侧善友或星图节点开始）</strong>
-              <button type="button" class="ghost" style="font-size:11.5px;padding:3px 8px;" onclick="inviteDmPeerToRoom()">邀进 3D 房</button>
+              <div class="row" style="gap:5px;">
+                <button type="button" class="ghost" style="font-size:11px;padding:3px 8px;" onclick="draftAiIcebreakerDm()">✨ AI 破冰</button>
+                <button type="button" class="ghost" style="font-size:11.5px;padding:3px 8px;" onclick="inviteDmPeerToRoom()">邀进 3D 房</button>
+              </div>
+            </div>
+            <div class="dm-quick-chips" aria-label="轻声私信快捷问候">
+              <button type="button" onclick="prefillDm('阿弥陀佛 🙏 见贤思齐，愿与同修结一段善缘。')">🙏 阿弥陀佛</button>
+              <button type="button" onclick="prefillDm('同修吉祥 🍵 请教近期在精读哪一部经典？')">📖 切磋经藏</button>
+              <button type="button" onclick="prefillDm('松风正清，诚邀同修一起进 3D 禅堂静坐 15 分钟 🪷')">🏯 邀约共坐</button>
             </div>
             <div id="dm-log" class="list" style="max-height:140px;overflow:auto;font-size:12.5px;"></div>
             <form id="dm-form" class="row">
@@ -963,6 +980,10 @@
               <button type="submit" class="primary">发送</button>
             </form>
           </div>
+        </div>
+        <div class="planet-ethos-bar">
+          <span>🪷 玄奘正见共修守则：以法会友 · 随喜赞叹 · 温和倾听 · 远离诤论</span>
+          <span class="pill" style="color:var(--gold);font-size:11px;">AI 实时守护清净法缘</span>
         </div>
       </section>
 
@@ -1578,7 +1599,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.5.0</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.5.1</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -5471,6 +5492,34 @@ window.speakDailyVerse = speakDailyVerse;
 window.resumeLastSutra = resumeLastSutra;
 window.toggleHomeVow = toggleHomeVow;
 window.markRvStep = markRvStep;
+
+// --- UI #2 (v0.5.1) Soul Planet 9/10 Helpers ---
+function prefillDm(text) {
+  const inp = document.getElementById('dm-input');
+  if (inp) { inp.value = text; inp.focus(); }
+}
+function draftAiIcebreakerDm() {
+  const peer = document.getElementById('dm-peer-title')?.textContent || '同修';
+  const lines = [
+    `同修吉祥 🪷 见你星图法缘甚深，不知今日早晚课静坐可安稳？`,
+    `吃茶去 🍵 刚才在翻经院读到《金刚经》应无所住句，愿与同修共勉轻安。`,
+    `阿弥陀佛 🙏 晚风松静，若得空闲，诚邀一同去 3D 莲池水阁放一盏祈福莲灯。`,
+  ];
+  prefillDm(lines[Math.floor(Math.random() * lines.length)]);
+  setStatus(`已为「${peer.slice(0, 16)}」拟定宋风破冰问候`);
+}
+function giftRandomTeaBlessing(btn) {
+  ringBell('yinqing');
+  mokugyoToday += 2;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  refreshZenLotusPond();
+  toggleHomeVow('rejoice');
+  if (btn) { btn.textContent = '🍵 已敬清茶 +2'; setTimeout(() => { btn.textContent = '🍵 随缘奉茶结缘'; }, 2200); }
+  setStatus('🍵 已向灵犀星图中的有缘同修敬上一盏宋代点茶，莲池正念 +2！');
+}
+window.prefillDm = prefillDm;
+window.draftAiIcebreakerDm = draftAiIcebreakerDm;
+window.giftRandomTeaBlessing = giftRandomTeaBlessing;
 
 // --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
 const DAILY_VERSES = [
