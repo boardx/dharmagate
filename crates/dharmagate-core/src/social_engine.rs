@@ -416,4 +416,62 @@ mod tests {
         assert_eq!(mood["room_code"], json!("DG-SOUL-CHAN"));
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn moments_friends_and_dm_persist_cleanly() {
+        let dir = std::env::temp_dir().join(format!("dg-social-crud-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = KnowledgeStore::open(&dir.join("crud.db")).unwrap();
+        // Default seed moments exist
+        let initial = store.list_moments("#全部", 20).unwrap();
+        assert!(initial.len() >= 4);
+        // Add moment + rejoice + comment
+        let mid = store.add_moment("测试行者", "禅宗", "#早课打卡", "今晨静坐20分钟", "《心经》").unwrap();
+        let likes = store.rejoice_moment(mid).unwrap();
+        assert_eq!(likes, 2);
+        store.add_moment_comment(mid, "慧明", "随喜赞叹！").unwrap();
+        let updated = store.list_moments("#早课打卡", 20).unwrap();
+        assert!(updated.iter().any(|m| m["id"] == json!(mid) && m["rejoice_count"] == json!(2)));
+        // Friends & DM
+        store.upsert_friend("ai-xuanzang", "玄奘小沙弥", "唯识", "翻译经典", "DG-SOUL-HEART").unwrap();
+        assert_eq!(store.list_friends().unwrap().len(), 1);
+        store.add_direct_message("ai-xuanzang", "我", true, "阿弥陀佛").unwrap();
+        assert_eq!(store.list_direct_messages("ai-xuanzang").unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn ai_party_host_degrades_gracefully_when_ollama_unreachable() {
+        let dir = std::env::temp_dir().join(format!("dg-host-offline-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = KnowledgeStore::open(&dir.join("host.db")).unwrap();
+        let mut cfg = CoreConfig::default();
+        cfg.ollama_url = "http://127.0.0.1:19997".into();
+        let res = run_ai_party_host(
+            &cfg,
+            &store,
+            AiHostRequest {
+                room_code: "DG-SOUL-CHAN".into(),
+                mode: "meditate".into(),
+                prompt: String::new(),
+            },
+        )
+        .await;
+        assert_eq!(res["ok"], json!(true));
+        assert_eq!(res["used_local_llm"], json!(false));
+        assert!(res["message"].as_str().unwrap().contains("呼吸"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mood_match_covers_all_five_practitioner_states() {
+        for mood in ["焦虑浮躁", "疲惫倦怠", "思索人生", "感恩祈福", "澄明欢喜"] {
+            let res = mood_match_prescription(mood);
+            assert_eq!(res["ok"], json!(true));
+            assert!(!res["sutra_id"].as_str().unwrap().is_empty());
+            assert!(!res["room_code"].as_str().unwrap().is_empty());
+        }
+    }
 }
