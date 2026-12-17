@@ -312,6 +312,23 @@
   .copy-input-field::placeholder { color: rgba(88,76,58,0.55) !important; }
   .reader-box:not(.paper-theme):not(.celadon-theme) .copy-input-field { background: rgba(12,21,17,0.92) !important; color: #f6e7c8 !important; border-color: rgba(223,189,126,0.48) !important; }
   .copy-merit-stamp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 5px; border: 1.5px solid #9e3f2b; color: #9e3f2b; font-family: "Kaiti SC", "Songti SC", serif; font-weight: 700; font-size: 12px; background: rgba(158,63,43,0.08); }
+  /* UI #1 (v0.5.0) Home 9/10 Apple + Song-Dynasty Polish */
+  .home-resume-strip { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .home-resume-strip { grid-template-columns: 1fr; } }
+  .home-glass-card { padding: 13px 16px; border-radius: 15px; background: linear-gradient(145deg, rgba(28,46,38,0.82), rgba(17,29,24,0.88)); border: 1px solid rgba(223,189,126,0.24); box-shadow: 0 10px 26px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 9px; transition: border-color 0.2s ease, transform 0.2s ease; }
+  .home-glass-card:hover { border-color: rgba(223,189,126,0.48); }
+  .vow-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .vow-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; border: 1px solid rgba(223,189,126,0.25); background: rgba(255,255,255,0.04); color: #dce3dc; cursor: pointer; transition: all 0.16s ease; }
+  .vow-pill.done { background: rgba(46,107,80,0.34); border-color: rgba(134,239,172,0.55); color: #d8fbe3; }
+  .wsx-card.has-art { overflow: hidden; transition: transform 0.22s cubic-bezier(.2,.8,.2,1), border-color 0.22s ease, box-shadow 0.22s ease; }
+  .wsx-card.has-art:hover { transform: translateY(-3px); border-color: rgba(223,189,126,0.62); box-shadow: 0 14px 30px rgba(0,0,0,0.34); }
+  .wsx-card.has-art:hover .wsx-art-bg { transform: scale(1.06); transition: transform 0.55s ease; }
+  .rv-step.visited { border-color: rgba(134,239,172,0.45); background: rgba(46,107,80,0.18); }
+  .rv-step.visited strong::after { content: " ✓"; color: #86efac; font-size: 11px; }
+  .home-micro-breath { position: fixed; inset: 0; z-index: 70; background: rgba(10,18,15,0.88); backdrop-filter: blur(18px); display: grid; place-items: center; }
+  .home-micro-breath[hidden] { display: none !important; }
+  .breath-orb { width: 148px; height: 148px; border-radius: 50%; background: radial-gradient(circle, rgba(243,223,182,0.85), rgba(46,107,80,0.45) 65%, transparent); box-shadow: 0 0 60px rgba(223,189,126,0.38); animation: orbBreathe 14s ease-in-out infinite; margin: 0 auto 18px; }
+  @keyframes orbBreathe { 0%,100% { transform: scale(0.76); opacity: 0.72; } 28% { transform: scale(1.16); opacity: 1; } 57% { transform: scale(1.16); opacity: 0.96; } }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -643,8 +660,10 @@
             <h1>达摩之门 · 玄奘翻经院</h1>
             <span class="pill" id="song-shichen-pill" style="color:var(--gold);border-color:rgba(212,180,122,0.38);">时辰安禅</span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;border-color:rgba(223,189,126,0.35);" onclick="openMicroBreath60s()">🌬️ 60秒调息</button>
             <button type="button" class="primary" style="padding:5px 12px;font-size:12.5px;" onclick="startQuick15MinZen()">🧘 今日 15 分定课</button>
+            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;" onclick="openSoundStudio()">🎧 声场</button>
             <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学足迹</span>
             <span id="wsx-models-pill" hidden></span>
           </div>
@@ -666,12 +685,41 @@
               <div style="font-size:12.5px;color:#d6ddd7;" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-              <button class="primary" type="button" onclick="askDailyVerseAi()">请 AI 浅解</button>
+              <button class="primary" type="button" onclick="askDailyVerseAi()">✨ 请 AI 浅解</button>
               <div style="display:flex;gap:5px;">
                 <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="openDailyVerseSutra()">读原经</button>
+                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="speakDailyVerse()" title="用 Qwen3-TTS 诵读今日一偈">🔊</button>
                 <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="rotateDailyVerse()" title="换一则正见偈语">↻</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- UI #1 Smart Resume & Today's 3 Mindful Vows Strip -->
+        <div class="home-resume-strip" id="home-resume-strip">
+          <div class="home-glass-card">
+            <div class="row" style="justify-content:space-between;align-items:center;">
+              <strong style="font:600 13.5px/1.3 'Songti SC',serif;color:#f6e7c8;">🪷 继续上次修学 &amp; AI 情境导引</strong>
+              <button type="button" class="ghost" style="padding:2px 9px;font-size:11.5px;" onclick="openCmdK()">⌘K 全站直达</button>
+            </div>
+            <div id="home-resume-text" style="font-size:12.5px;color:#d6ded7;line-height:1.5;">上次精读：《金剛般若波羅蜜經》全本 · 随时续读或进入 3D 松风临水榭共修。</div>
+            <div class="row" style="gap:7px;">
+              <button type="button" class="primary" style="padding:5px 12px;font-size:12px;" onclick="resumeLastSutra()">📖 续读上次经卷</button>
+              <button type="button" class="ghost" style="padding:5px 11px;font-size:12px;" onclick="switchTab('zen')">🏯 步入 3D 水榭</button>
+              <button type="button" class="ghost" style="padding:5px 11px;font-size:12px;" onclick="quickAskAi('结合我近期的修学足迹和当前时辰，给我一个今天 10 分钟内可以立刻落实的安心实修建议')">✨ AI 今日导引</button>
+            </div>
+          </div>
+          <div class="home-glass-card">
+            <div class="row" style="justify-content:space-between;align-items:center;">
+              <strong style="font:600 13.5px/1.3 'Songti SC',serif;color:#f6e7c8;">🕯️ 今日三件安心小事</strong>
+              <span id="home-vow-progress" class="badge" style="color:var(--gold);">0 / 3 圆满</span>
+            </div>
+            <div class="vow-pills" id="home-vow-pills">
+              <button type="button" class="vow-pill" data-vow="read" onclick="toggleHomeVow('read',this)">📖 读经或抄经一段</button>
+              <button type="button" class="vow-pill" data-vow="sit" onclick="toggleHomeVow('sit',this)">🧘 静坐或敲木鱼</button>
+              <button type="button" class="vow-pill" data-vow="rejoice" onclick="toggleHomeVow('rejoice',this)">🪷 随喜一位同修</button>
+            </div>
+            <small style="color:var(--muted);font-size:11.5px;">每圆满一件小事，莲池正念 +2，滋养你的专属宋风莲池。</small>
           </div>
         </div>
 
@@ -694,10 +742,10 @@
           </button>
         </div>
         <div class="rv-ladder" aria-label="正知见系统学习路径">
-          <button class="rv-step" type="button" onclick="quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
+          <button class="rv-step" data-rv="s1" type="button" onclick="markRvStep('s1',this);quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
+          <button class="rv-step" data-rv="s2" type="button" onclick="markRvStep('s2',this);quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
+          <button class="rv-step" data-rv="s3" type="button" onclick="markRvStep('s3',this);quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
+          <button class="rv-step" data-rv="s4" type="button" onclick="markRvStep('s4',this);quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
         </div>
 
         <div class="zen-section-eyebrow"><span>二 · 禅意互动与莲池成长（游戏化实修）</span></div>
@@ -1530,7 +1578,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.4.3</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.5.0</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -1656,6 +1704,16 @@
         <button type="button" class="primary" onclick="closeSoundStudio()">完成调音</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 60-Second Micro-Breath Overlay (UI #1) -->
+<div class="home-micro-breath" id="micro-breath-overlay" hidden onclick="if(event.target===this)closeMicroBreath60s()">
+  <div style="text-align:center;max-width:420px;padding:28px;">
+    <div class="breath-orb"></div>
+    <div id="mb-phase" style="font:600 22px/1.4 'Songti SC',Georgia,serif;color:#f6e7c8;letter-spacing:0.14em;">吸气 · 澄心安住</div>
+    <div id="mb-sec" style="font:300 40px ui-monospace,monospace;color:var(--gold);margin:10px 0 18px;">01:00</div>
+    <button type="button" class="ghost" onclick="closeMicroBreath60s()">圆满收息</button>
   </div>
 </div>
 
@@ -5324,6 +5382,95 @@ function startQuick15MinZen() {
   if (!state.timerRunning) toggleTimer();
   setStatus('🔔 已开启今日 15 分钟定课静坐 · 观息安住当下');
 }
+
+// --- UI #1 (v0.5.0) Home 9/10 Interactive Helpers ---
+let mbTimer = null, mbRemain = 60;
+function openMicroBreath60s() {
+  const ov = document.getElementById('micro-breath-overlay');
+  if (!ov) return;
+  ov.hidden = false;
+  mbRemain = 60;
+  ringBell('bowl');
+  const update = () => {
+    const s = document.getElementById('mb-sec'), ph = document.getElementById('mb-phase');
+    if (s) s.textContent = `00:${String(mbRemain).padStart(2,'0')}`;
+    const cyc = (60 - mbRemain) % 14;
+    if (ph) ph.textContent = cyc < 4 ? '吸气 · 澄心安住 (4s)' : (cyc < 8 ? '止息 · 明净寂照 (4s)' : '长呼 · 放下万缘 (6s)');
+  };
+  update();
+  if (mbTimer) clearInterval(mbTimer);
+  mbTimer = setInterval(() => {
+    mbRemain--;
+    if (mbRemain <= 0) {
+      closeMicroBreath60s();
+      ringBell('yinqing');
+      toggleHomeVow('sit');
+      setStatus('🪷 60 秒调息圆满，当下身心轻安！');
+      return;
+    }
+    update();
+  }, 1000);
+}
+function closeMicroBreath60s() {
+  if (mbTimer) { clearInterval(mbTimer); mbTimer = null; }
+  const ov = document.getElementById('micro-breath-overlay');
+  if (ov) ov.hidden = true;
+}
+function speakDailyVerse() {
+  const txt = document.getElementById('daily-verse-text')?.textContent || '';
+  if (!txt) return;
+  ringBell('yinqing');
+  fetch('/api/tts/speak', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: txt, voice: 'uncle_fu', rate: 0.9 }),
+  }).then(r => r.json()).then(d => {
+    if (d.ok && d.audio_url) { new Audio(d.audio_url).play().catch(() => {}); setStatus('🔊 正在用 Qwen3-TTS 诵读今日一偈'); }
+    else setStatus('🔔 引磬清音已响 · 安装 Qwen3-TTS 后可语音诵读');
+  }).catch(() => {});
+}
+function resumeLastSutra() {
+  const lastId = localStorage.getItem('dg_last_sutra_id') || 'T08n0235';
+  const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金剛般若波羅蜜經';
+  openCanonReader(lastId, lastTitle, lastId);
+}
+function toggleHomeVow(key, btnEl) {
+  const today = new Date().toISOString().slice(0, 10);
+  const storeKey = 'dg_vows_' + today;
+  const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
+  const wasDone = set.has(key);
+  if (wasDone && btnEl) set.delete(key);
+  else set.add(key);
+  localStorage.setItem(storeKey, JSON.stringify([...set]));
+  if (!wasDone) {
+    strikeWoodblock();
+    mokugyoToday += 2;
+    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+    refreshZenLotusPond();
+  }
+  syncHomeVowsUi();
+}
+function syncHomeVowsUi() {
+  const today = new Date().toISOString().slice(0, 10);
+  const set = new Set(JSON.parse(localStorage.getItem('dg_vows_' + today) || '[]'));
+  document.querySelectorAll('#home-vow-pills .vow-pill').forEach(b => b.classList.toggle('done', set.has(b.dataset.vow)));
+  const prog = document.getElementById('home-vow-progress');
+  if (prog) prog.textContent = `${set.size} / 3 圆满`;
+  const rvSet = new Set(JSON.parse(localStorage.getItem('dg_rv_visited') || '[]'));
+  document.querySelectorAll('.rv-ladder .rv-step').forEach(b => b.classList.toggle('visited', rvSet.has(b.dataset.rv)));
+}
+function markRvStep(key, btn) {
+  const set = new Set(JSON.parse(localStorage.getItem('dg_rv_visited') || '[]'));
+  set.add(key);
+  localStorage.setItem('dg_rv_visited', JSON.stringify([...set]));
+  if (btn) btn.classList.add('visited');
+}
+setTimeout(syncHomeVowsUi, 120);
+window.openMicroBreath60s = openMicroBreath60s;
+window.closeMicroBreath60s = closeMicroBreath60s;
+window.speakDailyVerse = speakDailyVerse;
+window.resumeLastSutra = resumeLastSutra;
+window.toggleHomeVow = toggleHomeVow;
+window.markRvStep = markRvStep;
 
 // --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
 const DAILY_VERSES = [
