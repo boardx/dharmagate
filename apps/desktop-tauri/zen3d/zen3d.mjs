@@ -937,6 +937,44 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   }
   spawnAiGuideAvatar();
 
+  // Round 25: Graceful 3D Song White Crane Companion & Dusk/Night Fireflies
+  const craneGroup = new THREE.Group();
+  const craneWhite = new THREE.MeshStandardMaterial({ color: 0xf7f4eb, roughness: 0.55 });
+  const craneBlack = new THREE.MeshStandardMaterial({ color: 0x1e2421, roughness: 0.7 });
+  const craneRed = new THREE.MeshBasicMaterial({ color: 0xb83b28 });
+  const craneBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), craneWhite);
+  craneBody.scale.set(0.8, 0.75, 1.8); craneGroup.add(craneBody);
+  const craneNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.34, 8), craneWhite);
+  craneNeck.position.set(0, 0.14, 0.28); craneNeck.rotation.x = 0.55; craneGroup.add(craneNeck);
+  const craneHead = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), craneWhite);
+  craneHead.position.set(0, 0.28, 0.4); craneGroup.add(craneHead);
+  const craneCrown = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), craneRed);
+  craneCrown.position.set(0, 0.33, 0.4); craneGroup.add(craneCrown);
+  const wingGeo = new THREE.BoxGeometry(0.62, 0.025, 0.24);
+  wingGeo.translate(0.31, 0, 0);
+  const wingL = new THREE.Mesh(wingGeo, craneWhite);
+  const wingR = new THREE.Mesh(wingGeo.clone().scale(-1, 1, 1), craneWhite);
+  const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.028, 0.24), craneBlack);
+  tipL.position.set(0.54, 0, 0); wingL.add(tipL);
+  const tipR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.028, 0.24), craneBlack);
+  tipR.position.set(-0.54, 0, 0); wingR.add(tipR);
+  craneGroup.add(wingL, wingR);
+  craneGroup.position.set(3.5, 3.2, -2.0);
+  scene.add(craneGroup);
+
+  const fireflyCount = 24;
+  const fireflyPos = new Float32Array(fireflyCount * 3);
+  for (let i = 0; i < fireflyCount; i++) {
+    fireflyPos[i * 3] = (Math.random() - 0.5) * 12;
+    fireflyPos[i * 3 + 1] = 0.5 + Math.random() * 2.6;
+    fireflyPos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 1;
+  }
+  const fireflyGeo = new THREE.BufferGeometry();
+  fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+  const fireflyMat = new THREE.PointsMaterial({ color: 0xffe484, size: 0.12, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+  const fireflies = new THREE.Points(fireflyGeo, fireflyMat);
+  scene.add(fireflies);
+
   // Round 5: Drifting golden lotus petals / Bodhi leaves
   const petalCount = 36;
   const petalPos = new Float32Array(petalCount * 3);
@@ -1043,6 +1081,19 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     if (aiGuideMesh) {
       aiGuideMesh.position.y = 0.16 + Math.sin(t * 1.4) * 0.03;
     }
+    // Round 25: Graceful Song white crane gliding & firefly bobbing
+    const craneAngle = t * 0.26;
+    craneGroup.position.set(Math.cos(craneAngle) * 4.2, 3.15 + Math.sin(t * 1.1) * 0.22, Math.sin(craneAngle) * 3.4 - 1.5);
+    craneGroup.rotation.y = -craneAngle;
+    const flap = Math.sin(t * 3.8) * 0.34;
+    wingL.rotation.z = flap;
+    wingR.rotation.z = -flap;
+    const fp = fireflyGeo.attributes.position;
+    for (let i = 0; i < fireflyCount; i++) {
+      fp.setY(i, 0.6 + ((i * 0.19) % 2.2) + Math.sin(t * 1.7 + i) * 0.24);
+    }
+    fp.needsUpdate = true;
+    fireflyMat.opacity = 0.45 + 0.38 * Math.abs(Math.sin(t * 1.3));
 
     // Expanding golden bell waves, ground ripples & ascending incense prayer beams
     for (let i = bellWaves.length - 1; i >= 0; i--) {
