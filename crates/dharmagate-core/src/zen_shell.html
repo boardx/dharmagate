@@ -155,6 +155,20 @@
   .modal-backdrop[hidden], .reader-overlay[hidden] { display: none !important; }
   .updater-card { width: min(560px, 92vw); max-height: 88vh; overflow: auto; background: #14221c; border: 1px solid rgba(212,180,122,0.44); border-radius: 18px; padding: 20px 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px; }
   .auth-dialog { box-shadow: 0 24px 64px rgba(0,0,0,0.58); border: 1px solid rgba(212,180,122,0.42); }
+  button { transition: transform 0.14s cubic-bezier(.22,1,.36,1), background 0.16s, border-color 0.16s; }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  #workspace-pane { padding: 18px 22px; }
+  #tab-home { max-width: 1180px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+  .zen-section-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 -6px; font-size: 12px; color: var(--gold); letter-spacing: 0.1em; font-family: "Songti SC", Georgia, serif; }
+  .zen-section-eyebrow::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,180,122,0.28), transparent); }
+  .home-gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 920px) { .home-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .song-card-thumb { position: relative; height: 112px; overflow: hidden; background: #13201b; }
+  .song-card-body { padding: 13px 16px 15px; display: flex; flex-direction: column; gap: 7px; }
+  .zen-stat-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 0; }
+  .zen-stat-chip { background: transparent; border-color: rgba(212,180,122,0.16); padding: 3px 9px; font-size: 11.5px; }
+  .rv-ladder { margin-bottom: 0; }
+  .wsx-spine { margin: 0; gap: 12px; }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -515,32 +529,32 @@
     <main class="card" id="workspace-pane">
       <!-- TAB: HOME -->
       <section id="tab-home">
-        <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-          <div style="display:flex;align-items:center;gap:10px;">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <h1>达摩之门 · 玄奘翻经院</h1>
             <span class="pill" id="song-shichen-pill" style="color:var(--gold);border-color:rgba(212,180,122,0.38);">时辰安禅</span>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="ghost" style="padding:2px 9px;font-size:11.5px;color:#c8f0da;border-color:rgba(134,239,172,0.35);" onclick="startQuick15MinZen()">🧘 今日 15 分定课</button>
-            <span id="wsx-models-pill" class="pill">本机模型就绪</span>
-            <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学记忆</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="primary" style="padding:5px 12px;font-size:12.5px;" onclick="startQuick15MinZen()">🧘 今日 15 分定课</button>
+            <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学足迹</span>
+            <span id="wsx-models-pill" hidden></span>
           </div>
         </div>
-        <div class="song-banner" id="home-daily-verse">
+        <div class="song-banner" id="home-daily-verse" style="margin-bottom:0;">
           <img class="song-banner-bg" src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门晨曦水墨禅门">
           <div class="song-banner-scrim"></div>
           <svg class="song-smoke-svg" viewBox="0 0 72 110" aria-hidden="true">
             <path class="song-smoke-path" d="M36 108 C24 84, 48 64, 34 40 C22 22, 42 10, 36 2"/>
             <path class="song-smoke-path" style="animation-delay:-3.2s;opacity:0.55;" d="M44 108 C54 82, 30 60, 44 36 C54 18, 34 8, 42 2"/>
           </svg>
-          <div class="song-banner-content">
+          <div class="song-banner-content" style="padding:20px 22px;">
             <div style="min-width:0;max-width:74%;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
                 <span class="song-seal">正</span>
                 <span style="font-size:12px;color:var(--gold);letter-spacing:0.1em;font-family:'Songti SC',Georgia,serif;" id="daily-verse-source">今日正见一偈 · 《金刚般若波罗蜜经》</span>
               </div>
-              <blockquote id="daily-verse-text" style="margin:4px 0 6px;font:500 17px/1.65 'Songti SC','STSong',Georgia,serif;color:#f8f3e6;letter-spacing:0.05em;text-shadow:0 2px 12px rgba(0,0,0,0.6);">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
-              <div style="font-size:12px;color:#d6ddd7;" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
+              <blockquote id="daily-verse-text" style="margin:4px 0 7px;font:500 18px/1.68 'Songti SC','STSong',Georgia,serif;color:#f8f3e6;letter-spacing:0.05em;text-shadow:0 2px 12px rgba(0,0,0,0.6);">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
+              <div style="font-size:12.5px;color:#d6ddd7;" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
               <button class="primary" type="button" onclick="askDailyVerseAi()">请 AI 浅解</button>
@@ -551,12 +565,8 @@
             </div>
           </div>
         </div>
-        <div class="rv-ladder" aria-label="正知见系统学习路径">
-          <button class="rv-step" type="button" onclick="quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
-          <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
-        </div>
+
+        <div class="zen-section-eyebrow"><span>一 · 闻思修三慧主径与正知见</span></div>
         <div class="wsx-spine" aria-label="闻思修三慧主线">
           <button class="wsx-card has-art" type="button" onclick="switchTab('canon')">
             <img class="wsx-art-bg" src="/_dharmagate/art/wen-sutra-scroll.jpg" alt="闻·盛唐写经">
@@ -574,13 +584,21 @@
             <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">修 · 3D 莲华共修</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">81 道场 3D 禅堂、上香放灯</small></div>
           </button>
         </div>
-        <form id="home-search-form" class="row" style="margin-bottom:10px;">
+        <div class="rv-ladder" aria-label="正知见系统学习路径">
+          <button class="rv-step" type="button" onclick="quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
+          <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
+        </div>
+
+        <div class="zen-section-eyebrow"><span>二 · 全藏毫秒检索与雅集六阁</span></div>
+        <form id="home-search-form" class="row" style="margin:0;">
           <input id="home-search-input" type="search" placeholder="全站本地检索：心经、四谛经、峨眉山、那烂陀、印顺、T08n0251…">
           <button type="submit" class="primary">毫秒检索</button>
         </form>
-        <div id="home-search-results" class="list" style="margin-bottom:10px;" hidden></div>
+        <div id="home-search-results" class="list" hidden></div>
         <div class="zen-stat-strip" id="home-stats"></div>
-        <div class="module-grid">
+        <div class="home-gallery-grid">
           <div class="mod-card song-gallery-card">
             <div class="song-card-thumb"><img src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="莲华灵犀星图"></div>
             <div class="song-card-body">
