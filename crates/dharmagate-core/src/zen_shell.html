@@ -169,6 +169,21 @@
   .zen-stat-chip { background: transparent; border-color: rgba(212,180,122,0.16); padding: 3px 9px; font-size: 11.5px; }
   .rv-ladder { margin-bottom: 0; }
   .wsx-spine { margin: 0; gap: 12px; }
+  /* --- Round 22: Game-Grade Live Song-Zen Avatar Dress-Up Stage --- */
+  .avatar-studio { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: stretch; }
+  @media (max-width: 860px) { .avatar-studio { grid-template-columns: 1fr; } }
+  .avatar-stage-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(212,180,122,0.38); background: radial-gradient(circle at 50% 35%, rgba(46,90,74,0.52), rgba(11,20,17,0.96) 78%); padding: 18px 16px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px; min-height: 410px; }
+  .avatar-stage-svg { width: 220px; height: 220px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45)); animation: avFloat 4.2s ease-in-out infinite; }
+  @keyframes avFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  .av-field { display: flex; flex-direction: column; gap: 5px; }
+  .av-field label { font-size: 12px; color: var(--gold); letter-spacing: 0.04em; }
+  .av-field input[type="text"], .av-field input:not([type]) { width: 100%; padding: 8px 11px; }
+  .av-tile-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .av-tile { padding: 8px 6px; border-radius: 10px; border: 1px solid rgba(212,180,122,0.22); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; transition: all 0.16s; }
+  .av-tile:hover { border-color: rgba(212,180,122,0.55); color: #fff; }
+  .av-tile.active { background: rgba(46,107,80,0.42); border-color: var(--gold); color: #f8f3e6; font-weight: 600; box-shadow: 0 0 14px rgba(212,180,122,0.18); }
+  .av-color-dot { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(246,241,230,0.55); overflow: hidden; cursor: pointer; display: inline-block; }
+  .av-color-dot input[type="color"] { position: absolute; inset: -6px; width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -846,67 +861,118 @@
             <button type="button" class="primary" onclick="generateAiAvatarPersona()">✨ AI 生成法号与禅语</button>
           </div>
         </div>
-        <div class="row" style="flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 行脚禅僧</button>
-          <button type="button" class="quick-chip" onclick="applyAvatarPreset('scholar')">🍵 青衫居士</button>
-          <button type="button" class="quick-chip" onclick="applyAvatarPreset('dunhuang')">✨ 敦煌金莲</button>
-          <button type="button" class="quick-chip" onclick="applyAvatarPreset('hermit')">🎋 山林茶客</button>
-          <button type="button" class="quick-chip" onclick="applyAvatarPreset('pureland')">🕯️ 净土行者</button>
-        </div>
-        <div id="avatar-live-card" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.04);margin-bottom:10px;display:flex;align-items:center;gap:12px;">
-          <div id="avatar-swatch" style="width:42px;height:42px;border-radius:50%;background:#3a5443;border:3px solid #dfbd7e;flex-shrink:0;"></div>
-          <div style="flex:1;min-width:0;">
-            <div><strong id="avatar-preview-name">行者</strong> <span class="badge" id="avatar-preview-tradition">禅宗 · 止观</span></div>
-            <small id="avatar-preview-bio" style="color:var(--muted);">一念清净，处处道场。欢迎一起上香打坐。</small>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:12px;justify-content:space-between;">
+          <div class="row" style="gap:6px;">
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 行脚禅僧</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('scholar')">🍵 青衫居士</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('dunhuang')">✨ 敦煌金莲</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('hermit')">🎋 山林茶客</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('pureland')">🕯️ 净土行者</button>
           </div>
-          <button type="button" class="ghost" onclick="switchTab('zen');zen3d?.setViewMode('courtyard')">3D 试穿预览 →</button>
+          <button type="button" class="ghost" onclick="randomizeSongAvatar()">🎲 随缘随机换装</button>
         </div>
-        <form id="avatar-form" class="module-grid">
-          <div class="mod-card">
-            <label>法号 / 昵称<input id="av-name" value="行者" maxlength="16" oninput="syncLiveAvatarPreview()"></label>
-            <label>修学流派标签<input id="av-tradition" value="禅宗 · 止观" maxlength="24" placeholder="如：禅宗 · 晨起打坐 · 喜读心经" oninput="syncLiveAvatarPreview()"></label>
-            <label>佛缘个性签名<input id="av-bio" value="一念清净，处处道场。欢迎一起上香打坐。" maxlength="60" oninput="syncLiveAvatarPreview()"></label>
-            <div class="row">
-              <label style="flex:1;">服饰色<input id="av-robe" type="color" value="#3a5443" oninput="syncLiveAvatarPreview()"></label>
-              <label style="flex:1;">肤色<input id="av-skin" type="color" value="#e8c4a2" oninput="syncLiveAvatarPreview()"></label>
-              <label style="flex:1;">禅光色<input id="av-aura" type="color" value="#dfbd7e" oninput="syncLiveAvatarPreview()"></label>
+        <div class="avatar-studio">
+          <div class="avatar-stage-card" id="avatar-live-card">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+              <span class="badge" id="avatar-preview-tradition">禅宗 · 止观</span>
+              <span class="pill" style="font-size:11px;color:var(--gold);">实时 3D 联动</span>
             </div>
-            <div class="song-swatch-row" aria-label="宋瓷五雅色快捷色盘">
-              <span style="font-size:11.5px;color:var(--muted);">宋瓷雅色：</span>
-              <button type="button" class="song-swatch" style="background:#2e4e42;" title="龙泉梅子青" onclick="setSongRobe('#2e4e42','#dfbd7e')"></button>
-              <button type="button" class="song-swatch" style="background:#54746b;" title="汝窑天青" onclick="setSongRobe('#54746b','#f3dfb6')"></button>
-              <button type="button" class="song-swatch" style="background:#9e3f2b;" title="朱砂赤赭" onclick="setSongRobe('#9e3f2b','#f6d48b')"></button>
-              <button type="button" class="song-swatch" style="background:#7d6847;" title="官窑米褐" onclick="setSongRobe('#7d6847','#ffe2a3')"></button>
-              <button type="button" class="song-swatch" style="background:#26302d;" title="建窑兔毫墨" onclick="setSongRobe('#26302d','#86efac')"></button>
+            <svg class="avatar-stage-svg" id="avatar-stage-svg" viewBox="0 0 220 220" aria-label="宋袍形象实时预览">
+              <defs>
+                <radialGradient id="avAuraGrad" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" id="av-svg-aura-stop" stop-color="#dfbd7e" stop-opacity="0.48"/>
+                  <stop offset="100%" stop-color="#dfbd7e" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="110" cy="100" r="84" fill="url(#avAuraGrad)"/>
+              <circle id="av-svg-halo" cx="110" cy="76" r="36" fill="none" stroke="#dfbd7e" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.82"/>
+              <ellipse cx="110" cy="186" rx="64" ry="14" fill="rgba(212,180,122,0.18)" stroke="rgba(212,180,122,0.45)" stroke-width="1.2"/>
+              <path id="av-svg-legs" d="M58 174 C66 154, 154 154, 162 174 C150 186, 70 186, 58 174 Z" fill="#3a5443"/>
+              <path id="av-svg-robe" d="M74 168 L88 102 C95 96, 125 96, 132 102 L146 168 Z" fill="#3a5443"/>
+              <path d="M96 102 L110 132 L124 102" fill="none" stroke="rgba(246,241,230,0.55)" stroke-width="2.2" stroke-linecap="round"/>
+              <circle id="av-svg-head" cx="110" cy="76" r="22" fill="#e8c4a2"/>
+              <path d="M101 76 Q104 79 107 76 M113 76 Q116 79 119 76" fill="none" stroke="#2c241e" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M105 85 Q110 89 115 85" fill="none" stroke="#8a5a44" stroke-width="1.5" stroke-linecap="round"/>
+              <path id="av-svg-hat-bamboo" d="M62 64 L110 38 L158 64 Q110 72 62 64 Z" fill="#c7b286" stroke="#8d7648" stroke-width="1.5" style="display:none;"/>
+              <path id="av-svg-hat-cap" d="M88 68 C90 48, 130 48, 132 68 Z" fill="#3a5443" stroke="#dfbd7e" stroke-width="1.2" style="display:none;"/>
+              <g id="av-svg-acc-beads">
+                <circle cx="98" cy="116" r="3" fill="#dfbd7e"/><circle cx="104" cy="122" r="3" fill="#dfbd7e"/><circle cx="110" cy="125" r="3.5" fill="#9e3f2b"/><circle cx="116" cy="122" r="3" fill="#dfbd7e"/><circle cx="122" cy="116" r="3" fill="#dfbd7e"/>
+              </g>
+              <g id="av-svg-acc-lantern" style="display:none;">
+                <line x1="154" y1="108" x2="154" y2="122" stroke="#dfbd7e" stroke-width="1.5"/>
+                <circle cx="154" cy="134" r="14" fill="rgba(255,215,130,0.28)"/>
+                <rect x="146" y="122" width="16" height="22" rx="7" fill="#ffe6a8" stroke="#c88d3a" stroke-width="1.5"/>
+              </g>
+              <g id="av-svg-acc-scroll" style="display:none;">
+                <rect x="86" y="132" width="48" height="11" rx="4" fill="#f6f1e6" stroke="#b2813f" stroke-width="1.4"/>
+                <circle cx="86" cy="137.5" r="3.5" fill="#9e3f2b"/><circle cx="134" cy="137.5" r="3.5" fill="#9e3f2b"/>
+              </g>
+            </svg>
+            <div style="text-align:center;width:100%;">
+              <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+                <div id="avatar-swatch" style="width:14px;height:14px;border-radius:50%;background:#3a5443;border:2px solid #dfbd7e;"></div>
+                <strong id="avatar-preview-name" style="font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f8f3e6;">行者</strong>
+              </div>
+              <small id="avatar-preview-bio" style="display:block;color:var(--muted);margin-top:4px;font-size:12px;">一念清净，处处道场。欢迎一起上香打坐。</small>
             </div>
+            <button type="button" class="ghost" style="width:100%;" onclick="switchTab('zen');zen3d?.setViewMode('courtyard')">🪷 去 3D 禅堂实时试穿 →</button>
           </div>
-          <div class="mod-card">
-            <label>帽冠样式
-              <select id="av-hat" onchange="syncLiveAvatarPreview()">
-                <option value="none">自然无帽</option>
-                <option value="zen_cap">禅帽</option>
-                <option value="bamboo_hat">行脚斗笠</option>
-              </select>
-            </label>
-            <label>随身法器
-              <select id="av-acc" onchange="syncLiveAvatarPreview()">
-                <option value="beads">念珠</option>
-                <option value="lantern">莲花灯</option>
-                <option value="scroll">经卷</option>
-              </select>
-            </label>
-            <label>默认入座姿态
-              <select id="av-posture" onchange="syncLiveAvatarPreview()">
-                <option value="sit">盘腿打坐</option>
-                <option value="walk">缓步行禅</option>
-              </select>
-            </label>
-            <div class="row" style="margin-top:8px;">
-              <button type="submit" class="primary">保存并同步 3D 派对房</button>
+
+          <form id="avatar-form" class="mod-card" style="display:flex;flex-direction:column;gap:12px;justify-content:space-between;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="av-field"><label for="av-name">法号 / 昵称</label><input id="av-name" value="行者" maxlength="16" oninput="syncLiveAvatarPreview()"></div>
+              <div class="av-field"><label for="av-tradition">修学流派标签</label><input id="av-tradition" value="禅宗 · 止观" maxlength="24" placeholder="如：禅宗 · 晨起打坐" oninput="syncLiveAvatarPreview()"></div>
+            </div>
+            <div class="av-field"><label for="av-bio">佛缘个性签名</label><input id="av-bio" value="一念清净，处处道场。欢迎一起上香打坐。" maxlength="60" oninput="syncLiveAvatarPreview()"></div>
+            <div class="av-field">
+              <label>宋瓷禅袍与禅光配色</label>
+              <div class="row" style="justify-content:space-between;align-items:center;">
+                <div class="song-swatch-row" style="margin:0;" aria-label="宋瓷五雅色快捷色盘">
+                  <button type="button" class="song-swatch" style="background:#2e4e42;" title="龙泉梅子青" onclick="setSongRobe('#2e4e42','#dfbd7e')"></button>
+                  <button type="button" class="song-swatch" style="background:#54746b;" title="汝窑天青" onclick="setSongRobe('#54746b','#f3dfb6')"></button>
+                  <button type="button" class="song-swatch" style="background:#9e3f2b;" title="朱砂赤赭" onclick="setSongRobe('#9e3f2b','#f6d48b')"></button>
+                  <button type="button" class="song-swatch" style="background:#7d6847;" title="官窑米褐" onclick="setSongRobe('#7d6847','#ffe2a3')"></button>
+                  <button type="button" class="song-swatch" style="background:#26302d;" title="建窑兔毫墨" onclick="setSongRobe('#26302d','#86efac')"></button>
+                </div>
+                <div class="row" style="gap:10px;font-size:11.5px;color:var(--muted);">
+                  <span style="display:inline-flex;align-items:center;gap:4px;">袍<span class="av-color-dot"><input id="av-robe" type="color" value="#3a5443" oninput="syncLiveAvatarPreview()"></span></span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;">肤<span class="av-color-dot"><input id="av-skin" type="color" value="#e8c4a2" oninput="syncLiveAvatarPreview()"></span></span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;">光<span class="av-color-dot"><input id="av-aura" type="color" value="#dfbd7e" oninput="syncLiveAvatarPreview()"></span></span>
+                </div>
+              </div>
+            </div>
+            <div class="av-field">
+              <label>帽冠样式</label>
+              <select id="av-hat" hidden onchange="syncLiveAvatarPreview()"><option value="none">自然无帽</option><option value="zen_cap">禅帽</option><option value="bamboo_hat">行脚斗笠</option></select>
+              <div class="av-tile-group" id="av-hat-tiles">
+                <button type="button" class="av-tile active" data-val="none" onclick="pickAvatarTile('av-hat','none')">🌿 自然无帽</button>
+                <button type="button" class="av-tile" data-val="zen_cap" onclick="pickAvatarTile('av-hat','zen_cap')">🧢 宋式禅帽</button>
+                <button type="button" class="av-tile" data-val="bamboo_hat" onclick="pickAvatarTile('av-hat','bamboo_hat')">🎋 行脚斗笠</button>
+              </div>
+            </div>
+            <div class="av-field">
+              <label>随身法器</label>
+              <select id="av-acc" hidden onchange="syncLiveAvatarPreview()"><option value="beads">念珠</option><option value="lantern">莲花灯</option><option value="scroll">经卷</option></select>
+              <div class="av-tile-group" id="av-acc-tiles">
+                <button type="button" class="av-tile active" data-val="beads" onclick="pickAvatarTile('av-acc','beads')">📿 檀木念珠</button>
+                <button type="button" class="av-tile" data-val="lantern" onclick="pickAvatarTile('av-acc','lantern')">🏮 暖金莲灯</button>
+                <button type="button" class="av-tile" data-val="scroll" onclick="pickAvatarTile('av-acc','scroll')">📜 盛唐经卷</button>
+              </div>
+            </div>
+            <div class="av-field">
+              <label>默认入座姿态</label>
+              <select id="av-posture" hidden onchange="syncLiveAvatarPreview()"><option value="sit">盘腿打坐</option><option value="walk">缓步行禅</option></select>
+              <div class="av-tile-group" style="grid-template-columns:1fr 1fr;" id="av-posture-tiles">
+                <button type="button" class="av-tile active" data-val="sit" onclick="pickAvatarTile('av-posture','sit')">🧘 盘腿打坐</button>
+                <button type="button" class="av-tile" data-val="walk" onclick="pickAvatarTile('av-posture','walk')">🚶 缓步行禅</button>
+              </div>
+            </div>
+            <div class="row" style="margin-top:4px;">
+              <button type="submit" class="primary" style="flex:1;padding:9px 14px;">保存并同步 3D 派对房</button>
               <button type="button" onclick="switchTab('planet')">查看灵犀星图</button>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </section>
 
       <!-- TAB: PRACTICE (Exact Website /practice/timer, /practice/chant, /practice/sounds, /practice/history) -->
@@ -3037,7 +3103,40 @@ function syncLiveAvatarPreview() {
   const nm = document.getElementById('avatar-preview-name'); if (nm) nm.textContent = cur.display_name;
   const tr = document.getElementById('avatar-preview-tradition'); if (tr) tr.textContent = document.getElementById('av-tradition')?.value || '禅宗 · 止观';
   const bi = document.getElementById('avatar-preview-bio'); if (bi) bi.textContent = document.getElementById('av-bio')?.value || '';
+  // Live update SVG Song-Zen dress-up stage
+  const robeEl = document.getElementById('av-svg-robe'); if (robeEl) robeEl.setAttribute('fill', cur.robe_color);
+  const legsEl = document.getElementById('av-svg-legs'); if (legsEl) { legsEl.setAttribute('fill', cur.robe_color); legsEl.style.display = cur.posture === 'walk' ? 'none' : ''; }
+  const headEl = document.getElementById('av-svg-head'); if (headEl) headEl.setAttribute('fill', cur.skin_tone);
+  const haloEl = document.getElementById('av-svg-halo'); if (haloEl) haloEl.setAttribute('stroke', cur.aura_color);
+  const auraStop = document.getElementById('av-svg-aura-stop'); if (auraStop) auraStop.setAttribute('stop-color', cur.aura_color);
+  const hatB = document.getElementById('av-svg-hat-bamboo'); if (hatB) hatB.style.display = cur.hat_style === 'bamboo_hat' ? '' : 'none';
+  const hatC = document.getElementById('av-svg-hat-cap'); if (hatC) { hatC.style.display = cur.hat_style === 'zen_cap' ? '' : 'none'; hatC.setAttribute('fill', cur.robe_color); }
+  const accB = document.getElementById('av-svg-acc-beads'); if (accB) accB.style.display = cur.accessory === 'beads' ? '' : 'none';
+  const accL = document.getElementById('av-svg-acc-lantern'); if (accL) accL.style.display = cur.accessory === 'lantern' ? '' : 'none';
+  const accS = document.getElementById('av-svg-acc-scroll'); if (accS) accS.style.display = cur.accessory === 'scroll' ? '' : 'none';
+  for (const [selId, tileId] of [['av-hat','av-hat-tiles'],['av-acc','av-acc-tiles'],['av-posture','av-posture-tiles']]) {
+    const val = document.getElementById(selId)?.value;
+    document.querySelectorAll(`#${tileId} .av-tile`).forEach(t => t.classList.toggle('active', t.dataset.val === val));
+  }
   zen3d?.setLocalAvatar?.(cur);
+}
+function pickAvatarTile(selectId, val) {
+  const s = document.getElementById(selectId);
+  if (s) { s.value = val; syncLiveAvatarPreview(); strikeWoodblock(); }
+}
+function randomizeSongAvatar() {
+  const robes = ['#2e4e42','#54746b','#9e3f2b','#7d6847','#26302d'];
+  const auras = ['#dfbd7e','#f3dfb6','#86efac','#f6d48b'];
+  const hats = ['none','zen_cap','bamboo_hat'];
+  const accs = ['beads','lantern','scroll'];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  document.getElementById('av-robe').value = pick(robes);
+  document.getElementById('av-aura').value = pick(auras);
+  document.getElementById('av-hat').value = pick(hats);
+  document.getElementById('av-acc').value = pick(accs);
+  syncLiveAvatarPreview();
+  ringBell();
+  setStatus('🎲 已随缘换上一身宋瓷新装，点击保存即可同步 3D 禅堂');
 }
 
 function applyAvatarPreset(key) {
