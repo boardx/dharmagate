@@ -36,6 +36,7 @@ use dharmagate_compute::spatial_audio::{compute_zen_spatial_audio, ListenerPose,
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast;
 use tower_http::cors::CorsLayer;
@@ -111,6 +112,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
         .route("/api/canon/catalogue", get(canon_catalogue))
+        .route("/api/canon/cache-all", post(canon_cache_all))
+        .route("/api/canon/cache-status", get(canon_cache_status))
         .route("/api/canon/text/{id}", get(canon_text))
         .route("/api/auth/request-code", post(auth_request_code))
         .route("/api/auth/verify-code", post(auth_verify_code))
@@ -769,6 +772,85 @@ struct CanonCatalogueQuery {
 }
 fn default_page_one() -> usize { 1 }
 fn default_canon_page_size() -> usize { 40 }
+
+static CANON_CACHE_RUNNING: AtomicBool = AtomicBool::new(false);
+static CANON_CACHE_DONE: AtomicUsize = AtomicUsize::new(0);
+static CANON_CACHE_TOTAL: AtomicUsize = AtomicUsize::new(4885);
+
+async fn canon_cache_status(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let cached = st.store.list_cached_canon_ids().map(|s| s.len()).unwrap_or(0);
+    let total = crate::canon_texts::full_canon_catalogue().source_units;
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "running": CANON_CACHE_RUNNING.load(Ordering::Relaxed),
+            "cached": cached,
+            "total": total,
+            "session_done": CANON_CACHE_DONE.load(Ordering::Relaxed),
+        })),
+    )
+}
+
+async fn canon_cache_all(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let total = crate::canon_texts::full_canon_catalogue().source_units;
+    CANON_CACHE_TOTAL.store(total, Ordering::Relaxed);
+    if CANON_CACHE_RUNNING.swap(true, Ordering::SeqCst) {
+        let cached = st.store.list_cached_canon_ids().map(|s| s.len()).unwrap_or(0);
+        return (StatusCode::OK, Json(json!({"ok": true, "running": true, "cached": cached, "total": total})));
+    }
+    CANON_CACHE_DONE.store(0, Ordering::Relaxed);
+    let st_bg = Arc::clone(&st);
+    tokio::spawn(async move {
+        let existing = st_bg.store.list_cached_canon_ids().unwrap_or_default();
+        let missing: Vec<_> = crate::canon_texts::full_canon_catalogue()
+            .items
+            .iter()
+            .filter(|it| !existing.contains(&it.id))
+            .cloned()
+            .collect();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(12))
+            .user_agent("DharmaGate-Desktop/0.2")
+            .build();
+        if let Ok(client) = client {
+            for item in missing {
+                if !CANON_CACHE_RUNNING.load(Ordering::Relaxed) {
+                    break;
+                }
+                let url = format!("https://dharmagate.us/canon/zh/api/source/{}", item.id);
+                if let Ok(resp) = client.get(&url).send().await {
+                    if resp.status().is_success() {
+                        if let Ok(xml) = resp.text().await {
+                            let paragraphs = parse_cbeta_xml_to_paragraphs(&xml);
+                            if !paragraphs.is_empty() {
+                                let entry = CanonTextEntry {
+                                    id: item.id.clone(),
+                                    title: item.t.clone(),
+                                    author: item.a.clone(),
+                                    extent: if item.e.is_empty() {
+                                        "已离线缓存".into()
+                                    } else {
+                                        format!("{}（已离线缓存）", item.e)
+                                    },
+                                    complete_offline: true,
+                                    paragraphs,
+                                    online_url: format!("https://dharmagate.us/canon/zh?unit={}", item.id),
+                                };
+                                let _ = st_bg.store.upsert_canon_text(&entry);
+                                CANON_CACHE_DONE.fetch_add(1, Ordering::Relaxed);
+                            }
+                        }
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+            }
+        }
+        CANON_CACHE_RUNNING.store(false, Ordering::SeqCst);
+    });
+    let cached = st.store.list_cached_canon_ids().map(|s| s.len()).unwrap_or(0);
+    (StatusCode::OK, Json(json!({"ok": true, "running": true, "cached": cached, "total": total})))
+}
 
 async fn canon_catalogue(
     State(st): State<Arc<AppState>>,

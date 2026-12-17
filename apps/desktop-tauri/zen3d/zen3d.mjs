@@ -906,6 +906,40 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   buildSpace('zen-pine-hermitage');
   renderLocalAvatar();
 
+  // Round 5: Permanent 3D AI Guide Avatar seated at Seat 5 (x=0, z=-0.55) facing the guests
+  let aiGuideMesh = null;
+  function spawnAiGuideAvatar(name = '玄奘小沙弥 ✦') {
+    if (aiGuideMesh) avatarsGroup.remove(aiGuideMesh);
+    aiGuideMesh = buildAvatarMesh({
+      display_name: name,
+      robe_color: '#2e4e42',
+      skin_tone: '#edd0b4',
+      aura_color: '#fbbf24',
+      hat_style: 'none',
+      accessory: 'scroll',
+      posture: 'sit',
+    });
+    aiGuideMesh.position.set(0, 0.16, -0.55);
+    aiGuideMesh.rotation.y = 0; // faces guests around altar
+    avatarsGroup.add(aiGuideMesh);
+  }
+  spawnAiGuideAvatar();
+
+  // Round 5: Drifting golden lotus petals / Bodhi leaves
+  const petalCount = 36;
+  const petalPos = new Float32Array(petalCount * 3);
+  for (let i = 0; i < petalCount; i++) {
+    petalPos[i * 3] = (Math.random() - 0.5) * 14;
+    petalPos[i * 3 + 1] = 1.5 + Math.random() * 5.5;
+    petalPos[i * 3 + 2] = (Math.random() - 0.5) * 14;
+  }
+  const petalGeo = new THREE.BufferGeometry();
+  petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3));
+  const driftPetalMat = new THREE.PointsMaterial({ color: 0xf7c98b, size: 0.14, transparent: true, opacity: 0.78 });
+  const petals = new THREE.Points(petalGeo, driftPetalMat);
+  scene.add(petals);
+  let lowFpsStreak = 0;
+
   // Animation Loop
   const tmpColor = new THREE.Color();
   const clock = new THREE.Clock();
@@ -982,6 +1016,21 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       mp.setY(i, y);
     }
     mp.needsUpdate = true;
+
+    // Drifting falling lotus petals
+    const pp = petalGeo.attributes.position;
+    for (let i = 0; i < petalCount; i++) {
+      let py = pp.getY(i) - dt * 0.24;
+      let px = pp.getX(i) + Math.sin(t * 0.9 + i) * dt * 0.18;
+      if (py < 0.2) { py = 6.5; px = (Math.random() - 0.5) * 14; }
+      pp.setY(i, py); pp.setX(i, px);
+    }
+    pp.needsUpdate = true;
+
+    // Gentle hover halo breathing for the 3D AI Guide Avatar
+    if (aiGuideMesh) {
+      aiGuideMesh.position.y = 0.16 + Math.sin(t * 1.4) * 0.03;
+    }
 
     // Expanding golden bell waves, ground ripples & ascending incense prayer beams
     for (let i = bellWaves.length - 1; i >= 0; i--) {
@@ -1144,12 +1193,18 @@ export function createZen3DEngine(canvas, callbacks = {}) {
 
     renderer.render(scene, camera);
 
-    // FPS counter
+    // FPS counter + automatic smooth eco fallback if FPS < 28 for 3 consecutive seconds
     fpsFrames++;
     const now = performance.now();
     if (now - fpsLast >= 1000) {
       fpsValue = Math.round((fpsFrames * 1000) / (now - fpsLast));
       fpsFrames = 0; fpsLast = now;
+      if (fpsValue > 0 && fpsValue < 28 && quality !== 'eco') {
+        lowFpsStreak++;
+        if (lowFpsStreak >= 3) { applyQuality('eco'); lowFpsStreak = 0; }
+      } else {
+        lowFpsStreak = 0;
+      }
       callbacks.onFps?.(fpsValue);
     }
   }
@@ -1175,9 +1230,13 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       triggerEmoteVisual(emoteType, actor, customLabel);
     },
     showChatBubble(text, peerIdOpt = null) {
-      const actor = peerIdOpt && remotePeers.get(peerIdOpt) ? remotePeers.get(peerIdOpt).mesh : localAvatarMesh;
+      const actor = peerIdOpt === 'ai-host'
+        ? aiGuideMesh
+        : (peerIdOpt && remotePeers.get(peerIdOpt) ? remotePeers.get(peerIdOpt).mesh : localAvatarMesh);
       spawnAvatarBubble(actor, text);
+      if (actor) spawnGroundRipple(actor.position.x, actor.position.z, 0xfbbf24);
     },
+    setAiHostName(name) { spawnAiGuideAvatar(name || '玄奘小沙弥 ✦'); },
     sitOnSeat(idx) {
       const seat = seatMeshes[idx];
       if (!seat) return;

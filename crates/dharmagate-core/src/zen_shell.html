@@ -306,7 +306,9 @@
       <div class="controls" style="pointer-events:auto;margin-top:14px;">
         <button id="zen-timer-btn" class="primary">开始静坐 (20:00)</button>
         <button id="zen-back-home">返回首页总览</button>
+        <button type="button" class="ghost" onclick="playGuqinChime()">🎵 古琴清音</button>
       </div>
+      <div style="margin-top:6px;font-size:11.5px;color:rgba(246,241,230,0.72);text-shadow:0 1px 4px rgba(0,0,0,0.6);">点地面漫步 · 点蒲团入座 · 1-6 法仪 · L 换天光 · V 切视角 · F 纯净</div>
       <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
         <button type="button" onclick="sendZenEmote('bow')" title="快捷键 1">🙏 合十</button>
         <button type="button" onclick="sendZenEmote('meditate')" title="快捷键 2">🧘 入定</button>
@@ -579,6 +581,7 @@
           <button class="quick-chip" data-col="ZW" onclick="setCanonCollection('ZW')">藏外文献 (202)</button>
           <button class="quick-chip" data-col="N" onclick="setCanonCollection('N')">汉译南传藏 (83)</button>
           <button class="quick-chip" data-col="cached" onclick="setCanonCollection('cached')">本机已缓存全文</button>
+          <button class="primary" type="button" id="canon-cache-all-btn" onclick="startBackgroundCanonCache()" style="font-size:12px;padding:4px 10px;">⬇️ 一键缓存全藏离线</button>
           <select id="canon-col-more" onchange="if(this.value)setCanonCollection(this.value)" style="max-width:165px;font-size:12px;padding:4px 8px;">
             <option value="">更多藏别 (22 藏)…</option>
             <option value="I">北朝石刻 (101)</option>
@@ -601,11 +604,7 @@
         </div>
         <div id="evidence-hits" class="list" hidden></div>
         <div id="canon-list" class="list"></div>
-        <div id="canon-pager" class="canon-pager" hidden>
-          <button class="ghost" id="canon-prev-btn" onclick="changeCanonPage(-1)">上一页</button>
-          <span id="canon-page-info">第 1 / 1 页</span>
-          <button class="ghost" id="canon-next-btn" onclick="changeCanonPage(1)">下一页</button>
-        </div>
+        <div id="canon-scroll-sentinel" style="text-align:center;padding:12px;font-size:12.5px;color:var(--muted);" hidden>下滑自动加载更多经典…</div>
       </section>
 
       <!-- TAB: FILMS & VIDEOS -->
@@ -1030,18 +1029,21 @@ function openExploreReader(id) {
   document.getElementById('reader-title').textContent = it.title;
   document.getElementById('reader-meta').textContent = `${it.kind === 'school' ? '宗派导览' : '祖师大德'} · ${it.era} · 本机离线 SQLite 数据库`;
   const body = document.getElementById('reader-body');
-  const teachings = (it.core_teachings || []).map(t => `<p>• ${esc(t)}</p>`).join('');
+  const exploreParas = [
+    `时代与概述：${it.summary || ''}`,
+    ...(it.core_teachings || []).map((t, i) => `核心教义其${i + 1}：${t}`),
+    `修学路径：${it.practice_path || ''}`,
+  ].filter(Boolean);
+  renderReadableParagraphs(exploreParas);
   const texts = (it.key_texts || []).map(t => {
     const m = t.match(/T\d{2}n\d{4}/);
     return m
-      ? `<button class="ghost" style="margin:2px 6px 2px 0;" onclick="openSutraById('${m[0]}','${esc(t)}')">离线精读：${esc(t)}</button>`
+      ? `<button class="ghost" style="margin:2px 6px 2px 0;" onclick="openCanonReader('${m[0]}','${esc(t)}','')">离线精读：${esc(t)}</button>`
       : `<span class="badge">${esc(t)}</span>`;
   }).join('');
-  body.innerHTML =
-    `<p><strong>时代与概述：</strong>${esc(it.summary)}</p>` +
-    `<p><strong>核心教义：</strong></p>${teachings}` +
-    `<p><strong>修学路径：</strong>${esc(it.practice_path)}</p>` +
-    `<div style="margin-top:10px;"><strong>代表典籍（点击直接离线打开）：</strong><div style="margin-top:6px;">${texts}</div></div>`;
+  if (texts) {
+    body.insertAdjacentHTML('beforeend', `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);"><strong>代表典籍（点击直接离线打开）：</strong><div style="margin-top:6px;">${texts}</div></div>`);
+  }
   document.getElementById('reader-actions').innerHTML =
     `<div class="row"><button onclick="bookmarkItem('page','${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏到本机</button>` +
     `<button onclick="askAiAboutItem('${esc(it.title)}','${esc(it.subtitle)}')">问本机 AI</button></div>` +
@@ -1188,6 +1190,26 @@ function askAiSelectionFromReader() {
 document.getElementById('reader-overlay').addEventListener('click', e => {
   if (e.target.id === 'reader-overlay') closeReader();
 });
+
+function openCanonReader(rawId, title, sub) {
+  const cleanId = String(rawId || '').replace(/^canon:/, '').trim();
+  if (!cleanId) return;
+  const key = 'canon:' + cleanId;
+  itemCache.set(key, {
+    id: key,
+    kind: 'canon',
+    title: title || cleanId,
+    subtitle: sub || cleanId,
+    url: `https://dharmagate.us/canon/zh?unit=${encodeURIComponent(cleanId)}`,
+  });
+  openItemReader(key);
+}
+
+function openArchiveReader(it) {
+  if (!it || !it.id) return;
+  itemCache.set(it.id, it);
+  openItemReader(it.id);
+}
 
 async function openItemReader(itemId) {
   const it = itemCache.get(itemId);
@@ -1742,6 +1764,9 @@ document.getElementById('sites-filter').oninput = e => loadSites(e.target.value)
 let canonCollection = 'all';
 let canonPage = 1;
 let canonTotalPages = 1;
+let canonLoadingMore = false;
+let canonObserver = null;
+let canonCachePoller = null;
 
 function setCanonCollection(col) {
   canonCollection = col || 'all';
@@ -1755,23 +1780,76 @@ function setCanonCollection(col) {
   } else if (more) {
     more.value = '';
   }
-  loadFullCanonCatalogue();
+  loadFullCanonCatalogue(false);
 }
 
-function changeCanonPage(delta) {
-  const next = Math.max(1, Math.min(canonTotalPages, canonPage + delta));
-  if (next === canonPage) return;
-  canonPage = next;
-  loadFullCanonCatalogue();
-  document.getElementById('workspace-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+function renderCanonRowHtml(it) {
+  const sub = [it.id, it.author, it.extent].filter(Boolean).join(' · ');
+  const statusBadge = it.offline_cached
+    ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">已离线缓存</span>`
+    : `<span class="badge">${esc(it.collection || 'T')}</span>`;
+  return `<div class="item"><div>${statusBadge}<strong>${esc(it.title)}</strong><small>${esc(sub)}</small></div>` +
+    `<div class="row">` +
+    `<button class="primary" type="button" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读经典</button>` +
+    `<button class="ghost" type="button" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏</button>` +
+    `</div></div>`;
 }
 
-async function loadFullCanonCatalogue() {
+function setupCanonInfiniteScroll() {
+  const sentinel = document.getElementById('canon-scroll-sentinel');
+  const root = document.getElementById('workspace-pane');
+  if (!sentinel) return;
+  if (canonObserver) { canonObserver.disconnect(); canonObserver = null; }
+  if ('IntersectionObserver' in window) {
+    canonObserver = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting) && !canonLoadingMore && canonPage < canonTotalPages && state.tab === 'canon' && state.canonKind === 'canon') {
+        canonPage++;
+        loadFullCanonCatalogue(true);
+      }
+    }, { root: root || null, rootMargin: '220px' });
+    canonObserver.observe(sentinel);
+  }
+}
+
+async function startBackgroundCanonCache() {
+  const btn = document.getElementById('canon-cache-all-btn');
+  if (btn) btn.textContent = '正在启动全藏离线缓存…';
+  try {
+    await fetch('/api/canon/cache-all', { method: 'POST' });
+    pollCanonCacheStatus();
+    if (!canonCachePoller) canonCachePoller = setInterval(pollCanonCacheStatus, 2500);
+    setStatus('已启动后台全藏离线缓存任务，可继续正常阅读与共修');
+  } catch (err) { setStatus('启动全藏缓存失败：' + err.message); }
+}
+
+async function pollCanonCacheStatus() {
+  try {
+    const st = await (await fetch('/api/canon/cache-status')).json();
+    if (!st.ok) return;
+    const cachedChip = document.querySelector('#canon-collection-bar [data-col="cached"]');
+    if (cachedChip) cachedChip.textContent = `本机已缓存全文 (${st.cached})`;
+    const btn = document.getElementById('canon-cache-all-btn');
+    if (btn) {
+      btn.textContent = st.running
+        ? `⏳ 后台缓存中 (${st.cached} / ${st.total})…`
+        : (st.cached >= st.total ? `✓ 已全部缓存 (${st.cached})` : `⬇️ 一键缓存全藏离线 (${st.cached}/${st.total})`);
+    }
+    if (!st.running && canonCachePoller) {
+      clearInterval(canonCachePoller);
+      canonCachePoller = null;
+    }
+  } catch {}
+}
+
+async function loadFullCanonCatalogue(append = false) {
+  if (canonLoadingMore) return;
+  canonLoadingMore = true;
   const q = document.getElementById('canon-filter')?.value || '';
   const box = document.getElementById('canon-list');
-  const pager = document.getElementById('canon-pager');
+  const sentinel = document.getElementById('canon-scroll-sentinel');
   const bar = document.getElementById('canon-collection-bar');
   if (bar) bar.hidden = false;
+  if (sentinel && append) { sentinel.hidden = false; sentinel.textContent = '正在加载更多经典…'; }
   try {
     const data = await (await fetch(`/api/canon/catalogue?collection=${encodeURIComponent(canonCollection)}&q=${encodeURIComponent(q)}&page=${canonPage}&page_size=40`)).json();
     canonTotalPages = data.total_pages || 1;
@@ -1780,30 +1858,30 @@ async function loadFullCanonCatalogue() {
     const cachedChip = document.querySelector('#canon-collection-bar [data-col="cached"]');
     if (cachedChip && typeof data.cached_count === 'number') cachedChip.textContent = `本机已缓存全文 (${data.cached_count})`;
     const items = data.items || [];
-    if (!items.length) {
+    if (!append && !items.length) {
       box.innerHTML = '<div class="item">未检索到匹配的经目，可尝试简体/繁体经名或经号（如：心经、法华经、T09n0262）。</div>';
-      if (pager) pager.hidden = true;
+      if (sentinel) sentinel.hidden = true;
       return;
     }
-    box.innerHTML = items.map(it => {
-      const sub = [it.id, it.author, it.extent].filter(Boolean).join(' · ');
-      const statusBadge = it.offline_cached
-        ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">已离线缓存</span>`
-        : `<span class="badge">${esc(it.collection || 'T')}</span>`;
-      return `<div class="item"><div>${statusBadge}<strong>${esc(it.title)}</strong><small>${esc(sub)}</small></div>` +
-        `<div class="row">` +
-        `<button class="primary" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读经典</button>` +
-        `<button class="ghost" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏</button>` +
-        `</div></div>`;
-    }).join('');
-    if (pager) {
-      pager.hidden = false;
-      document.getElementById('canon-page-info').textContent = `共 ${(data.filtered_units || 0).toLocaleString()} 部经 · 第 ${data.page || 1} / ${canonTotalPages} 页`;
-      document.getElementById('canon-prev-btn').disabled = (data.page || 1) <= 1;
-      document.getElementById('canon-next-btn').disabled = (data.page || 1) >= canonTotalPages;
+    const html = items.map(renderCanonRowHtml).join('');
+    if (append) box.insertAdjacentHTML('beforeend', html);
+    else box.innerHTML = html;
+
+    if (sentinel) {
+      sentinel.hidden = false;
+      const loaded = Math.min(data.filtered_units || 0, canonPage * 40);
+      sentinel.textContent = canonPage < canonTotalPages
+        ? `已加载 ${loaded.toLocaleString()} / ${(data.filtered_units || 0).toLocaleString()} 部 · 继续下滑自动加载更多`
+        : `已全部加载完共 ${(data.filtered_units || 0).toLocaleString()} 部经`;
+    }
+    if (!append) {
+      setupCanonInfiniteScroll();
+      pollCanonCacheStatus();
     }
   } catch (err) {
-    box.innerHTML = `<div class="item">加载全藏经目失败：${esc(err.message)}</div>`;
+    if (!append) box.innerHTML = `<div class="item">加载全藏经目失败：${esc(err.message)}</div>`;
+  } finally {
+    canonLoadingMore = false;
   }
 }
 
@@ -1811,7 +1889,7 @@ async function loadCatalogueTab(tabName, kind) {
   if (tabName === 'canon') {
     if (kind === 'explore') {
       const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
-      const pager = document.getElementById('canon-pager'); if (pager) pager.hidden = true;
+      const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
       await loadExploreTab();
       return;
     }
@@ -1819,11 +1897,11 @@ async function loadCatalogueTab(tabName, kind) {
     ['canon','explore','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
     if (kind === 'canon') {
       canonPage = 1;
-      await loadFullCanonCatalogue();
+      await loadFullCanonCatalogue(false);
       return;
     }
     const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
-    const pager = document.getElementById('canon-pager'); if (pager) pager.hidden = true;
+    const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
     const q = document.getElementById('canon-filter').value;
     const {items} = await (await fetch(`/api/local/search?kind=${kind}&limit=80&q=${encodeURIComponent(q)}`)).json();
     renderCatalogueItems(document.getElementById('canon-list'), items, false);
@@ -2034,6 +2112,18 @@ window.addEventListener('keydown', e => {
     else if (e.key === '4') sendZenEmote('bell');
     else if (e.key === '5') sendZenEmote('tea');
     else if (e.key === '6') sendZenEmote('lantern');
+    else if (e.key === 'l' || e.key === 'L') {
+      const order = ['dawn', 'noon', 'dusk', 'night'];
+      const next = order[(order.indexOf(state.lighting) + 1) % order.length];
+      state.lighting = next; zen3d?.setLighting?.(next);
+      const sel = document.getElementById('lighting-select'); if (sel) sel.value = next;
+      setStatus(`已切换 3D 天光：${next}`);
+    } else if (e.key === 'v' || e.key === 'V') {
+      const views = ['cushion', 'courtyard', 'walk'];
+      state.viewIdx = ((state.viewIdx || 0) + 1) % views.length;
+      zen3d?.setViewMode?.(views[state.viewIdx]);
+      setStatus(`已切换 3D 视角：${views[state.viewIdx]}`);
+    }
   }
 });
 
@@ -2352,6 +2442,22 @@ function sendRoomChatText(txt) {
   }, roomWs?.readyState === 1 ? 0 : 250);
 }
 
+function playGuqinChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // 五声音阶 宫商角徵羽
+    const freq = notes[Math.floor(Math.random() * notes.length)];
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 2.4);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 2.5);
+  } catch {}
+}
+
 async function summonAiHost(mode) {
   const code = currentSanctuary?.invite_code || activeRoomCode || 'public-zen';
   setStatus('正在请 AI 禅室主持人开示…');
@@ -2361,9 +2467,10 @@ async function summonAiHost(mode) {
       body: JSON.stringify({ room_code: code, mode }),
     })).json();
     if (res.ok && res.message) {
+      zen3d?.setAiHostName?.(res.host_name || '玄奘小沙弥 ✦');
       appendRoomChat(res.host_name || 'AI 善知识', res.message);
-      zen3d?.showChatBubble?.(res.message.slice(0, 24));
-      ringBell();
+      zen3d?.showChatBubble?.(res.message.slice(0, 24), 'ai-host');
+      playGuqinChime();
       setStatus(`${res.host_name} 已在禅室回应`);
     }
   } catch (err) { setStatus('召唤 AI 主持人失败：' + err.message); }
