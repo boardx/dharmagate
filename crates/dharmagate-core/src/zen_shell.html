@@ -1344,7 +1344,7 @@ const state = {
 let zen3d = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const setStatus = msg => { document.getElementById('status-bar').textContent = msg; };
+const setStatus = msg => { const sb = document.getElementById('status-bar'); if (sb) sb.textContent = msg; if (msg && msg.length > 3) window.showZenToast?.(msg); };
 
 // --- 1. Real Three.js WebGL 3D Zen Sanctuary Engine ---
 const canvas = document.getElementById('zen-canvas');
@@ -4185,16 +4185,12 @@ document.getElementById('cmdk-input')?.addEventListener('keydown', e => {
   }
 });
 let toastTimer = null;
-const origSetStatus = typeof setStatus === 'function' ? setStatus : null;
 window.showZenToast = function(msg) {
   let el = document.getElementById('zen-toast');
   if (!el) { el = document.createElement('div'); el.id = 'zen-toast'; el.className = 'zen-toast'; document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 };
-if (origSetStatus) {
-  setStatus = function(msg) { origSetStatus(msg); if (msg && msg.length > 3) window.showZenToast(msg); };
-}
 async function saveAiAnswerToNote(title, content) {
   try {
     await fetch('/api/local/notes', { method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ title: 'AI 正见：' + (title || '问答'), content }) });
