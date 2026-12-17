@@ -1283,15 +1283,23 @@ async fn ai_chat(
     Json(req): Json<GroundedChatRequest>,
 ) -> impl IntoResponse {
     let q_text = req.query.clone();
+    let q_embed = compute_ollama_embedding(&st.config.ollama_url, &q_text).await;
+    let brain_memories = st
+        .lancedb
+        .query_with_vector("all", &q_text, q_embed.clone(), 3)
+        .unwrap_or_default();
     match grounded_dharma_chat(&st.config, &st.store, req).await {
         Ok(resp) => {
-            let _ = st.lancedb.record(NewActivityEventInput {
-                event_type: "ai_question".into(),
-                item_id: "ai".into(),
-                title: q_text.chars().take(80).collect(),
-                detail: resp.answer.chars().take(280).collect(),
-                progress_pct: 100,
-            });
+            let _ = st.lancedb.record_with_vector(
+                NewActivityEventInput {
+                    event_type: "ai_question".into(),
+                    item_id: "ai".into(),
+                    title: q_text.chars().take(80).collect(),
+                    detail: resp.answer.chars().take(280).collect(),
+                    progress_pct: 100,
+                },
+                q_embed,
+            );
             let local_llm_used = resp.provider.to_lowercase().contains("ollama");
             let installed: Vec<&str> = if local_llm_used { vec!["qwen3.5-4b-q4"] } else { vec![] };
             let decision = resolve_model_route(RoutingSlot::Chat, &installed, &RoutingPolicy::default());
@@ -1299,6 +1307,7 @@ async fn ai_chat(
             let mut val = json!(resp);
             if let Some(obj) = val.as_object_mut() {
                 obj.insert("routing".into(), json!(routing));
+                obj.insert("brain_memory_hits".into(), json!(brain_memories.len()));
             }
             (StatusCode::OK, Json(val))
         }
