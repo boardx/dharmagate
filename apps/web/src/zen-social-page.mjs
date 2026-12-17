@@ -170,9 +170,9 @@ export function renderZenSocialPage(request) {
       <div class="dl-card">
         <img src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门离线客户端">
         <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-          <strong style="color:#efe3c8;display:block;">达摩之门 Mac / Windows 离线客户端 v0.6.0</strong>
+          <strong style="color:#efe3c8;display:block;">达摩之门 Mac / Windows 离线客户端 v1.0.0 正式版</strong>
           4,885 部离线全藏 · 3D 宋风禅堂 · 米字格抄经 · 禅密科学声场
-          <a href="/downloads/DharmaGate-v0.6.0-macOS-arm64.zip" download style="color:var(--gold);display:inline-block;margin-left:4px;">R2 高速下载 Mac 版 ⬇</a>
+          <a href="/downloads/DharmaGate-v1.0.0-macOS-arm64.zip" download style="color:var(--gold);display:inline-block;margin-left:4px;">R2 高速下载 Mac 版 ⬇</a>
         </div>
       </div>
       <div id="feedback" style="margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(223,189,126,0.08);border:1px solid rgba(223,189,126,0.34);">

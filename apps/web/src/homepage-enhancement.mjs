@@ -103,9 +103,14 @@ export const HOMEPAGE_HERO_CSS = `
   overflow: hidden;
   background: #f6f1e6;
   border: 1px solid rgba(178, 129, 63, 0.28);
-  box-shadow: 0 20px 52px rgba(31, 48, 43, 0.12), inset 0 0 0 1px rgba(255, 253, 248, 0.7);
+  box-shadow: 0 20px 52px rgba(31, 48, 43, 0.14), inset 0 0 0 1px rgba(255, 253, 248, 0.7);
   max-width: 560px;
   margin: 0 auto;
+  transition: transform 0.45s cubic-bezier(.2,.8,.2,1), box-shadow 0.45s ease;
+}
+.dg-song-hero-art-wrap:hover {
+  transform: perspective(1100px) rotateY(-2.2deg) rotateX(1.2deg) translateY(-4px);
+  box-shadow: 0 28px 64px rgba(31, 48, 43, 0.2), inset 0 0 0 1px rgba(255, 253, 248, 0.85);
 }
 .dg-song-hero-art-img {
   display: block;
@@ -168,12 +173,12 @@ const CLIENT_CTA_HTML = `
 <div class="dg-hero-download-card" id="dg-client-download-cta" aria-label="下载达摩之门本地桌面客户端">
   <div class="dg-hero-download-top">
     <span class="dg-hero-download-badge">✦ 达摩之门桌面客户端 · macOS &amp; Windows</span>
-    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v0.6.0 · 100% 离线隐私</span>
+    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v1.0.0 · 正式版 · 100% 离线隐私</span>
   </div>
   <h2 class="dg-hero-download-title">下载本地客户端，离线精读 4,885 部全藏与 3D 宋风共修</h2>
   <p class="dg-hero-download-sub">内置 3D 宋风临水禅堂、4,885 部全本经藏与米字格抄经、本机离线语音 AI（Qwen3.5 + TTS + sherpa-onnx ASR）与禅密科学双耳声场。</p>
   <div class="dg-hero-download-actions">
-    <a class="dg-hero-dl-primary" href="/downloads/DharmaGate-v0.6.0-macOS-arm64.zip" download>⬇ 立即高速下载 Mac 客户端 v0.6.0 (R2)</a>
+    <a class="dg-hero-dl-primary" href="/downloads/DharmaGate-v1.0.0-macOS-arm64.zip" download>⬇ 立即高速下载 Mac 正式版 v1.0.0 (R2)</a>
     <a class="dg-hero-dl-secondary" href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener noreferrer">Windows / 全部版本 ↗</a>
     <a class="dg-hero-dl-secondary" href="/zh/social">🪷 3D 莲华灵犀社交</a>
     <a class="dg-hero-dl-secondary" href="/zh/social#feedback">🎙️ 语音/文字反馈</a>
