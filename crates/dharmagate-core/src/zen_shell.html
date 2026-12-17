@@ -1646,16 +1646,33 @@ const itemCache = new Map();
 function renderCatalogueItems(container, items, allowVisit) {
   if (!items.length) { container.innerHTML = '<div class="item">未找到匹配记录。</div>'; return; }
   items.forEach(it => itemCache.set(it.id, it));
+  const kindSeal = { canon: '经', master: '师', research: '研', film: '影', video: '讲', site: '寺' };
+  const kindArt = {
+    canon: '/_dharmagate/art/wen-sutra-scroll.jpg',
+    master: '/_dharmagate/art/card-notes-brush.jpg',
+    research: '/_dharmagate/art/wen-sutra-scroll.jpg',
+    film: '/_dharmagate/art/card-media-cinema.jpg',
+    video: '/_dharmagate/art/si-zen-meditation.jpg',
+    site: '/_dharmagate/art/card-sites-mountain.jpg',
+  };
+  const kindZh = { canon: '经典', master: '近现代高僧', research: '研究文献', film: '佛教影视', video: '佛学视频', site: '全球道场' };
   container.innerHTML = items.map(it => {
     const safeKind = ['site','film','video','canon'].includes(it.kind) ? it.kind : 'page';
     const readLabel = it.kind === 'canon' ? '阅读经典' : it.kind === 'master' ? '查看著作' : it.kind === 'site' ? '查看道场' : '查看详情';
-    return `<div class="item"><div><span class="badge">${esc(it.kind)}</span>`+
-      `<button class="item-title-btn" onclick="openItemReader('${esc(it.id)}')">${esc(it.title)}</button>`+
-      `<small>${esc(it.subtitle || it.summary)}</small></div>`+
-      `<div class="row">`+
-      `<button class="primary" style="padding:3px 10px;font-size:12.5px;" onclick="openItemReader('${esc(it.id)}')">${readLabel}</button>`+
-      (allowVisit ? `<button class="ghost" onclick="visitSite('${esc(it.id.replace('site:',''))}','${esc(it.title)}')">参访</button>` : '')+
-      `<button class="ghost" onclick="quickBookmark('${safeKind}','${esc(it.id)}','${esc(it.title)}','${esc(it.url)}')">收藏</button>`+
+    const seal = kindSeal[it.kind] || '法';
+    const thumb = kindArt[it.kind] || '/_dharmagate/art/hero-dharma-gate.jpg';
+    const kLabel = kindZh[it.kind] || it.kind;
+    return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
+      `<img class="explore-thumb" src="${thumb}" alt="${esc(it.title)}" loading="lazy">` +
+      `<span class="song-seal" style="width:24px;height:24px;font-size:11.5px;">${seal}</span>` +
+      `<div style="min-width:0;"><span class="badge">${esc(kLabel)}</span>` +
+      `<button class="item-title-btn" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;" onclick="openItemReader('${esc(it.id)}')">${esc(it.title)}</button>` +
+      `<small>${esc(it.subtitle || it.summary)}</small></div></div>` +
+      `<div class="row" style="flex-shrink:0;">` +
+      `<button class="primary" style="padding:4px 10px;font-size:12px;" onclick="openItemReader('${esc(it.id)}')">${readLabel}</button>` +
+      `<button class="ghost" style="padding:4px 8px;font-size:12px;" onclick="quickAskAi('请以正知正见简明介绍「${esc(it.title)}」的核心亮点与修学启发')">✨ AI</button>` +
+      (allowVisit ? `<button class="ghost" onclick="visitSite('${esc(it.id.replace('site:',''))}','${esc(it.title)}')">参访</button>` : '') +
+      `<button class="ghost" onclick="quickBookmark('${safeKind}','${esc(it.id)}','${esc(it.title)}','${esc(it.url)}')">收藏</button>` +
       `</div></div>`;
   }).join('');
 }
