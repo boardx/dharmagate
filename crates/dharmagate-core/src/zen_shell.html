@@ -1445,18 +1445,49 @@ async function openItemReader(itemId) {
 
 // --- Qwen3-TTS 0.6B CustomVoice Engine for Fullscreen Sutra Reader (All / Paragraph / Selection) ---
 let readerParagraphs = [];
+let readerRenderedCount = 0;
 let ttsQueueRunId = 0;
 let activeTtsAudio = null;
 
+function renderParaChunkHtml(start, end) {
+  let html = '';
+  for (let idx = start; idx < end; idx++) {
+    const p = readerParagraphs[idx];
+    html += `<div class="sutra-para" id="sutra-para-${idx}" data-para-idx="${idx}">` +
+      `<button class="ghost para-play-btn" type="button" onclick="playSingleParagraph(${idx})" title="用 Qwen3-TTS 朗读本段">▶ 读本段</button>` +
+      `<p>${esc(p)}</p></div>`;
+  }
+  return html;
+}
+
+function appendNextReaderChunk(batchSize = 120) {
+  if (readerRenderedCount >= readerParagraphs.length) return;
+  const inner = document.querySelector('#reader-body .reader-body-inner');
+  if (!inner) return;
+  const nextEnd = Math.min(readerParagraphs.length, readerRenderedCount + batchSize);
+  const moreNote = document.getElementById('reader-more-note');
+  if (moreNote) moreNote.remove();
+  inner.insertAdjacentHTML('beforeend', renderParaChunkHtml(readerRenderedCount, nextEnd));
+  readerRenderedCount = nextEnd;
+  if (readerRenderedCount < readerParagraphs.length) {
+    inner.insertAdjacentHTML('beforeend', `<div id="reader-more-note" style="text-align:center;padding:16px;font-size:13px;color:var(--muted);">已加载 ${readerRenderedCount} / ${readerParagraphs.length} 段 · 继续下滑自动加载余下经文…</div>`);
+  }
+}
+
 function renderReadableParagraphs(paragraphs) {
   readerParagraphs = (paragraphs || []).map(p => String(p || '').trim()).filter(Boolean);
+  readerRenderedCount = 0;
   const bodyEl = document.getElementById('reader-body');
-  bodyEl.innerHTML = `<div class="reader-body-inner">` + readerParagraphs.map((p, idx) =>
-    `<div class="sutra-para" id="sutra-para-${idx}" data-para-idx="${idx}">` +
-      `<button class="ghost para-play-btn" type="button" onclick="playSingleParagraph(${idx})" title="用 Qwen3-TTS 朗读本段">▶ 读本段</button>` +
-      `<p>${esc(p)}</p>` +
-    `</div>`
-  ).join('') + `</div>`;
+  bodyEl.innerHTML = `<div class="reader-body-inner"></div>`;
+  appendNextReaderChunk(120);
+  if (!bodyEl.dataset.chunkScrollBound) {
+    bodyEl.dataset.chunkScrollBound = '1';
+    bodyEl.addEventListener('scroll', () => {
+      if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 600) {
+        appendNextReaderChunk(120);
+      }
+    }, { passive: true });
+  }
 }
 
 async function loadOfflineTtsVoices() {

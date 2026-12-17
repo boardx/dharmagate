@@ -121,7 +121,23 @@ try {
   assert.equal(brain.stages, 4);
   assert.equal(brain.nextSteps, 3);
 
-  // 8. Live Cloudflare Web interactive E2E check (desktop + mobile)
+  // 7b. Giant 60-juan sutra (T01n0026 中阿含經) progressive chunk render speed & paper contrast
+  const tGiant0 = Date.now();
+  await page.evaluate(() => openCanonReader('T01n0026', '中阿含經', '60卷'));
+  await page.waitForSelector('#reader-body .sutra-para', { timeout: 10000 });
+  const giantMs = Date.now() - tGiant0;
+  const giantAudit = await page.evaluate(() => {
+    const btn = document.querySelector('#reader-actions button:not(.primary)');
+    return {
+      renderedInitial: document.querySelectorAll('#reader-body .sutra-para').length,
+      btnColor: btn ? getComputedStyle(btn).color : '',
+    };
+  });
+  console.log('7b) Giant T01n0026 chunked render:', { giantMs, ...giantAudit });
+  assert.ok(giantAudit.renderedInitial <= 120 && giantAudit.renderedInitial >= 10);
+  await page.keyboard.press('Escape');
+
+  // 8. Live Cloudflare Web interactive E2E check (desktop + timer tick)
   const webPage = await ctx.newPage();
   const webErrors = [];
   webPage.on('pageerror', e => webErrors.push(e.message));
@@ -129,6 +145,10 @@ try {
   await webPage.click('button:has-text("一起上香")');
   await webPage.click('button:has-text("放莲灯")');
   await webPage.click('button:has-text("AI 破冰")');
+  const tBefore = await webPage.textContent('#co-timer');
+  await webPage.click('#co-start-btn');
+  await webPage.waitForTimeout(1300);
+  const tAfter = await webPage.textContent('#co-timer');
   const webState = await webPage.evaluate(() => ({
     incense: document.getElementById('incense-badge')?.textContent,
     msgs: document.querySelectorAll('#chat-log .msg').length,
@@ -136,9 +156,10 @@ try {
     hasMoments: document.body.innerText.includes('佛友瞬间'),
     hasDownload: document.body.innerText.includes('桌面客户端'),
   }));
-  console.log('8) Cloudflare /zh/social live E2E:', { status: webResp?.status(), url: webPage.url(), ...webState, webErrors });
+  console.log('8) Cloudflare /zh/social live E2E:', { status: webResp?.status(), url: webPage.url(), tBefore, tAfter, ...webState, webErrors });
   assert.equal(webResp?.status(), 200);
   assert.equal(webErrors.length, 0);
+  assert.notEqual(tBefore, tAfter, 'Cloudflare /zh/social timer must tick down');
   assert.ok(webState.incense?.includes('1'));
   assert.ok(webState.msgs >= 4);
   assert.equal(webState.hasMood, true);

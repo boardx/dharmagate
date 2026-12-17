@@ -96,9 +96,11 @@ export function renderZenSocialPage(request) {
   <aside class="card">
     <h2>禅室轻声交流 & 礼仪互动</h2>
     <div class="row" style="margin-bottom:6px;">
-      <button type="button" onclick="sendMsg('阿弥陀佛 🙏')">🙏 阿弥陀佛</button>
-      <button type="button" onclick="sendMsg('随喜赞叹 🪷')">🪷 随喜赞叹</button>
-      <button type="button" onclick="sendMsg('吃茶去 🍵')">🍵 吃茶去</button>
+      <button type="button" onclick="sendMsg('🙏 合十礼佛')">🙏 合十</button>
+      <button type="button" onclick="sendMsg('🧘 盘腿入定')">🧘 入定</button>
+      <button type="button" onclick="sendMsg('🍵 奉茶结缘')">🍵 奉茶</button>
+      <button type="button" onclick="sendMsg('阿弥陀佛 🙏')">阿弥陀佛</button>
+      <button type="button" onclick="sendMsg('随喜赞叹 🪷')">随喜赞叹</button>
     </div>
     <div id="chat-log">
       <div class="msg"><strong>玄奘小沙弥 (AI)</strong>：欢迎来到房间 ${esc(room)}！先点「一起上香」敬上一炷心香，再和同修们一起静坐 20 分钟吧。</div>
