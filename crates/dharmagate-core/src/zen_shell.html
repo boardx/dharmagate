@@ -1005,8 +1005,18 @@
             </div>
           </div>
         </div>
-        <form id="moment-form" class="mod-card" style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
-          <textarea id="moment-content" rows="2" placeholder="分享此刻的早课静坐、抄经感悟或上香祈福…" style="width:100%;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--ink);font-family:inherit;"></textarea>
+        <form id="moment-form" class="mod-card" style="margin-bottom:10px;display:flex;flex-direction:column;gap:9px;border-color:rgba(223,189,126,0.3);background:linear-gradient(145deg,rgba(26,42,35,0.88),rgba(15,26,21,0.92));">
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <div class="row" style="gap:5px;flex-wrap:wrap;" aria-label="宋代四雅灵感模板">
+              <span style="font-size:11.5px;color:var(--gold);">四雅灵感：</span>
+              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillMomentDraft('🍵 点茶一盏，静听松风。今日在达摩之门安住当下，心无挂碍。','#吃茶去')">🍵 点茶</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillMomentDraft('🕯️ 晨起焚香静坐 20 分钟，观息调心，烦恼如浮云散去。','#早课打卡')">🕯️ 焚香</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillMomentDraft('📖 今日精读并米字格抄写《金刚经》一段，体悟「应无所住而生其心」。','#心经感悟')">📖 抄经</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="appendDedicationVerse()">🪷 附回向偈</button>
+            </div>
+            <span id="moment-char-count" style="font-size:11px;color:var(--muted);">0 / 280</span>
+          </div>
+          <textarea id="moment-content" rows="2" maxlength="280" oninput="updateMomentCharCount(this.value)" placeholder="分享此刻的早课静坐、抄经感悟或上香祈福…" style="width:100%;border-radius:10px;padding:9px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(223,189,126,0.28);color:var(--ink);font-family:inherit;line-height:1.6;"></textarea>
           <div class="row" style="flex-wrap:wrap;">
             <select id="moment-tag" style="max-width:130px;">
               <option value="#早课打卡">#早课打卡</option>
@@ -1015,18 +1025,21 @@
               <option value="#3D共修">#3D共修</option>
               <option value="#吃茶去">#吃茶去</option>
             </select>
-            <input id="moment-quote" placeholder="可附一句经文偈语，或点右侧 AI 自动配句…" style="flex:1;">
+            <input id="moment-quote" placeholder="可附一句经文偈语，或点右侧 AI 自动配句…" style="flex:1;font-family:'Songti SC',Georgia,serif;">
             <button type="button" class="ghost" onclick="aiPolishMoment()">✨ AI 配经文</button>
-            <button type="submit" class="primary">发布瞬间</button>
+            <button type="submit" class="primary">🪷 发布瞬间</button>
           </div>
         </form>
-        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;" id="moment-filter-bar">
-          <button type="button" class="quick-chip active" onclick="loadMoments('#全部',this)">#全部</button>
-          <button type="button" class="quick-chip" onclick="loadMoments('#早课打卡',this)">#早课打卡</button>
-          <button type="button" class="quick-chip" onclick="loadMoments('#心经感悟',this)">#心经感悟</button>
-          <button type="button" class="quick-chip" onclick="loadMoments('#上香祈福',this)">#上香祈福</button>
-          <button type="button" class="quick-chip" onclick="loadMoments('#3D共修',this)">#3D共修</button>
-          <button type="button" class="quick-chip" onclick="loadMoments('#吃茶去',this)">#吃茶去</button>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;justify-content:space-between;align-items:center;">
+          <div class="row" style="flex-wrap:wrap;" id="moment-filter-bar">
+            <button type="button" class="quick-chip active" onclick="loadMoments('#全部',this)">#全部</button>
+            <button type="button" class="quick-chip" onclick="loadMoments('#早课打卡',this)">#早课打卡</button>
+            <button type="button" class="quick-chip" onclick="loadMoments('#心经感悟',this)">#心经感悟</button>
+            <button type="button" class="quick-chip" onclick="loadMoments('#上香祈福',this)">#上香祈福</button>
+            <button type="button" class="quick-chip" onclick="loadMoments('#3D共修',this)">#3D共修</button>
+            <button type="button" class="quick-chip" onclick="loadMoments('#吃茶去',this)">#吃茶去</button>
+          </div>
+          <input id="moment-search-box" type="search" placeholder="筛选瞬间关键词…" oninput="filterMomentsLocal(this.value)" style="max-width:190px;font-size:12px;padding:4px 9px;">
         </div>
         <div id="moments-feed" class="list"></div>
       </section>
@@ -1599,7 +1612,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.5.1</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.5.2</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -5520,6 +5533,34 @@ function giftRandomTeaBlessing(btn) {
 window.prefillDm = prefillDm;
 window.draftAiIcebreakerDm = draftAiIcebreakerDm;
 window.giftRandomTeaBlessing = giftRandomTeaBlessing;
+
+// --- UI #3 (v0.5.2) Song Moments 9/10 Helpers ---
+function updateMomentCharCount(v) {
+  const el = document.getElementById('moment-char-count');
+  if (el) el.textContent = `${(v || '').length} / 280`;
+}
+function prefillMomentDraft(text, tag) {
+  const ta = document.getElementById('moment-content');
+  const sel = document.getElementById('moment-tag');
+  if (ta) { ta.value = text; updateMomentCharCount(text); ta.focus(); }
+  if (sel && tag) sel.value = tag;
+  strikeWoodblock();
+}
+function appendDedicationVerse() {
+  const q = document.getElementById('moment-quote');
+  if (q) q.value = '愿以此功德，庄严佛净土，上报四重恩，下济三途苦。';
+  setStatus('🪷 已附上传统圆满回向偈');
+}
+function filterMomentsLocal(kw) {
+  const q = (kw || '').trim().toLowerCase();
+  document.querySelectorAll('#moments-feed > *').forEach(card => {
+    card.style.display = (!q || (card.textContent || '').toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+window.updateMomentCharCount = updateMomentCharCount;
+window.prefillMomentDraft = prefillMomentDraft;
+window.appendDedicationVerse = appendDedicationVerse;
+window.filterMomentsLocal = filterMomentsLocal;
 
 // --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
 const DAILY_VERSES = [
