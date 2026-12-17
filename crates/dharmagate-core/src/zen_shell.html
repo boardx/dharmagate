@@ -121,6 +121,15 @@
   .quick-chip.mood-active { background: rgba(212,180,122,0.28); border-color: var(--gold); color: #fff; font-weight: 600; }
   .dm-bubble { padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.055); border: 1px solid rgba(212,180,122,0.16); font-size: 12.5px; line-height: 1.55; }
   .dm-bubble.mine { background: rgba(46,107,80,0.34); border-color: rgba(134,239,172,0.28); }
+  .sites-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 11px; }
+  .site-art-card { padding: 0; overflow: hidden; border-radius: 13px; background: rgba(18,30,25,0.82); border: 1px solid rgba(212,180,122,0.24); display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; }
+  .site-art-card:hover { transform: translateY(-2px); border-color: rgba(212,180,122,0.62); }
+  .site-art-head { position: relative; height: 84px; overflow: hidden; }
+  .site-art-head img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+  .site-art-card:hover .site-art-head img { transform: scale(1.07); }
+  .site-art-head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,24,20,0.08) 25%, rgba(16,28,23,0.92) 100%); }
+  .site-art-seal { position: absolute; top: 8px; left: 8px; z-index: 2; }
+  .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
   #brain-next-steps .item:hover { transform: translateX(2px); border-left-color: #dfbd7e; }
   @media (prefers-reduced-motion: reduce) { .song-banner-bg, .song-smoke-path, .ai-avatar-ring { animation: none !important; } }
@@ -856,7 +865,7 @@
             <button class="primary" type="button" onclick="switchTab('builder')">🏛️ 建院联机</button>
           </div>
         </div>
-        <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"></div>
+        <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"><span class="pill" id="sites-count-pill">81 处道场</span></div>
         <div class="quick-chips" aria-label="道场快捷筛选">
           <button class="quick-chip" type="button" onclick="filterSitesQuick('')">全部 (81)</button>
           <button class="quick-chip" type="button" onclick="filterSitesQuick('那烂陀')">那烂陀</button>
@@ -867,7 +876,7 @@
           <button class="quick-chip" type="button" onclick="filterSitesQuick('印度')">印度圣地</button>
           <button class="quick-chip" type="button" onclick="switchTab('builder')" style="border-color:rgba(218,176,105,0.45);color:var(--gold);">🏛️ 建院联机与房间</button>
         </div>
-        <div id="sites-list" class="list"></div>
+        <div id="sites-list" class="sites-gallery-grid"></div>
       </section>
 
       <!-- TAB: CANON & GLOBAL20 -->
@@ -2288,7 +2297,44 @@ async function visitSite(siteId, siteName) {
 
 async function loadSites(q = '') {
   const {items} = await (await fetch(`/api/local/search?kind=site&limit=100&q=${encodeURIComponent(q)}`)).json();
-  renderCatalogueItems(document.getElementById('sites-list'), items, true);
+  const box = document.getElementById('sites-list');
+  const cnt = document.getElementById('sites-count-pill');
+  if (cnt) cnt.textContent = `共 ${items.length} 处道场`;
+  if (!box) return;
+  const artPool = [
+    '/_dharmagate/art/card-sites-mountain.jpg',
+    '/_dharmagate/art/xiu-3d-sanctuary.jpg',
+    '/_dharmagate/art/hero-dharma-gate.jpg',
+    '/_dharmagate/art/moments-tea-incense.jpg',
+    '/_dharmagate/art/wen-sutra-scroll.jpg',
+  ];
+  const themes = ['zen-mountain-pagoda', 'zen-pine-hermitage', 'zen-lotus-pavilion', 'zen-bamboo-path', 'zen-sutra-library'];
+  items.forEach(it => itemCache.set(it.id, it));
+  box.innerHTML = items.map((it, idx) => {
+    const title = it.title || it.id;
+    const seal = /印度|那烂陀|菩提|鹿野/.test(title + (it.subtitle || '')) ? '印' : /净土|莲/.test(title + (it.subtitle || '')) ? '净' : /禅/.test(title + (it.subtitle || '')) ? '禅' : '山';
+    const art = artPool[idx % artPool.length];
+    const theme = themes[idx % themes.length];
+    return `<div class="site-art-card">` +
+      `<div class="site-art-head"><img src="${art}" alt="${esc(title)}" loading="lazy"><span class="song-seal site-art-seal">${seal}</span></div>` +
+      `<div class="site-art-body"><strong style="font-size:14px;color:#f6efe0;font-family:'Songti SC',Georgia,serif;">${esc(title)}</strong>` +
+      `<small style="color:var(--muted);font-size:11.5px;line-height:1.45;flex:1;">${esc(it.subtitle || it.summary || '全球双语道场离线档案')}</small>` +
+      `<div class="row" style="gap:5px;margin-top:4px;">` +
+      `<button class="primary" type="button" style="padding:4px 9px;font-size:12px;" onclick="visitSiteIn3D('${esc(it.id)}','${esc(title)}','${theme}')">🪷 3D 参访</button>` +
+      `<button class="ghost" type="button" style="padding:4px 8px;font-size:12px;" onclick="openItemReader('${esc(it.id)}')">档案</button>` +
+      `<button class="ghost" type="button" style="padding:4px 8px;font-size:12px;" onclick="quickAskAi('请以正知正见介绍「${esc(title)}」的历史法脉、代表祖师与值得参学的精神')">✨ 导览</button>` +
+      `</div></div></div>`;
+  }).join('') || '<div class="item">未找到匹配道场，请尝试搜索「峨眉」「天台」或「那烂陀」。</div>';
+}
+async function visitSiteIn3D(siteId, siteName, theme) {
+  try {
+    await fetch('/api/local/visits', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ site_id: siteId, site_name: siteName }),
+    });
+  } catch {}
+  const code = 'DG-' + String(siteId || 'SITE').replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase();
+  joinPlanetRoom(code, siteName, theme || 'zen-mountain-pagoda', 'dawn');
 }
 document.getElementById('sites-filter').oninput = e => loadSites(e.target.value);
 
