@@ -28,30 +28,52 @@ export function renderZenSocialPage(request) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>达摩之门 · 莲华灵犀 3D 佛学社交派对</title>
 <style>
-  :root { --bg:#16241f; --card:rgba(24,39,34,0.88); --ink:#f6f1e6; --muted:#b8c7be; --gold:#dfbd7e; --accent:#2e6b50; --border:rgba(223,189,126,0.28); }
+  :root { --bg:#13201b; --card:rgba(20,34,29,0.86); --ink:#f6f1e6; --muted:#bccbc2; --gold:#dfbd7e; --accent:#2e6b50; --seal:#9e3f2b; --border:rgba(223,189,126,0.28); }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"PingFang SC","Noto Sans SC",system-ui,sans-serif; background:radial-gradient(circle at 50% 15%, #233c33, #0f1a16 75%); color:var(--ink); min-height:100vh; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-bottom:1px solid var(--border); background:rgba(15,26,22,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--gold); text-decoration:none; }
-  main { max-width:1120px; margin:0 auto; padding:18px; display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 14px 36px rgba(0,0,0,0.28); }
-  h1,h2 { margin:0 0 8px; color:var(--gold); }
-  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; background:rgba(223,189,126,0.16); color:var(--gold); border:1px solid var(--border); }
+  html, body { overflow-x:hidden; }
+  body { margin:0; font-family:"PingFang SC","Noto Sans SC",-apple-system,system-ui,sans-serif; background:radial-gradient(circle at 50% 10%, #20372e, #0d1713 76%); color:var(--ink); min-height:100vh; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:11px 20px; border-bottom:1px solid var(--border); background:rgba(13,24,20,0.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:10; }
+  .brand { display:flex; align-items:center; gap:9px; font:600 16px/1.2 "Songti SC","STSong",Georgia,serif; color:#efe3c8; text-decoration:none; letter-spacing:0.06em; }
+  .song-seal { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:4px; background:linear-gradient(145deg,#a8422d,#8a3120); border:1px solid rgba(246,241,230,0.52); color:#f6f1e6; font:600 12.5px/1 "Songti SC",serif; flex-shrink:0; }
+  .hero-wrap { max-width:1120px; margin:14px auto 0; padding:0 18px; }
+  .song-banner { position:relative; overflow:hidden; border-radius:16px; border:1px solid rgba(212,180,122,0.36); background:#13201b; box-shadow:0 14px 36px rgba(0,0,0,0.32); }
+  .song-banner::after { content:""; position:absolute; inset:4px; border-radius:12px; border:1px solid rgba(212,180,122,0.14); pointer-events:none; z-index:3; }
+  .song-banner-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:right center; opacity:0.88; animation:kenBurns 26s ease-in-out infinite alternate; pointer-events:none; }
+  .song-banner-scrim { position:absolute; inset:0; background:linear-gradient(90deg, rgba(13,24,20,0.94) 0%, rgba(15,27,22,0.74) 55%, rgba(15,27,22,0.2) 100%); pointer-events:none; }
+  .song-banner-content { position:relative; z-index:2; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .song-smoke { position:absolute; right:22px; bottom:0; width:64px; height:96px; opacity:0.42; pointer-events:none; z-index:2; }
+  .song-smoke path { fill:none; stroke:rgba(246,241,230,0.68); stroke-width:1.6; stroke-linecap:round; stroke-dasharray:90; animation:smokeRise 7s ease-in-out infinite; }
+  @keyframes kenBurns { 0% { transform:scale(1); } 100% { transform:scale(1.06) translate3d(-1%, -0.6%, 0); } }
+  @keyframes smokeRise { 0% { stroke-dashoffset:180; opacity:0; transform:translateY(6px); } 45% { opacity:0.75; } 100% { stroke-dashoffset:0; opacity:0; transform:translateY(-14px); } }
+  @keyframes lotusFloat { 0% { opacity:1; transform:translate(-50%,0) scale(0.9); } 100% { opacity:0; transform:translate(-50%,-44px) scale(1.2); } }
+  .lotus-float { position:fixed; pointer-events:none; z-index:99; font-size:15px; color:#f3dfb6; animation:lotusFloat 1.1s ease-out forwards; }
+  main { max-width:1120px; margin:0 auto; padding:14px 18px 28px; display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 14px 36px rgba(0,0,0,0.28); transition:border-color 0.25s, box-shadow 0.25s; }
+  .card.meditating { border-color:rgba(223,189,126,0.78); box-shadow:0 0 28px rgba(223,189,126,0.22); }
+  h1,h2 { margin:0 0 8px; color:#efe3c8; font-family:"Songti SC","STSong",Georgia,serif; letter-spacing:0.04em; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; background:rgba(223,189,126,0.14); color:var(--gold); border:1px solid var(--border); }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  button { padding:8px 14px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); cursor:pointer; font-size:13.5px; }
+  button { padding:7px 13px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); cursor:pointer; font-size:13px; white-space:nowrap; transition:background 0.16s, border-color 0.16s; }
   button.primary { background:var(--accent); border-color:rgba(134,239,172,0.45); font-weight:600; }
-  button:hover { filter:brightness(1.12); }
-  input, select { padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--ink); font-size:13.5px; }
-  canvas { width:100%; height:310px; border-radius:14px; display:block; background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.6), rgba(9,16,13,0.95)); cursor:grab; }
+  button:hover { background:rgba(223,189,126,0.18); border-color:rgba(223,189,126,0.55); }
+  button.primary:hover { filter:brightness(1.1); }
+  input, select { padding:7px 10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--ink); font-size:13px; max-width:100%; }
+  canvas { width:100%; height:310px; border-radius:14px; display:block; background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(9,16,13,0.96)); cursor:grab; }
   #chat-log { max-height:200px; overflow:auto; display:flex; flex-direction:column; gap:6px; margin:10px 0; }
-  .msg { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); font-size:13px; line-height:1.55; }
-  .timer { font-size:38px; font-weight:700; color:var(--gold); letter-spacing:0.06em; text-align:center; margin:8px 0; }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } }
+  .msg { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.08); font-size:13px; line-height:1.58; }
+  .timer { font-size:38px; font-weight:300; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--gold); letter-spacing:0.06em; text-align:center; margin:8px 0; }
+  .ai-badge-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .ai-avatar { width:38px; height:38px; border-radius:50%; padding:2px; background:linear-gradient(135deg,#dfbd7e,#9e3f2b); flex-shrink:0; }
+  .ai-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+  .dl-card { margin-top:12px; border-radius:12px; overflow:hidden; border:1px solid rgba(212,180,122,0.3); background:rgba(14,24,20,0.85); display:flex; align-items:center; gap:12px; padding:10px; }
+  .dl-card img { width:68px; height:52px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; padding:12px; } .hero-wrap { padding:0 12px; } }
+  @media (max-width:640px) { header { padding:10px 12px; } .song-banner-content { padding:14px; } canvas { height:250px; } }
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="/">✦ 达摩之门 · 莲华灵犀 3D 佛学派对</a>
+  <a class="brand" href="/"><span class="song-seal">门</span> 达摩之门 · 莲华灵犀 3D 佛学派对</a>
   <div class="row">
     <span class="pill" id="room-badge">房间 ${esc(room)}</span>
     <span class="pill" id="incense-badge">共上 0 炷香</span>
@@ -59,20 +81,39 @@ export function renderZenSocialPage(request) {
     <a href="/practice/timer" style="color:var(--ink);text-decoration:none;font-size:13px;">静坐计时</a>
   </div>
 </header>
+<div class="hero-wrap">
+  <div class="song-banner">
+    <img class="song-banner-bg" src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="宋代碧玉金莲星海">
+    <div class="song-banner-scrim"></div>
+    <svg class="song-smoke" viewBox="0 0 64 96" aria-hidden="true"><path d="M32 94 C20 72, 44 52, 30 30 C20 16, 38 8, 32 2"/></svg>
+    <div class="song-banner-content">
+      <div style="max-width:740px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="song-seal">正</span>
+          <span style="font-size:12px;color:var(--gold);letter-spacing:0.08em;" id="web-verse-src">今日正见一偈 · 《金刚般若波罗蜜经》</span>
+        </div>
+        <div id="web-verse-txt" style="font:500 16.5px/1.6 'Songti SC',Georgia,serif;color:#f8f3e6;letter-spacing:0.04em;">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</div>
+      </div>
+      <div class="row">
+        <button type="button" onclick="rotateWebVerse()">↻ 换一偈</button>
+        <button class="primary" type="button" onclick="copyShare()">复制微信邀请</button>
+      </div>
+    </div>
+  </div>
+</div>
 <main>
-  <section class="card">
+  <section class="card" id="stage-card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px;">
       <div>
-        <h1 style="font-size:20px;">3D 莲华共修禅堂 · 邀 5 位同修一起上香打坐</h1>
-        <small style="color:var(--muted);">拖拽旋转 3D 莲华星盘 · 点击席位落座 · 一键复制微信邀请</small>
+        <h1 style="font-size:19px;">3D 莲华共修禅堂 · 邀 5 位同修一起上香打坐</h1>
+        <small style="color:var(--muted);">宋代天文星宿莲座 · 点击席位落座 · 敬香放灯与清越引磬</small>
       </div>
-      <button class="primary" type="button" onclick="copyShare()">复制微信邀请</button>
     </div>
     <canvas id="lotus-stage" width="640" height="320"></canvas>
     <div class="row" style="margin-top:10px;">
-      <input id="my-nick" value="行者" maxlength="12" style="max-width:90px;" aria-label="我的法号">
-      <input id="wish-input" placeholder="发愿祈福（可选，如：愿身心安乐）" style="flex:1;">
-      <button class="primary" type="button" onclick="offerIncense()">🕯️ 一起上香</button>
+      <input id="my-nick" value="行者" maxlength="12" style="max-width:88px;" aria-label="我的法号">
+      <input id="wish-input" placeholder="发愿祈福（可选，如：愿身心安乐）" style="flex:1;min-width:140px;">
+      <button class="primary" type="button" onclick="offerIncense(this)">🕯️ 一起上香</button>
       <button type="button" onclick="releaseLantern()">🪷 放莲灯</button>
       <button type="button" onclick="strikeYinqing()">🔔 敲引磬</button>
       <button type="button" onclick="aiIcebreaker()">🤖 AI 破冰</button>
@@ -94,7 +135,13 @@ export function renderZenSocialPage(request) {
     </div>
   </section>
   <aside class="card">
-    <h2>禅室轻声交流 & 礼仪互动</h2>
+    <div class="ai-badge-row">
+      <div class="ai-avatar"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="玄奘小沙弥 AI 导师"></div>
+      <div>
+        <h2 style="margin:0;font-size:17px;">禅室轻声交流 & AI 善知识主持</h2>
+        <small style="color:var(--muted);">玄奘小沙弥 · 四圣谛、缘起中道与正念实修陪伴</small>
+      </div>
+    </div>
     <div class="row" style="margin-bottom:6px;">
       <button type="button" onclick="sendMsg('🙏 合十礼佛')">🙏 合十</button>
       <button type="button" onclick="sendMsg('🧘 盘腿入定')">🧘 入定</button>
@@ -106,21 +153,48 @@ export function renderZenSocialPage(request) {
       <div class="msg"><strong>玄奘小沙弥 (AI)</strong>：欢迎来到房间 ${esc(room)}！先点「一起上香」敬上一炷心香，再和同修们一起静坐 20 分钟吧。</div>
     </div>
     <form id="chat-form" class="row">
-      <input id="chat-in" placeholder="发一句轻声问候或分享当下心得…" style="flex:1;">
+      <input id="chat-in" placeholder="发一句轻声问候或分享当下心得…" style="flex:1;min-width:120px;">
       <button class="primary" type="submit">发送</button>
     </form>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-      <h2 style="font-size:15px;">🪷 佛友瞬间精选</h2>
-      <div class="msg"><strong>慧明行者</strong>：今晨在松风禅堂共坐 20 分钟，开静引磬响起那一刻特别清凉。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="this.textContent='🙏 已随喜'">🙏 随喜</button></div>
-      <div class="msg" style="margin-top:6px;"><strong>青莲居士</strong>：晚课放了一盏莲花灯，愿十方同修身心安乐。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="this.textContent='🙏 已随喜'">🙏 随喜</button></div>
-      <div style="margin-top:10px;font-size:12px;color:var(--muted);">需要 4,885 部离线全藏、Qwen3-TTS 语音读经与个人学佛大脑？<a href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener" style="color:var(--gold);">下载 Mac / Windows 桌面客户端 ↗</a></div>
+      <h2 style="font-size:15px;">🪷 佛友瞬间精选 · 宋代四雅</h2>
+      <div class="msg"><strong>慧明行者</strong>：今晨在松风禅堂共坐 20 分钟，开静引磬响起那一刻特别清凉。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="webRejoice(this)">🙏 随喜</button></div>
+      <div class="msg" style="margin-top:6px;"><strong>青莲居士</strong>：晚课放了一盏莲花灯，愿十方同修身心安乐。<button type="button" style="float:right;padding:2px 8px;font-size:11px;" onclick="webRejoice(this)">🙏 随喜</button></div>
+      <div class="dl-card">
+        <img src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门离线客户端">
+        <div style="font-size:12px;color:var(--muted);line-height:1.5;">
+          <strong style="color:#efe3c8;display:block;">达摩之门 Mac / Windows 离线客户端</strong>
+          4,885 部离线全藏 · Qwen3-TTS 语音读经 · 本机个人学佛大脑
+          <a href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener" style="color:var(--gold);display:inline-block;margin-left:4px;">下载桌面客户端 ↗</a>
+        </div>
+      </div>
     </div>
   </aside>
 </main>
 <script>
 const roomCode = ${JSON.stringify(room)};
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dg-social-' + roomCode) : null;
-let incenseCount = 0, sec = 1200, timerHandle = null, rot = 0, beams = [];
+const WEB_VERSES = [
+  ['《金刚般若波罗蜜经》', '「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」'],
+  ['《般若波罗蜜多心经》', '「照见五蕴皆空，度一切苦厄。色不异空，空不异色。」'],
+  ['《中论·观四谛品》', '「众因缘生法，我说即是空，亦为是假名，亦是中道义。」'],
+  ['《四谛经》', '「如实知苦、知苦集、知苦灭、知苦灭道，是为正见。」'],
+];
+let wvIdx = 0;
+function rotateWebVerse() {
+  wvIdx = (wvIdx + 1) % WEB_VERSES.length;
+  document.getElementById('web-verse-src').textContent = '今日正见一偈 · ' + WEB_VERSES[wvIdx][0];
+  document.getElementById('web-verse-txt').textContent = WEB_VERSES[wvIdx][1];
+}
+function spawnLotus(el, txt) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'lotus-float'; d.textContent = txt || '🪷 随喜 +1';
+  d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top - 6) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1100);
+}
+function webRejoice(btn) { btn.textContent = '🙏 已随喜'; spawnLotus(btn, '🪷 随喜 +1'); strikeYinqing(); }
+let incenseCount = 0, sec = 1200, timerHandle = null, rot = 0, beams = [], tick = 0;
 if (bc) {
   bc.onmessage = (ev) => {
     const m = ev.data || {};
@@ -157,11 +231,12 @@ function releaseLantern() {
   addLog(myName(), '🪷 放出一盏金色莲花灯，愿照破无明、身心轻安');
   bc?.postMessage({ type: 'chat', who: myName(), text: '🪷 放出一盏金色莲花灯' });
 }
-function offerIncense() {
+function offerIncense(btn) {
   const w = document.getElementById('wish-input').value.trim() || '愿身心安乐，法喜充满';
   document.getElementById('wish-input').value = '';
   incenseCount++; document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香';
-  beams.push({ age: 0 }); strikeYinqing(); addLog(myName(), '🕯️ 敬上心香一炷 · ' + w);
+  beams.push({ age: 0 }); strikeYinqing(); spawnLotus(btn, '🕯️ 敬香 +1');
+  addLog(myName(), '🕯️ 敬上心香一炷 · ' + w);
   bc?.postMessage({ type: 'incense', who: myName(), wish: w });
 }
 function aiIcebreaker() {
@@ -180,14 +255,15 @@ document.getElementById('chat-form').onsubmit = e => {
 };
 function toggleTimer() {
   const btn = document.getElementById('co-start-btn');
-  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; btn.textContent = '继续打坐'; return; }
+  const card = document.getElementById('stage-card');
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; card?.classList.remove('meditating'); btn.textContent = '继续打坐'; return; }
   if (sec <= 0 || btn.textContent === '开始同步打坐') sec = Number(document.getElementById('co-mins').value) * 60;
-  strikeYinqing(); btn.textContent = '暂停打坐';
+  strikeYinqing(); card?.classList.add('meditating'); btn.textContent = '暂停打坐';
   timerHandle = setInterval(() => {
     sec = Math.max(0, sec - 1);
     const m = String(Math.floor(sec / 60)).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
     document.getElementById('co-timer').textContent = m + ':' + s;
-    if (sec === 0) { clearInterval(timerHandle); timerHandle = null; strikeYinqing(); btn.textContent = '开始同步打坐'; addLog('共修', '🔔 本次同步静坐圆满，愿以此功德回向十方众生！'); }
+    if (sec === 0) { clearInterval(timerHandle); timerHandle = null; card?.classList.remove('meditating'); strikeYinqing(); btn.textContent = '开始同步打坐'; addLog('共修', '🔔 本次同步静坐圆满，愿以此功德回向十方众生！'); }
   }, 1000);
 }
 function copyShare() {
@@ -196,22 +272,39 @@ function copyShare() {
   addLog('系统', '已复制微信邀请文案，可直接粘贴发给 5 位好友');
 }
 const cv = document.getElementById('lotus-stage'), ctx = cv.getContext('2d');
+const stars = Array.from({ length: 40 }, (_, i) => ({ x: ((i * 113) % 620) + 10, y: ((i * 67) % 300) + 10, r: (i % 3) * 0.5 + 0.6, p: i * 0.6 }));
 function loop() {
-  requestAnimationFrame(loop); rot += 0.008;
+  requestAnimationFrame(loop); rot += 0.008; tick += 0.03;
   const w = cv.width, h = cv.height, cx = w/2, cy = h/2 + 20;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(223,189,126,0.22)';
+  for (const st of stars) {
+    ctx.fillStyle = 'rgba(246,241,230,' + (0.16 + 0.2 * Math.sin(tick + st.p)).toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(223,189,126,0.24)';
   ctx.beginPath(); ctx.ellipse(cx, cy, 170, 62, 0, 0, Math.PI * 2); ctx.stroke();
+  const pts = [];
   for (let i = 0; i < 6; i++) {
     const a = rot + (i / 6) * Math.PI * 2;
-    const x = cx + Math.cos(a) * 150, y = cy + Math.sin(a) * 52;
-    ctx.fillStyle = i === 5 ? '#fbbf24' : '#86efac';
-    ctx.beginPath(); ctx.arc(x, y, i === 5 ? 10 : 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f6f1e6'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(i === 5 ? 'AI 导师' : '禅席 ' + (i + 1), x, y - 14);
+    pts.push({ x: cx + Math.cos(a) * 150, y: cy + Math.sin(a) * 52, i });
   }
-  ctx.fillStyle = '#dfbd7e'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#f6f1e6'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('青铜香炉', cx, cy + 28);
+  ctx.strokeStyle = 'rgba(223,189,126,0.12)';
+  for (let i = 0; i < pts.length; i++) {
+    const nxt = pts[(i + 1) % pts.length];
+    ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(nxt.x, nxt.y); ctx.stroke();
+  }
+  for (const pt of pts) {
+    const g = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 20);
+    g.addColorStop(0, pt.i === 5 ? 'rgba(251,191,36,0.85)' : 'rgba(134,239,172,0.75)');
+    g.addColorStop(1, 'rgba(223,189,126,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pt.x, pt.y, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pt.i === 5 ? '#fbbf24' : '#86efac';
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.i === 5 ? 9 : 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6f1e6'; ctx.font = '12px "Songti SC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(pt.i === 5 ? 'AI 导师✦' : '禅席 ' + (pt.i + 1), pt.x, pt.y - 14);
+  }
+  ctx.fillStyle = '#dfbd7e'; ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f6f1e6'; ctx.font = '12px "Songti SC", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('青铜香炉', cx, cy + 28);
   for (let i = beams.length - 1; i >= 0; i--) {
     const b = beams[i]; b.age += 0.015;
     if (b.lantern) {
