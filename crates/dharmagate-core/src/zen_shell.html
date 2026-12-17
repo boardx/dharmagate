@@ -1300,7 +1300,10 @@
               <small id="sites-passport-meta" style="display:block;color:var(--muted);font-size:11.5px;">点击任意道场「3D 参访」即可盖下朱砂云游印章</small>
             </div>
           </div>
-          <span class="pill" id="sites-passport-count" style="color:var(--gold);border-color:rgba(212,180,122,0.45);">已盖章 0 / 81</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="primary" style="padding:4px 11px;font-size:12px;" onclick="pilgrimRandomSite()">🎲 随缘云游一处祖庭</button>
+            <span class="pill" id="sites-passport-count" style="color:var(--gold);border-color:rgba(212,180,122,0.45);">已盖章 0 / 81</span>
+          </div>
         </div>
         <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"><span class="pill" id="sites-count-pill">81 处道场</span></div>
         <div class="quick-chips" aria-label="道场快捷筛选">
@@ -1430,7 +1433,10 @@
                   <small id="brain-meta-line" style="display:block;color:#d0d8d1;margin-top:2px;">正在聚合你的读经、提问与静坐向量记忆…</small>
                 </div>
               </div>
-              <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadPersonalDharmaBrain()">刷新画卷</button>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button class="primary" type="button" style="font-size:12px;padding:5px 11px;" onclick="quickAskAi('请结合我本机 LanceDB 里的读经、提问与静坐记录，用清晰的 Markdown 为我做一份简短温暖的今日修学复盘与明日建议')">✨ AI 今日复盘</button>
+                <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadPersonalDharmaBrain()">刷新画卷</button>
+              </div>
             </div>
             <div id="brain-pillar-rings" class="brain-pillars-row"></div>
             <div id="brain-streak-row" class="streak-row" aria-label="7 日莲花修行日历"></div>
@@ -1440,7 +1446,14 @@
             <div id="brain-next-steps" class="list"></div>
           </div>
         </div>
-        <h2 style="margin-top:4px;">记录研读笔记与备份</h2>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:4px;margin-bottom:6px;">
+          <h2 style="margin:0;">记录研读笔记与备份</h2>
+          <div class="row" style="gap:5px;">
+            <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillNoteDraft('早课观照','今晨静坐观息，觉知念头如云来去，身心渐归轻安。')">🌅 早课模板</button>
+            <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillNoteDraft('金刚经研读','「应无所住而生其心」——遇境不执著，心量自然宽广。')">📖 读经模板</button>
+            <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="prefillNoteDraft('烦恼对治','今日起急躁心时，先停三息观察其无常，不再被情绪牵走。')">🪷 对治模板</button>
+          </div>
+        </div>
         <form id="note-form" class="row" style="margin-bottom:8px;">
           <input id="note-title" placeholder="关联主题（如：那烂陀 M9 / 心经）" style="max-width:220px">
           <input id="note-content" placeholder="记录今日禅修观照或研读笔记…" required>
@@ -1483,6 +1496,13 @@
             </div>
             <button class="ghost" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadLocalModels()">刷新状态</button>
           </div>
+        </div>
+        <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:rgba(46,107,80,0.14);border:1px solid rgba(134,239,172,0.28);">
+          <span style="font-size:12px;color:#86efac;font-weight:600;">🔒 100% 离线隐私护盾已开启 · 零云端静默外发</span>
+          <span class="pill" style="font-size:11px;">💬 对话 Qwen3.5 4B</span>
+          <span class="pill" style="font-size:11px;">🧠 向量 Qwen3-Embedding</span>
+          <span class="pill" style="font-size:11px;">🔊 诵经 Qwen3-TTS</span>
+          <span class="pill" style="font-size:11px;color:var(--gold);">🎙️ 语音转写 sherpa-onnx INT8</span>
         </div>
         <div id="models-dir-note" class="pill" style="display:inline-block;margin-bottom:10px;">模型目录：检测中…</div>
         <div id="models-list" class="list"></div>
@@ -1640,7 +1660,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.5.5</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.6.0</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -5610,6 +5630,23 @@ function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn) {
   setStatus(`已切换 3D 宋风禅境：${bannerLabel}`);
 }
 window.switch3dWorldQuick = switch3dWorldQuick;
+function pilgrimRandomSite() {
+  const cards = Array.from(document.querySelectorAll('#sites-list .site-card, #sites-list .item'));
+  if (!cards.length) { switchTab('zen'); setStatus('🏯 已随缘步入 3D 宋风道场'); return; }
+  const pick = cards[Math.floor(Math.random() * cards.length)];
+  const btn = pick.querySelector('button');
+  ringBell('yinqing');
+  if (btn) btn.click();
+  else setStatus('🏯 已为你随缘择定今日云游祖庭');
+}
+function prefillNoteDraft(title, content) {
+  const t = document.getElementById('note-title'), c = document.getElementById('note-content');
+  if (t) t.value = title;
+  if (c) { c.value = content; c.focus(); }
+  strikeWoodblock();
+}
+window.pilgrimRandomSite = pilgrimRandomSite;
+window.prefillNoteDraft = prefillNoteDraft;
 document.getElementById('reader-body')?.addEventListener('scroll', (e) => {
   const el = e.target;
   const fill = document.getElementById('reader-progress-fill');
