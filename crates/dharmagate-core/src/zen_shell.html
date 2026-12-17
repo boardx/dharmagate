@@ -467,39 +467,63 @@
 
       <!-- TAB: AVATAR DESIGNER -->
       <section id="tab-avatar" hidden>
-        <h1>3D 禅修 Avatar 形象定制</h1>
-        <p style="margin:0 0 8px;color:var(--muted)">定制你在 3D 道场中的法号、服饰、帽冠、法器、禅光与打坐/行禅姿态，实时预览并同步给联机好友。</p>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <h1 style="margin:0;">3D 灵犀 Avatar 捏脸与佛缘名片</h1>
+            <small style="color:var(--muted)">定制你在 3D 派对房与莲华星图中的形象、修学流派与签名，修改即时同步 3D 分身。</small>
+          </div>
+          <button type="button" class="primary" onclick="generateAiAvatarPersona()">✨ AI 生成法号与禅语</button>
+        </div>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 行脚禅僧</button>
+          <button type="button" class="quick-chip" onclick="applyAvatarPreset('scholar')">🍵 青衫居士</button>
+          <button type="button" class="quick-chip" onclick="applyAvatarPreset('dunhuang')">✨ 敦煌金莲</button>
+          <button type="button" class="quick-chip" onclick="applyAvatarPreset('hermit')">🎋 山林茶客</button>
+          <button type="button" class="quick-chip" onclick="applyAvatarPreset('pureland')">🕯️ 净土行者</button>
+        </div>
+        <div id="avatar-live-card" style="padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.04);margin-bottom:10px;display:flex;align-items:center;gap:12px;">
+          <div id="avatar-swatch" style="width:42px;height:42px;border-radius:50%;background:#3a5443;border:3px solid #dfbd7e;flex-shrink:0;"></div>
+          <div style="flex:1;min-width:0;">
+            <div><strong id="avatar-preview-name">行者</strong> <span class="badge" id="avatar-preview-tradition">禅宗 · 止观</span></div>
+            <small id="avatar-preview-bio" style="color:var(--muted);">一念清净，处处道场。欢迎一起上香打坐。</small>
+          </div>
+          <button type="button" class="ghost" onclick="switchTab('zen');zen3d?.setViewMode('courtyard')">3D 试穿预览 →</button>
+        </div>
         <form id="avatar-form" class="module-grid">
           <div class="mod-card">
-            <label>法号 / 昵称<input id="av-name" value="行者" maxlength="16"></label>
-            <label>僧袍 / 居士服颜色<input id="av-robe" type="color" value="#3a5443"></label>
-            <label>肤色<input id="av-skin" type="color" value="#e8c4a2"></label>
-            <label>禅光颜色<input id="av-aura" type="color" value="#dfbd7e"></label>
+            <label>法号 / 昵称<input id="av-name" value="行者" maxlength="16" oninput="syncLiveAvatarPreview()"></label>
+            <label>修学流派标签<input id="av-tradition" value="禅宗 · 止观" maxlength="24" placeholder="如：禅宗 · 晨起打坐 · 喜读心经" oninput="syncLiveAvatarPreview()"></label>
+            <label>佛缘个性签名<input id="av-bio" value="一念清净，处处道场。欢迎一起上香打坐。" maxlength="60" oninput="syncLiveAvatarPreview()"></label>
+            <div class="row">
+              <label style="flex:1;">服饰色<input id="av-robe" type="color" value="#3a5443" oninput="syncLiveAvatarPreview()"></label>
+              <label style="flex:1;">肤色<input id="av-skin" type="color" value="#e8c4a2" oninput="syncLiveAvatarPreview()"></label>
+              <label style="flex:1;">禅光色<input id="av-aura" type="color" value="#dfbd7e" oninput="syncLiveAvatarPreview()"></label>
+            </div>
           </div>
           <div class="mod-card">
             <label>帽冠样式
-              <select id="av-hat">
+              <select id="av-hat" onchange="syncLiveAvatarPreview()">
                 <option value="none">自然无帽</option>
                 <option value="zen_cap">禅帽</option>
                 <option value="bamboo_hat">行脚斗笠</option>
               </select>
             </label>
             <label>随身法器
-              <select id="av-acc">
+              <select id="av-acc" onchange="syncLiveAvatarPreview()">
                 <option value="beads">念珠</option>
                 <option value="lantern">莲花灯</option>
                 <option value="scroll">经卷</option>
               </select>
             </label>
-            <label>默认姿态
-              <select id="av-posture">
+            <label>默认入座姿态
+              <select id="av-posture" onchange="syncLiveAvatarPreview()">
                 <option value="sit">盘腿打坐</option>
                 <option value="walk">缓步行禅</option>
               </select>
             </label>
             <div class="row" style="margin-top:8px;">
-              <button type="submit" class="primary">保存 Avatar 到本机 SQLite</button>
-              <button type="button" onclick="switchTab('zen');zen3d?.setViewMode('courtyard')">去 3D 庭院看效果</button>
+              <button type="submit" class="primary">保存并同步 3D 派对房</button>
+              <button type="button" onclick="switchTab('planet')">查看灵犀星图</button>
             </div>
           </div>
         </form>
@@ -2043,6 +2067,63 @@ async function loadAvatarData() {
   } catch {}
 }
 
+const AVATAR_PRESETS = {
+  monk: { display_name: '明心禅僧', tradition: '禅宗 · 止观', bio: '行住坐卧皆是禅，邀你共坐松风下。', robe_color: '#6b4c35', skin_tone: '#e8c4a2', aura_color: '#dfbd7e', hat_style: 'zen_cap', accessory: 'beads', posture: 'sit' },
+  scholar: { display_name: '青衫居士', tradition: '般若 · 心经', bio: '案头一卷心经，灯下一杯清茶。', robe_color: '#2e4e42', skin_tone: '#edd0b4', aura_color: '#86efac', hat_style: 'none', accessory: 'scroll', posture: 'sit' },
+  dunhuang: { display_name: '敦煌莲华', tradition: '华严 · 敦煌美学', bio: '如莲不著水，亦如日月不住空。', robe_color: '#9e5232', skin_tone: '#f0d2b6', aura_color: '#fbbf24', hat_style: 'none', accessory: 'lantern', posture: 'sit' },
+  hermit: { display_name: '竹林茶客', tradition: '曹洞 · 吃茶去', bio: '松风煮茗，随缘结识同频善友。', robe_color: '#3f574a', skin_tone: '#e3bc96', aura_color: '#d4b47a', hat_style: 'bamboo_hat', accessory: 'lantern', posture: 'walk' },
+  pureland: { display_name: '莲池行者', tradition: '净土 · 念佛回向', bio: '每晚共放一盏莲灯，愿诸众生安乐。', robe_color: '#4c3b52', skin_tone: '#ebd0b7', aura_color: '#fde68a', hat_style: 'none', accessory: 'beads', posture: 'sit' },
+};
+
+function syncLiveAvatarPreview() {
+  const cur = {
+    display_name: document.getElementById('av-name')?.value.trim() || '行者',
+    robe_color: document.getElementById('av-robe')?.value || '#3a5443',
+    skin_tone: document.getElementById('av-skin')?.value || '#e8c4a2',
+    aura_color: document.getElementById('av-aura')?.value || '#dfbd7e',
+    hat_style: document.getElementById('av-hat')?.value || 'none',
+    accessory: document.getElementById('av-acc')?.value || 'beads',
+    posture: document.getElementById('av-posture')?.value || 'sit',
+  };
+  const sw = document.getElementById('avatar-swatch');
+  if (sw) { sw.style.background = cur.robe_color; sw.style.borderColor = cur.aura_color; }
+  const nm = document.getElementById('avatar-preview-name'); if (nm) nm.textContent = cur.display_name;
+  const tr = document.getElementById('avatar-preview-tradition'); if (tr) tr.textContent = document.getElementById('av-tradition')?.value || '禅宗 · 止观';
+  const bi = document.getElementById('avatar-preview-bio'); if (bi) bi.textContent = document.getElementById('av-bio')?.value || '';
+  zen3d?.setLocalAvatar?.(cur);
+}
+
+function applyAvatarPreset(key) {
+  const p = AVATAR_PRESETS[key]; if (!p) return;
+  document.getElementById('av-name').value = p.display_name;
+  document.getElementById('av-tradition').value = p.tradition;
+  document.getElementById('av-bio').value = p.bio;
+  document.getElementById('av-robe').value = p.robe_color;
+  document.getElementById('av-skin').value = p.skin_tone;
+  document.getElementById('av-aura').value = p.aura_color;
+  document.getElementById('av-hat').value = p.hat_style;
+  document.getElementById('av-acc').value = p.accessory;
+  document.getElementById('av-posture').value = p.posture;
+  syncLiveAvatarPreview();
+  setStatus(`已套用「${p.display_name}」预设，点击保存即可同步到 3D 派对房`);
+}
+
+function generateAiAvatarPersona() {
+  const pool = [
+    ['云栖行者', '禅宗 · 晨起静坐', '云起松风定，一炷心香结善缘。'],
+    ['清澄居士', '般若 · 金刚经', '应无所住而生其心，随喜每一位同修。'],
+    ['明月茶童', '茶禅一味', '山中无事，吃茶静坐，欢迎进房聊佛法。'],
+    ['慈光莲友', '净土 · 祈福放灯', '愿以每晚十分钟静坐，回向天下安宁。'],
+    ['玄微学人', '唯识 · 藏经研读', '从一句经文入门，在生活中印证佛理。'],
+  ];
+  const [name, trad, bio] = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('av-name').value = name;
+  document.getElementById('av-tradition').value = trad;
+  document.getElementById('av-bio').value = bio;
+  syncLiveAvatarPreview();
+  setStatus(`✨ AI 已为你生成法号「${name}」与禅意签名`);
+}
+
 document.getElementById('avatar-form').onsubmit = async e => {
   e.preventDefault();
   const payload = {
@@ -2054,13 +2135,18 @@ document.getElementById('avatar-form').onsubmit = async e => {
     accessory: document.getElementById('av-acc').value,
     posture: document.getElementById('av-posture').value,
   };
+  try {
+    localStorage.setItem('dg_avatar_tradition', document.getElementById('av-tradition')?.value || '');
+    localStorage.setItem('dg_avatar_bio', document.getElementById('av-bio')?.value || '');
+  } catch {}
   const {avatar} = await (await fetch('/api/zen/avatar', {
     method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload),
   })).json();
   myAvatar = avatar;
   zen3d?.setLocalAvatar(myAvatar);
+  zen3d?.triggerEmote?.('bow');
   broadcastPresence();
-  setStatus(`Avatar「${myAvatar.display_name}」已保存并同步到 3D 禅室`);
+  setStatus(`Avatar「${myAvatar.display_name}」已保存并合十同步到 3D 禅室`);
 };
 
 async function loadBuilderData() {
