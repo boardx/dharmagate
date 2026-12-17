@@ -129,7 +129,8 @@ try {
   await page.waitForTimeout(450);
   const brain = await page.evaluate(() => ({
     meta: document.getElementById('brain-meta-line')?.textContent,
-    stages: document.querySelectorAll('#brain-roadmap-grid .item').length,
+    stages: document.querySelectorAll('#brain-roadmap-grid .brain-stage-card, #brain-roadmap-grid .item').length,
+    pillarRings: document.querySelectorAll('#brain-pillar-rings .pillar-ring-card').length,
     nextSteps: document.querySelectorAll('#brain-next-steps .item').length,
   }));
   console.log('7) Personal Dharma Brain:', brain);

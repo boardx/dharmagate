@@ -99,6 +99,26 @@
   .brain-stage-card:hover { transform: translateY(-2px); }
   .brain-progress-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
   .brain-progress-fill { height: 100%; border-radius: 999px; transition: width 0.8s cubic-bezier(.22,1,.36,1); }
+  .mod-card.song-gallery-card { padding: 0; overflow: hidden; border-color: rgba(212,180,122,0.24); }
+  .song-card-thumb { position: relative; height: 92px; overflow: hidden; background: #13201b; }
+  .song-card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; display: block; }
+  .mod-card.song-gallery-card:hover .song-card-thumb img { transform: scale(1.07); }
+  .song-card-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,24,20,0.05) 30%, rgba(16,28,23,0.92) 100%); }
+  .song-card-body { padding: 11px 14px 13px; display: flex; flex-direction: column; gap: 6px; }
+  .brain-pillars-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .pillar-ring-card { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px; background: rgba(16,28,23,0.72); border: 1px solid rgba(212,180,122,0.22); }
+  .pillar-ring-card svg { width: 46px; height: 46px; flex-shrink: 0; transform: rotate(-90deg); }
+  .pillar-ring-card circle.track { fill: none; stroke: rgba(255,255,255,0.09); stroke-width: 4.5; }
+  .pillar-ring-card circle.fill { fill: none; stroke-width: 4.5; stroke-linecap: round; transition: stroke-dashoffset 0.9s cubic-bezier(.22,1,.36,1); }
+  .moment-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, rgba(46,107,80,0.65), rgba(158,63,43,0.55)); border: 1px solid rgba(212,180,122,0.55); color: #f6f1e6; font: 600 13px/1 "Songti SC", serif; flex-shrink: 0; overflow: hidden; }
+  .moment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .moment-quote-box { padding: 8px 12px; border-left: 3px solid #9e3f2b; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, rgba(212,180,122,0.11), rgba(212,180,122,0.03)); font: 500 13px/1.6 "Songti SC", Georgia, serif; color: #f3dfb6; letter-spacing: 0.03em; }
+  .lotus-float { position: fixed; pointer-events: none; z-index: 120; font-size: 16px; color: #f3dfb6; text-shadow: 0 2px 10px rgba(212,180,122,0.8); animation: lotusFloatUp 1.1s ease-out forwards; }
+  @keyframes lotusFloatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(1.25); } }
+  .rv-step { background: linear-gradient(145deg, rgba(22,38,31,0.88), rgba(15,26,22,0.72)); border-color: rgba(212,180,122,0.24); }
+  .card h1, .card h2, .card h3 { color: #efe3c8; }
+  #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
+  #brain-next-steps .item:hover { transform: translateX(2px); border-left-color: #dfbd7e; }
   @media (prefers-reduced-motion: reduce) { .song-banner-bg, .song-smoke-path, .ai-avatar-ring { animation: none !important; } }
   .zen-top-floating { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; background: rgba(16,28,23,0.76); backdrop-filter: blur(14px); border: 1px solid rgba(223,189,126,0.34); pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
   .zen-top-floating[hidden], body.pure-mode .zen-top-floating { display: none !important; }
@@ -492,57 +512,68 @@
         <div id="home-search-results" class="list" style="margin-bottom:10px;" hidden></div>
         <div class="zen-stat-strip" id="home-stats"></div>
         <div class="module-grid">
-          <div class="mod-card">
-            <h3>✦ 莲华灵犀星图 & 3D 派对</h3>
-            <p>AI 佛缘匹配、6 席 3D 莲花禅座、一起上香放灯与 1v1 结缘私信。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('planet')">进入灵犀星图</button>
-              <button onclick="switchTab('moments')">佛友瞬间</button>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="莲华灵犀星图"></div>
+            <div class="song-card-body">
+              <h3>✦ 莲华灵犀星图 & 3D 派对</h3>
+              <p>AI 佛缘匹配、6 席 3D 莲花禅座、一起上香放灯与 1v1 结缘私信。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('planet')">进入灵犀星图</button>
+                <button onclick="switchTab('moments')">佛友瞬间</button>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <h3>🧠 个人学佛大脑 & 修习路径图</h3>
-            <p>由 Qwen3-Embedding 0.6B + LanceDB 实时记录你的读经、提问与静坐，自动生成修习路径与下一步建议。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('notes')">查看我的路径图</button>
-              <button onclick="switchTab('avatar')">捏 3D Avatar</button>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/brain-lotus-path.jpg" alt="个人学佛大脑"></div>
+            <div class="song-card-body">
+              <h3>🧠 个人学佛大脑 & 闻思修画卷</h3>
+              <p>由 Qwen3-Embedding + LanceDB 实时汇聚读经、提问与静坐，绘就专属修学路径。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('notes')">查看我的画卷</button>
+                <button onclick="switchTab('avatar')">宋袍形象</button>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <h3>🙏 修学静坐与诵持</h3>
-            <p>打坐计时器、诵持一键计数（+1/+7/+108），自动写入本机 SQLite 功课记录。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('practice')">打坐与诵持</button>
-              <button onclick="switchTab('notes')">查看本机记录</button>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/card-sites-mountain.jpg" alt="81 处全球双语道场"></div>
+            <div class="song-card-body">
+              <h3>🏯 81 处全球双语道场</h3>
+              <p>离线参访峨眉山、天台山、那烂陀 M9 等 81 处古今祖庭，记录参访足迹。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('sites')">浏览 81 道场</button>
+                <button onclick="switchTab('builder')">建院联机</button>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <h3>🏯 81 处全球双语道场</h3>
-            <p>离线浏览峨眉山、那烂陀 M9 等 81 处道场档案，自动记录您的参访足迹。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('sites')">浏览 81 道场</button>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/card-avatar-robe.jpg" alt="宋袍莲灯 3D 形象"></div>
+            <div class="song-card-body">
+              <h3>🪷 3D 宋袍形象定制</h3>
+              <p>定制专属禅袍色调、行脚斗笠、手持莲灯与禅光色，在 3D 共修堂中呈现。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('avatar')">定制我的形象</button>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <h3>📖 中文全藏（4,885 部）与近现代 20 人</h3>
-            <p>与线上同步收录 4,885 部中文藏经（含大正藏 2,459 部、卍续藏 1,236 部）、20 位近现代大德与 889 条研究文献。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('canon')">进入典藏与总目</button>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/card-media-cinema.jpg" alt="佛教影视与视频精选"></div>
+            <div class="song-card-body">
+              <h3>🎬 佛教影视 100 & 视频精选 100</h3>
+              <p>离线浏览与筛选 100 部佛教长片目录与 100 节精选佛学学习视频。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('media')">浏览影视与视频</button>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <h3>🎬 佛教影视 100 & 视频精选 100</h3>
-            <p>离线浏览与筛选 100 部佛教长片目录与 100 节精选佛学学习视频。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('media')">浏览影视与视频</button>
-            </div>
-          </div>
-          <div class="mod-card">
-            <h3>📝 本机笔记、收藏与备份</h3>
-            <p>所有修学心得、跨模块收藏、参访足迹存于本机 SQLite，支持一键导出 JSON 备份。</p>
-            <div class="mod-actions">
-              <button class="primary" onclick="switchTab('notes')">管理笔记与收藏</button>
-              <a href="/api/local/export" download="dharmagate-local-backup.json" style="text-decoration:none"><button type="button">导出备份</button></a>
+          <div class="mod-card song-gallery-card">
+            <div class="song-card-thumb"><img src="/_dharmagate/art/card-notes-brush.jpg" alt="文房笔墨与本机笔记"></div>
+            <div class="song-card-body">
+              <h3>📝 宋斋文房 · 研读笔记与备份</h3>
+              <p>所有修学心得、经文收藏与参访足迹存于本机 SQLite，一键导出 JSON 备份。</p>
+              <div class="mod-actions">
+                <button class="primary" onclick="switchTab('notes')">进入笔记与收藏</button>
+                <a href="/api/local/export" download="dharmagate-local-backup.json" style="text-decoration:none"><button type="button">导出备份</button></a>
+              </div>
             </div>
           </div>
         </div>
@@ -697,12 +728,19 @@
 
       <!-- TAB: AVATAR DESIGNER -->
       <section id="tab-avatar" hidden>
-        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div>
-            <h1 style="margin:0;">3D 灵犀 Avatar 捏脸与佛缘名片</h1>
-            <small style="color:var(--muted)">定制你在 3D 派对房与莲华星图中的形象、修学流派与签名，修改即时同步 3D 分身。</small>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/card-avatar-robe.jpg" alt="宋袍斗笠莲灯形象">
+          <div class="song-banner-scrim"></div>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">衣</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">3D 灵犀形象 · 宋袍斗笠与佛缘名片</h1>
+              </div>
+              <small style="color:#d0d8d1;">定制你在 3D 派对房与莲华星图中的形象、修学流派与签名，修改即时同步 3D 分身。</small>
+            </div>
+            <button type="button" class="primary" onclick="generateAiAvatarPersona()">✨ AI 生成法号与禅语</button>
           </div>
-          <button type="button" class="primary" onclick="generateAiAvatarPersona()">✨ AI 生成法号与禅语</button>
         </div>
         <div class="row" style="flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 行脚禅僧</button>
@@ -864,7 +902,19 @@
 
       <!-- TAB: FILMS & VIDEOS -->
       <section id="tab-media" hidden>
-        <h1>佛教影视 100 & 视频精选 100</h1>
+        <div class="song-banner" style="margin-bottom:10px;">
+          <img class="song-banner-bg" src="/_dharmagate/art/card-media-cinema.jpg" alt="禅院松竹灯影剧场">
+          <div class="song-banner-scrim"></div>
+          <div class="song-banner-content" style="padding:13px 16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="song-seal">影</span>
+                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">禅院光影阁 · 佛教影视 100 & 视频精选 100</h1>
+              </div>
+              <small style="color:#d0d8d1;">以灯影映照法义，离线浏览 100 部佛教长片与 100 节高僧正见开示目录</small>
+            </div>
+          </div>
+        </div>
         <div class="row">
           <button class="tab-btn active" id="media-sub-film" onclick="loadCatalogueTab('media','film')">佛教影视 (100)</button>
           <button class="tab-btn" id="media-sub-video" onclick="loadCatalogueTab('media','video')">佛学视频精选 (100)</button>
@@ -897,6 +947,7 @@
               </div>
               <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" onclick="loadPersonalDharmaBrain()">刷新画卷</button>
             </div>
+            <div id="brain-pillar-rings" class="brain-pillars-row"></div>
             <div id="brain-roadmap-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;"></div>
             <div style="font-size:12.5px;color:var(--gold);margin-bottom:7px;font-weight:600;letter-spacing:0.05em;">✦ 今日为你定制的修学一步（点击即入境界）</div>
             <div id="brain-next-steps" class="list"></div>
@@ -1826,7 +1877,7 @@ async function loadLocalModels() {
     const {catalog} = await (await fetch('/api/models')).json();
     if (!catalog) return;
     const navBtn = document.getElementById('nav-models-btn');
-    if (navBtn) navBtn.textContent = `本地模型 (${catalog.ready_count}/${catalog.total_count})`;
+    if (navBtn) navBtn.textContent = `模型 (${catalog.ready_count}/${catalog.total_count})`;
     const wsxModPill = document.getElementById('wsx-models-pill');
     if (wsxModPill) wsxModPill.textContent = `本地模型：${catalog.ready_count}/${catalog.total_count} 就绪`;
     const note = document.getElementById('models-dir-note');
@@ -2381,7 +2432,24 @@ async function loadPersonalDharmaBrain() {
     if (!b.ok) return;
     const metaEl = document.getElementById('brain-meta-line');
     if (metaEl) {
-      metaEl.textContent = `引擎：${b.embedding_model} · 已建语义向量 ${b.dense_vector_count || 0} 条 · 当前重心：${b.primary_focus} · 闻 ${b.pillars?.wen_sutras || 0} / 思 ${b.pillars?.si_questions_notes || 0} / 修 ${b.pillars?.xiu_sessions || 0}`;
+      metaEl.textContent = `本机正觉记忆（${b.embedding_model}）· 已沉淀 ${b.dense_vector_count || 0} 枚法缘印记 · 当前重心：${b.primary_focus}`;
+    }
+    const ringsEl = document.getElementById('brain-pillar-rings');
+    if (ringsEl) {
+      const wen = b.pillars?.wen_sutras || 0;
+      const si = b.pillars?.si_questions_notes || 0;
+      const xiu = b.pillars?.xiu_sessions || 0;
+      const pillars = [
+        { seal: '闻', name: '闻慧 · 读经听法', count: wen, unit: '卷次', pct: Math.min(100, Math.max(12, wen * 5)), color: '#86efac' },
+        { seal: '思', name: '思慧 · 问道笔记', count: si, unit: '条次', pct: Math.min(100, Math.max(12, si * 14)), color: '#dfbd7e' },
+        { seal: '修', name: '修慧 · 静坐共修', count: xiu, unit: '座次', pct: Math.min(100, Math.max(12, xiu * 20)), color: '#e59a74' },
+      ];
+      const circ = 2 * Math.PI * 18;
+      ringsEl.innerHTML = pillars.map(p => {
+        const offset = (circ * (1 - p.pct / 100)).toFixed(1);
+        return `<div class="pillar-ring-card"><svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18" stroke="${p.color}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}"/></svg>` +
+          `<div><div style="font-size:12px;color:var(--muted);">${p.name}</div><strong style="font-size:16px;color:#f8f3e6;font-family:'Songti SC',Georgia,serif;">${p.count} ${p.unit}</strong></div></div>`;
+      }).join('');
     }
     const grid = document.getElementById('brain-roadmap-grid');
     if (grid) {
@@ -3207,12 +3275,16 @@ async function loadMoments(tag = '#全部', chipBtn = null) {
       const commentsHtml = (m.comments || []).map(c =>
         `<div style="font-size:12px;color:var(--muted);padding:3px 0;"><strong>${esc(c.author_name)}</strong>：${esc(c.text)}</div>`
       ).join('');
-      return `<div class="mod-card" style="display:flex;flex-direction:column;gap:6px;">` +
-        `<div class="row" style="justify-content:space-between;">` +
-        `<div><strong>${esc(m.author_name)}</strong> <span class="badge">${esc(m.tradition)}</span> <span class="badge" style="color:var(--gold);">${esc(m.tag)}</span></div>` +
+      const isAiAuthor = (m.author_name || '').includes('玄奘') || (m.author_name || '').includes('AI');
+      const avatarHtml = isAiAuthor
+        ? `<div class="moment-avatar"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="AI善知识"></div>`
+        : `<div class="moment-avatar">${esc((m.author_name || '行').slice(0, 1))}</div>`;
+      return `<div class="mod-card" style="display:flex;flex-direction:column;gap:7px;">` +
+        `<div class="row" style="justify-content:space-between;align-items:center;">` +
+        `<div style="display:flex;align-items:center;gap:8px;">${avatarHtml}<div><strong>${esc(m.author_name)}</strong> <span class="badge">${esc(m.tradition)}</span> <span class="badge" style="color:var(--gold);">${esc(m.tag)}</span></div></div>` +
         `<small style="color:var(--muted);">${esc(m.created_at || '')}</small></div>` +
-        `<div style="font-size:13.5px;line-height:1.65;">${esc(m.content)}</div>` +
-        (m.sutra_quote ? `<div style="padding:6px 10px;border-left:2px solid var(--gold);background:rgba(212,180,122,0.08);font-size:12.5px;color:var(--gold);">${esc(m.sutra_quote)}</div>` : '') +
+        `<div style="font-size:13.5px;line-height:1.7;">${esc(m.content)}</div>` +
+        (m.sutra_quote ? `<div class="moment-quote-box">${esc(m.sutra_quote)}</div>` : '') +
         `<div class="row" style="justify-content:space-between;margin-top:2px;">` +
         `<button type="button" class="ghost" onclick="rejoiceMoment(${m.id}, this)">🙏 随喜赞叹 (${m.rejoice_count || 0})</button>` +
         `<button type="button" class="ghost" onclick="befriendSoul('moment-${m.id}','${esc(m.author_name)}','${esc(m.tradition)}','${esc(m.content.slice(0,30))}','DG-SOUL-CHAN')">结缘</button>` +
@@ -3265,6 +3337,14 @@ async function rejoiceMoment(id, btn) {
   if (res.ok && btn) {
     btn.textContent = `🙏 随喜赞叹 (${res.rejoice_count})`;
     strikeWoodblock();
+    const r = btn.getBoundingClientRect();
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = '🪷 随喜 +1';
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top - 6}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1150);
   }
 }
 

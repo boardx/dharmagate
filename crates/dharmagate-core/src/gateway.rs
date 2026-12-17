@@ -519,6 +519,10 @@ async fn zen_art_asset(Path(file): Path<String>) -> impl IntoResponse {
         "moments-tea-incense.jpg" => Some(include_bytes!("../assets/art/moments-tea-incense.jpg")),
         "planet-soul-cosmos.jpg" => Some(include_bytes!("../assets/art/planet-soul-cosmos.jpg")),
         "ai-xuanzang-guide.jpg" => Some(include_bytes!("../assets/art/ai-xuanzang-guide.jpg")),
+        "card-sites-mountain.jpg" => Some(include_bytes!("../assets/art/card-sites-mountain.jpg")),
+        "card-avatar-robe.jpg" => Some(include_bytes!("../assets/art/card-avatar-robe.jpg")),
+        "card-media-cinema.jpg" => Some(include_bytes!("../assets/art/card-media-cinema.jpg")),
+        "card-notes-brush.jpg" => Some(include_bytes!("../assets/art/card-notes-brush.jpg")),
         _ => None,
     };
     match bytes {
