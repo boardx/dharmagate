@@ -65,6 +65,23 @@
   .msg { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); white-space: pre-wrap; }
   .msg.user { background: rgba(46,107,80,.35); align-self: flex-end; }
   .cite { font-size: 11.5px; color: var(--gold); margin-top: 4px; }
+  .ai-answer-text { white-space: pre-wrap; line-height: 1.7; font-size: 13.5px; color: var(--ink); }
+  .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+  .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
+  .ai-ref-card:hover { background: rgba(212,180,122,0.12); border-color: rgba(212,180,122,0.45); }
+  .ai-ref-badge { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; background: rgba(212,180,122,0.16); color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+  .ai-ref-meta { flex: 1; min-width: 0; }
+  .ai-ref-meta strong { display: block; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-ref-meta small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-status-foot { margin-top: 8px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .ai-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .ai-dot.ok { background: #4ade80; }
+  .ai-dot.soft { background: #d4b47a; }
+  .canon-col-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  .canon-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+  .incense-glow { animation: incensePulse 1.2s ease-out; }
+  @keyframes incensePulse { 0% { box-shadow: 0 0 0 0 rgba(212,180,122,0.7); } 100% { box-shadow: 0 0 0 18px rgba(212,180,122,0); } }
   .footer { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; font-size: 12px; color: var(--muted); }
   .reader-overlay { position: fixed; inset: 0; z-index: 60; background: #14221c; display: flex; flex-direction: column; padding: 0; pointer-events: auto; }
   .reader-box { width: 100vw; height: 100vh; max-height: 100vh; background: #16221d; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; }
@@ -234,21 +251,36 @@
         <button class="ghost" onclick="zen3d?.undoProp()">撤销</button>
         <button class="ghost" onclick="saveSanctuaryLayout()">保存布局</button>
       </div>
-      <h3>联机 3D 语音与共同念佛</h3>
+      <h3>同修共修室（邀 5 位伙伴 · 最多 6 人）</h3>
       <div class="row">
-        <button id="zen-voice-btn" class="primary" onclick="toggleVoiceChat()">开启 3D 语音</button>
         <span class="pill" id="zen-room-pill">未联机</span>
-        <span class="pill" id="zen-peers-pill">1 人在席</span>
+        <span class="pill" id="zen-peers-pill">1/6 人在席</span>
+        <span class="pill" id="zen-incense-total">共上 0 炷香</span>
       </div>
       <div class="row">
-        <button class="ghost" onclick="sendRoomChant(1)">念佛 +1</button>
-        <button class="ghost" onclick="sendRoomChant(7)">+7</button>
-        <button class="ghost" onclick="sendRoomChant(108)">+108</button>
+        <button class="primary" type="button" onclick="quickStartCoPractice()">一键建房邀好友</button>
+        <button class="ghost" type="button" onclick="copyInviteLink()">复制微信邀请</button>
+      </div>
+      <div class="row">
+        <input id="zen-incense-wish" placeholder="发愿祈福（可选，如：愿身心安乐）" style="font-size:12px;padding:4px 8px;">
+        <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()">🕯️ 一起上香</button>
+      </div>
+      <div class="row">
+        <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:4px 6px;max-width:86px;">
+          <option value="10">10 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="20" selected>20 分钟</option>
+          <option value="30">30 分钟</option>
+          <option value="45">45 分钟</option>
+        </select>
+        <button class="primary" type="button" onclick="startSyncedMeditation()">🔔 一起打坐</button>
+        <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()">语音</button>
+      </div>
+      <div class="row">
+        <button class="ghost" type="button" onclick="sendRoomChant(1)">念佛 +1</button>
+        <button class="ghost" type="button" onclick="sendRoomChant(7)">+7</button>
+        <button class="ghost" type="button" onclick="sendRoomChant(108)">+108</button>
         <span class="pill" id="zen-chant-total">共念 0 声</span>
-      </div>
-      <div class="row">
-        <button class="ghost" onclick="startSyncedMeditation()">全房同步打坐</button>
-        <button class="ghost" onclick="copyInviteLink()">复制邀请码</button>
       </div>
       <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
       <form id="zen-inline-chat-form" class="row">
@@ -281,7 +313,7 @@
         <div class="wsx-spine" aria-label="闻思修三慧主线">
           <button class="wsx-card" type="button" onclick="switchTab('canon')">
             <span class="wsx-seal wsx-wen">闻</span>
-            <div><strong>闻 · 经藏对勘与传记</strong><small style="display:block;color:var(--muted);margin-top:2px;">12 部大正藏全文、20 宗派祖师、889 文献与影视</small></div>
+            <div><strong>闻 · 经藏对勘与传记</strong><small style="display:block;color:var(--muted);margin-top:2px;">4,885 部中文全藏（大正藏 2,459 部）、20 宗派祖师、889 文献与影视</small></div>
           </button>
           <button class="wsx-card" type="button" onclick="switchTab('practice')">
             <span class="wsx-seal wsx-si">思</span>
@@ -324,8 +356,8 @@
             </div>
           </div>
           <div class="mod-card">
-            <h3>📖 典藏与近现代 20 人总目</h3>
-            <p>离线检索 12 部大正藏首批经目、20 位近现代大德与 889 条研究文献/影音目录。</p>
+            <h3>📖 中文全藏（4,885 部）与近现代 20 人</h3>
+            <p>与线上同步收录 4,885 部中文藏经（含大正藏 2,459 部、卍续藏 1,236 部）、20 位近现代大德与 889 条研究文献。</p>
             <div class="mod-actions">
               <button class="primary" onclick="switchTab('canon')">进入典藏与总目</button>
             </div>
@@ -465,17 +497,51 @@
 
       <!-- TAB: CANON & GLOBAL20 -->
       <section id="tab-canon" hidden>
-        <h1>典藏经目、宗派祖师、原句证据检索与近现代 20 人</h1>
+        <h1>中文经律论全藏（4,885 部）、宗派祖师与近现代 20 人</h1>
         <div class="row">
-          <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">大正藏全文 (12)</button>
+          <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">中文全藏 (4,885)</button>
           <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (20)</button>
           <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代20人 (20)</button>
           <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献与影音 (889)</button>
-          <input id="canon-filter" type="search" placeholder="检索经名、宗派、祖师、原句（如：五蘊皆空 / 净土宗 / 玄奘）…">
+          <input id="canon-filter" type="search" placeholder="检索全部 4,885 部经名、经号、译者或原句（如：心经 / 法华经 / T09n0262 / 五蘊皆空）…">
           <button class="primary" onclick="runEvidenceSentenceSearch()">原句证据检索</button>
+        </div>
+        <div id="canon-collection-bar" class="canon-col-bar">
+          <button class="quick-chip active" data-col="all" onclick="setCanonCollection('all')">全部全藏 (4,885)</button>
+          <button class="quick-chip" data-col="T" onclick="setCanonCollection('T')">大正藏 (2,459)</button>
+          <button class="quick-chip" data-col="X" onclick="setCanonCollection('X')">卍续藏 (1,236)</button>
+          <button class="quick-chip" data-col="J" onclick="setCanonCollection('J')">嘉兴藏 (287)</button>
+          <button class="quick-chip" data-col="B" onclick="setCanonCollection('B')">大藏经补编 (204)</button>
+          <button class="quick-chip" data-col="ZW" onclick="setCanonCollection('ZW')">藏外文献 (202)</button>
+          <button class="quick-chip" data-col="N" onclick="setCanonCollection('N')">汉译南传藏 (83)</button>
+          <button class="quick-chip" data-col="cached" onclick="setCanonCollection('cached')">本机已缓存全文</button>
+          <select id="canon-col-more" onchange="if(this.value)setCanonCollection(this.value)" style="max-width:165px;font-size:12px;padding:4px 8px;">
+            <option value="">更多藏别 (22 藏)…</option>
+            <option value="I">北朝石刻 (101)</option>
+            <option value="G">佛教大藏经 (69)</option>
+            <option value="D">国图善本 (64)</option>
+            <option value="GA">中国佛寺史志汇刊 (58)</option>
+            <option value="F">房山石经 (27)</option>
+            <option value="L">乾隆藏 (26)</option>
+            <option value="P">永乐北藏 (20)</option>
+            <option value="A">赵城金藏 (12)</option>
+            <option value="C">中华大藏经 (12)</option>
+            <option value="K">高丽藏 (10)</option>
+            <option value="CC">CBETA选集 (6)</option>
+            <option value="U">洪武南藏 (3)</option>
+            <option value="GB">中国佛寺志丛刊 (2)</option>
+            <option value="S">宋藏遗珍 (2)</option>
+            <option value="M">卍正藏 (1)</option>
+            <option value="ZS">正史佛教资料 (1)</option>
+          </select>
         </div>
         <div id="evidence-hits" class="list" hidden></div>
         <div id="canon-list" class="list"></div>
+        <div id="canon-pager" class="canon-pager" hidden>
+          <button class="ghost" id="canon-prev-btn" onclick="changeCanonPage(-1)">上一页</button>
+          <span id="canon-page-info">第 1 / 1 页</span>
+          <button class="ghost" id="canon-next-btn" onclick="changeCanonPage(1)">下一页</button>
+        </div>
       </section>
 
       <!-- TAB: FILMS & VIDEOS -->
@@ -542,13 +608,13 @@
     </main>
 
     <!-- Right Grounded Local AI Assistant -->
-    <aside class="card" aria-label="本机证据 AI">
-      <h2>本机证据 AI 引导师</h2>
+    <aside class="card" aria-label="本机 AI 禅修引导师">
+      <h2>本机 AI 禅修引导师</h2>
       <div class="chat-log" id="chat-log">
-        <div class="msg">已连接 Rust BM25+RRF 证据库与本机 SQLite 记忆。提问将优先检索本地 1,202 条核验记录并附带出处。</div>
+        <div class="msg">可向我请教经文释义、实修方法或祖师公案。回答优先结合本机藏经与大德讲记，全程离线隐私不外发。</div>
       </div>
       <form id="chat-form" class="row">
-        <input id="chat-input" placeholder="问：那烂陀 / 峨眉 / 印顺 / 心经" autocomplete="off">
+        <input id="chat-input" placeholder="问：心经五蕴皆空怎么修 / 金刚经 / 禅坐杂念" autocomplete="off">
         <button type="submit" class="primary">发送</button>
       </form>
     </aside>
@@ -1604,11 +1670,91 @@ async function loadSites(q = '') {
 }
 document.getElementById('sites-filter').oninput = e => loadSites(e.target.value);
 
+let canonCollection = 'all';
+let canonPage = 1;
+let canonTotalPages = 1;
+
+function setCanonCollection(col) {
+  canonCollection = col || 'all';
+  canonPage = 1;
+  document.querySelectorAll('#canon-collection-bar .quick-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.col === canonCollection);
+  });
+  const more = document.getElementById('canon-col-more');
+  if (more && !['all','T','X','J','B','ZW','N','cached'].includes(canonCollection)) {
+    more.value = canonCollection;
+  } else if (more) {
+    more.value = '';
+  }
+  loadFullCanonCatalogue();
+}
+
+function changeCanonPage(delta) {
+  const next = Math.max(1, Math.min(canonTotalPages, canonPage + delta));
+  if (next === canonPage) return;
+  canonPage = next;
+  loadFullCanonCatalogue();
+  document.getElementById('workspace-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function loadFullCanonCatalogue() {
+  const q = document.getElementById('canon-filter')?.value || '';
+  const box = document.getElementById('canon-list');
+  const pager = document.getElementById('canon-pager');
+  const bar = document.getElementById('canon-collection-bar');
+  if (bar) bar.hidden = false;
+  try {
+    const data = await (await fetch(`/api/canon/catalogue?collection=${encodeURIComponent(canonCollection)}&q=${encodeURIComponent(q)}&page=${canonPage}&page_size=40`)).json();
+    canonTotalPages = data.total_pages || 1;
+    const subBtn = document.getElementById('canon-sub-canon');
+    if (subBtn && data.source_units) subBtn.textContent = `中文全藏 (${data.source_units.toLocaleString()})`;
+    const cachedChip = document.querySelector('#canon-collection-bar [data-col="cached"]');
+    if (cachedChip && typeof data.cached_count === 'number') cachedChip.textContent = `本机已缓存全文 (${data.cached_count})`;
+    const items = data.items || [];
+    if (!items.length) {
+      box.innerHTML = '<div class="item">未检索到匹配的经目，可尝试简体/繁体经名或经号（如：心经、法华经、T09n0262）。</div>';
+      if (pager) pager.hidden = true;
+      return;
+    }
+    box.innerHTML = items.map(it => {
+      const sub = [it.id, it.author, it.extent].filter(Boolean).join(' · ');
+      const statusBadge = it.offline_cached
+        ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">已离线缓存</span>`
+        : `<span class="badge">${esc(it.collection || 'T')}</span>`;
+      return `<div class="item"><div>${statusBadge}<strong>${esc(it.title)}</strong><small>${esc(sub)}</small></div>` +
+        `<div class="row">` +
+        `<button class="primary" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读经典</button>` +
+        `<button class="ghost" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏</button>` +
+        `</div></div>`;
+    }).join('');
+    if (pager) {
+      pager.hidden = false;
+      document.getElementById('canon-page-info').textContent = `共 ${(data.filtered_units || 0).toLocaleString()} 部经 · 第 ${data.page || 1} / ${canonTotalPages} 页`;
+      document.getElementById('canon-prev-btn').disabled = (data.page || 1) <= 1;
+      document.getElementById('canon-next-btn').disabled = (data.page || 1) >= canonTotalPages;
+    }
+  } catch (err) {
+    box.innerHTML = `<div class="item">加载全藏经目失败：${esc(err.message)}</div>`;
+  }
+}
+
 async function loadCatalogueTab(tabName, kind) {
   if (tabName === 'canon') {
-    if (kind === 'explore') { await loadExploreTab(); return; }
+    if (kind === 'explore') {
+      const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
+      const pager = document.getElementById('canon-pager'); if (pager) pager.hidden = true;
+      await loadExploreTab();
+      return;
+    }
     state.canonKind = kind;
     ['canon','explore','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
+    if (kind === 'canon') {
+      canonPage = 1;
+      await loadFullCanonCatalogue();
+      return;
+    }
+    const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
+    const pager = document.getElementById('canon-pager'); if (pager) pager.hidden = true;
     const q = document.getElementById('canon-filter').value;
     const {items} = await (await fetch(`/api/local/search?kind=${kind}&limit=80&q=${encodeURIComponent(q)}`)).json();
     renderCatalogueItems(document.getElementById('canon-list'), items, false);
@@ -1720,6 +1866,20 @@ document.getElementById('note-form').onsubmit = async e => {
 async function deleteNote(id) { await fetch(`/api/local/notes/${id}`, {method: 'DELETE'}); loadNotesAndBookmarks(); loadSummary(); }
 async function deleteBookmark(id) { await fetch(`/api/local/bookmarks/${id}`, {method: 'DELETE'}); loadNotesAndBookmarks(); loadSummary(); }
 
+function kindToHumanLabel(kind) {
+  return ({ canon: '经典', video: '讲记', master: '大德', site: '道场', research: '文献', film: '影视' })[kind] || '资料';
+}
+
+function openAiCitation(h) {
+  if (!h) return;
+  if (h.kind === 'canon') {
+    const cleanId = String(h.id || '').replace(/^canon:/, '');
+    openCanonReader(cleanId, h.title || cleanId, h.subtitle || '');
+    return;
+  }
+  openArchiveReader({ id: h.id, kind: h.kind, title: h.title, subtitle: h.subtitle, summary: h.summary, url: h.url });
+}
+
 // --- 6. AI Chat & Bootstrap ---
 document.getElementById('chat-form').onsubmit = async e => {
   e.preventDefault();
@@ -1727,29 +1887,49 @@ document.getElementById('chat-form').onsubmit = async e => {
   input.value = '';
   const log = document.getElementById('chat-log');
   const u = document.createElement('div'); u.className = 'msg user'; u.textContent = q; log.appendChild(u);
-  const a = document.createElement('div'); a.className = 'msg'; a.textContent = '检索本机证据库中…'; log.appendChild(a);
+  const a = document.createElement('div'); a.className = 'msg'; a.textContent = '正在结合本机藏经与禅修笔记思考…'; log.appendChild(a);
   log.scrollTop = log.scrollHeight;
   try {
     const resp = await (await fetch('/api/ai/chat', {
       method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({query: q, include_memory: true}),
     })).json();
-    a.textContent = resp.answer || resp.error;
+    a.innerHTML = '';
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'ai-answer-text';
+    bodyEl.textContent = resp.answer || resp.error || '暂未获取到回应。';
+    a.appendChild(bodyEl);
+
     if (resp.citations?.length) {
-      const c = document.createElement('div'); c.className = 'cite';
-      c.textContent = '出处：' + resp.citations.map(h => `[${h.id}] ${h.title}`).join(' · ');
-      a.appendChild(c);
+      const refBox = document.createElement('div');
+      refBox.className = 'ai-ref-list';
+      const refTitle = document.createElement('div');
+      refTitle.className = 'ai-ref-title';
+      refTitle.textContent = '参考经典与讲记（点击直接精读）';
+      refBox.appendChild(refTitle);
+      resp.citations.slice(0, 4).forEach(h => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-ref-card';
+        btn.onclick = () => openAiCitation(h);
+        btn.innerHTML =
+          `<span class="ai-ref-badge">${esc(kindToHumanLabel(h.kind))}</span>` +
+          `<span class="ai-ref-meta"><strong>${esc(h.title || '经典参考')}</strong>` +
+          `<small>${esc(h.subtitle || '点击查看详情')}</small></span>` +
+          `<span style="color:var(--gold);font-size:12px;">打开 →</span>`;
+        refBox.appendChild(btn);
+      });
+      a.appendChild(refBox);
     }
-    if (resp.routing) {
-      const r = document.createElement('div'); r.className = 'cite';
-      r.style.opacity = '0.85';
-      const label = resp.routing.degraded
-        ? `离线词法降级 (${resp.routing.reason_code}) · 隐私锁未外发`
-        : `本机模型 (${resp.routing.model_id}) · 隐私锁未外发`;
-      r.textContent = `路由状态：${label}`;
-      a.appendChild(r);
-    }
-  } catch (err) { a.textContent = '请求失败：' + err.message; }
+
+    const foot = document.createElement('div');
+    foot.className = 'ai-status-foot';
+    const isLlm = String(resp.provider || '').includes('ollama');
+    foot.innerHTML = isLlm
+      ? `<span class="ai-dot ok"></span><span>本机离线精解（${esc(resp.model || '本地模型')}）· 数据不离机</span>`
+      : `<span class="ai-dot soft"></span><span>本机经藏直查模式 · 点击上方卡片可读原文 · 数据不离机</span>`;
+    a.appendChild(foot);
+  } catch (err) { a.textContent = '请求未完成：' + err.message; }
   log.scrollTop = log.scrollHeight;
 };
 
@@ -1929,12 +2109,71 @@ async function enterSanctuary(code) {
   } catch (err) { setStatus('加入房间失败：' + err.message); }
 }
 
+let roomIncenseCount = 0;
+
+function buildPublicInviteUrl(code) {
+  return `https://dharmagate.us/practice/chant?view=community&room=${encodeURIComponent(code)}`;
+}
+
+async function quickStartCoPractice() {
+  if (currentSanctuary?.invite_code) {
+    copyInviteLink();
+    return;
+  }
+  const name = `${myAvatar.display_name || '行者'}的共修禅室`;
+  try {
+    const res = await (await fetch('/api/zen/sanctuaries', {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({
+        site_id: 'DG-01',
+        name,
+        owner_name: myAvatar.display_name || '行者',
+        theme: 'zen-pine-hermitage',
+        layout_json: JSON.stringify(zen3d?.getLayout() || []),
+      }),
+    })).json();
+    if (res.ok && res.item) {
+      await enterSanctuary(res.item.invite_code);
+      copyInviteLink();
+    }
+  } catch (err) {
+    setStatus('一键创建共修室失败：' + err.message);
+  }
+}
+
+function offerRoomIncense() {
+  const wishInput = document.getElementById('zen-incense-wish');
+  const wish = (wishInput?.value || '').trim() || '愿身心安乐，法喜充满';
+  if (wishInput) wishInput.value = '';
+  ringBell();
+  zen3d?.triggerBell();
+  roomIncenseCount++;
+  const pill = document.getElementById('zen-incense-total');
+  if (pill) pill.textContent = `共上 ${roomIncenseCount} 炷香`;
+  const btn = document.getElementById('zen-incense-btn');
+  if (btn) { btn.classList.remove('incense-glow'); void btn.offsetWidth; btn.classList.add('incense-glow'); }
+  appendRoomChat(myAvatar.display_name || '我', `🕯️ 敬上心香一炷 · ${wish}`);
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({ type: 'incense', from: peerId, name: myAvatar.display_name || '行者', wish }));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+  setStatus(`已敬上心香一炷：${wish}`);
+}
+
 function copyInviteLink() {
-  const code = currentSanctuary?.invite_code || document.getElementById('join-invite-code').value.trim();
-  if (!code) { setStatus('请先建立或加入一个道场'); return; }
-  const url = `${window.location.origin}/?invite=${encodeURIComponent(code)}`;
-  navigator.clipboard?.writeText(url).catch(() => {});
-  setStatus(`已复制邀请链接：${url}`);
+  const code = currentSanctuary?.invite_code || document.getElementById('join-invite-code')?.value.trim();
+  if (!code) {
+    quickStartCoPractice();
+    return;
+  }
+  const url = buildPublicInviteUrl(code);
+  const hallName = currentSanctuary?.name || `共修道场 ${code}`;
+  const shareText = `诚邀同修进入达摩之门「${hallName}」一起上香、打坐共修 · 房间口令：${code} · 点击链接或打开达摩之门客户端输入口令即可加入：${url}`;
+  navigator.clipboard?.writeText(shareText).catch(() => {});
+  setStatus(`已复制微信邀请文案（房间口令 ${code} · 线上链接 ${url}）`);
 }
 
 function appendRoomChat(who, text) {
@@ -1971,7 +2210,9 @@ function sendRoomChant(delta = 1) {
 }
 
 function startSyncedMeditation() {
-  const mins = Math.max(1, Math.round(state.timerInitialSec / 60));
+  const selMins = Number(document.getElementById('zen-co-minutes')?.value || 0);
+  const mins = selMins > 0 ? selMins : Math.max(1, Math.round(state.timerInitialSec / 60));
+  setTimerMinutes(mins);
   if (!state.timerRunning) toggleTimer();
   if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
   setTimeout(() => {
@@ -1979,6 +2220,7 @@ function startSyncedMeditation() {
       roomWs.send(JSON.stringify({type: 'meditation', from: peerId, action: 'start', minutes: mins, title: currentSanctuary?.name || '共修静坐'}));
     }
   }, roomWs?.readyState === 1 ? 0 : 250);
+  appendRoomChat('共修', `🔔 发起了 ${mins} 分钟全房同步静坐`);
   setStatus(`已发起全房同步静坐（${mins} 分钟）`);
 }
 
@@ -2002,20 +2244,29 @@ function connectZenRoom(roomCode) {
   roomWs.onmessage = async (ev) => {
     let msg; try { msg = JSON.parse(ev.data); } catch { return; }
     if (msg.type === 'welcome') {
-      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count} 人在席`;
+      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count}/6 人在席`;
       if (msg.room_state) document.getElementById('zen-chant-total').textContent = `共念 ${msg.room_state.total_chants || 0} 声`;
       return;
     }
     if (msg.type === 'peer-joined') {
-      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count} 人在席`;
+      if (msg.peer_count) document.getElementById('zen-peers-pill').textContent = `${msg.peer_count}/6 人在席`;
       if (msg.peer !== peerId) broadcastPresence();
       return;
     }
     if (msg.type === 'peer-left') {
-      if (typeof msg.peer_count === 'number') document.getElementById('zen-peers-pill').textContent = `${Math.max(1, msg.peer_count)} 人在席`;
+      if (typeof msg.peer_count === 'number') document.getElementById('zen-peers-pill').textContent = `${Math.max(1, msg.peer_count)}/6 人在席`;
       zen3d?.removeRemotePeer(msg.peer);
       rtcPeers.get(msg.peer)?.close();
       rtcPeers.delete(msg.peer);
+      return;
+    }
+    if (msg.type === 'incense' && msg.from !== peerId) {
+      roomIncenseCount++;
+      const pill = document.getElementById('zen-incense-total');
+      if (pill) pill.textContent = `共上 ${roomIncenseCount} 炷香`;
+      ringBell();
+      zen3d?.triggerBell();
+      appendRoomChat(msg.name || '同修', `🕯️ 敬上心香一炷 · ${msg.wish || '愿身心安乐'}`);
       return;
     }
     if (msg.type === 'chant') {
@@ -2087,16 +2338,21 @@ async function toggleVoiceChat() {
     setStatus('已关闭 3D 语音麦克风');
     return;
   }
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    setStatus('当前桌面窗口暂未开放麦克风权限，可继续文字聊天、一起上香与同步打坐；如需语音请在浏览器打开共修链接。');
+    return;
+  }
   try {
     localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     voiceActive = true;
-    document.getElementById('zen-voice-btn').textContent = '语音中（点击静音）';
-    document.getElementById('builder-voice-btn').textContent = '语音中（点击静音）';
+    document.getElementById('zen-voice-btn').textContent = '静音';
+    const bBtn = document.getElementById('builder-voice-btn');
+    if (bBtn) bBtn.textContent = '语音中（点击静音）';
     if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
     broadcastPresence();
     setStatus('3D 空间语音已开启（WebRTC 实时连接）');
   } catch (err) {
-    setStatus('无法访问麦克风：' + err.message);
+    setStatus('未获得麦克风权限（可继续使用文字交流、上香与同步打坐）：' + (err?.message || '用户已取消'));
   }
 }
 

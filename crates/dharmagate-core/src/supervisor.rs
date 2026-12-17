@@ -61,7 +61,14 @@ pub async fn probe_local_ai(cfg: &CoreConfig) -> AiRuntimeStatus {
     }
     let recommended = installed_models
         .iter()
-        .find(|m| m.starts_with("qwen3.5") || m.starts_with("qwen2.5") || m.starts_with("gemma"))
+        .filter(|m| !m.to_lowercase().contains("embed"))
+        .find(|m| m.starts_with("qwen3.5:4b") && !m.contains("mlx"))
+        .or_else(|| {
+            installed_models
+                .iter()
+                .filter(|m| !m.to_lowercase().contains("embed"))
+                .find(|m| m.starts_with("qwen3.5") || m.starts_with("qwen2.5") || m.starts_with("gemma"))
+        })
         .cloned()
         .unwrap_or_else(|| cfg.default_model.clone());
     AiRuntimeStatus {
@@ -78,8 +85,36 @@ pub async fn probe_local_ai(cfg: &CoreConfig) -> AiRuntimeStatus {
     }
 }
 
+fn clean_practitioner_subtitle(kind: &str, subtitle: &str) -> String {
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in subtitle.split('·') {
+        let s = seg.trim();
+        if s.is_empty()
+            || s.contains('_')
+            || s == "未核定"
+            || s.starts_with("catalogue_")
+            || s.starts_with("record_")
+        {
+            continue;
+        }
+        parts.push(s);
+    }
+    if parts.is_empty() {
+        match kind {
+            "canon" => "大正藏经典".into(),
+            "video" => "大德佛学讲记".into(),
+            "master" => "近现代高僧档案".into(),
+            "site" => "历史道场档案".into(),
+            "research" => "佛学研究文献".into(),
+            _ => "本机藏经资料".into(),
+        }
+    } else {
+        parts.join(" · ")
+    }
+}
+
 /// Grounded Dharma AI: ALWAYS retrieves local SQLite/RRF evidence first and enforces source citations.
-/// Falls back cleanly to deterministic evidence synthesis when Ollama is offline.
+/// Falls back cleanly to practitioner-friendly local evidence synthesis when Ollama is offline or busy.
 pub async fn grounded_dharma_chat(
     cfg: &CoreConfig,
     store: &KnowledgeStore,
@@ -89,7 +124,11 @@ pub async fn grounded_dharma_chat(
     if q.is_empty() {
         return Err("query is required".into());
     }
-    let citations = store.hybrid_search(q, None, 6)?;
+    let mut citations = store.hybrid_search(q, None, 6)?;
+    // Clean internal developer metadata out of citation subtitles before sending to UI
+    for c in &mut citations {
+        c.subtitle = clean_practitioner_subtitle(&c.kind, &c.subtitle);
+    }
     let memory_ctx = if req.include_memory {
         build_memory_snapshot(store).ok().map(|m| m.prompt_context)
     } else {
@@ -108,20 +147,39 @@ pub async fn grounded_dharma_chat(
             citations
                 .iter()
                 .enumerate()
-                .map(|(i, h)| format!("[{}] ({}) {} — {} {}", i + 1, h.id, h.title, h.subtitle, h.summary))
+                .map(|(i, h)| {
+                    format!(
+                        "[{}] 《{}》（{}）{}",
+                        i + 1,
+                        h.title,
+                        h.subtitle,
+                        if h.summary.is_empty() { String::new() } else { format!("：{}", h.summary) }
+                    )
+                })
                 .collect::<Vec<_>>()
                 .join("\n")
         };
         let system_prompt = format!(
-            "你是达摩之门本地优先佛学与禅修引导助手。必须严格依据下方本机核验资料回答，引用时标注 [编号]，严禁编造经文、译者或考古数字。语气宁静简洁。\n{}{}",
+            "你是「达摩之门」本机禅修与佛学引导师，面向真实实修者提供温润、清晰、有出处的解答。\n\
+             要求：\n\
+             1. 直接用通俗清明的白话回答问题，必要时分点说明「义理浅解」与「实修切入点」。\n\
+             2. 严格依据下方本机参考资料，不得编造经文、译者或历史年份。\n\
+             3. 严禁输出内部编号或英文标记（如 [canon:...]、[g20:...]、catalogue_record 等）。\n\n\
+             {}{}",
             memory_ctx.as_deref().map(|m| format!("{}\n", m)).unwrap_or_default(),
             evidence_block
         );
-        if let Ok(client) = reqwest::Client::builder().timeout(Duration::from_secs(25)).build() {
+        if let Ok(client) = reqwest::Client::builder().timeout(Duration::from_secs(90)).build() {
             let url = format!("{}/api/chat", cfg.ollama_url.trim_end_matches('/'));
             let payload = json!({
                 "model": chosen_model,
                 "stream": false,
+                "think": false,
+                "keep_alive": "10m",
+                "options": {
+                    "temperature": 0.35,
+                    "num_predict": 700
+                },
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": q}
@@ -130,12 +188,27 @@ pub async fn grounded_dharma_chat(
             if let Ok(resp) = client.post(url).json(&payload).send().await {
                 if resp.status().is_success() {
                     if let Ok(v) = resp.json::<serde_json::Value>().await {
-                        if let Some(ans) = v.pointer("/message/content").and_then(|s| s.as_str()) {
+                        let raw_content = v
+                            .pointer("/message/content")
+                            .and_then(|s| s.as_str())
+                            .unwrap_or("")
+                            .trim();
+                        let raw_thinking = v
+                            .pointer("/message/thinking")
+                            .and_then(|s| s.as_str())
+                            .unwrap_or("")
+                            .trim();
+                        let final_ans = if !raw_content.is_empty() {
+                            raw_content
+                        } else {
+                            raw_thinking
+                        };
+                        if !final_ans.is_empty() {
                             return Ok(GroundedChatResponse {
                                 ok: true,
                                 provider: "ollama-local".into(),
                                 model: chosen_model,
-                                answer: ans.to_string(),
+                                answer: final_ans.to_string(),
                                 citations,
                                 memory_used: memory_ctx.is_some(),
                             });
@@ -146,24 +219,32 @@ pub async fn grounded_dharma_chat(
         }
     }
 
-    // Deterministic offline evidence fallback (zero hallucination, works 100% without Ollama!)
+    // Practitioner-friendly offline evidence synthesis (zero raw IDs or English developer codes)
     let answer = if citations.is_empty() {
         format!(
-            "当前为离线证据模式（本机 Ollama 未启动）。在本地 1,202 条核验索引中未检索到与「{}」直接匹配的条目，建议更换关键词或启动本机 Ollama 获取深度解答。",
+            "本机经典库暂未直接检索到与「{}」对应的条目。建议尝试输入更简短的经名或关键词（如「心经」「金刚经」「五蕴」「净土」「禅坐」）。",
             q
         )
     } else {
-        let bullets = citations
-            .iter()
-            .enumerate()
-            .map(|(i, h)| format!("{}. [{}] {}（{}）— {}", i + 1, h.id, h.title, h.kind, h.subtitle))
-            .collect::<Vec<_>>()
-            .join("\n");
-        format!(
-            "离线证据检索结果（本机 Rust BM25+RRF 引擎，共命中 {} 条核验记录）：\n{}\n\n如需由本地大模型结合以上出处生成综述，请在本机启动 Ollama。",
-            citations.len(),
-            bullets
-        )
+        let mut lines: Vec<String> = Vec::new();
+        if status.ollama_reachable {
+            lines.push("本机大模型正在加载或响应较慢，已先为您从本机经藏中直查到以下最相关的参考：".into());
+        } else {
+            lines.push("当前处于纯离线经藏直查模式，已为您在本机藏经与大德讲记中找到以下直接参考：".into());
+        }
+        // If any matched citation is an offline sutra we have full text for, surface a direct excerpt!
+        for h in citations.iter().take(2) {
+            if h.kind == "canon" {
+                let raw_id = h.id.strip_prefix("canon:").unwrap_or(&h.id);
+                if let Some(entry) = store.get_canon_text_from_db(raw_id).ok().flatten().or_else(|| crate::canon_texts::get_offline_canon_text(raw_id)) {
+                    if let Some(first_para) = entry.paragraphs.first() {
+                        lines.push(format!("\n【{} · 原文节选】\n{}", entry.title, first_para));
+                    }
+                }
+            }
+        }
+        lines.push("\n您可以点击下方任意经典或讲记卡片，直接全屏精读原文或开启语音朗读。".into());
+        lines.join("\n")
     };
 
     Ok(GroundedChatResponse {

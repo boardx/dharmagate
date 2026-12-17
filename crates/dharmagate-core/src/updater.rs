@@ -237,18 +237,20 @@ pub async fn check_for_updates(state: &Arc<UpdaterState>) -> UpdateCheckResult {
         }
     };
 
-    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+    if resp.status() == reqwest::StatusCode::NOT_FOUND
+        || resp.status() == reqwest::StatusCode::FORBIDDEN
+    {
         let res = UpdateCheckResult {
             current_version: CURRENT_VERSION.into(),
             latest_version: CURRENT_VERSION.into(),
             platform,
             update_available: false,
             release_name: format!("DharmaGate v{}", CURRENT_VERSION),
-            release_notes: "已是最新稳定版本（仓库尚未发布更高版本的桌面安装包）。".into(),
+            release_notes: "当前已是最新稳定版本（暂未发布更高版本的桌面安装包）。".into(),
             published_at: String::new(),
             release_url: RELEASES_PAGE_URL.into(),
             asset: None,
-            checked_online: true,
+            checked_online: resp.status() == reqwest::StatusCode::NOT_FOUND,
             message: format!("当前已是最新版本 v{}", CURRENT_VERSION),
         };
         store_check_state(state, &res);

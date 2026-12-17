@@ -1,4 +1,7 @@
-use crate::canon_texts::{get_offline_canon_text, search_offline_canon_sentences};
+use crate::canon_texts::{
+    get_offline_canon_text, lookup_full_canon_item, parse_cbeta_xml_to_paragraphs,
+    search_full_canon, search_offline_canon_sentences, CanonTextEntry,
+};
 use crate::config::CoreConfig;
 use crate::knowledge_store::{
     CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
@@ -106,6 +109,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/local/visits", get(list_visits).post(create_visit))
         .route("/api/local/export", get(export_backup))
         .route("/api/local/memory", get(local_memory))
+        .route("/api/canon/catalogue", get(canon_catalogue))
         .route("/api/canon/text/{id}", get(canon_text))
         .route("/api/auth/request-code", post(auth_request_code))
         .route("/api/auth/verify-code", post(auth_verify_code))
@@ -749,29 +753,97 @@ async fn get_explore_entity(
     }
 }
 
+#[derive(Deserialize)]
+struct CanonCatalogueQuery {
+    #[serde(default)]
+    collection: String,
+    #[serde(default)]
+    q: String,
+    #[serde(default = "default_page_one")]
+    page: usize,
+    #[serde(default = "default_canon_page_size")]
+    page_size: usize,
+}
+fn default_page_one() -> usize { 1 }
+fn default_canon_page_size() -> usize { 40 }
+
+async fn canon_catalogue(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<CanonCatalogueQuery>,
+) -> impl IntoResponse {
+    let cached_ids = st.store.list_cached_canon_ids().unwrap_or_default();
+    let payload = search_full_canon(&q.collection, &q.q, q.page, q.page_size, &cached_ids);
+    (StatusCode::OK, Json(payload))
+}
+
 async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> impl IntoResponse {
-    let from_db = st.store.get_canon_text_from_db(&id).ok().flatten();
-    match from_db.or_else(|| get_offline_canon_text(&id)) {
-        Some(entry) => (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite", "entry": entry}))),
-        None => {
-            let clean = id.strip_prefix("canon:").unwrap_or(&id).trim();
-            (
-                StatusCode::OK,
-                Json(json!({
-                    "ok": true,
-                    "entry": {
-                        "id": clean,
-                        "title": clean,
-                        "author": "",
-                        "extent": "目录索引（点击下方按钮可查看在线完整校勘版）",
-                        "complete_offline": false,
-                        "paragraphs": ["该经目完整全文尚未打包进本机轻量包，可直接点击下方「打开在线校勘全文」阅读，或在右侧向本机 AI 询问该经要义。"],
-                        "online_url": format!("https://dharmagate.us/canon/zh?unit={}", clean)
+    let clean = id.strip_prefix("canon:").unwrap_or(&id).trim().to_string();
+    let from_db = st.store.get_canon_text_from_db(&clean).ok().flatten();
+    if let Some(entry) = from_db.or_else(|| get_offline_canon_text(&clean)) {
+        return (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite", "entry": entry})));
+    }
+
+    // Look up metadata from embedded full 4,885-sutra catalogue
+    let meta = lookup_full_canon_item(&clean);
+    let title = meta.map(|m| m.t.clone()).unwrap_or_else(|| clean.clone());
+    let author = meta.map(|m| m.a.clone()).unwrap_or_default();
+    let extent = meta.map(|m| m.e.clone()).unwrap_or_default();
+    let online_url = format!("https://dharmagate.us/canon/zh?unit={}", clean);
+
+    // On-demand fetch verified CBETA XML from dharmagate.us and permanently cache into local SQLite!
+    if clean.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') && !clean.is_empty() {
+        let source_url = format!("https://dharmagate.us/canon/zh/api/source/{}", clean);
+        if let Ok(client) = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(12))
+            .user_agent("DharmaGate-Desktop/0.2")
+            .build()
+        {
+            if let Ok(resp) = client.get(&source_url).send().await {
+                if resp.status().is_success() {
+                    if let Ok(xml) = resp.text().await {
+                        let paragraphs = parse_cbeta_xml_to_paragraphs(&xml);
+                        if !paragraphs.is_empty() {
+                            let entry = CanonTextEntry {
+                                id: clean.clone(),
+                                title: title.clone(),
+                                author: author.clone(),
+                                extent: if extent.is_empty() {
+                                    "已从全藏校勘版离线缓存".into()
+                                } else {
+                                    format!("{}（已离线缓存）", extent)
+                                },
+                                complete_offline: true,
+                                paragraphs,
+                                online_url: online_url.clone(),
+                            };
+                            let _ = st.store.upsert_canon_text(&entry);
+                            return (
+                                StatusCode::OK,
+                                Json(json!({"ok": true, "source": "synced_and_cached", "entry": entry})),
+                            );
+                        }
                     }
-                })),
-            )
+                }
+            }
         }
     }
+
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "source": "catalogue_metadata_only",
+            "entry": {
+                "id": clean,
+                "title": title,
+                "author": author,
+                "extent": if extent.is_empty() { "目录已离线收录 · 联网打开一次即可永久缓存全文".into() } else { format!("{} · 联网打开一次即可永久缓存全文", extent) },
+                "complete_offline": false,
+                "paragraphs": ["此经目录已收录于本机 4,885 部全藏索引中。当前处于离线状态或暂无法连接线上全藏库，联网点击阅读一次后将自动永久缓存至本机离线数据库，供随时阅读与 Qwen3-TTS 语音朗读。"],
+                "online_url": online_url
+            }
+        })),
+    )
 }
 
 async fn auth_request_code(
@@ -1191,6 +1263,11 @@ async fn handle_zen_socket(mut socket: WebSocket, st: Arc<AppState>, room: Strin
                                 let title = v.get("title").and_then(Value::as_str).unwrap_or("共修静坐");
                                 let active = action == "start";
                                 let _ = st.store.set_room_meditation(&room, active, minutes, title);
+                            } else if msg_type == "incense" {
+                                let name = v.get("name").and_then(Value::as_str).unwrap_or("同修");
+                                let wish = v.get("wish").and_then(Value::as_str).unwrap_or("愿身心安乐，法喜充满");
+                                let text = format!("🕯️ 敬上心香一炷 · {}", wish);
+                                let _ = st.store.add_room_message(&room, &peer, name, &text);
                             }
                             if let Some(obj) = v.as_object_mut() {
                                 obj.insert("room".into(), Value::String(room.clone()));

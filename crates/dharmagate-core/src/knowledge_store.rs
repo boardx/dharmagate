@@ -1250,6 +1250,42 @@ impl KnowledgeStore {
         }
     }
 
+    pub fn upsert_canon_text(&self, entry: &crate::canon_texts::CanonTextEntry) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let pjson = serde_json::to_string(&entry.paragraphs).unwrap_or_else(|_| "[]".into());
+        conn.execute(
+            "INSERT OR REPLACE INTO canon_texts
+             (id, title, author, extent, complete_offline, paragraphs_json, online_url)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                entry.id,
+                entry.title,
+                entry.author,
+                entry.extent,
+                if entry.complete_offline { 1 } else { 0 },
+                pjson,
+                entry.online_url
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn list_cached_canon_ids(&self) -> Result<std::collections::HashSet<String>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT id FROM canon_texts")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| r.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        let mut set = std::collections::HashSet::new();
+        for r in rows.flatten() {
+            set.insert(r);
+        }
+        Ok(set)
+    }
+
     pub fn list_explore_entities(&self, kind: &str, query: &str) -> Result<Vec<crate::canon_texts::ExploreEntity>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let mut stmt = conn
@@ -1331,7 +1367,7 @@ impl KnowledgeStore {
             "db_path": db_path,
             "engine": "SQLite 3 (WAL, 100% 离线本地可读)",
             "databases": [
-                {"key": "canon_texts", "name": "大正藏首批经文全文", "count": count_sql("SELECT COUNT(*) FROM canon_texts"), "tab": "canon", "sub": "canon"},
+                {"key": "canon_texts", "name": "中文全藏经目（22 藏 / 大正藏 2,459）", "count": crate::canon_texts::full_canon_catalogue().source_units, "cached_full_text": count_sql("SELECT COUNT(*) FROM canon_texts"), "tab": "canon", "sub": "canon"},
                 {"key": "explore_entities", "name": "宗派导览与祖师大德", "count": count_sql("SELECT COUNT(*) FROM explore_entities"), "tab": "canon", "sub": "explore"},
                 {"key": "sites", "name": "全球双语数字道场", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='site'"), "tab": "sites", "sub": ""},
                 {"key": "masters", "name": "近现代 20 位高僧大德", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='master'"), "tab": "canon", "sub": "master"},

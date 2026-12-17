@@ -1,4 +1,6 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CanonTextEntry {
@@ -443,4 +445,256 @@ pub fn search_offline_canon_sentences(query: &str, limit: usize) -> Vec<serde_js
         }
     }
     hits
+}
+
+const FULL_CANON_CATALOGUE_JSON: &str = include_str!("../assets/canon_full_catalogue.json");
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FullCanonCollection {
+    pub id: String,
+    pub label: String,
+    pub name: String,
+    pub count: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FullCanonItem {
+    pub id: String,
+    pub c: String,
+    pub v: String,
+    pub t: String,
+    #[serde(default)]
+    pub a: String,
+    #[serde(default)]
+    pub e: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FullCanonCatalogue {
+    pub commit: String,
+    #[serde(rename = "sourceUnits")]
+    pub source_units: usize,
+    #[serde(rename = "collectionCounts")]
+    pub collection_counts: HashMap<String, usize>,
+    pub collections: Vec<FullCanonCollection>,
+    pub items: Vec<FullCanonItem>,
+}
+
+static FULL_CATALOGUE_CACHE: OnceLock<FullCanonCatalogue> = OnceLock::new();
+
+pub fn full_canon_catalogue() -> &'static FullCanonCatalogue {
+    FULL_CATALOGUE_CACHE.get_or_init(|| {
+        serde_json::from_str(FULL_CANON_CATALOGUE_JSON).expect("embedded canon_full_catalogue.json must be valid")
+    })
+}
+
+pub fn lookup_full_canon_item(raw_id: &str) -> Option<&'static FullCanonItem> {
+    let clean = raw_id.strip_prefix("canon:").unwrap_or(raw_id).trim();
+    full_canon_catalogue().items.iter().find(|it| it.id == clean)
+}
+
+fn fold_canon_query(input: &str) -> String {
+    const PAIRS: &[(char, char)] = &[
+        ('經', '经'), ('論', '论'), ('剛', '刚'), ('羅', '罗'), ('華', '华'), ('嚴', '严'),
+        ('觀', '观'), ('無', '无'), ('量', '量'), ('壽', '寿'), ('藥', '药'), ('師', '师'),
+        ('彌', '弥'), ('釋', '释'), ('門', '门'), ('義', '义'), ('淨', '净'), ('禪', '禅'),
+        ('圓', '圆'), ('覺', '觉'), ('諸', '诸'), ('薩', '萨'), ('願', '愿'), ('樂', '乐'),
+        ('莊', '庄'), ('聖', '圣'), ('聞', '闻'), ('緣', '缘'), ('證', '证'), ('國', '国'),
+        ('龍', '龙'), ('樹', '树'), ('維', '维'), ('詰', '诘'), ('壇', '坛'), ('說', '说'),
+        ('廣', '广'), ('寶', '宝'), ('積', '积'), ('漢', '汉'), ('傳', '传'), ('長', '长'),
+        ('雜', '杂'), ('達', '达'), ('識', '识'), ('顯', '显'), ('蔵', '藏'), ('譯', '译'),
+    ];
+    let mut out = String::with_capacity(input.len());
+    for ch in input.to_lowercase().chars() {
+        if let Some((_, simp)) = PAIRS.iter().find(|(trad, _)| *trad == ch) {
+            out.push(*simp);
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+fn canon_alias_hint(id: &str) -> &'static str {
+    match id {
+        "T08n0235" => "金刚经 金剛經",
+        "T08n0251" => "心经 心經",
+        "T09n0262" => "法华经 法華經 妙法莲华经",
+        "T09n0278" | "T10n0279" => "华严经 華嚴經",
+        "T12n0366" => "阿弥陀经 弥陀经",
+        "T13n0412" => "地藏经 地藏經",
+        "T14n0450" => "药师经 藥師經",
+        "T14n0475" => "维摩诘经 維摩詰經",
+        "T17n0842" => "圆觉经 圓覺經",
+        "T19n0945" => "楞严经 楞嚴經",
+        "T48n2008" => "六祖坛经 六祖壇經",
+        _ => "",
+    }
+}
+
+pub fn search_full_canon(
+    collection: &str,
+    query: &str,
+    page: usize,
+    page_size: usize,
+    cached_ids: &HashSet<String>,
+) -> serde_json::Value {
+    let cat = full_canon_catalogue();
+    let col_filter = collection.trim();
+    let q_folded = fold_canon_query(query.trim());
+    let page = page.max(1);
+    let page_size = page_size.clamp(10, 120);
+
+    let mut matched: Vec<&FullCanonItem> = cat
+        .items
+        .iter()
+        .filter(|it| {
+            if col_filter == "cached" {
+                if !cached_ids.contains(&it.id) {
+                    return false;
+                }
+            } else if !col_filter.is_empty() && col_filter != "all" && it.c != col_filter {
+                return false;
+            }
+            if q_folded.is_empty() {
+                return true;
+            }
+            let hay = fold_canon_query(&format!("{} {} {} {}", it.id, it.t, it.a, canon_alias_hint(&it.id)));
+            hay.contains(&q_folded)
+        })
+        .collect();
+
+    // When browsing without a search query in "all" or "T", bubble offline-cached sutras first on page 1
+    // so practitioners immediately see their ready-to-read offline sutras alongside the full 4,885-sutra canon.
+    if q_folded.is_empty() && (col_filter.is_empty() || col_filter == "all" || col_filter == "T") {
+        matched.sort_by_key(|it| if cached_ids.contains(&it.id) { 0u8 } else { 1u8 });
+    }
+
+    let filtered_units = matched.len();
+    let total_pages = filtered_units.div_ceil(page_size).max(1);
+    let start = (page - 1).saturating_mul(page_size);
+    let items: Vec<serde_json::Value> = matched
+        .into_iter()
+        .skip(start)
+        .take(page_size)
+        .map(|it| {
+            let offline_cached = cached_ids.contains(&it.id);
+            serde_json::json!({
+                "id": it.id,
+                "collection": it.c,
+                "volume": it.v,
+                "title": it.t,
+                "author": it.a,
+                "extent": it.e,
+                "offline_cached": offline_cached,
+                "online_url": format!("https://dharmagate.us/canon/zh?unit={}", it.id)
+            })
+        })
+        .collect();
+
+    serde_json::json!({
+        "ok": true,
+        "commit": cat.commit,
+        "source_units": cat.source_units,
+        "taisho_count": cat.collection_counts.get("T").copied().unwrap_or(0),
+        "cached_count": cached_ids.len(),
+        "filtered_units": filtered_units,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": total_pages,
+        "collections": cat.collections,
+        "items": items
+    })
+}
+
+/// Extracts clean readable paragraphs from CBETA TEI P5 XML `<body>`.
+/// Strips editorial `<note>...</note>` and `<rdg>...</rdg>` inline apparatus so the practitioner reads clean sutra prose.
+pub fn parse_cbeta_xml_to_paragraphs(xml: &str) -> Vec<String> {
+    let body_start = xml.find("<body").unwrap_or(0);
+    let body_end = xml.rfind("</body>").unwrap_or(xml.len());
+    let slice = &xml[body_start..body_end.max(body_start)];
+
+    let mut paragraphs: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    let mut in_tag = false;
+    let mut tag_buf = String::new();
+    let mut skip_depth: usize = 0;
+
+    for ch in slice.chars() {
+        if ch == '<' {
+            in_tag = true;
+            tag_buf.clear();
+            continue;
+        }
+        if in_tag {
+            if ch == '>' {
+                in_tag = false;
+                let trimmed = tag_buf.trim();
+                let is_self_closing = trimmed.ends_with('/');
+                let is_closing = trimmed.starts_with('/');
+                let tag_name = trimmed
+                    .trim_start_matches('/')
+                    .split(|c: char| c.is_whitespace() || c == '/')
+                    .next()
+                    .unwrap_or("")
+                    .to_ascii_lowercase();
+
+                if !is_self_closing {
+                    if matches!(tag_name.as_str(), "note" | "rdg" | "teiheader" | "cb:tt") {
+                        if is_closing {
+                            skip_depth = skip_depth.saturating_sub(1);
+                        } else {
+                            skip_depth += 1;
+                        }
+                    } else if skip_depth == 0
+                        && is_closing
+                        && matches!(tag_name.as_str(), "p" | "lg" | "head" | "cb:juan" | "byline")
+                    {
+                        let cleaned = cur.split_whitespace().collect::<Vec<_>>().join("");
+                        if cleaned.chars().count() >= 2 {
+                            paragraphs.push(cleaned);
+                        }
+                        cur.clear();
+                    }
+                }
+            } else {
+                tag_buf.push(ch);
+            }
+            continue;
+        }
+        if skip_depth == 0 {
+            cur.push(ch);
+        }
+    }
+    let tail = cur.split_whitespace().collect::<Vec<_>>().join("");
+    if tail.chars().count() >= 2 {
+        paragraphs.push(tail);
+    }
+    paragraphs
+}
+
+#[cfg(test)]
+mod full_canon_tests {
+    use super::*;
+
+    #[test]
+    fn embedded_full_canon_matches_online_4885_units() {
+        let cat = full_canon_catalogue();
+        assert_eq!(cat.source_units, 4885);
+        assert_eq!(cat.items.len(), 4885);
+        assert_eq!(cat.collection_counts.get("T").copied(), Some(2459));
+        let cached: HashSet<String> = ["T08n0251".to_string()].into_iter().collect();
+        let res = search_full_canon("T", "心经", 1, 20, &cached);
+        let items = res["items"].as_array().unwrap();
+        assert!(items.iter().any(|it| it["id"] == "T08n0251" && it["offline_cached"] == true));
+    }
+
+    #[test]
+    fn cbeta_xml_parser_strips_notes_and_extracts_paragraphs() {
+        let sample = r#"<TEI><body><p>觀自在菩薩<note place="inline">校注</note>，行深般若波羅蜜多時。</p><p>照見五蘊皆空。</p></body></TEI>"#;
+        let paras = parse_cbeta_xml_to_paragraphs(sample);
+        assert_eq!(paras.len(), 2);
+        assert_eq!(paras[0], "觀自在菩薩，行深般若波羅蜜多時。");
+        assert_eq!(paras[1], "照見五蘊皆空。");
+    }
 }

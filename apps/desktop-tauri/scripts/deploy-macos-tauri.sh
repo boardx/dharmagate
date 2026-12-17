@@ -43,6 +43,7 @@ install_bundle() {
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>用于 3D 道场同修语音共修与语音问答，仅在您主动开启麦克风时使用。</string>
 </dict>
 </plist>
 PLIST
