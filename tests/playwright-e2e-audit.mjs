@@ -141,6 +141,9 @@ try {
   assert.equal(webErrors.length, 0);
   assert.ok(webState.incense?.includes('1'));
   assert.ok(webState.msgs >= 4);
+  assert.equal(webState.hasMood, true);
+  assert.equal(webState.hasMoments, true);
+  assert.equal(webState.hasDownload, true);
 
   console.log('Console errors:', consoleErrors);
   console.log('Page errors:', pageErrors);

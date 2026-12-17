@@ -98,7 +98,7 @@
   .reader-box.paper-theme { background: #f6f1e6; color: #1f302b; }
   .reader-box.paper-theme .reader-topbar, .reader-box.paper-theme .reader-footer { background: #f0e9da; border-color: #dad3c4; }
   .reader-box.paper-theme small, .reader-box.paper-theme .reader-meta { color: #5f6961; }
-  .reader-box.paper-theme button.ghost, .reader-box.paper-theme select { color: #1f302b; border-color: #c6bead; background: rgba(255,253,248,.85); }
+  .reader-box.paper-theme button:not(.primary), .reader-box.paper-theme select { color: #1f302b; border-color: #c6bead; background: rgba(255,253,248,.92); }
   .reader-box.paper-theme .sutra-para:hover { background: rgba(46,78,66,.06); }
   .reader-box.paper-theme .sutra-para.speaking { background: rgba(158,82,50,.1); border-left-color: #9e5232; }
   .reader-topbar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px clamp(18px, 4vw, 48px); background: #1b2b24; border-bottom: 1px solid var(--line); }
@@ -1987,15 +1987,15 @@ function setupCanonInfiniteScroll() {
   }
 }
 
-async function startBackgroundCanonCache() {
+async function startBackgroundCanonCache(silent = false) {
   const btn = document.getElementById('canon-cache-all-btn');
-  if (btn) btn.textContent = '正在启动全藏离线缓存…';
+  if (btn && !silent) btn.textContent = '正在启动全藏离线缓存…';
   try {
     await fetch('/api/canon/cache-all', { method: 'POST' });
     pollCanonCacheStatus();
-    if (!canonCachePoller) canonCachePoller = setInterval(pollCanonCacheStatus, 2500);
-    setStatus('已启动后台全藏离线缓存任务，可继续正常阅读与共修');
-  } catch (err) { setStatus('启动全藏缓存失败：' + err.message); }
+    if (!canonCachePoller) canonCachePoller = setInterval(pollCanonCacheStatus, 4000);
+    if (!silent) setStatus('已启动后台全藏离线缓存任务，可继续正常阅读与共修');
+  } catch (err) { if (!silent) setStatus('启动全藏缓存失败：' + err.message); }
 }
 
 async function pollCanonCacheStatus() {
@@ -3188,8 +3188,8 @@ function connectZenRoom(roomCode) {
   roomWs.onopen = () => {
     broadcastPresence();
     document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
-  const hb = document.getElementById('zen-stage-hall-banner');
-  if (hb) hb.textContent = `${roomName} · ${roomCode}`;
+    const hb = document.getElementById('zen-stage-hall-banner');
+    if (hb) hb.textContent = `${currentSanctuary?.name || '共修禅室'} · ${roomCode}`;
   };
   roomWs.onclose = () => {
     if (activeRoomCode === roomCode) {
@@ -3434,6 +3434,7 @@ async function triggerOneClickUpgrade() {
   loadLocalModels();
   loadLanceDbHistory();
   setTimeout(() => checkAppUpdates(true), 2500);
+  setTimeout(() => startBackgroundCanonCache(true), 4500);
   const urlP = new URLSearchParams(window.location.search);
   const autoRoom = (urlP.get('room') || urlP.get('invite') || '').trim();
   if (autoRoom) setTimeout(() => enterSanctuary(autoRoom), 300);

@@ -842,7 +842,7 @@ async fn canon_cache_all(State(st): State<Arc<AppState>>) -> impl IntoResponse {
             .cloned()
             .collect();
         let client = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(12))
+            .timeout(std::time::Duration::from_secs(60))
             .user_agent("DharmaGate-Desktop/0.2")
             .build();
         if let Ok(client) = client {
@@ -911,7 +911,7 @@ async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> 
     if clean.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') && !clean.is_empty() {
         let source_url = format!("https://dharmagate.us/canon/zh/api/source/{}", clean);
         if let Ok(client) = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(12))
+            .timeout(std::time::Duration::from_secs(60))
             .user_agent("DharmaGate-Desktop/0.2")
             .build()
         {
