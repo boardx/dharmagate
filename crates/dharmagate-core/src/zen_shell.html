@@ -184,6 +184,22 @@
   .av-tile.active { background: rgba(46,107,80,0.42); border-color: var(--gold); color: #f8f3e6; font-weight: 600; box-shadow: 0 0 14px rgba(212,180,122,0.18); }
   .av-color-dot { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(246,241,230,0.55); overflow: hidden; cursor: pointer; display: inline-block; }
   .av-color-dot input[type="color"] { position: absolute; inset: -6px; width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
+  /* --- Round 23: World-Class Game-Standard Zen Playfulness (Lotus Pond, Bamboo Shaker, Wooden Fish) --- */
+  .zen-play-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .zen-play-grid { grid-template-columns: 1fr; } }
+  .zen-game-card { position: relative; overflow: hidden; border-radius: 15px; border: 1px solid rgba(212,180,122,0.3); background: linear-gradient(160deg, rgba(22,38,31,0.92), rgba(13,24,20,0.95)); padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .zen-game-card:hover { border-color: rgba(212,180,122,0.58); box-shadow: 0 10px 28px rgba(0,0,0,0.32); }
+  .pond-svg { width: 100%; height: 96px; border-radius: 10px; background: radial-gradient(circle at 50% 60%, rgba(46,107,80,0.38), rgba(10,20,17,0.92)); display: block; }
+  .koi-swim { animation: koiOrbit 9s ease-in-out infinite alternate; transform-origin: 120px 52px; }
+  @keyframes koiOrbit { 0% { transform: translate(-18px, 4px) rotate(-6deg); } 100% { transform: translate(22px, -5px) rotate(6deg); } }
+  .pond-ripple { fill: none; stroke: rgba(223,189,126,0.45); stroke-width: 1.2; animation: pondRipple 3.6s ease-out infinite; transform-origin: center; }
+  @keyframes pondRipple { 0% { r: 6; opacity: 0.7; } 100% { r: 34; opacity: 0; } }
+  .shaker-tube { width: 52px; height: 68px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.4)); }
+  .shaker-tube.shaking { animation: bambooShake 0.62s ease-in-out; }
+  @keyframes bambooShake { 0%,100% { transform: rotate(0deg); } 20% { transform: rotate(-16deg) translateY(-4px); } 45% { transform: rotate(15deg) translateY(-6px); } 70% { transform: rotate(-12deg) translateY(-3px); } 88% { transform: rotate(8deg); } }
+  .mokugyo-btn { position: relative; width: 78px; height: 64px; margin: 0 auto; border: 0; background: transparent; cursor: pointer; padding: 0; }
+  .mokugyo-btn.bouncing svg { animation: mokugyoBounce 0.24s cubic-bezier(.22,1,.36,1); }
+  @keyframes mokugyoBounce { 0% { transform: scale(1); } 40% { transform: scale(1.16, 0.86); } 100% { transform: scale(1); } }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -606,7 +622,81 @@
           <button class="rv-step" type="button" onclick="quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
         </div>
 
-        <div class="zen-section-eyebrow"><span>二 · 全藏毫秒检索与雅集六阁</span></div>
+        <div class="zen-section-eyebrow"><span>二 · 禅意互动与莲池成长（游戏化实修）</span></div>
+        <div class="zen-play-grid" id="zen-play-grid">
+          <div class="zen-game-card">
+            <div class="row" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">莲</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">我的莲池成长</strong></div>
+              <span class="badge" id="pond-rank-badge" style="color:var(--gold);">听松客</span>
+            </div>
+            <svg class="pond-svg" viewBox="0 0 240 96" aria-label="动态莲池成长">
+              <circle class="pond-ripple" cx="120" cy="54" r="14"/>
+              <circle class="pond-ripple" style="animation-delay:1.8s;" cx="120" cy="54" r="14"/>
+              <g class="koi-swim">
+                <ellipse cx="72" cy="60" rx="10" ry="3.6" fill="#d97745" opacity="0.82"/>
+                <polygon points="62,60 55,56 55,64" fill="#d97745" opacity="0.72"/>
+              </g>
+              <ellipse cx="120" cy="62" rx="34" ry="11" fill="#274e3d" stroke="rgba(134,239,172,0.35)" stroke-width="1"/>
+              <g id="pond-lotus-bloom" transform="translate(120,54)">
+                <path d="M0 -22 C9 -10, 12 2, 0 8 C-12 2, -9 -10, 0 -22 Z" fill="#f3dfb6"/>
+                <path d="M-16 -10 C-6 -6, -2 4, 0 8 C-12 8, -20 0, -16 -10 Z" fill="#dfbd7e" opacity="0.9"/>
+                <path d="M16 -10 C6 -6, 2 4, 0 8 C12 8, 20 0, 16 -10 Z" fill="#dfbd7e" opacity="0.9"/>
+                <circle cx="0" cy="-4" r="4" fill="#fff3cc"/>
+              </g>
+            </svg>
+            <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <span id="pond-stage-text">阶段 ③ 菡萏含苞 · 读经/静坐/敲木鱼可滋养莲花</span>
+              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="switchTab('notes')">画卷 →</button>
+            </div>
+          </div>
+
+          <div class="zen-game-card">
+            <div class="row" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">签</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">宋代竹筒摇签</strong></div>
+              <button type="button" class="primary" style="padding:3px 10px;font-size:11.5px;" onclick="shakeSongFortune()">摇签求正见</button>
+            </div>
+            <div class="row" style="align-items:center;gap:12px;">
+              <svg id="shaker-tube" class="shaker-tube" viewBox="0 0 60 76" onclick="shakeSongFortune()" aria-label="点击摇签筒">
+                <rect x="18" y="4" width="5" height="26" rx="2" fill="#f3dfb6" transform="rotate(-12 20 20)"/>
+                <rect x="28" y="2" width="5" height="28" rx="2" fill="#dfbd7e"/>
+                <rect x="38" y="6" width="5" height="24" rx="2" fill="#e6c47f" transform="rotate(11 40 20)"/>
+                <rect x="12" y="24" width="36" height="46" rx="7" fill="#5c3e28" stroke="#dfbd7e" stroke-width="1.5"/>
+                <rect x="12" y="34" width="36" height="5" fill="#9e3f2b" opacity="0.85"/>
+                <text x="30" y="57" text-anchor="middle" fill="#f6f1e6" font-size="13" font-family="Songti SC, serif">正见</text>
+              </svg>
+              <div style="flex:1;min-width:0;">
+                <div id="fortune-slip-title" style="font:600 13px/1.4 'Songti SC',serif;color:var(--gold);">点击竹筒，摇出一支宋代正见禅签</div>
+                <small id="fortune-slip-body" style="display:block;color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:3px;">每一支签均源自真实佛经正见，可一键请 AI 浅解或分享法喜。</small>
+              </div>
+            </div>
+            <div class="row" style="justify-content:flex-end;gap:6px;">
+              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="askCurrentFortuneAi()">✨ AI 解签</button>
+              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="shareCurrentFortune()">🪷 分享瞬间</button>
+            </div>
+          </div>
+
+          <div class="zen-game-card">
+            <div class="row" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">木</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">清心木鱼 · 观息敲击</strong></div>
+              <span class="pill" id="mokugyo-count-pill" style="color:var(--gold);">今日 0 声</span>
+            </div>
+            <button type="button" class="mokugyo-btn" id="mokugyo-btn" onclick="tapZenMokugyo(this)" aria-label="轻敲清心木鱼">
+              <svg viewBox="0 0 90 70" width="78" height="62">
+                <ellipse cx="45" cy="60" rx="28" ry="6" fill="rgba(0,0,0,0.35)"/>
+                <path d="M16 38 C16 18, 74 18, 74 38 C74 54, 58 58, 45 58 C32 58, 16 54, 16 38 Z" fill="#8b5a34" stroke="#dfbd7e" stroke-width="1.6"/>
+                <path d="M24 41 Q45 48 66 41" fill="none" stroke="#3b2313" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="32" cy="31" r="3" fill="#dfbd7e"/>
+                <circle cx="58" cy="31" r="3" fill="#dfbd7e"/>
+              </svg>
+            </button>
+            <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <span>轻敲摄心，滋养莲池正念</span>
+              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="saveMokugyoToSession()">存入功课</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="zen-section-eyebrow"><span>三 · 全藏毫秒检索与雅集六阁</span></div>
         <form id="home-search-form" class="row" style="margin:0;">
           <input id="home-search-input" type="search" placeholder="全站本地检索：心经、四谛经、峨眉山、那烂陀、印顺、T08n0251…">
           <button type="submit" class="primary">毫秒检索</button>
@@ -4270,7 +4360,77 @@ async function triggerOneClickUpgrade() {
   loadSummary();
   renderDailyVerse(new Date().getDate() % DAILY_VERSES.length);
   updateSongShichenGreeting();
+  refreshZenLotusPond();
 })();
+// --- Round 23: Lotus Pond Cultivation, Bamboo Fortune Shaker & Tactile Wooden Fish ---
+let mokugyoToday = Number(localStorage.getItem('dg_mokugyo_today') || 0);
+const SONG_FORTUNES = [
+  { title: '上上禅签 · 松风明月', body: '「应无所住而生其心」—— 今日不必执着结果，专心做好眼前这一件事，心自清凉。' },
+  { title: '清净签 · 碧水照影', body: '「心净则国土净」—— 遇人起急躁时，先缓三秒微笑回应，逆缘即成增上缘。' },
+  { title: '般若签 · 浮云过空', body: '「凡所有相，皆是虚妄」—— 烦恼如云来去，觉察它而不随它起舞，即是自在。' },
+  { title: '慈悲签 · 莲池甘露', body: '「无缘大慈，同体大悲」—— 今天向一位亲友或同修发一句真诚问候，随喜善缘。' },
+  { title: '精进签 · 闻思修证', body: '「如实知苦、集、灭、道」—— 今晚抽 10 分钟静坐观息或听一段《心经》，安顿身心。' },
+];
+let currentFortune = SONG_FORTUNES[0];
+function shakeSongFortune() {
+  const tube = document.getElementById('shaker-tube');
+  if (tube) { tube.classList.remove('shaking'); void tube.offsetWidth; tube.classList.add('shaking'); }
+  ringBell();
+  currentFortune = SONG_FORTUNES[Math.floor(Math.random() * SONG_FORTUNES.length)];
+  setTimeout(() => {
+    const t = document.getElementById('fortune-slip-title');
+    const b = document.getElementById('fortune-slip-body');
+    if (t) t.textContent = currentFortune.title;
+    if (b) b.textContent = currentFortune.body;
+    setStatus('🏮 摇得「' + currentFortune.title + '」');
+  }, 420);
+}
+function askCurrentFortuneAi() {
+  quickAskAi(`我刚刚在达摩之门摇到一支正见禅签：${currentFortune.title}（${currentFortune.body}），请结合佛经正知见为我解签并给一个今日实修小步`);
+}
+function shareCurrentFortune() {
+  shareAiToMoment(`🏮 今日摇得【${currentFortune.title}】\n${currentFortune.body}`);
+}
+function tapZenMokugyo(btn) {
+  mokugyoToday++;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  strikeWoodblock();
+  if (btn) {
+    btn.classList.remove('bouncing'); void btn.offsetWidth; btn.classList.add('bouncing');
+    const r = btn.getBoundingClientRect();
+    const words = ['正念 +1', '轻安 +1', '慈悲 +1', '随喜 +1', '自在 +1'];
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = '🪷 ' + words[mokugyoToday % words.length];
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1100);
+  }
+  refreshZenLotusPond();
+}
+async function saveMokugyoToSession() {
+  if (mokugyoToday <= 0) { setStatus('请先轻敲木鱼摄心，再存入功课'); return; }
+  await fetch('/api/local/sessions', { method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ mode: 'chant', title: '清心木鱼观息', duration_sec: 0, count: mokugyoToday }) });
+  setStatus(`✓ 已将今日 ${mokugyoToday} 声清心木鱼记入功课与个人学佛大脑`);
+}
+function refreshZenLotusPond() {
+  const pill = document.getElementById('mokugyo-count-pill');
+  if (pill) pill.textContent = `今日 ${mokugyoToday} 声`;
+  const stages = [
+    [0, '初发心', '① 莲子初种 · 轻敲木鱼或读经即可滋养莲池', 0.72],
+    [5, '听松客', '② 青芽破水 · 正念初萌，清风徐来', 0.86],
+    [15, '汲泉僧', '③ 菡萏含苞 · 闻思渐深，心水澄明', 1.0],
+    [40, '翻经士', '④ 天青盛放 · 莲华满池，自利利他', 1.15],
+    [108, '莲池尊者', '⑤ 九品金莲 · 功课圆满，常行中道', 1.28],
+  ];
+  let cur = stages[0];
+  for (const s of stages) if (mokugyoToday >= s[0]) cur = s;
+  const rb = document.getElementById('pond-rank-badge'); if (rb) rb.textContent = cur[1];
+  const st = document.getElementById('pond-stage-text'); if (st) st.textContent = cur[2];
+  const bloom = document.getElementById('pond-lotus-bloom');
+  if (bloom) bloom.setAttribute('transform', `translate(120,54) scale(${cur[3]})`);
+}
 function updateSongShichenGreeting() {
   const h = new Date().getHours();
   const label = h < 5 ? '子丑夜静 · 万籁寂然' : h < 7 ? '卯时晨钟 · 清心早课' : h < 11 ? '辰巳清茶 · 闻思精进' : h < 14 ? '午时安禅 · 调息小憩' : h < 18 ? '未申行禅 · 历境练心' : h < 21 ? '酉戌暮鼓 · 晚课共修' : '亥时止观 · 回向安眠';
