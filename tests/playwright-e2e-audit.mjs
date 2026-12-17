@@ -233,7 +233,7 @@ try {
     msgs: document.querySelectorAll('#chat-log .msg').length,
     hasMood: document.body.innerText.includes('此刻心境'),
     hasMoments: document.body.innerText.includes('佛友瞬间'),
-    hasDownload: document.body.innerText.includes('桌面客户端'),
+    hasDownload: document.body.innerText.includes('离线客户端') || document.body.innerText.includes('R2 高速下载'),
   }));
   console.log('8) Cloudflare /zh/social live E2E:', { status: webResp?.status(), url: webPage.url(), tBefore, tAfter, ...webState, webErrors });
   assert.equal(webResp?.status(), 200);
@@ -262,7 +262,7 @@ try {
   await webPage.waitForSelector('#dg-client-download-cta', { timeout: 10000 });
   const homeAudit = await webPage.evaluate(() => {
     const img = document.querySelector('#dg-song-hero-art img');
-    const dl = document.querySelector('#dg-client-download-cta a[href*="releases"]');
+    const dl = document.querySelector('#dg-client-download-cta a[href*="/downloads/"], #dg-client-download-cta a[href*="releases"]');
     return {
       hasDownloadCard: !!document.getElementById('dg-client-download-cta'),
       hasReleaseLink: !!dl,
