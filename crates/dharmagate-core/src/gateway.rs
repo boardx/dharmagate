@@ -1987,8 +1987,75 @@ async fn transcribe_local_asr(body: axum::body::Bytes) -> impl IntoResponse {
         );
     }
 
-    // Priority 1: Local Qwen3-ASR 0.6B INT8 (sherpa-onnx-offline) if installed
+    // Priority 1: Local offline sherpa-onnx INT8 Paraformer Chinese ASR (~/.dharmagate/models/sherpa-zh-asr)
     let home = std::env::var("HOME").unwrap_or_default();
+    let venv_py = std::path::PathBuf::from(&home).join(".dharmagate/asr-venv/bin/python");
+    let sherpa_dir = std::path::PathBuf::from(&home).join(".dharmagate/models/sherpa-zh-asr");
+    if venv_py.is_file() && sherpa_dir.join("model.int8.onnx").is_file() && sherpa_dir.join("tokens.txt").is_file() {
+        let py_script = r#"
+import sys, wave, numpy as np, sherpa_onnx
+wav_path, model_path, tokens_path = sys.argv[1], sys.argv[2], sys.argv[3]
+rec = sherpa_onnx.OfflineRecognizer.from_paraformer(
+    paraformer=model_path,
+    tokens=tokens_path,
+    num_threads=4,
+    provider="cpu",
+)
+with wave.open(wav_path, "rb") as wf:
+    sr = wf.getframerate()
+    ch = wf.getnchannels()
+    raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    if ch > 1:
+        raw = raw.reshape(-1, ch).mean(axis=1)
+stream = rec.create_stream()
+stream.accept_waveform(sr, raw)
+rec.decode_stream(stream)
+print((stream.result.text or "").strip())
+"#;
+        let out = tokio::process::Command::new(&venv_py)
+            .arg("-c")
+            .arg(py_script)
+            .arg(&tmp_wav)
+            .arg(sherpa_dir.join("model.int8.onnx"))
+            .arg(sherpa_dir.join("tokens.txt"))
+            .output()
+            .await;
+        let _ = tokio::fs::remove_file(&tmp_wav).await;
+        match out {
+            Ok(o) if o.status.success() => {
+                let txt = String::from_utf8_lossy(&o.stdout).trim().to_string();
+                if !txt.is_empty() {
+                    return (
+                        StatusCode::OK,
+                        Json(json!({
+                            "ok": true,
+                            "text": txt,
+                            "engine": "本机离线 sherpa-onnx INT8 中文语音模型"
+                        })),
+                    );
+                }
+                return (
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    Json(json!({"ok": false, "error": "未识别到清晰人声，请靠近麦克风口述后再试"})),
+                );
+            }
+            Ok(o) => {
+                let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                return (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    Json(json!({"ok": false, "error": format!("本机离线 ASR 运行异常: {}", err.lines().last().unwrap_or("未知错误"))})),
+                );
+            }
+            Err(e) => {
+                return (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    Json(json!({"ok": false, "error": format!("启动本机离线 ASR 失败: {}", e)})),
+                );
+            }
+        }
+    }
+
+    // Priority 2: Local Qwen3-ASR 0.6B INT8 binary if installed
     let qwen_asr_dir = std::path::PathBuf::from(&home).join(".dharmagate/models/qwen3-asr-0.6b-int8");
     if qwen_asr_dir.join("tokens.txt").is_file() {
         let bin = qwen_asr_dir.join("sherpa-onnx-offline");
