@@ -178,13 +178,14 @@
     </div>
     <nav class="nav-tabs" id="nav-tabs" aria-label="主导航">
       <button class="tab-btn active" data-tab="home">首页总览</button>
-      <button class="tab-btn" data-tab="zen">3D 禅境</button>
+      <button class="tab-btn" data-tab="planet">✦ 灵犀星图</button>
+      <button class="tab-btn" data-tab="zen">3D 派对</button>
       <button class="tab-btn" data-tab="builder">建院联机</button>
       <button class="tab-btn" data-tab="avatar">Avatar</button>
       <button class="tab-btn" data-tab="practice">修学诵持</button>
       <button class="tab-btn" data-tab="sites">81 道场</button>
-      <button class="tab-btn" data-tab="canon">典藏与20人</button>
-      <button class="tab-btn" data-tab="media">影视与视频</button>
+      <button class="tab-btn" data-tab="canon">典藏全藏</button>
+      <button class="tab-btn" data-tab="media">影视视频</button>
       <button class="tab-btn" data-tab="notes">笔记收藏</button>
       <button class="tab-btn" data-tab="models" id="nav-models-btn">本地模型</button>
     </nav>
@@ -285,6 +286,11 @@
         <button class="ghost" type="button" onclick="sendRoomChant(7)">+7</button>
         <button class="ghost" type="button" onclick="sendRoomChant(108)">+108</button>
         <span class="pill" id="zen-chant-total">共念 0 声</span>
+      </div>
+      <div class="row">
+        <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">🤖 AI 破冰</button>
+        <button class="ghost" type="button" onclick="summonAiHost('meditate')">🧘 AI 引导</button>
+        <button class="ghost" type="button" onclick="summonAiHost('sutra')">📜 AI 领诵</button>
       </div>
       <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
       <form id="zen-inline-chat-form" class="row">
@@ -388,6 +394,28 @@
               <button class="primary" onclick="switchTab('notes')">管理笔记与收藏</button>
               <a href="/api/local/export" download="dharmagate-local-backup.json" style="text-decoration:none"><button type="button">导出备份</button></a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: SOUL PLANET (3D Interactive Lotus Starfield & AI Affinity Party Hall) -->
+      <section id="tab-planet" hidden>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <h1 style="margin:0;">✦ 莲华灵犀星图 · AI 佛缘 3D 社交派对</h1>
+            <small style="color:var(--muted);">拖拽旋转 3D 缘分星球，点击任意同修或 AI 善知识，一键入席上香、奉茶、同步打坐</small>
+          </div>
+          <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
+        </div>
+        <div id="planet-daily-sign" style="padding:10px 14px;border-radius:12px;background:rgba(212,180,122,0.12);border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:10px;">正在感应你的本机修学轨迹与今日佛缘…</div>
+        <div class="module-grid" style="align-items:stretch;">
+          <div class="mod-card" style="padding:10px;position:relative;">
+            <canvas id="soul-planet-canvas" width="460" height="320" style="width:100%;height:300px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(10,18,15,0.92));cursor:grab;display:block;"></canvas>
+            <div id="planet-selected-soul" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:12.5px;">点击星图上的发光同修或 AI 善知识查看佛缘名片</div>
+          </div>
+          <div class="mod-card" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;"></div>
+            <div id="planet-rooms-list" class="list" style="max-height:330px;overflow:auto;"></div>
           </div>
         </div>
       </section>
@@ -909,11 +937,12 @@ function switchTab(tab) {
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
   document.getElementById('workspace-pane').hidden = isZen;
-  for (const name of ['home', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
+  for (const name of ['home', 'planet', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
     const el = document.getElementById('tab-' + name);
     if (el) el.hidden = (tab !== name);
   }
   if (tab === 'home') loadSummary();
+  if (tab === 'planet') loadSoulPlanet(planetTopic);
   if (tab === 'builder') loadBuilderData();
   if (tab === 'avatar') loadAvatarData();
   if (tab === 'practice') loadSessions();
@@ -2235,6 +2264,156 @@ function sendRoomChatText(txt) {
   setTimeout(() => {
     if (roomWs?.readyState === 1) roomWs.send(JSON.stringify({type: 'chat', from: peerId, name: myAvatar.display_name || '行者', text: clean}));
   }, roomWs?.readyState === 1 ? 0 : 250);
+}
+
+async function summonAiHost(mode) {
+  const code = currentSanctuary?.invite_code || activeRoomCode || 'public-zen';
+  setStatus('正在请 AI 禅室主持人开示…');
+  try {
+    const res = await (await fetch('/api/social/ai-host', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ room_code: code, mode }),
+    })).json();
+    if (res.ok && res.message) {
+      appendRoomChat(res.host_name || 'AI 善知识', res.message);
+      zen3d?.showChatBubble?.(res.message.slice(0, 24));
+      ringBell();
+      setStatus(`${res.host_name} 已在禅室回应`);
+    }
+  } catch (err) { setStatus('召唤 AI 主持人失败：' + err.message); }
+}
+
+let planetTopic = '全部';
+let planetData = null;
+let planetRotY = 0, planetRotX = 0.2, planetDragging = false, planetLastX = 0, planetLastY = 0;
+let planetProjected = [];
+let planetAnimStarted = false;
+
+async function loadSoulPlanet(topic = '全部') {
+  planetTopic = topic;
+  try {
+    const res = await (await fetch(`/api/social/planet?topic=${encodeURIComponent(topic)}`)).json();
+    if (!res.ok) return;
+    planetData = res;
+    const signEl = document.getElementById('planet-daily-sign');
+    if (signEl) signEl.textContent = res.daily_sign || '';
+    const bar = document.getElementById('planet-topic-bar');
+    if (bar) {
+      bar.innerHTML = (res.topics || []).map(t =>
+        `<button type="button" class="quick-chip ${t === planetTopic ? 'active' : ''}" onclick="loadSoulPlanet('${esc(t)}')">${esc(t)}</button>`
+      ).join('');
+    }
+    const list = document.getElementById('planet-rooms-list');
+    if (list) {
+      list.innerHTML = (res.rooms || []).map(r =>
+        `<div class="item"><div>` +
+        `<span class="badge" style="background:rgba(212,180,122,0.22);color:var(--gold);">佛缘 ${r.affinity_pct}%</span>` +
+        `<span class="badge">${r.seats_taken}/${r.max_seats} 席</span> ` +
+        `<strong>${esc(r.name)}</strong>` +
+        `<small>${esc(r.ai_host_name)} · ${esc(r.affinity_reason)}</small>` +
+        `</div><button class="primary" type="button" onclick="joinPlanetRoom('${esc(r.room_code)}','${esc(r.name)}','${esc(r.theme)}','${esc(r.lighting)}')">一键入席</button></div>`
+      ).join('') || '<div class="item">该主题暂无活跃房间</div>';
+    }
+    startPlanetCanvasLoop();
+  } catch (err) { setStatus('加载灵犀星图失败：' + err.message); }
+}
+
+function joinPlanetRoom(roomCode, roomName, theme, lighting) {
+  currentSanctuary = { id: roomCode, name: roomName, invite_code: roomCode, theme: theme || 'zen-pine-hermitage' };
+  zen3d?.setSpace?.(currentSanctuary.theme);
+  if (lighting) {
+    state.lighting = lighting;
+    zen3d?.setLighting?.(lighting);
+    const sel = document.getElementById('lighting-select'); if (sel) sel.value = lighting;
+  }
+  connectZenRoom(roomCode);
+  document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
+  switchTab('zen');
+  zen3d?.setViewMode?.('courtyard');
+  setStatus(`已随缘入席「${roomName}」· 点击 3D 莲花蒲团即可落座`);
+}
+
+function quickMatchSoulRoom() {
+  const rooms = planetData?.rooms || [];
+  if (!rooms.length) { quickStartCoPractice(); return; }
+  const best = rooms.slice().sort((a, b) => (b.affinity_pct || 0) - (a.affinity_pct || 0))[0];
+  joinPlanetRoom(best.room_code, best.name, best.theme, best.lighting);
+}
+
+function startPlanetCanvasLoop() {
+  if (planetAnimStarted) return;
+  const cv = document.getElementById('soul-planet-canvas');
+  if (!cv) return;
+  planetAnimStarted = true;
+  cv.addEventListener('pointerdown', e => { planetDragging = true; planetLastX = e.clientX; planetLastY = e.clientY; cv.style.cursor = 'grabbing'; });
+  window.addEventListener('pointerup', () => { planetDragging = false; cv.style.cursor = 'grab'; });
+  window.addEventListener('pointermove', e => {
+    if (!planetDragging) return;
+    planetRotY += (e.clientX - planetLastX) * 0.008;
+    planetRotX = Math.max(-0.9, Math.min(0.9, planetRotX + (e.clientY - planetLastY) * 0.006));
+    planetLastX = e.clientX; planetLastY = e.clientY;
+  });
+  cv.addEventListener('click', e => {
+    const rect = cv.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (cv.width / rect.width);
+    const my = (e.clientY - rect.top) * (cv.height / rect.height);
+    let hit = null, bestD = 34;
+    for (const p of planetProjected) {
+      const d = Math.hypot(p.x - mx, p.y - my);
+      if (d < bestD) { bestD = d; hit = p.node; }
+    }
+    if (hit) {
+      const box = document.getElementById('planet-selected-soul');
+      if (box) {
+        box.innerHTML =
+          `<div class="row" style="justify-content:space-between;">` +
+          `<div><strong>${esc(hit.name)}</strong> ${hit.is_ai_guide ? '<span class="badge">AI 善知识</span>' : '<span class="badge">同修</span>'} ` +
+          `<span class="badge" style="color:var(--gold);">佛缘 ${hit.affinity_pct}%</span>` +
+          `<div style="color:var(--muted);margin-top:3px;">${esc(hit.tradition)} · ${esc(hit.bio)}</div>` +
+          `<div style="color:var(--gold);font-size:11.5px;margin-top:2px;">契合理由：${esc(hit.affinity_reason)}</div></div>` +
+          `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code)}','${esc(hit.room_name)}','zen-pine-hermitage','dusk')">去 TA 的 3D 房间</button></div>`;
+      }
+    }
+  });
+  const ctx = cv.getContext('2d');
+  function drawPlanet() {
+    requestAnimationFrame(drawPlanet);
+    if (state.tab !== 'planet' || !ctx) return;
+    if (!planetDragging) planetRotY += 0.0045;
+    const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, R = 112;
+    ctx.clearRect(0, 0, w, h);
+    // Subtle wireframe globe
+    ctx.strokeStyle = 'rgba(223,189,126,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.36, R, 0, 0, Math.PI * 2); ctx.stroke();
+    const souls = planetData?.souls || [];
+    planetProjected = [];
+    for (const s of souls) {
+      const lat = s.lat || 0, lon = (s.lon || 0) + planetRotY;
+      const x3 = Math.cos(lat) * Math.sin(lon);
+      const y3 = Math.sin(lat) * Math.cos(planetRotX) - Math.cos(lat) * Math.cos(lon) * Math.sin(planetRotX);
+      const z3 = Math.sin(lat) * Math.sin(planetRotX) + Math.cos(lat) * Math.cos(lon) * Math.cos(planetRotX);
+      const scale = (z3 + 2.2) / 3.2;
+      const sx = cx + x3 * R, sy = cy - y3 * R;
+      planetProjected.push({ x: sx, y: sy, z: z3, scale, node: s });
+    }
+    planetProjected.sort((a, b) => a.z - b.z);
+    for (const p of planetProjected) {
+      const alpha = Math.max(0.28, (p.z + 1.2) / 2.2);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.node.aura_color || '#dfbd7e';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7 * p.scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6f1e6';
+      ctx.font = `${Math.round(12 * p.scale)}px "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(p.node.name + (p.node.is_ai_guide ? '✦' : ''), p.x, p.y - 11 * p.scale);
+      ctx.restore();
+    }
+  }
+  drawPlanet();
 }
 
 function sendRoomChant(delta = 1) {

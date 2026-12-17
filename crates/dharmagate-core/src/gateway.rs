@@ -11,6 +11,7 @@ use crate::lancedb_store::{LanceDbActivityStore, NewActivityEventInput};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::model_hub::{list_models_with_status, start_model_install, ModelHubState};
+use crate::social_engine::{build_soul_planet, run_ai_party_host, AiHostRequest};
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
 use crate::tts::{
     is_speaking, list_offline_voices, locate_qwen3_tts_runtime, stop_speaking, synthesize_qwen3_tts,
@@ -141,6 +142,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/mcp/call", post(mcp_call))
         .route("/api/ai/status", get(ai_status))
         .route("/api/ai/chat", post(ai_chat))
+        .route("/api/social/planet", get(social_planet))
+        .route("/api/social/ai-host", post(social_ai_host))
         .route("/ws/zen-room", get(ws_zen_room))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
@@ -1188,6 +1191,39 @@ async fn ai_chat(
         }
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
+}
+
+#[derive(Deserialize)]
+struct PlanetQuery {
+    #[serde(default)]
+    topic: String,
+}
+
+async fn social_planet(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<PlanetQuery>,
+) -> impl IntoResponse {
+    (StatusCode::OK, Json(build_soul_planet(&st.store, &st.lancedb, &q.topic)))
+}
+
+async fn social_ai_host(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<AiHostRequest>,
+) -> impl IntoResponse {
+    let res = run_ai_party_host(&st.config, &st.store, req).await;
+    if let (Some(room), Some(host), Some(msg)) = (
+        res.get("room_code").and_then(Value::as_str),
+        res.get("host_name").and_then(Value::as_str),
+        res.get("message").and_then(Value::as_str),
+    ) {
+        if !room.is_empty() {
+            let _ = st.store.add_room_message(room, "ai-host", host, msg);
+            let _ = st.zen_bus.send(
+                json!({"type": "chat", "room": room, "from": "ai-host", "name": host, "text": msg}).to_string(),
+            );
+        }
+    }
+    (StatusCode::OK, Json(res))
 }
 
 #[derive(Deserialize)]
