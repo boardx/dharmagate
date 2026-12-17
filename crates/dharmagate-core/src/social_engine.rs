@@ -327,6 +327,73 @@ pub async fn run_ai_party_host(
     })
 }
 
+/// Round 12: Soul-style AI Mood Prescription — maps the practitioner's current state of mind
+/// to 1 targeted sutra, 1 matching 3D party hall, and 1 gentle Dharma guidance sentence.
+pub fn mood_match_prescription(mood: &str) -> Value {
+    match mood.trim() {
+        "焦虑浮躁" | "anxious" => json!({
+            "ok": true,
+            "mood": "焦虑浮躁",
+            "sutra_id": "T08n0251",
+            "sutra_title": "般若波羅蜜多心經",
+            "room_code": "DG-SOUL-CHAN",
+            "room_name": "松风夜坐 · 20分钟共修堂",
+            "theme": "zen-pine-hermitage",
+            "lighting": "dusk",
+            "verse": "心无罣碍，无罣碍故，无有恐怖，远离颠倒梦想。",
+            "advice": "先别急着解决所有念头。点下方进入松风夜坐堂，跟着 4-4-6 数息坐 10 分钟，让心回到身体里。"
+        }),
+        "疲惫倦怠" | "tired" => json!({
+            "ok": true,
+            "mood": "疲惫倦怠",
+            "sutra_id": "T12n0366",
+            "sutra_title": "佛說阿彌陀經",
+            "room_code": "DG-SOUL-LOTUS",
+            "room_name": "莲池放灯 · 上香祈福院",
+            "theme": "zen-lotus-pavilion",
+            "lighting": "night",
+            "verse": "其国众生，无有众苦，但受诸乐。",
+            "advice": "辛苦了。今晚不用勉强精进，去莲池水阁点一盏莲花灯、听 3 分钟语音读经，温柔地休息一下。"
+        }),
+        "思索人生" | "pondering" => json!({
+            "ok": true,
+            "mood": "思索人生",
+            "sutra_id": "T08n0235",
+            "sutra_title": "金剛般若波羅蜜經",
+            "room_code": "DG-SOUL-HEART",
+            "room_name": "心经夜话 · AI 领读茶室",
+            "theme": "zen-sutra-library",
+            "lighting": "night",
+            "verse": "一切有为法，如梦幻泡影，如露亦如电，应作如是观。",
+            "advice": "适合带着你的问题进入心经夜话茶室，和玄奘小沙弥 (AI) 及同修泡一壶茶慢慢对勘经典。"
+        }),
+        "感恩祈福" | "grateful" => json!({
+            "ok": true,
+            "mood": "感恩祈福",
+            "sutra_id": "T01n0008",
+            "sutra_title": "大堅固婆羅門緣起經",
+            "room_code": "DG-SOUL-LOTUS",
+            "room_name": "莲池放灯 · 上香祈福院",
+            "theme": "zen-lotus-pavilion",
+            "lighting": "dawn",
+            "verse": "若人发心供养三宝、慈悲一切众生，其福无量。",
+            "advice": "把这份温暖放大！去莲池放灯院敬上一炷心香，发一条佛友瞬间把福慧回向给家人和十方同修。"
+        }),
+        _ => json!({
+            "ok": true,
+            "mood": "澄明欢喜",
+            "sutra_id": "T17n0784",
+            "sutra_title": "四十二章經",
+            "room_code": "DG-SOUL-TEA",
+            "room_name": "竹林茶禅 · 随缘闲聊室",
+            "theme": "zen-bamboo-path",
+            "lighting": "dawn",
+            "verse": "随处作主，立处皆真。",
+            "advice": "当下正是好时节！欢迎到竹林茶禅室奉茶结缘，和同频伙伴聊聊最近读经打坐的小欢喜。"
+        }),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -344,6 +411,9 @@ mod tests {
         assert!(planet["souls"].as_array().unwrap().len() >= 8);
         let filtered = build_soul_planet(&store, &lancedb, "心经夜话");
         assert!(filtered["rooms"].as_array().unwrap().iter().all(|r| r["topic"] == "心经夜话"));
+        let mood = mood_match_prescription("焦虑浮躁");
+        assert_eq!(mood["sutra_id"], json!("T08n0251"));
+        assert_eq!(mood["room_code"], json!("DG-SOUL-CHAN"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

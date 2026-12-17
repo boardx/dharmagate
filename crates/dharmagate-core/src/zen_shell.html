@@ -433,7 +433,16 @@
           </div>
           <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
         </div>
-        <div id="planet-daily-sign" style="padding:10px 14px;border-radius:12px;background:rgba(212,180,122,0.12);border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:10px;">正在感应你的本机修学轨迹与今日佛缘…</div>
+        <div id="planet-daily-sign" style="padding:10px 14px;border-radius:12px;background:rgba(212,180,122,0.12);border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:8px;">正在感应你的本机修学轨迹与今日佛缘…</div>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;" aria-label="AI 心境感应">
+          <span style="font-size:12.5px;color:var(--gold);">此刻心境：</span>
+          <button type="button" class="quick-chip" onclick="runMoodMatch('焦虑浮躁')">🌫️ 焦虑浮躁</button>
+          <button type="button" class="quick-chip" onclick="runMoodMatch('疲惫倦怠')">🌙 疲惫倦怠</button>
+          <button type="button" class="quick-chip" onclick="runMoodMatch('思索人生')">📜 思索人生</button>
+          <button type="button" class="quick-chip" onclick="runMoodMatch('感恩祈福')">🕯️ 感恩祈福</button>
+          <button type="button" class="quick-chip" onclick="runMoodMatch('澄明欢喜')">🪷 澄明欢喜</button>
+        </div>
+        <div id="planet-mood-result" class="mod-card" style="margin-bottom:10px;" hidden></div>
         <div class="module-grid" style="align-items:stretch;">
           <div class="mod-card" style="padding:10px;position:relative;">
             <canvas id="soul-planet-canvas" width="460" height="320" style="width:100%;height:300px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(10,18,15,0.92));cursor:grab;display:block;"></canvas>
@@ -2752,6 +2761,25 @@ let planetData = null;
 let planetRotY = 0, planetRotX = 0.2, planetDragging = false, planetLastX = 0, planetLastY = 0;
 let planetProjected = [];
 let planetAnimStarted = false;
+
+async function runMoodMatch(mood) {
+  try {
+    const res = await (await fetch(`/api/social/mood-match?mood=${encodeURIComponent(mood)}`)).json();
+    const box = document.getElementById('planet-mood-result');
+    if (!res.ok || !box) return;
+    box.hidden = false;
+    box.innerHTML =
+      `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">` +
+      `<div style="flex:1;min-width:220px;"><strong style="color:var(--gold);">✦ 心境对治 · ${esc(res.mood)}</strong>` +
+      `<div style="font-size:13px;margin:4px 0;">「${esc(res.verse)}」</div>` +
+      `<small style="color:var(--muted);">${esc(res.advice)}</small></div>` +
+      `<div class="row">` +
+      `<button type="button" class="ghost" onclick="openCanonReader('${esc(res.sutra_id)}','${esc(res.sutra_title)}','心境推荐经典')">精读《${esc(res.sutra_title)}》</button>` +
+      `<button type="button" class="primary" onclick="joinPlanetRoom('${esc(res.room_code)}','${esc(res.room_name)}','${esc(res.theme)}','${esc(res.lighting)}')">进入推荐 3D 禅室</button>` +
+      `</div></div>`;
+    playGuqinChime();
+  } catch {}
+}
 
 async function loadSoulPlanet(topic = '全部') {
   planetTopic = topic;

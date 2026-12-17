@@ -13,7 +13,7 @@ use crate::lancedb_store::{
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::model_hub::{list_models_with_status, start_model_install, ModelHubState};
-use crate::social_engine::{build_soul_planet, run_ai_party_host, AiHostRequest};
+use crate::social_engine::{build_soul_planet, mood_match_prescription, run_ai_party_host, AiHostRequest};
 use crate::supervisor::{grounded_dharma_chat, probe_local_ai, GroundedChatRequest};
 use crate::tts::{
     is_speaking, list_offline_voices, locate_qwen3_tts_runtime, stop_speaking, synthesize_qwen3_tts,
@@ -149,6 +149,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/ai/status", get(ai_status))
         .route("/api/ai/chat", post(ai_chat))
         .route("/api/social/planet", get(social_planet))
+        .route("/api/social/mood-match", get(social_mood_match))
         .route("/api/social/ai-host", post(social_ai_host))
         .route("/api/social/moments", get(list_social_moments).post(create_social_moment))
         .route("/api/social/moments/{id}/rejoice", post(rejoice_social_moment))
@@ -1309,6 +1310,16 @@ async fn ai_chat(
 struct PlanetQuery {
     #[serde(default)]
     topic: String,
+}
+
+#[derive(Deserialize)]
+struct MoodQuery {
+    #[serde(default)]
+    mood: String,
+}
+
+async fn social_mood_match(Query(q): Query<MoodQuery>) -> impl IntoResponse {
+    (StatusCode::OK, Json(mood_match_prescription(&q.mood)))
 }
 
 async fn social_planet(
