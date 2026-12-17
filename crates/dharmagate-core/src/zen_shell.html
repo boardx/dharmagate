@@ -628,7 +628,20 @@
 
       <!-- TAB: NOTES & BOOKMARKS -->
       <section id="tab-notes" hidden>
-        <h1>本机修学笔记、收藏与参访足迹</h1>
+        <h1>🧠 个人学佛组织大脑 · 修习路径图与本机记忆</h1>
+        <div id="dharma-brain-panel" class="mod-card" style="margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:15px;color:var(--gold);">个人学佛组织大脑（LanceDB + Qwen3-Embedding 0.6B）</strong>
+              <small id="brain-meta-line" style="display:block;color:var(--muted);">正在聚合你的读经、提问与静坐向量记忆…</small>
+            </div>
+            <button class="ghost" type="button" onclick="loadPersonalDharmaBrain()">刷新大脑</button>
+          </div>
+          <div id="brain-roadmap-grid" class="module-grid" style="margin-bottom:10px;"></div>
+          <div style="font-size:13px;color:var(--gold);margin-bottom:6px;font-weight:600;">✨ 为你定制的下一步修习建议（点击即执行）</div>
+          <div id="brain-next-steps" class="list"></div>
+        </div>
+        <h2 style="margin-top:4px;">记录研读笔记与备份</h2>
         <form id="note-form" class="row" style="margin-bottom:8px;">
           <input id="note-title" placeholder="关联主题（如：那烂陀 M9 / 心经）" style="max-width:220px">
           <input id="note-content" placeholder="记录今日禅修观照或研读笔记…" required>
@@ -975,7 +988,7 @@ function switchTab(tab) {
     else loadCatalogueTab('canon', state.canonKind);
   }
   if (tab === 'media') loadCatalogueTab('media', state.mediaKind);
-  if (tab === 'notes') loadNotesAndBookmarks();
+  if (tab === 'notes') { loadNotesAndBookmarks(); loadPersonalDharmaBrain(); }
   if (tab === 'models') loadLocalModels();
 }
 document.querySelectorAll('#nav-tabs .tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -1967,6 +1980,50 @@ async function loadSessions() {
 async function deleteSession(id) { await fetch(`/api/local/sessions/${id}`, {method: 'DELETE'}); loadSessions(); loadSummary(); }
 
 // --- 5. Notes, Bookmarks & Visits ---
+async function loadPersonalDharmaBrain() {
+  try {
+    const b = await (await fetch('/api/lancedb/brain-roadmap')).json();
+    if (!b.ok) return;
+    const metaEl = document.getElementById('brain-meta-line');
+    if (metaEl) {
+      metaEl.textContent = `引擎：${b.embedding_model} · 已建语义向量 ${b.dense_vector_count || 0} 条 · 当前重心：${b.primary_focus} · 闻 ${b.pillars?.wen_sutras || 0} / 思 ${b.pillars?.si_questions_notes || 0} / 修 ${b.pillars?.xiu_sessions || 0}`;
+    }
+    const grid = document.getElementById('brain-roadmap-grid');
+    if (grid) {
+      grid.innerHTML = (b.roadmap || []).map(st => {
+        const badgeColor = st.status === 'done' ? '#86efac' : st.status === 'active' ? '#dfbd7e' : 'var(--muted)';
+        const statusText = st.status === 'done' ? '✓ 已完成' : st.status === 'active' ? '● 当前阶段' : '待开启';
+        return `<div class="item" style="flex-direction:column;align-items:stretch;gap:6px;">` +
+          `<div class="row" style="justify-content:space-between;"><strong>${esc(st.title)}</strong><span style="font-size:11.5px;color:${badgeColor};">${statusText} (${st.progress_pct}%)</span></div>` +
+          `<small style="color:var(--muted);">${esc(st.desc)}</small>` +
+          `<div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><div style="height:100%;width:${st.progress_pct}%;background:${badgeColor};"></div></div>` +
+          `</div>`;
+      }).join('');
+    }
+    const nextEl = document.getElementById('brain-next-steps');
+    if (nextEl) {
+      nextEl.innerHTML = (b.next_steps || []).map(ns =>
+        `<div class="item"><div><strong>${esc(ns.title)}</strong><small>${esc(ns.reason)}</small></div>` +
+        `<button class="primary" type="button" onclick="executeBrainNextStep('${esc(ns.action_type)}','${esc(ns.target)}','${esc(ns.title)}')">${esc(ns.cta || '立即开始')}</button></div>`
+      ).join('');
+    }
+  } catch (err) { setStatus('加载个人学佛大脑失败：' + err.message); }
+}
+
+function executeBrainNextStep(actionType, target, title) {
+  if (actionType === 'open_sutra') {
+    openCanonReader(target, title, '个人学佛大脑推荐精读');
+  } else if (actionType === 'join_room') {
+    joinPlanetRoom(target, title, target === 'DG-SOUL-HEART' ? 'zen-sutra-library' : 'zen-pine-hermitage', 'dusk');
+  } else if (actionType === 'ask_ai') {
+    const inp = document.getElementById('chat-input');
+    if (inp) {
+      inp.value = target;
+      document.getElementById('chat-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  }
+}
+
 async function loadNotesAndBookmarks() {
   const [n, b, v] = await Promise.all([
     fetch('/api/local/notes').then(r => r.json()),

@@ -7,7 +7,9 @@ use crate::knowledge_store::{
     CreateSanctuaryInput, KnowledgeStore, NewBookmarkInput, NewNoteInput, NewSessionInput,
     PasswordlessRequest, PasswordlessVerify, UpsertAvatarInput,
 };
-use crate::lancedb_store::{LanceDbActivityStore, NewActivityEventInput};
+use crate::lancedb_store::{
+    compute_ollama_embedding, LanceDbActivityStore, NewActivityEventInput,
+};
 use crate::local_mcp::{invoke_local_mcp_tool, list_local_mcp_tools, McpCallRequest};
 use crate::memory_manager::build_memory_snapshot;
 use crate::model_hub::{list_models_with_status, start_model_install, ModelHubState};
@@ -132,6 +134,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/models", get(list_local_models))
         .route("/api/models/install", post(install_local_model))
         .route("/api/lancedb/events", get(list_lancedb_events).post(record_lancedb_event))
+        .route("/api/lancedb/brain-roadmap", get(lancedb_brain_roadmap))
         .route("/api/zen/spaces", get(zen_spaces))
         .route("/api/zen/audio", get(zen_spatial_audio))
         .route("/api/zen/avatar", get(get_avatar).put(upsert_avatar))
@@ -401,7 +404,9 @@ async fn record_lancedb_event(
     State(st): State<Arc<AppState>>,
     Json(input): Json<NewActivityEventInput>,
 ) -> impl IntoResponse {
-    match st.lancedb.record(input) {
+    let text_for_embed = format!("{} {} {}", input.event_type, input.title, input.detail);
+    let dense_vec = compute_ollama_embedding(&st.config.ollama_url, &text_for_embed).await;
+    match st.lancedb.record_with_vector(input, dense_vec) {
         Ok(event) => (StatusCode::CREATED, Json(json!({"ok": true, "event": event}))),
         Err(e) => (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": e}))),
     }
@@ -411,13 +416,32 @@ async fn list_lancedb_events(
     State(st): State<Arc<AppState>>,
     Query(q): Query<SearchQuery>,
 ) -> impl IntoResponse {
-    match st.lancedb.query(&q.kind, &q.q, q.limit) {
+    let q_vec = if q.q.trim().is_empty() {
+        None
+    } else {
+        compute_ollama_embedding(&st.config.ollama_url, &q.q).await
+    };
+    match st.lancedb.query_with_vector(&q.kind, &q.q, q_vec, q.limit) {
         Ok(items) => (
             StatusCode::OK,
             Json(json!({"ok": true, "stats": st.lancedb.stats(), "items": items})),
         ),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
     }
+}
+
+async fn lancedb_brain_roadmap(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    let sessions_count = st.store.list_sessions(200).map(|v| v.len()).unwrap_or(0);
+    let notes_count = st.store.list_notes(200).map(|v| v.len()).unwrap_or(0);
+    let ai_status = probe_local_ai(&st.config).await;
+    let embedding_ready = ai_status
+        .installed_models
+        .iter()
+        .any(|m| m.to_lowercase().contains("embed"));
+    let brain = st
+        .lancedb
+        .build_personal_dharma_brain(sessions_count, notes_count, embedding_ready);
+    (StatusCode::OK, Json(brain))
 }
 
 async fn default_index() -> Html<&'static str> {
