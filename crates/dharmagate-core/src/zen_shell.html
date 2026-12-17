@@ -179,6 +179,7 @@
     <nav class="nav-tabs" id="nav-tabs" aria-label="主导航">
       <button class="tab-btn active" data-tab="home">首页总览</button>
       <button class="tab-btn" data-tab="planet">✦ 灵犀星图</button>
+      <button class="tab-btn" data-tab="moments">佛友瞬间</button>
       <button class="tab-btn" data-tab="zen">3D 派对</button>
       <button class="tab-btn" data-tab="builder">建院联机</button>
       <button class="tab-btn" data-tab="avatar">Avatar</button>
@@ -420,6 +421,35 @@
             <div id="planet-rooms-list" class="list" style="max-height:330px;overflow:auto;"></div>
           </div>
         </div>
+      </section>
+
+      <!-- TAB: DHARMA MOMENTS (Soul Moments Feed & AI Verse Polish) -->
+      <section id="tab-moments" hidden>
+        <h1>🪷 佛友瞬间广场 · 随喜赞叹与 AI 经文印证</h1>
+        <form id="moment-form" class="mod-card" style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+          <textarea id="moment-content" rows="2" placeholder="分享此刻的早课静坐、抄经感悟或上香祈福…" style="width:100%;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--ink);font-family:inherit;"></textarea>
+          <div class="row" style="flex-wrap:wrap;">
+            <select id="moment-tag" style="max-width:130px;">
+              <option value="#早课打卡">#早课打卡</option>
+              <option value="#心经感悟">#心经感悟</option>
+              <option value="#上香祈福">#上香祈福</option>
+              <option value="#3D共修">#3D共修</option>
+              <option value="#吃茶去">#吃茶去</option>
+            </select>
+            <input id="moment-quote" placeholder="可附一句经文偈语，或点右侧 AI 自动配句…" style="flex:1;">
+            <button type="button" class="ghost" onclick="aiPolishMoment()">✨ AI 配经文</button>
+            <button type="submit" class="primary">发布瞬间</button>
+          </div>
+        </form>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;" id="moment-filter-bar">
+          <button type="button" class="quick-chip active" onclick="loadMoments('#全部',this)">#全部</button>
+          <button type="button" class="quick-chip" onclick="loadMoments('#早课打卡',this)">#早课打卡</button>
+          <button type="button" class="quick-chip" onclick="loadMoments('#心经感悟',this)">#心经感悟</button>
+          <button type="button" class="quick-chip" onclick="loadMoments('#上香祈福',this)">#上香祈福</button>
+          <button type="button" class="quick-chip" onclick="loadMoments('#3D共修',this)">#3D共修</button>
+          <button type="button" class="quick-chip" onclick="loadMoments('#吃茶去',this)">#吃茶去</button>
+        </div>
+        <div id="moments-feed" class="list"></div>
       </section>
 
       <!-- TAB: BUILDER & MULTIPLAYER VOICE ROOM -->
@@ -973,12 +1003,13 @@ function switchTab(tab) {
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
   document.getElementById('workspace-pane').hidden = isZen;
-  for (const name of ['home', 'planet', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
+  for (const name of ['home', 'planet', 'moments', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
     const el = document.getElementById('tab-' + name);
     if (el) el.hidden = (tab !== name);
   }
   if (tab === 'home') loadSummary();
   if (tab === 'planet') loadSoulPlanet(planetTopic);
+  if (tab === 'moments') loadMoments(activeMomentTag);
   if (tab === 'builder') loadBuilderData();
   if (tab === 'avatar') loadAvatarData();
   if (tab === 'practice') loadSessions();
@@ -2664,6 +2695,96 @@ function startPlanetCanvasLoop() {
     }
   }
   drawPlanet();
+}
+
+let activeMomentTag = '#全部';
+
+async function loadMoments(tag = '#全部', chipBtn = null) {
+  activeMomentTag = tag || '#全部';
+  if (chipBtn) {
+    document.querySelectorAll('#moment-filter-bar .quick-chip').forEach(b => b.classList.remove('active'));
+    chipBtn.classList.add('active');
+  }
+  try {
+    const res = await (await fetch(`/api/social/moments?tag=${encodeURIComponent(activeMomentTag)}`)).json();
+    const box = document.getElementById('moments-feed');
+    if (!box) return;
+    const items = res.items || [];
+    box.innerHTML = items.map(m => {
+      const commentsHtml = (m.comments || []).map(c =>
+        `<div style="font-size:12px;color:var(--muted);padding:3px 0;"><strong>${esc(c.author_name)}</strong>：${esc(c.text)}</div>`
+      ).join('');
+      return `<div class="mod-card" style="display:flex;flex-direction:column;gap:6px;">` +
+        `<div class="row" style="justify-content:space-between;">` +
+        `<div><strong>${esc(m.author_name)}</strong> <span class="badge">${esc(m.tradition)}</span> <span class="badge" style="color:var(--gold);">${esc(m.tag)}</span></div>` +
+        `<small style="color:var(--muted);">${esc(m.created_at || '')}</small></div>` +
+        `<div style="font-size:13.5px;line-height:1.65;">${esc(m.content)}</div>` +
+        (m.sutra_quote ? `<div style="padding:6px 10px;border-left:2px solid var(--gold);background:rgba(212,180,122,0.08);font-size:12.5px;color:var(--gold);">${esc(m.sutra_quote)}</div>` : '') +
+        `<div class="row" style="justify-content:space-between;margin-top:2px;">` +
+        `<button type="button" class="ghost" onclick="rejoiceMoment(${m.id}, this)">🙏 随喜赞叹 (${m.rejoice_count || 0})</button>` +
+        `<div class="row" style="flex:1;max-width:340px;"><input id="mc-in-${m.id}" placeholder="写一句结缘鼓励…" style="font-size:12px;padding:4px 8px;"><button type="button" class="ghost" onclick="commentMoment(${m.id})">回复</button></div>` +
+        `</div>` +
+        (commentsHtml ? `<div style="border-top:1px solid var(--border);padding-top:4px;">${commentsHtml}</div>` : '') +
+        `</div>`;
+    }).join('') || '<div class="item">该标签下暂无瞬间，来做第一位分享法喜的同修吧！</div>';
+  } catch (err) { setStatus('加载佛友瞬间失败：' + err.message); }
+}
+
+async function aiPolishMoment() {
+  const txt = document.getElementById('moment-content')?.value.trim();
+  if (!txt) { setStatus('请先写几句修学感悟，AI 再为你配契合经文'); return; }
+  setStatus('✨ AI 正在从本机藏经中为你匹配最契合的经文偈语…');
+  try {
+    const res = await (await fetch('/api/social/moments/ai-polish', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ content: txt }),
+    })).json();
+    if (res.ok && res.sutra_quote) {
+      document.getElementById('moment-quote').value = res.sutra_quote;
+      setStatus('✨ AI 已配上契合经文偈语');
+    }
+  } catch (err) { setStatus('AI 配句失败：' + err.message); }
+}
+
+document.getElementById('moment-form').onsubmit = async e => {
+  e.preventDefault();
+  const content = document.getElementById('moment-content').value.trim();
+  if (!content) return;
+  const tag = document.getElementById('moment-tag').value;
+  const sutra_quote = document.getElementById('moment-quote').value.trim();
+  const tradition = localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观';
+  const res = await (await fetch('/api/social/moments', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ author_name: myAvatar.display_name || '行者', tradition, tag, content, sutra_quote }),
+  })).json();
+  if (res.ok) {
+    document.getElementById('moment-content').value = '';
+    document.getElementById('moment-quote').value = '';
+    setStatus('已发布佛友瞬间并写入个人学佛大脑 (LanceDB)');
+    loadMoments(activeMomentTag);
+  }
+};
+
+async function rejoiceMoment(id, btn) {
+  const res = await (await fetch(`/api/social/moments/${id}/rejoice`, { method: 'POST' })).json();
+  if (res.ok && btn) {
+    btn.textContent = `🙏 随喜赞叹 (${res.rejoice_count})`;
+    strikeWoodblock();
+  }
+}
+
+async function commentMoment(id) {
+  const inp = document.getElementById(`mc-in-${id}`);
+  const text = inp?.value.trim();
+  if (!text) return;
+  const res = await (await fetch(`/api/social/moments/${id}/comments`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ author_name: myAvatar.display_name || '行者', text }),
+  })).json();
+  if (res.ok) {
+    inp.value = '';
+    loadMoments(activeMomentTag);
+  }
 }
 
 function sendRoomChant(delta = 1) {

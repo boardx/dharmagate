@@ -150,6 +150,12 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/ai/chat", post(ai_chat))
         .route("/api/social/planet", get(social_planet))
         .route("/api/social/ai-host", post(social_ai_host))
+        .route("/api/social/moments", get(list_social_moments).post(create_social_moment))
+        .route("/api/social/moments/{id}/rejoice", post(rejoice_social_moment))
+        .route("/api/social/moments/{id}/comments", post(comment_social_moment))
+        .route("/api/social/moments/ai-polish", post(ai_polish_moment))
+        .route("/api/social/friends", get(list_social_friends).post(add_social_friend))
+        .route("/api/social/dm/{peer_id}", get(list_social_dm).post(send_social_dm))
         .route("/ws/zen-room", get(ws_zen_room))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
@@ -1330,6 +1336,205 @@ async fn social_ai_host(
         }
     }
     (StatusCode::OK, Json(res))
+}
+
+#[derive(Deserialize)]
+struct MomentQuery {
+    #[serde(default)]
+    tag: String,
+}
+#[derive(Deserialize)]
+struct NewMomentInput {
+    #[serde(default = "default_author_name")]
+    author_name: String,
+    #[serde(default)]
+    tradition: String,
+    #[serde(default)]
+    tag: String,
+    content: String,
+    #[serde(default)]
+    sutra_quote: String,
+}
+fn default_author_name() -> String { "行者".into() }
+#[derive(Deserialize)]
+struct NewCommentInput {
+    #[serde(default = "default_author_name")]
+    author_name: String,
+    text: String,
+}
+#[derive(Deserialize)]
+struct PolishMomentInput {
+    content: String,
+}
+#[derive(Deserialize)]
+struct NewFriendInput {
+    peer_id: String,
+    name: String,
+    #[serde(default)]
+    tradition: String,
+    #[serde(default)]
+    bio: String,
+    #[serde(default)]
+    room_code: String,
+}
+#[derive(Deserialize)]
+struct SendDmInput {
+    #[serde(default = "default_author_name")]
+    sender_name: String,
+    text: String,
+}
+
+async fn list_social_moments(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<MomentQuery>,
+) -> impl IntoResponse {
+    match st.store.list_moments(&q.tag, 50) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn create_social_moment(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<NewMomentInput>,
+) -> impl IntoResponse {
+    let text = req.content.trim();
+    if text.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "content required"})));
+    }
+    let tag = if req.tag.trim().is_empty() { "#早课打卡" } else { req.tag.trim() };
+    let trad = if req.tradition.trim().is_empty() { "禅宗 · 止观" } else { req.tradition.trim() };
+    match st.store.add_moment(&req.author_name, trad, tag, text, req.sutra_quote.trim()) {
+        Ok(id) => {
+            let embed = compute_ollama_embedding(&st.config.ollama_url, text).await;
+            let _ = st.lancedb.record_with_vector(
+                NewActivityEventInput {
+                    event_type: "sutra_read".into(),
+                    item_id: format!("moment:{}", id),
+                    title: format!("佛友瞬间 {}", tag),
+                    detail: text.chars().take(240).collect(),
+                    progress_pct: 100,
+                },
+                embed,
+            );
+            (StatusCode::CREATED, Json(json!({"ok": true, "id": id})))
+        }
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn rejoice_social_moment(
+    State(st): State<Arc<AppState>>,
+    Path(id): Path<i64>,
+) -> impl IntoResponse {
+    match st.store.rejoice_moment(id) {
+        Ok(count) => (StatusCode::OK, Json(json!({"ok": true, "rejoice_count": count}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn comment_social_moment(
+    State(st): State<Arc<AppState>>,
+    Path(id): Path<i64>,
+    Json(req): Json<NewCommentInput>,
+) -> impl IntoResponse {
+    if req.text.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "text required"})));
+    }
+    match st.store.add_moment_comment(id, &req.author_name, req.text.trim()) {
+        Ok(cid) => (StatusCode::CREATED, Json(json!({"ok": true, "id": cid}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn ai_polish_moment(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<PolishMomentInput>,
+) -> impl IntoResponse {
+    let raw = req.content.trim();
+    let fallback_quote = if raw.contains("静坐") || raw.contains("打坐") || raw.contains("焦虑") {
+        "《心经》：心无罣碍，无罣碍故，无有恐怖。"
+    } else if raw.contains("上香") || raw.contains("家人") || raw.contains("祈福") {
+        "《阿弥陀经》：其国众生，无有众苦，但受诸乐。"
+    } else {
+        "《金刚经》：应无所住而生其心。"
+    };
+    let llm = grounded_dharma_chat(
+        &st.config,
+        &st.store,
+        GroundedChatRequest {
+            query: format!("请为下面这条佛友修学瞬间配一句最契合的真实佛经短句（带经名，不超过35字，不要多余解释）：{}", raw),
+            model: None,
+            include_memory: false,
+        },
+    )
+    .await;
+    let quote = match llm {
+        Ok(r) if r.provider.contains("ollama") && !r.answer.trim().is_empty() => {
+            r.answer.lines().next().unwrap_or(fallback_quote).chars().take(60).collect()
+        }
+        _ => fallback_quote.to_string(),
+    };
+    (StatusCode::OK, Json(json!({"ok": true, "sutra_quote": quote})))
+}
+
+async fn list_social_friends(State(st): State<Arc<AppState>>) -> impl IntoResponse {
+    match st.store.list_friends() {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn add_social_friend(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<NewFriendInput>,
+) -> impl IntoResponse {
+    match st.store.upsert_friend(&req.peer_id, &req.name, &req.tradition, &req.bio, &req.room_code) {
+        Ok(()) => (StatusCode::CREATED, Json(json!({"ok": true}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn list_social_dm(
+    State(st): State<Arc<AppState>>,
+    Path(peer_id): Path<String>,
+) -> impl IntoResponse {
+    match st.store.list_direct_messages(&peer_id) {
+        Ok(items) => (StatusCode::OK, Json(json!({"ok": true, "items": items}))),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
+    }
+}
+
+async fn send_social_dm(
+    State(st): State<Arc<AppState>>,
+    Path(peer_id): Path<String>,
+    Json(req): Json<SendDmInput>,
+) -> impl IntoResponse {
+    let text = req.text.trim();
+    if text.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "text required"})));
+    }
+    let _ = st.store.add_direct_message(&peer_id, &req.sender_name, true, text);
+    // If messaging an AI guide friend, immediately generate a warm reply!
+    if peer_id.starts_with("ai-") {
+        let reply = grounded_dharma_chat(
+            &st.config,
+            &st.store,
+            GroundedChatRequest {
+                query: format!("你正在佛学社区私信中回复一位同修，请用温暖简洁的 80 字以内回应：{}", text),
+                model: None,
+                include_memory: false,
+            },
+        )
+        .await;
+        let ai_msg = match reply {
+            Ok(r) if r.provider.contains("ollama") && !r.answer.trim().is_empty() => r.answer,
+            _ => "阿弥陀佛，收到你的心声了。随时欢迎进入 3D 禅室一起上香、吃茶静坐。".into(),
+        };
+        let _ = st.store.add_direct_message(&peer_id, "AI 善知识", false, &ai_msg);
+    }
+    let items = st.store.list_direct_messages(&peer_id).unwrap_or_default();
+    (StatusCode::OK, Json(json!({"ok": true, "items": items})))
 }
 
 #[derive(Deserialize)]

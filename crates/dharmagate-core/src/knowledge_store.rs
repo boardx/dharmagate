@@ -383,6 +383,39 @@ impl KnowledgeStore {
               practice_path TEXT NOT NULL DEFAULT '',
               online_url TEXT NOT NULL DEFAULT ''
             );
+            CREATE TABLE IF NOT EXISTS dharma_moments (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              author_name TEXT NOT NULL DEFAULT '行者',
+              tradition TEXT NOT NULL DEFAULT '禅宗 · 止观',
+              tag TEXT NOT NULL DEFAULT '#早课打卡',
+              content TEXT NOT NULL,
+              sutra_quote TEXT NOT NULL DEFAULT '',
+              rejoice_count INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS moment_comments (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              moment_id INTEGER NOT NULL REFERENCES dharma_moments(id) ON DELETE CASCADE,
+              author_name TEXT NOT NULL DEFAULT '同修',
+              text TEXT NOT NULL,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS dharma_friends (
+              peer_id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              tradition TEXT NOT NULL DEFAULT '禅宗',
+              bio TEXT NOT NULL DEFAULT '',
+              room_code TEXT NOT NULL DEFAULT '',
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE TABLE IF NOT EXISTS direct_messages (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              peer_id TEXT NOT NULL,
+              sender_name TEXT NOT NULL,
+              is_me INTEGER NOT NULL DEFAULT 1,
+              text TEXT NOT NULL,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
             ",
         )
         .map_err(|e| e.to_string())?;
@@ -397,6 +430,7 @@ impl KnowledgeStore {
             index: Mutex::new(HybridSearchIndex::build(Vec::new())),
         };
         store.seed_offline_databases()?;
+        store.seed_default_moments();
         store.rebuild_search_index()?;
         Ok(store)
     }
@@ -1374,8 +1408,166 @@ impl KnowledgeStore {
                 {"key": "research", "name": "研究文献与公开影音", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='research'"), "tab": "canon", "sub": "research"},
                 {"key": "films", "name": "佛教影视 100", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='film'"), "tab": "media", "sub": "film"},
                 {"key": "videos", "name": "佛学视频精选 100", "count": count_sql("SELECT COUNT(*) FROM local_catalogue WHERE kind='video'"), "tab": "media", "sub": "video"},
+                {"key": "moments", "name": "佛友瞬间广场", "count": count_sql("SELECT COUNT(*) FROM dharma_moments"), "tab": "moments", "sub": ""},
                 {"key": "personal", "name": "本机修学/笔记/收藏/建院", "count": count_sql("SELECT COUNT(*) FROM practice_sessions") + count_sql("SELECT COUNT(*) FROM study_notes") + count_sql("SELECT COUNT(*) FROM bookmarks") + count_sql("SELECT COUNT(*) FROM custom_sanctuaries"), "tab": "notes", "sub": ""}
             ]
         }))
+    }
+
+    fn seed_default_moments(&self) {
+        if let Ok(conn) = self.conn.lock() {
+            let cnt: i64 = conn
+                .query_row("SELECT COUNT(*) FROM dharma_moments", [], |r| r.get(0))
+                .unwrap_or(0);
+            if cnt == 0 {
+                let seeds = [
+                    ("慧明行者", "禅宗 · 临济", "#早课打卡", "今晨在松风茅蓬 3D 禅堂和 3 位同修一起静坐 20 分钟，敲响开静磬的那一刻心特别澄明。", "《金刚经》：应无所住而生其心。", 18),
+                    ("青莲居士", "净土宗", "#上香祈福", "晚课结束在莲池水阁敬上一炷心香、放了一盏莲花灯，愿家人平安健康，愿诸同修法喜充满。", "《阿弥陀经》：其国众生，无有眾苦，但受诸乐。", 24),
+                    ("净心抄经", "般若学", "#心经感悟", "今天用本机 Qwen3-TTS 听了一遍玄奘译《心经》，听到「无挂碍故，无有恐怖」时，突然放下了这周工作里的焦虑。", "《心经》：心无罣碍，无罣碍故，无有恐怖。", 31),
+                    ("松风茶客", "曹洞 · 吃茶去", "#吃茶去", "在竹林茶禅室和玄奘小沙弥 (AI) 聊了半小时临济义玄的「随处作主」，喝完一杯乌龙，自在清凉。", "《临济录》：随处作主，立处皆真。", 15),
+                ];
+                for (author, trad, tag, content, quote, likes) in seeds {
+                    let _ = conn.execute(
+                        "INSERT INTO dharma_moments(author_name, tradition, tag, content, sutra_quote, rejoice_count) VALUES (?1,?2,?3,?4,?5,?6)",
+                        params![author, trad, tag, content, quote, likes],
+                    );
+                }
+            }
+        }
+    }
+
+    pub fn list_moments(&self, tag: &str, limit: usize) -> Result<Vec<serde_json::Value>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let filter = tag.trim();
+        let sql = if filter.is_empty() || filter == "#全部" || filter == "全部" {
+            "SELECT id, author_name, tradition, tag, content, sutra_quote, rejoice_count, created_at FROM dharma_moments ORDER BY id DESC LIMIT ?1"
+        } else {
+            "SELECT id, author_name, tradition, tag, content, sutra_quote, rejoice_count, created_at FROM dharma_moments WHERE tag = ?2 ORDER BY id DESC LIMIT ?1"
+        };
+        let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+        let map_row = |r: &rusqlite::Row| -> rusqlite::Result<(i64, String, String, String, String, String, i64, String)> {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?))
+        };
+        let rows: Vec<_> = if filter.is_empty() || filter == "#全部" || filter == "全部" {
+            stmt.query_map(params![limit as i64], map_row).map_err(|e| e.to_string())?.flatten().collect()
+        } else {
+            stmt.query_map(params![limit as i64, filter], map_row).map_err(|e| e.to_string())?.flatten().collect()
+        };
+        let mut out = Vec::new();
+        for (id, author_name, tradition, tag, content, sutra_quote, rejoice_count, created_at) in rows {
+            let mut cstmt = conn
+                .prepare("SELECT id, author_name, text, created_at FROM moment_comments WHERE moment_id = ?1 ORDER BY id ASC LIMIT 20")
+                .map_err(|e| e.to_string())?;
+            let comments: Vec<serde_json::Value> = cstmt
+                .query_map(params![id], |r| {
+                    Ok(serde_json::json!({
+                        "id": r.get::<_, i64>(0)?,
+                        "author_name": r.get::<_, String>(1)?,
+                        "text": r.get::<_, String>(2)?,
+                        "created_at": r.get::<_, String>(3)?
+                    }))
+                })
+                .map_err(|e| e.to_string())?
+                .flatten()
+                .collect();
+            out.push(serde_json::json!({
+                "id": id,
+                "author_name": author_name,
+                "tradition": tradition,
+                "tag": tag,
+                "content": content,
+                "sutra_quote": sutra_quote,
+                "rejoice_count": rejoice_count,
+                "created_at": created_at,
+                "comments": comments
+            }));
+        }
+        Ok(out)
+    }
+
+    pub fn add_moment(&self, author_name: &str, tradition: &str, tag: &str, content: &str, sutra_quote: &str) -> Result<i64, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO dharma_moments(author_name, tradition, tag, content, sutra_quote, rejoice_count) VALUES (?1,?2,?3,?4,?5,1)",
+            params![author_name, tradition, tag, content, sutra_quote],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(conn.last_insert_rowid())
+    }
+
+    pub fn rejoice_moment(&self, id: i64) -> Result<i64, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute("UPDATE dharma_moments SET rejoice_count = rejoice_count + 1 WHERE id = ?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(conn.query_row("SELECT rejoice_count FROM dharma_moments WHERE id = ?1", params![id], |r| r.get(0)).unwrap_or(0))
+    }
+
+    pub fn add_moment_comment(&self, moment_id: i64, author_name: &str, text: &str) -> Result<i64, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO moment_comments(moment_id, author_name, text) VALUES (?1,?2,?3)",
+            params![moment_id, author_name, text],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(conn.last_insert_rowid())
+    }
+
+    pub fn list_friends(&self) -> Result<Vec<serde_json::Value>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT peer_id, name, tradition, bio, room_code, created_at FROM dharma_friends ORDER BY created_at DESC")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(serde_json::json!({
+                    "peer_id": r.get::<_, String>(0)?,
+                    "name": r.get::<_, String>(1)?,
+                    "tradition": r.get::<_, String>(2)?,
+                    "bio": r.get::<_, String>(3)?,
+                    "room_code": r.get::<_, String>(4)?,
+                    "created_at": r.get::<_, String>(5)?
+                }))
+            })
+            .map_err(|e| e.to_string())?;
+        Ok(rows.flatten().collect())
+    }
+
+    pub fn upsert_friend(&self, peer_id: &str, name: &str, tradition: &str, bio: &str, room_code: &str) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT OR REPLACE INTO dharma_friends(peer_id, name, tradition, bio, room_code) VALUES (?1,?2,?3,?4,?5)",
+            params![peer_id, name, tradition, bio, room_code],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn list_direct_messages(&self, peer_id: &str) -> Result<Vec<serde_json::Value>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT id, sender_name, is_me, text, created_at FROM direct_messages WHERE peer_id = ?1 ORDER BY id ASC LIMIT 60")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![peer_id], |r| {
+                Ok(serde_json::json!({
+                    "id": r.get::<_, i64>(0)?,
+                    "sender_name": r.get::<_, String>(1)?,
+                    "is_me": r.get::<_, i64>(2)? != 0,
+                    "text": r.get::<_, String>(3)?,
+                    "created_at": r.get::<_, String>(4)?
+                }))
+            })
+            .map_err(|e| e.to_string())?;
+        Ok(rows.flatten().collect())
+    }
+
+    pub fn add_direct_message(&self, peer_id: &str, sender_name: &str, is_me: bool, text: &str) -> Result<i64, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO direct_messages(peer_id, sender_name, is_me, text) VALUES (?1,?2,?3,?4)",
+            params![peer_id, sender_name, if is_me { 1 } else { 0 }, text],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(conn.last_insert_rowid())
     }
 }
