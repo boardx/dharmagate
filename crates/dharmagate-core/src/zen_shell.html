@@ -342,6 +342,15 @@
   .reader-progress-track { height: 3px; width: 100%; background: rgba(158,82,50,0.12); flex-shrink: 0; }
   .reader-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2e6b50, #d8a65c); transition: width 0.14s ease-out; }
   .practice-sound-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(24,40,33,0.9), rgba(14,24,20,0.92)); border: 1px solid rgba(223,189,126,0.28); }
+  /* Stage 1 (v0.7.0) VisionOS 3D Glass Backdrop, 3D Magnetic Tilt & 60fps Performance */
+  #workspace-pane { background: rgba(13, 23, 19, 0.74) !important; backdrop-filter: blur(22px) saturate(142%) !important; -webkit-backdrop-filter: blur(22px) saturate(142%) !important; border: 1px solid rgba(223,189,126,0.22) !important; box-shadow: 0 24px 64px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08) !important; }
+  #ai-aside { background: rgba(12, 22, 18, 0.78) !important; backdrop-filter: blur(22px) saturate(142%) !important; -webkit-backdrop-filter: blur(22px) saturate(142%) !important; border: 1px solid rgba(223,189,126,0.22) !important; }
+  .topbar { background: rgba(11, 20, 16, 0.76) !important; backdrop-filter: blur(20px) saturate(140%) !important; -webkit-backdrop-filter: blur(20px) saturate(140%) !important; }
+  section:not([hidden]) { animation: zen3dTabEnter 0.34s cubic-bezier(.2,.85,.25,1) !important; transform-style: preserve-3d; }
+  @keyframes zen3dTabEnter { from { opacity: 0; transform: perspective(1200px) translateY(10px) scale(0.985); } to { opacity: 1; transform: perspective(1200px) translateY(0) scale(1); } }
+  .tilt-3d { transform-style: preserve-3d; will-change: transform; transition: transform 0.22s cubic-bezier(.2,.8,.2,1), box-shadow 0.22s ease, border-color 0.22s ease; }
+  .list .item, .sites-gallery-grid > * { content-visibility: auto; contain-intrinsic-size: 86px; }
+  #zen-fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -1660,7 +1669,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.6.0</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.7.0</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -1788,6 +1797,9 @@
     </div>
   </div>
 </div>
+
+<!-- Global 60fps 3D Particle Celebration Canvas (Golden Lotus Petals & Ink Ripples) -->
+<canvas id="zen-fx-canvas" aria-hidden="true"></canvas>
 
 <!-- 60-Second Micro-Breath Overlay (UI #1) -->
 <div class="home-micro-breath" id="micro-breath-overlay" hidden onclick="if(event.target===this)closeMicroBreath60s()">
@@ -2554,6 +2566,8 @@ function switchTab(tab) {
   }
   document.getElementById('zen-sidebar').hidden = !isZen;
   document.getElementById('zen-stage').hidden = !isZen;
+  zen3d?.setAmbientMode?.(!isZen && tab !== 'avatar');
+  zen3d?.setTabCinema?.(tab);
   document.getElementById('workspace-pane').hidden = isZen;
   for (const name of ['home', 'planet', 'moments', 'builder', 'avatar', 'practice', 'sites', 'canon', 'media', 'notes', 'models']) {
     const el = document.getElementById('tab-' + name);
@@ -5647,6 +5661,96 @@ function prefillNoteDraft(title, content) {
 }
 window.pilgrimRandomSite = pilgrimRandomSite;
 window.prefillNoteDraft = prefillNoteDraft;
+
+// --- Stage 1 (v0.7.0) 60fps Golden Lotus Particle Burst FX + Apple TV+ 3D Magnetic Tilt ---
+(function initZenGameJuice() {
+  const fxCanvas = document.getElementById('zen-fx-canvas');
+  const ctx = fxCanvas?.getContext?.('2d');
+  const particles = [];
+  let running = false;
+
+  const resizeFx = () => {
+    if (!fxCanvas) return;
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  };
+  resizeFx();
+  window.addEventListener('resize', resizeFx);
+
+  function tickFx() {
+    if (!ctx || !fxCanvas) return;
+    ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += 0.016;
+      if (p.age >= p.life) { particles.splice(i, 1); continue; }
+      const prog = p.age / p.life;
+      const alpha = Math.max(0, 1 - prog);
+      if (p.ring) {
+        ctx.strokeStyle = `rgba(${p.rgb}, ${(alpha * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 2.2 * (1 - prog * 0.6);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 12 + prog * 68, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(${p.rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.45, p.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (particles.length) requestAnimationFrame(tickFx);
+    else running = false;
+  }
+
+  window.spawnZenBurst = function spawnZenBurst(x, y, kind = 'gold') {
+    if (!ctx) return;
+    const cx = Number.isFinite(x) ? x : window.innerWidth * 0.5;
+    const cy = Number.isFinite(y) ? y : window.innerHeight * 0.5;
+    const palette = kind === 'jade' ? ['134,239,172', '243,223,182'] : ['246,214,132', '255,240,196', '224,148,118'];
+    particles.push({ x: cx, y: cy, ring: true, age: 0, life: 0.65, rgb: palette[0] });
+    for (let i = 0; i < 16; i++) {
+      const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+      const sp = 1.6 + Math.random() * 3.4;
+      particles.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, g: 0.08,
+        r: 2.6 + Math.random() * 2.8, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.18,
+        age: 0, life: 0.75 + Math.random() * 0.45, rgb: palette[i % palette.length],
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tickFx); }
+  };
+
+  // Trigger subtle golden burst on primary ritual clicks
+  document.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('.mokugyo-btn, .shaker-tube, .vow-pill, .ritual-step, .emote-hud button');
+    if (btn) window.spawnZenBurst(e.clientX, e.clientY, btn.classList.contains('vow-pill') ? 'jade' : 'gold');
+  }, { passive: true });
+
+  // Apple TV+ 3D Magnetic Perspective Tilt on Featured Cards
+  const tiltSelector = '.wsx-card.has-art, .zen-game-card, .song-gallery-card, .home-glass-card';
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target?.closest?.(tiltSelector);
+    if (!card) return;
+    card.classList.add('tilt-3d');
+    const r = card.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -7;
+    const ry = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 7;
+    card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+  }, { passive: true });
+  document.addEventListener('mouseout', (e) => {
+    const card = e.target?.closest?.(tiltSelector);
+    if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+  }, { passive: true });
+})();
 document.getElementById('reader-body')?.addEventListener('scroll', (e) => {
   const el = e.target;
   const fill = document.getElementById('reader-progress-fill');

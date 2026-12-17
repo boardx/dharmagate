@@ -181,6 +181,8 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   let currentRhythm = '4-4-6';
   let showLotus = true;
   let quality = 'balanced';
+  let ambientThrottle = false;
+  let ambientAccum = 0;
   let bellSwingVel = 0;
   let bellAngle = 0;
   let incenseBoost = 0;
@@ -415,6 +417,11 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, clock.getDelta());
+    if (ambientThrottle) {
+      ambientAccum += dt;
+      if (ambientAccum < 0.032) return; // Smooth ~30fps low-power VisionOS glass backdrop
+      ambientAccum = 0;
+    }
     const t = clock.elapsedTime;
 
     // 1. Smoothly Interpolate Sky/Water/Fog/Lighting Theme (responsive 0.5s transition)
@@ -623,6 +630,36 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     setShowLotus(v) { showLotus = Boolean(v); },
     setQuality(q) { applyQuality(q); },
     setAutoWalk(v) { camState.autoWalk = Boolean(v); },
+    setAmbientMode(v) { ambientThrottle = Boolean(v); },
+    setTabCinema(tab) {
+      const presets = {
+        home:     { yaw: 0.16,  pitch: 0.24, dist: 7.4,  look: [0, 1.1, -0.5],  light: 'dawn',  auto: true  },
+        planet:   { yaw: -0.38, pitch: 0.30, dist: 9.6,  look: [0, 0.9, -0.2],  light: 'night', auto: true  },
+        moments:  { yaw: 0.48,  pitch: 0.22, dist: 8.2,  look: [0, 1.0, -0.4],  light: 'dusk',  auto: true  },
+        zen:      { yaw: 0.0,   pitch: 0.22, dist: 6.8,  look: [0, 1.05, -0.45],light: 'dawn',  auto: false },
+        canon:    { yaw: 0.0,   pitch: 0.12, dist: 4.5,  look: [0, 1.55, -2.2], light: 'noon',  auto: false },
+        practice: { yaw: 0.05,  pitch: 0.16, dist: 4.9,  look: [0, 1.35, -1.8], light: 'dusk',  auto: true  },
+        sites:    { yaw: 0.52,  pitch: 0.36, dist: 11.4, look: [0, 0.85, 0.0],  light: 'noon',  auto: true  },
+        notes:    { yaw: -0.28, pitch: 0.25, dist: 8.6,  look: [0, 1.05, -0.5], light: 'dawn',  auto: true  },
+        avatar:   { yaw: 0.0,   pitch: 0.14, dist: 3.1,  look: [0, 0.85, 1.85], light: 'dawn',  auto: true  },
+        models:   { yaw: -0.55, pitch: 0.28, dist: 10.2, look: [0, 1.0, -0.3],  light: 'night', auto: true  },
+      };
+      const p = presets[tab] || presets.home;
+      camState.targetYaw = p.yaw;
+      camState.targetPitch = p.pitch;
+      camState.targetDist = p.dist;
+      camState.targetLookAt.set(p.look[0], p.look[1], p.look[2]);
+      if (SKY_THEMES[p.light]) targetTheme = SKY_THEMES[p.light];
+      camState.autoWalk = p.auto;
+    },
+    spawnCelebrationShower() {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          spawnSkyLantern(new THREE.Vector3((i - 2) * 1.1, 0.5, -1.2 + (i % 2) * 0.8));
+          spawnGroundRipple((i - 2) * 0.9, -0.8, 0xffe082);
+        }, i * 160);
+      }
+    },
     setViewMode(mode) {
       camState.viewMode = mode;
       if (mode === 'cushion') {

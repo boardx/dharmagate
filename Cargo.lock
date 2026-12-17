@@ -684,7 +684,7 @@ dependencies = [
 
 [[package]]
 name = "dharmagate-compute"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "dharmagate-core"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "axum",
  "dharmagate-compute",
@@ -709,7 +709,7 @@ dependencies = [
 
 [[package]]
 name = "dharmagate-desktop-tauri"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "dharmagate-core",
  "serde",
