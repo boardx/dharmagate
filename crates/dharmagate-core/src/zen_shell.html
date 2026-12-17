@@ -151,6 +151,10 @@
   .zen-toast.show { opacity: 1; transform: translateY(0); }
   .explore-thumb { width: 52px; height: 42px; border-radius: 9px; object-fit: cover; border: 1px solid rgba(212,180,122,0.34); flex-shrink: 0; }
   .section-seal-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(7,14,11,0.74); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 20px; pointer-events: auto; }
+  .modal-backdrop[hidden], .reader-overlay[hidden] { display: none !important; }
+  .updater-card { width: min(560px, 92vw); max-height: 88vh; overflow: auto; background: #14221c; border: 1px solid rgba(212,180,122,0.44); border-radius: 18px; padding: 20px 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px; }
+  .auth-dialog { box-shadow: 0 24px 64px rgba(0,0,0,0.58); border: 1px solid rgba(212,180,122,0.42); }
   #ai-toggle-btn.ai-open { border-color: rgba(212,180,122,0.55); color: var(--gold); }
   .site-art-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   #brain-next-steps .item { border-left: 3px solid rgba(212,180,122,0.65); transition: transform 0.18s ease, border-color 0.18s ease; }
@@ -884,14 +888,19 @@
 
       <!-- TAB: PRACTICE (Exact Website /practice/timer, /practice/chant, /practice/sounds, /practice/history) -->
       <section id="tab-practice" hidden style="display:flex;flex-direction:column;gap:8px;height:100%;">
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <div class="row" style="align-items:center;">
+            <span class="song-seal">思</span>
             <button class="tab-btn active" id="prac-sub-timer" onclick="loadPracticeView('/practice/timer','timer')">静坐计时（原版）</button>
             <button class="tab-btn" id="prac-sub-chant" onclick="loadPracticeView('/practice/chant','chant')">念佛诵持（原版）</button>
             <button class="tab-btn" id="prac-sub-sounds" onclick="loadPracticeView('/practice/sounds','sounds')">声音体验</button>
             <button class="tab-btn" id="prac-sub-history" onclick="loadPracticeView('/practice/history','history')">练习记录</button>
           </div>
-          <button class="ghost" onclick="openExternalUrl('https://dharmagate.us/practice/timer')">在线版 ↗</button>
+          <div class="row">
+            <button class="ghost" type="button" onclick="ringBell()" title="试听清越引磬">🔔 试磬</button>
+            <button class="ghost" type="button" onclick="setTimerFullscreen(true)">⛶ 全屏静坐</button>
+            <button class="ghost" onclick="openExternalUrl('https://dharmagate.us/practice/timer')">在线版 ↗</button>
+          </div>
         </div>
         <iframe id="practice-iframe" src="/practice/timer" aria-label="达摩之门修学应用" allow="fullscreen; autoplay" allowfullscreen style="flex:1;width:100%;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#f6f4ed;"></iframe>
       </section>
@@ -1202,14 +1211,21 @@
 </div>
 
 <!-- Cross-platform One-Click Version Updater Modal (macOS & Windows) -->
-<div class="reader-overlay" id="updater-overlay" hidden onclick="if(event.target===this)closeUpdaterModal()">
-  <div class="reader-box" style="width:min(560px,92vw);" role="dialog" aria-modal="true" aria-labelledby="updater-title">
-    <div class="row" style="justify-content:space-between;align-items:flex-start;">
-      <div>
-        <span class="badge" style="margin-bottom:6px;">macOS &amp; Windows 一键升级</span>
-        <h2 id="updater-title" style="margin:0;color:var(--gold);font-size:21px;">达摩之门 · 客户端版本更新</h2>
+<div class="modal-backdrop" id="updater-overlay" hidden onclick="if(event.target===this)closeUpdaterModal()">
+  <div class="updater-card" role="dialog" aria-modal="true" aria-labelledby="updater-title">
+    <div class="song-banner" style="margin-bottom:2px;">
+      <img class="song-banner-bg" src="/_dharmagate/art/hero-dharma-gate.jpg" alt="版本升级">
+      <div class="song-banner-scrim"></div>
+      <div class="song-banner-content" style="padding:12px 14px;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span class="song-seal">升</span>
+          <div>
+            <span class="badge" style="margin-bottom:3px;">macOS &amp; Windows 一键升级</span>
+            <h2 id="updater-title" style="margin:0;color:#efe3c8;font-size:18px;">达摩之门 · 客户端版本更新</h2>
+          </div>
+        </div>
+        <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f3efe4;" aria-label="关闭更新弹窗" onclick="closeUpdaterModal()">关闭</button>
       </div>
-      <button class="ghost" type="button" onclick="closeUpdaterModal()">关闭</button>
     </div>
     <div class="stat-grid">
       <div class="stat"><strong id="upd-cur-ver">v0.2.0</strong><span>当前版本</span></div>
@@ -1234,7 +1250,7 @@
 </div>
 
 <!-- Illustrated Passwordless Email Login / Account Modal (Unified with Web /zh/login) -->
-<div class="reader-overlay" id="auth-overlay" hidden onclick="if(event.target===this)closeAuthModal()">
+<div class="modal-backdrop" id="auth-overlay" hidden onclick="if(event.target===this)closeAuthModal()">
   <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="auth-visual">
       <div class="auth-brand">
