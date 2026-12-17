@@ -1,6 +1,6 @@
 [package]
 name = "dharmagate-desktop-tauri"
-version = "0.2.0"
+version.workspace = true
 description = "DharmaGate Tauri 2 Native Desktop Shell with embedded Rust Local Core"
 edition = "2021"
 license = "GPL-3.0-or-later"

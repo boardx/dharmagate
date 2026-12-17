@@ -1,6 +1,8 @@
 import {createCanonThemeFixWorker} from '../../src/canon-theme-fix.mjs';
 import {accountAccessRecovery} from '../../src/account-auth/access-recovery.mjs';
 import {BRAND_MONASTERY_WEBP_PATH, BRAND_XUANZANG_GATE_WEBP_PATH, BRAND_ZEN_GATE_WEBP_PATH, brandMonasteryResponse} from '../../src/brand-monastery-art.mjs';
+import {SONG_HERO_GATE_WEBP_PATH, songHeroGateResponse} from '../../src/homepage-hero-art.mjs';
+import {HOMEPAGE_HERO_CSS_PATH, enhanceHomepageHeroResponse, homepageHeroCssResponse} from '../../src/homepage-enhancement.mjs';
 import {createCanonSearchRuntime} from '../../src/evidence-search/r2-runtime.mjs';
 import {enrichEvidenceSearchResponse} from '../../src/evidence-search/citation-bridge.mjs';
 import {CAPABILITY_ENDPOINT_PATH, MODEL_ROUTING_ENDPOINT_PATH, handleCapabilitiesRequest, handleModelRoutingRequest} from '../../src/capability-endpoint.mjs';
@@ -42,6 +44,12 @@ export function attach(base) {
     if ((pathname === BRAND_XUANZANG_GATE_WEBP_PATH || pathname === BRAND_ZEN_GATE_WEBP_PATH || pathname === BRAND_MONASTERY_WEBP_PATH) && ['GET', 'HEAD'].includes(request.method)) {
       return brandMonasteryResponse(request.method);
     }
+    if (pathname === SONG_HERO_GATE_WEBP_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return songHeroGateResponse(request.method);
+    }
+    if (pathname === HOMEPAGE_HERO_CSS_PATH && ['GET', 'HEAD'].includes(request.method)) {
+      return homepageHeroCssResponse(request.method);
+    }
     if (pathname === TIMER_FULLSCREEN_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return timerFullscreenScriptResponse(request.method);
     }
@@ -76,6 +84,7 @@ export function attach(base) {
     out = await enhanceInviteRegistrationResponse(request, out);
     if (out.status === 200) {
       out = await enhanceSiteWideBrandResponse(request, out);
+      out = await enhanceHomepageHeroResponse(request, out);
       return enhanceWenSiXiuResponse(request, out);
     }
     if (out.status !== 404 || !portalPaths.has(pathname) ||
