@@ -50,6 +50,22 @@ export function attach(base) {
     if (pathname === HOMEPAGE_HERO_CSS_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return homepageHeroCssResponse(request.method);
     }
+    if (pathname.startsWith('/downloads/') && ['GET', 'HEAD'].includes(request.method)) {
+      const file = pathname.slice('/downloads/'.length).replace(/[^A-Za-z0-9._-]/g, '');
+      const bucket = env?.CANON_STORAGE || env?.AUDIO_STORAGE;
+      if (bucket && file) {
+        const obj = await bucket.get(`releases/${file}`);
+        if (obj) {
+          const headers = new Headers();
+          headers.set('content-type', file.endsWith('.dmg') ? 'application/x-apple-diskimage' : (file.endsWith('.zip') ? 'application/zip' : 'application/octet-stream'));
+          headers.set('content-disposition', `attachment; filename="${file}"`);
+          headers.set('cache-control', 'public, max-age=3600');
+          if (typeof obj.size === 'number') headers.set('content-length', String(obj.size));
+          return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
+        }
+      }
+      return Response.redirect('https://github.com/boardx/dharmagate/releases', 302);
+    }
     if (pathname === TIMER_FULLSCREEN_SCRIPT_PATH && ['GET', 'HEAD'].includes(request.method)) {
       return timerFullscreenScriptResponse(request.method);
     }

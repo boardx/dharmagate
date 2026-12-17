@@ -292,6 +292,26 @@
   .fb-struct-card { padding: 12px 14px; border-radius: 12px; background: rgba(223,189,126,0.07); border: 1px solid rgba(223,189,126,0.34); display: flex; flex-direction: column; gap: 8px; }
   .fb-pri-p0 { background: rgba(201,74,56,0.26) !important; color: #ffb3a6 !important; }
   .fb-pri-p1 { background: rgba(223,189,126,0.24) !important; color: #f6dfad !important; }
+  /* Song-Dynasty Mi-Zi-Ge Calligraphy Copy Desk */
+  .copy-studio { padding: 14px 22px 16px; border-bottom: 1px solid rgba(158,82,50,0.22); background: linear-gradient(180deg, rgba(246,241,230,0.96), rgba(238,230,213,0.96)); color: #1f302b; display: flex; flex-direction: column; gap: 10px; }
+  .reader-box:not(.paper-theme):not(.celadon-theme) .copy-studio { background: linear-gradient(180deg, rgba(24,38,31,0.98), rgba(18,30,24,0.98)); color: #f4ece0; border-color: rgba(223,189,126,0.26); }
+  .copy-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
+  .mizi-cell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid rgba(158,63,43,0.42); border-radius: 5px; background: rgba(255,253,247,0.85); font-family: "Kaiti SC", "STKaiti", "BiauKai", "Songti SC", "KaiTi", serif; font-size: 26px; font-weight: 600; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+  .mizi-cell::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, transparent 49%, rgba(158,63,43,0.16) 50%, transparent 51%), linear-gradient(to bottom, transparent 49%, rgba(158,63,43,0.16) 50%, transparent 51%); pointer-events: none; }
+  .reader-box:not(.paper-theme):not(.celadon-theme) .mizi-cell { background: rgba(15,24,20,0.82); border-color: rgba(223,189,126,0.34); }
+  .mizi-cell.todo { color: rgba(95,78,56,0.38); }
+  .reader-box:not(.paper-theme):not(.celadon-theme) .mizi-cell.todo { color: rgba(223,189,126,0.32); }
+  .mizi-cell.cur { border-color: #c98a2e; box-shadow: 0 0 0 2px rgba(201,138,46,0.28); transform: scale(1.06); }
+  .mizi-cell.ok-ink { color: #16241d; border-color: rgba(46,78,66,0.65); animation: copyInkPop 0.24s ease-out; }
+  .reader-box:not(.paper-theme):not(.celadon-theme) .mizi-cell.ok-ink { color: #f6efe0; }
+  .mizi-cell.ok-gold { color: #b87c1e; text-shadow: 0 0 10px rgba(223,189,126,0.55); border-color: #c99236; animation: copyInkPop 0.24s ease-out; }
+  .mizi-cell.ok-cinnabar { color: #a63424; border-color: rgba(166,52,36,0.7); animation: copyInkPop 0.24s ease-out; }
+  .mizi-cell.err { color: #c93b2b; border-color: #c93b2b; background: rgba(201,59,43,0.12); }
+  @keyframes copyInkPop { 0% { transform: scale(0.84); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  .copy-input-field { width: 100%; font-family: "Kaiti SC", "STKaiti", "BiauKai", "Songti SC", "KaiTi", serif !important; font-size: 22px !important; letter-spacing: 0.14em; padding: 10px 14px !important; border-radius: 10px !important; border: 1.5px solid rgba(158,82,50,0.45) !important; background: #fffdf8 !important; color: #16241d !important; caret-color: #9e3f2b; }
+  .copy-input-field::placeholder { color: rgba(88,76,58,0.55) !important; }
+  .reader-box:not(.paper-theme):not(.celadon-theme) .copy-input-field { background: rgba(12,21,17,0.92) !important; color: #f6e7c8 !important; border-color: rgba(223,189,126,0.48) !important; }
+  .copy-merit-stamp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 5px; border: 1.5px solid #9e3f2b; color: #9e3f2b; font-family: "Kaiti SC", "Songti SC", serif; font-weight: 700; font-size: 12px; background: rgba(158,63,43,0.08); }
   .ai-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
   .ai-ref-title { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
   .ai-ref-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); cursor: pointer; text-align: left; width: 100%; transition: background 0.15s, border-color 0.15s; }
@@ -1453,13 +1473,26 @@
       <span class="tts-wave-bars" id="tts-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span id="tts-status-pill" class="pill">离线语音就绪（点击段落或划选经句可朗读）</span>
     </div>
-    <div class="copy-studio" id="reader-copy-box" hidden aria-label="宋刻抄经临摹模式">
-      <div class="row" style="justify-content:space-between;">
-        <span style="font-size:12px;color:#9e5232;font-weight:600;">✍️ 宋刻静心抄经 · 逐字输入即现泥金光彩（完成后莲池正念 +5）</span>
-        <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="toggleReaderCopyMode()">收起抄经</button>
+    <div class="copy-studio" id="reader-copy-box" hidden aria-label="宋刻米字格抄经临摹模式">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;">
+        <div class="row" style="gap:8px;align-items:center;">
+          <span style="font-size:13px;color:#9e3f2b;font-weight:700;font-family:'Kaiti SC','Songti SC',serif;">✍️ 宋刻米字格描红抄经</span>
+          <span id="copy-combo-pill" class="pill" style="font-size:11.5px;color:#8a5b18;border-color:rgba(184,124,30,0.4);">笔意清净 · 0 字</span>
+          <span id="copy-stamp-badge" class="copy-merit-stamp" hidden>印 · 抄经圆满 +5</span>
+        </div>
+        <div class="row" style="gap:5px;align-items:center;">
+          <select id="copy-ink-select" aria-label="墨色选择" onchange="onCopySutraInput(document.getElementById('copy-sutra-input')?.value||'')" style="font-size:12px;padding:3px 8px;">
+            <option value="gold">泥金写经</option>
+            <option value="ink">徽州玄墨</option>
+            <option value="cinnabar">朱砂辟邪</option>
+          </select>
+          <button type="button" class="ghost" style="padding:3px 9px;font-size:11.5px;" onclick="stepCopySentence(-1)">← 上一句</button>
+          <button type="button" class="ghost" style="padding:3px 9px;font-size:11.5px;" onclick="stepCopySentence(1)">下一句 →</button>
+          <button type="button" class="ghost" style="padding:3px 9px;font-size:11.5px;" onclick="toggleReaderCopyMode()">收起抄经</button>
+        </div>
       </div>
-      <div class="copy-target-line" id="copy-target-line"></div>
-      <input id="copy-sutra-input" placeholder="请静心逐字抄写上方经句…" oninput="onCopySutraInput(this.value)" style="font-size:16px;padding:8px 12px;font-family:'Songti SC',Georgia,serif;letter-spacing:0.08em;">
+      <div class="copy-grid" id="copy-target-line"></div>
+      <input id="copy-sutra-input" class="copy-input-field" placeholder="请静心对照上方米字格逐字抄写（楷体显示，每字一敲清心木鱼）…" oninput="onCopySutraInput(this.value)">
     </div>
     <div class="reader-main-wrap">
       <div class="reader-body" id="reader-body" style="font-size:22px;" tabindex="0"></div>
@@ -1497,7 +1530,7 @@
       </div>
     </div>
     <div class="stat-grid">
-      <div class="stat"><strong id="upd-cur-ver">v0.4.0</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="upd-cur-ver">v0.4.1</strong><span>当前版本</span></div>
       <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
       <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
     </div>
@@ -5203,36 +5236,82 @@ function switchAiPersona(key, btn) {
   setStatus(`已切换 AI 善知识为「${p.title}」`);
 }
 let copyTargetVerse = '观自在菩萨行深般若波罗蜜多时照见五蕴皆空度一切苦厄';
+let copyParaIdx = 0, copySentences = [], copyLastMatched = 0;
+
+function extractSutraCopySentences() {
+  const paras = Array.from(document.querySelectorAll('#reader-body .sutra-para'))
+    .map(el => (el.textContent || '').replace(/▶\s*读本段/g, '').replace(/[^\u4e00-\u9fff]/g, ''))
+    .filter(s => s.length >= 6);
+  const out = [];
+  for (const p of paras) {
+    for (let i = 0; i < p.length; i += 20) {
+      const seg = p.slice(i, i + 20);
+      if (seg.length >= 6) out.push(seg);
+      if (out.length >= 40) break;
+    }
+    if (out.length >= 40) break;
+  }
+  return out.length ? out : ['如是我闻一时佛在舍卫国祇树给孤独园', '应无所住而生其心凡所有相皆是虚妄', '一切有为法如梦幻泡影如露亦如电应作如是观'];
+}
+function loadCopySentenceAt(idx) {
+  copySentences = extractSutraCopySentences();
+  copyParaIdx = ((idx % copySentences.length) + copySentences.length) % copySentences.length;
+  copyTargetVerse = copySentences[copyParaIdx];
+  copyLastMatched = 0;
+  const stamp = document.getElementById('copy-stamp-badge'); if (stamp) stamp.hidden = true;
+  const inp = document.getElementById('copy-sutra-input');
+  if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+  onCopySutraInput('');
+}
+function stepCopySentence(delta) {
+  loadCopySentenceAt(copyParaIdx + delta);
+  strikeWoodblock();
+}
 function toggleReaderCopyMode() {
   const box = document.getElementById('reader-copy-box');
   if (!box) return;
   box.hidden = !box.hidden;
-  if (!box.hidden) {
-    const firstPara = (document.querySelector('#reader-body .sutra-para')?.textContent || '').replace(/▶.*$/,'').replace(/[^\u4e00-\u9fff]/g,'').slice(0, 24);
-    copyTargetVerse = firstPara.length >= 8 ? firstPara : '观自在菩萨行深般若波罗蜜多时照见五蕴皆空度一切苦厄';
-    const inp = document.getElementById('copy-sutra-input'); if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
-    onCopySutraInput('');
-  }
+  if (!box.hidden) loadCopySentenceAt(0);
 }
 function onCopySutraInput(val) {
   const line = document.getElementById('copy-target-line');
   if (!line) return;
-  const clean = (val || '').replace(/\s+/g, '');
+  const clean = (val || '').replace(/[^\u4e00-\u9fff]/g, '');
+  const inkStyle = document.getElementById('copy-ink-select')?.value || 'gold';
+  const okClass = inkStyle === 'ink' ? 'ok-ink' : (inkStyle === 'cinnabar' ? 'ok-cinnabar' : 'ok-gold');
   let matched = 0;
   line.innerHTML = Array.from(copyTargetVerse).map((ch, i) => {
-    const ok = clean[i] === ch;
-    if (ok) matched++;
-    return `<span class="${ok ? 'copy-char-ok' : 'copy-char-todo'}">${esc(ch)}</span>`;
+    const typed = clean[i];
+    if (typed === ch) {
+      matched++;
+      return `<span class="mizi-cell ${okClass}">${esc(ch)}</span>`;
+    }
+    if (typed && typed !== ch) {
+      return `<span class="mizi-cell err" title="应为「${esc(ch)}」">${esc(typed)}</span>`;
+    }
+    const isCur = i === clean.length;
+    return `<span class="mizi-cell todo${isCur ? ' cur' : ''}">${esc(ch)}</span>`;
   }).join('');
-  if (clean.length > 0 && clean[clean.length - 1] === copyTargetVerse[clean.length - 1]) strikeWoodblock();
+
+  const combo = document.getElementById('copy-combo-pill');
+  if (combo) combo.textContent = `第 ${copyParaIdx + 1}/${Math.max(1, copySentences.length)} 句 · 连击 ${matched}/${copyTargetVerse.length} 字`;
+
+  if (matched > copyLastMatched) strikeWoodblock();
+  copyLastMatched = matched;
+
   if (matched === copyTargetVerse.length && copyTargetVerse.length > 0) {
-    ringBell();
-    mokugyoToday += 5;
-    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
-    refreshZenLotusPond();
-    setStatus('🪷 抄经圆满！泥金满卷，莲池正念 +5');
+    const stamp = document.getElementById('copy-stamp-badge');
+    if (stamp && stamp.hidden) {
+      stamp.hidden = false;
+      ringBell();
+      mokugyoToday += 5;
+      localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+      refreshZenLotusPond();
+      setStatus('🪷 抄经圆满！泥金满卷，莲池正念 +5（可点击「下一句 →」继续临摹）');
+    }
   }
 }
+window.stepCopySentence = stepCopySentence;
 function updateSongShichenGreeting() {
   const h = new Date().getHours();
   const label = h < 5 ? '子丑夜静 · 万籁寂然' : h < 7 ? '卯时晨钟 · 清心早课' : h < 11 ? '辰巳清茶 · 闻思精进' : h < 14 ? '午时安禅 · 调息小憩' : h < 18 ? '未申行禅 · 历境练心' : h < 21 ? '酉戌暮鼓 · 晚课共修' : '亥时止观 · 回向安眠';
@@ -5408,67 +5487,115 @@ function prefillFeedbackHint(prefix) {
   if (!ta.value.startsWith(prefix)) ta.value = prefix + ta.value;
   ta.focus();
 }
-function stopFeedbackVoiceRecord() {
+let fbAudioStream = null, fbAudioCtx = null, fbScriptNode = null, fbPcmChunks = [], fbSampleRate = 16000;
+
+function encodeMonoWav16k(chunks, inRate) {
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const merged = new Float32Array(total);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+  // Downsample to 16kHz mono for fast, accurate local AI ASR
+  const outRate = 16000;
+  const ratio = inRate / outRate;
+  const outLen = Math.max(1, Math.floor(merged.length / ratio));
+  const pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const s = Math.max(-1, Math.min(1, merged[Math.floor(i * ratio)] || 0));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const v = new DataView(buf);
+  const wStr = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  wStr(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); wStr(8, 'WAVE');
+  wStr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, outRate, true); v.setUint32(28, outRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wStr(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, pcm[i], true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function stopFeedbackVoiceRecord(triggerTranscribe = false) {
+  const wasActive = fbRecActive;
   fbRecActive = false;
   if (fbRecTimer) { clearInterval(fbRecTimer); fbRecTimer = null; }
-  try { fbRecognition?.stop?.(); } catch {}
-  try { if (fbMediaRecorder && fbMediaRecorder.state !== 'inactive') fbMediaRecorder.stop(); } catch {}
+  try { fbScriptNode?.disconnect?.(); } catch {}
+  try { fbAudioCtx?.close?.(); } catch {}
+  try { fbAudioStream?.getTracks?.().forEach(t => t.stop()); } catch {}
+  fbScriptNode = null; fbAudioCtx = null; fbAudioStream = null;
   const btn = document.getElementById('fb-rec-btn');
   if (btn) { btn.classList.remove('recording'); btn.textContent = '🎙️ 开始语音口述'; }
+  if (wasActive && triggerTranscribe && fbPcmChunks.length) {
+    const wavBlob = encodeMonoWav16k(fbPcmChunks, fbSampleRate);
+    fbPcmChunks = [];
+    transcribeFeedbackWav(wavBlob);
+  } else {
+    fbPcmChunks = [];
+  }
 }
+
+async function transcribeFeedbackWav(wavBlob) {
+  const st = document.getElementById('fb-voice-status');
+  const ta = document.getElementById('fb-raw-input');
+  if (st) st.textContent = '✨ 正在使用本机离线 AI 语音模型转录文字…';
+  try {
+    const res = await fetch('/api/asr/transcribe', {
+      method: 'POST',
+      headers: { 'content-type': 'audio/wav' },
+      body: wavBlob,
+    });
+    const data = await res.json();
+    if (data.ok && data.text) {
+      const prev = (ta?.value || '').trim();
+      if (ta) ta.value = prev ? `${prev}\n${data.text}` : data.text;
+      if (st) st.textContent = `✓ 本机 AI 转录成功（${data.engine || '本机离线 ASR'}），可点击下方「AI 识别分类」`;
+      setStatus('✓ 语音已由本机 AI 转录为文字');
+    } else {
+      if (st) st.textContent = data.error || '本机离线 ASR 未识别到语音，请靠近麦克风重试或直接输入文字';
+    }
+  } catch (e) {
+    if (st) st.textContent = '本机 ASR 接口暂未响应：' + e.message;
+  }
+}
+
 async function toggleFeedbackVoiceRecord() {
   if (fbRecActive) {
-    stopFeedbackVoiceRecord();
-    const st = document.getElementById('fb-voice-status');
-    if (st) st.textContent = '录音已结束，可点击下方「AI 识别分类」提炼为结构化需求';
+    stopFeedbackVoiceRecord(true);
     return;
   }
-  fbRecActive = true;
-  fbSourceMode = 'voice';
-  fbRecSec = 0;
   const btn = document.getElementById('fb-rec-btn');
   const st = document.getElementById('fb-voice-status');
   const tm = document.getElementById('fb-voice-timer');
-  const ta = document.getElementById('fb-raw-input');
-  if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止录音'; }
-  if (tm) tm.textContent = '00:00';
-  fbRecTimer = setInterval(() => {
-    fbRecSec++;
-    if (tm) tm.textContent = `${String(Math.floor(fbRecSec/60)).padStart(2,'0')}:${String(fbRecSec%60).padStart(2,'0')}`;
-  }, 1000);
-
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
-    try {
-      const rec = new SR();
-      fbRecognition = rec;
-      rec.lang = 'zh-CN';
-      rec.continuous = true;
-      rec.interimResults = true;
-      const baseText = ta ? ta.value.trim() : '';
-      rec.onresult = (ev) => {
-        let transcript = '';
-        for (let i = 0; i < ev.results.length; i++) transcript += ev.results[i][0].transcript;
-        if (ta) ta.value = (baseText ? baseText + ' ' : '') + transcript;
-      };
-      rec.onerror = () => {
-        if (st) st.textContent = '语音实时转写受当前环境限制，可直接补充文字后由 AI 结构化';
-      };
-      rec.start();
-      if (st) st.textContent = '正在聆听中文语音并实时转写…说完请点击「停止录音」';
-      return;
-    } catch {}
-  }
-  // Fallback: capture raw audio via MediaRecorder so mic recording still works natively
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    fbMediaRecorder = new MediaRecorder(stream);
-    fbMediaRecorder.onstop = () => stream.getTracks().forEach(t => t.stop());
-    fbMediaRecorder.start();
-    if (st) st.textContent = '已开启本机麦克风录音（支持补充关键词后由 AI 提炼需求）';
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    fbAudioStream = stream;
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    fbAudioCtx = ac;
+    fbSampleRate = ac.sampleRate || 48000;
+    fbPcmChunks = [];
+    const src = ac.createMediaStreamSource(stream);
+    const proc = ac.createScriptProcessor(4096, 1, 1);
+    fbScriptNode = proc;
+    proc.onaudioprocess = (ev) => {
+      if (!fbRecActive) return;
+      fbPcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+    };
+    src.connect(proc);
+    proc.connect(ac.destination);
+
+    fbRecActive = true;
+    fbSourceMode = 'voice';
+    fbRecSec = 0;
+    if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止并本机 AI 转录'; }
+    if (tm) tm.textContent = '00:00';
+    if (st) st.textContent = '🎙️ 正在录制本机音频…说完请点击「停止并本机 AI 转录」';
+    fbRecTimer = setInterval(() => {
+      fbRecSec++;
+      if (tm) tm.textContent = `${String(Math.floor(fbRecSec/60)).padStart(2,'0')}:${String(fbRecSec%60).padStart(2,'0')}`;
+    }, 1000);
   } catch {
-    stopFeedbackVoiceRecord();
-    if (st) st.textContent = '未检测到麦克风权限，可直接在下方文字框输入反馈并由 AI 智能归类';
+    stopFeedbackVoiceRecord(false);
+    if (st) st.textContent = '未获得麦克风权限，请在系统设置开启麦克风，或直接输入文字由 AI 归类';
   }
 }
 async function analyzeFeedbackWithAi() {

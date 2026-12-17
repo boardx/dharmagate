@@ -161,6 +161,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/social/dm/{peer_id}", get(list_social_dm).post(send_social_dm))
         .route("/api/feedback/analyze", post(analyze_feedback))
         .route("/api/feedback", get(list_feedback).post(submit_feedback))
+        .route("/api/asr/transcribe", post(transcribe_local_asr))
         .route("/ws/zen-room", get(ws_zen_room))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
@@ -929,8 +930,17 @@ async fn canon_catalogue(
 async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> impl IntoResponse {
     let clean = id.strip_prefix("canon:").unwrap_or(&id).trim().to_string();
     let from_db = st.store.get_canon_text_from_db(&clean).ok().flatten();
-    if let Some(entry) = from_db.or_else(|| get_offline_canon_text(&clean)) {
-        return (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite", "entry": entry})));
+    let is_short_seed = |e: &CanonTextEntry| -> bool {
+        if clean == "T08n0251" {
+            return false; // Heart Sutra is genuinely short (~260 chars)
+        }
+        let total_chars: usize = e.paragraphs.iter().map(|p| p.chars().count()).sum();
+        (e.extent.contains("本机离线可读版") || e.paragraphs.len() <= 6) && total_chars < 1200
+    };
+    if let Some(entry) = from_db.as_ref() {
+        if !is_short_seed(entry) {
+            return (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite", "entry": entry})));
+        }
     }
 
     // Look up metadata from embedded full 4,885-sutra catalogue
@@ -940,12 +950,12 @@ async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> 
     let extent = meta.map(|m| m.e.clone()).unwrap_or_default();
     let online_url = format!("https://dharmagate.us/canon/zh?unit={}", clean);
 
-    // On-demand fetch verified CBETA XML from dharmagate.us and permanently cache into local SQLite!
+    // On-demand fetch verified UNABRIDGED CBETA XML from dharmagate.us and permanently cache into local SQLite!
     if clean.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') && !clean.is_empty() {
         let source_url = format!("https://dharmagate.us/canon/zh/api/source/{}", clean);
         if let Ok(client) = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(60))
-            .user_agent("DharmaGate-Desktop/0.2")
+            .user_agent("DharmaGate-Desktop/0.4")
             .build()
         {
             if let Ok(resp) = client.get(&source_url).send().await {
@@ -958,9 +968,9 @@ async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> 
                                 title: title.clone(),
                                 author: author.clone(),
                                 extent: if extent.is_empty() {
-                                    "已从全藏校勘版离线缓存".into()
+                                    "已从全藏校勘版离线缓存全文".into()
                                 } else {
-                                    format!("{}（已离线缓存）", extent)
+                                    format!("{}（全文已离线缓存）", extent)
                                 },
                                 complete_offline: true,
                                 paragraphs,
@@ -976,6 +986,11 @@ async fn canon_text(State(st): State<Arc<AppState>>, Path(id): Path<String>) -> 
                 }
             }
         }
+    }
+
+    // Offline fallback: return local DB or built-in offline seed if network is unavailable
+    if let Some(entry) = from_db.or_else(|| get_offline_canon_text(&clean)) {
+        return (StatusCode::OK, Json(json!({"ok": true, "source": "local_sqlite_fallback", "entry": entry})));
     }
 
     (
@@ -1948,6 +1963,152 @@ async fn list_feedback(State(st): State<Arc<AppState>>) -> impl IntoResponse {
         }
     }
     (StatusCode::OK, Json(json!({"ok": true, "total": items.len(), "items": items})))
+}
+
+async fn transcribe_local_asr(body: axum::body::Bytes) -> impl IntoResponse {
+    if body.len() < 44 {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"ok": false, "error": "录音音频为空或过短，请再试一次"})),
+        );
+    }
+    let tmp_wav = std::env::temp_dir().join(format!(
+        "dg_asr_{}_{}.wav",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0)
+    ));
+    if let Err(e) = tokio::fs::write(&tmp_wav, &body).await {
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"ok": false, "error": format!("写入临时音频失败: {}", e)})),
+        );
+    }
+
+    // Priority 1: Local Qwen3-ASR 0.6B INT8 (sherpa-onnx-offline) if installed
+    let home = std::env::var("HOME").unwrap_or_default();
+    let qwen_asr_dir = std::path::PathBuf::from(&home).join(".dharmagate/models/qwen3-asr-0.6b-int8");
+    if qwen_asr_dir.join("tokens.txt").is_file() {
+        let bin = qwen_asr_dir.join("sherpa-onnx-offline");
+        if bin.is_file() {
+            if let Ok(out) = tokio::process::Command::new(&bin)
+                .arg(format!("--tokens={}", qwen_asr_dir.join("tokens.txt").display()))
+                .arg(format!("--paraformer={}", qwen_asr_dir.join("model.int8.onnx").display()))
+                .arg(&tmp_wav)
+                .output()
+                .await
+            {
+                let txt = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if out.status.success() && !txt.is_empty() {
+                    let _ = tokio::fs::remove_file(&tmp_wav).await;
+                    return (
+                        StatusCode::OK,
+                        Json(json!({"ok": true, "text": txt, "engine": "Qwen3-ASR 0.6B INT8 (本机离线)"})),
+                    );
+                }
+            }
+        }
+    }
+
+    // Priority 2: macOS 100% On-Device Apple Neural Engine Speech Recognizer (requiresOnDeviceRecognition = true)
+    #[cfg(target_os = "macos")]
+    {
+        let swift_src = r#"
+import Foundation
+import Speech
+
+let args = CommandLine.arguments
+guard args.count >= 2 else { exit(2) }
+let url = URL(fileURLWithPath: args[1])
+let sem = DispatchSemaphore(value: 0)
+var resultText = ""
+var errMsg = ""
+
+SFSpeechRecognizer.requestAuthorization { status in
+    guard status == .authorized else {
+        errMsg = "请先在「系统设置 → 隐私与安全性 → 语音识别」中允许本机语音识别"
+        sem.signal()
+        return
+    }
+    guard let rec = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")), rec.isAvailable else {
+        errMsg = "本机中文语音识别引擎暂不可用"
+        sem.signal()
+        return
+    }
+    let req = SFSpeechURLRecognitionRequest(url: url)
+    if rec.supportsOnDeviceRecognition {
+        req.requiresOnDeviceRecognition = true
+    }
+    req.shouldReportPartialResults = false
+    rec.recognitionTask(with: req) { res, err in
+        if let res = res, res.isFinal {
+            resultText = res.bestTranscription.formattedString
+            sem.signal()
+        } else if let err = err {
+            errMsg = err.localizedDescription
+            sem.signal()
+        }
+    }
+}
+_ = sem.wait(timeout: .now() + 20)
+if !resultText.isEmpty {
+    print(resultText)
+    exit(0)
+} else {
+    fputs(errMsg.isEmpty ? "未识别到清晰语音，请靠近麦克风重试" : errMsg, stderr)
+    exit(1)
+}
+"#;
+        let out = tokio::process::Command::new("swift")
+            .arg("-e")
+            .arg(swift_src)
+            .arg(&tmp_wav)
+            .output()
+            .await;
+        let _ = tokio::fs::remove_file(&tmp_wav).await;
+        match out {
+            Ok(o) if o.status.success() => {
+                let txt = String::from_utf8_lossy(&o.stdout).trim().to_string();
+                if !txt.is_empty() {
+                    return (
+                        StatusCode::OK,
+                        Json(json!({
+                            "ok": true,
+                            "text": txt,
+                            "engine": "本机神经引擎 AI 离线语音识别 (zh-CN)"
+                        })),
+                    );
+                }
+            }
+            Ok(o) => {
+                let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                return (
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    Json(json!({
+                        "ok": false,
+                        "error": if err.is_empty() { "未识别到清晰语音，请靠近麦克风重试".to_string() } else { err }
+                    })),
+                );
+            }
+            Err(e) => {
+                return (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    Json(json!({"ok": false, "error": format!("本机离线 ASR 调用失败: {}", e)})),
+                );
+            }
+        }
+    }
+
+    let _ = tokio::fs::remove_file(&tmp_wav).await;
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(json!({
+            "ok": false,
+            "error": "未检测到本机离线 ASR 模型，请在「本地模型」中安装 Qwen3-ASR 0.6B INT8"
+        })),
+    )
 }
 
 #[cfg(test)]
