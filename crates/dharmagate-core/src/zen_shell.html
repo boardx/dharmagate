@@ -2079,29 +2079,42 @@ async function loadLocalModels() {
     const wsxModPill = document.getElementById('wsx-models-pill');
     if (wsxModPill) wsxModPill.textContent = `本地模型：${catalog.ready_count}/${catalog.total_count} 就绪`;
     const note = document.getElementById('models-dir-note');
-    if (note) note.textContent = `本机模型目录：${catalog.models_dir}（自动复用本机 Ollama 与 WorkspaceX 共享模型）`;
+    if (note) note.textContent = `本机离线模型仓：${catalog.models_dir}（自动复用 Ollama 与 WorkspaceX 共享模型，全程隐私不外发）`;
     const box = document.getElementById('models-list');
     if (!box) return;
     let anyDownloading = false;
+    const modelSeals = { 'qwen3.5-4b': '言', 'qwen3-embedding': '忆', 'qwen3-tts': '声', 'qwen3-asr': '耳', 'pp-ocr': '目', 'flux': '画', 'u2net': '影', 'depth': '深' };
     box.innerHTML = catalog.items.map(m => {
       const p = m.progress || {};
       if (p.state === 'downloading') anyDownloading = true;
       const tierLabel = m.tier === 'base' ? '基础必备' : m.tier === 'zh_plus' ? '中文增强' : '按需选装';
+      const sealKey = Object.keys(modelSeals).find(k => (m.id || '').toLowerCase().includes(k)) || '';
+      const seal = modelSeals[sealKey] || '智';
       const statusBadge = m.installed
-        ? `<span class="badge" style="background:rgba(46,107,80,.32);color:#c8f0da;">已就绪</span>`
+        ? `<span class="badge" style="background:rgba(46,107,80,.32);color:#c8f0da;">● 本机就绪</span>`
         : p.state === 'downloading'
           ? `<span class="badge">下载中 ${p.progress_pct}%</span>`
-          : `<span class="badge" style="background:rgba(158,82,50,.22);color:#f3c5ad;">未安装</span>`;
-      const actionBtn = m.installed
-        ? `<button class="ghost" disabled>已安装</button>`
-        : p.state === 'downloading'
-          ? `<button class="ghost" disabled>安装中 ${p.progress_pct}%</button>`
-          : `<button class="primary" onclick="installLocalModel('${esc(m.id)}')">一键安装 (${esc(m.size_label)})</button>`;
-      return `<div class="item" style="align-items:center;"><div>` +
-        `<span class="badge">${tierLabel}</span>${statusBadge}<strong>${esc(m.name)}</strong> <small style="display:inline;margin-left:6px;">${esc(m.size_label)}</small>` +
+          : `<span class="badge" style="background:rgba(158,82,50,.22);color:#f3c5ad;">按需选装</span>`;
+      let actionBtn = '';
+      if (m.installed) {
+        if ((m.id || '').includes('tts')) actionBtn = `<button class="primary" type="button" onclick="speakShortTextWithQwenTts('观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。')">🔊 试听诵经</button>`;
+        else if ((m.id || '').includes('embed')) actionBtn = `<button class="primary" type="button" onclick="switchTab('notes')">🧠 查看大脑</button>`;
+        else if ((m.id || '').includes('4b') || (m.id || '').includes('chat')) actionBtn = `<button class="primary" type="button" onclick="quickAskAi('请以一句宋代禅诗与正知见提醒祝福我今日的修学')">✨ 试问正见</button>`;
+        else actionBtn = `<button class="ghost" disabled>✓ 已就绪</button>`;
+      } else if (p.state === 'downloading') {
+        actionBtn = `<button class="ghost" disabled>安装中 ${p.progress_pct}%</button>`;
+      } else {
+        actionBtn = `<button class="primary" onclick="installLocalModel('${esc(m.id)}')">一键安装 (${esc(m.size_label)})</button>`;
+      }
+      const progHtml = p.state === 'downloading'
+        ? `<div class="brain-progress-bar" style="margin-top:5px;"><div class="brain-progress-fill" style="width:${p.progress_pct || 5}%;background:linear-gradient(90deg,#2e6b50,#dfbd7e);"></div></div>`
+        : '';
+      return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">` +
+        `<span class="song-seal" style="width:28px;height:28px;font-size:13px;">${seal}</span>` +
+        `<div style="min-width:0;flex:1;"><span class="badge">${tierLabel}</span>${statusBadge}<strong style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;">${esc(m.name)}</strong> <small style="display:inline;margin-left:6px;">${esc(m.size_label)}</small>` +
         `<small>${esc(m.capability)} · ${esc(m.usage)}</small>` +
-        `<small style="color:var(--gold)">${esc(p.message || '')}</small>` +
-        `</div><div>${actionBtn}</div></div>`;
+        (p.message ? `<small style="color:var(--gold)">${esc(p.message)}</small>` : '') + progHtml +
+        `</div></div><div style="flex-shrink:0;">${actionBtn}</div></div>`;
     }).join('');
     if (anyDownloading && !modelPollTimer) {
       modelPollTimer = setInterval(loadLocalModels, 1500);
