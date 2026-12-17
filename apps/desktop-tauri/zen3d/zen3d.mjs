@@ -463,6 +463,31 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.2, 18), mats.gold);
     burner.position.set(0, 0.46, -1.6); burner.castShadow = true;
     worldGroup.add(burner);
+
+    // Round 1 (Soul 3D Party): 6 interactive glowing lotus seats around the incense altar
+    seatMeshes.length = 0;
+    const seatCoords = [
+      [-1.75, -0.35], [-1.35, 1.05], [0, 1.55],
+      [1.35, 1.05], [1.75, -0.35], [0, -0.55],
+    ];
+    seatCoords.forEach(([sx, sz], idx) => {
+      const seatGroup = new THREE.Group();
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.14, 24), mats.cushion);
+      pad.position.y = 0.07; pad.receiveShadow = true; pad.castShadow = true;
+      pad.userData.seatIndex = idx;
+      seatGroup.add(pad);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.45, 0.022, 10, 32),
+        new THREE.MeshBasicMaterial({ color: 0xdfbd7e, transparent: true, opacity: 0.65 })
+      );
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.15;
+      rim.userData.seatIndex = idx;
+      seatGroup.add(rim);
+      seatGroup.position.set(sx, 0.12, sz);
+      seatGroup.userData.seatIndex = idx;
+      worldGroup.add(seatGroup);
+      seatMeshes.push({ group: seatGroup, pad, rim, x: sx, z: sz, index: idx });
+    });
     // Interactive 3D Singing Bowl Bell (案前引磬)
     const bell = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), mats.gold);
     bell.position.set(0.45, 0.46, -1.55); bell.castShadow = true;
@@ -628,6 +653,54 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     }
   }
 
+  // Round 1: Interactive 6 lotus seats, click-to-move, incense beam & ground ripples
+  const seatMeshes = [];
+  const groundRipples = [];
+  const incenseBeams = [];
+  let incenseStickCount = 0;
+  let localMoveTarget = null;
+  let localSeatIndex = 2;
+
+  function spawnGroundRipple(x, z, colorHex = 0xffe099) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.08, 0.14, 32),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.23, z);
+    scene.add(ring);
+    groundRipples.push({ mesh: ring, age: 0 });
+  }
+
+  function triggerIncenseVisual() {
+    // Plant a glowing incense stick inside the bronze burner (x=0, z=-1.6)
+    incenseStickCount = (incenseStickCount + 1) % 12;
+    const angle = (incenseStickCount / 12) * Math.PI * 2;
+    const ox = Math.cos(angle) * 0.055;
+    const oz = Math.sin(angle) * 0.055;
+    const stick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.34, 8),
+      new THREE.MeshStandardMaterial({ color: 0x7c4a28, roughness: 0.8 })
+    );
+    stick.position.set(ox, 0.68, -1.6 + oz);
+    worldGroup.add(stick);
+    const ember = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff6b2b })
+    );
+    ember.position.set(ox, 0.85, -1.6 + oz);
+    worldGroup.add(ember);
+    // Golden ascending prayer pillar
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.24, 2.8, 20, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffdf96, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beam.position.set(0, 1.85, -1.6);
+    scene.add(beam);
+    incenseBeams.push({ mesh: beam, age: 0 });
+    spawnGroundRipple(0, -1.6, 0xffc966);
+  }
+
   // Round 4: Bell Strike Visual Wave
   function triggerBellVisual() {
     const ring = new THREE.Mesh(
@@ -640,14 +713,19 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     bellWaves.push({ mesh: ring, age: 0 });
   }
 
-  // Click raycasting on 3D bell OR placing a custom Sanctuary Builder prop
+  // Click raycasting on 3D bell, 6 lotus seats, ground click-to-move, OR Sanctuary Builder prop
   let activeBuildProp = null;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  let pointerDownX = 0, pointerDownY = 0;
+
   canvas.addEventListener('click', (e) => {
+    // Ignore drag-release so camera orbit never accidentally clicks/moves
+    if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 6) return;
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
+
     if (activeBuildProp && groundMesh) {
       const gHits = raycaster.intersectObject(groundMesh);
       if (gHits.length) {
@@ -659,24 +737,58 @@ export function createZen3DEngine(canvas, callbacks = {}) {
         return;
       }
     }
-    if (!bellMesh) return;
-    const hits = raycaster.intersectObject(bellMesh);
-    if (hits.length) {
-      triggerBellVisual();
-      callbacks.onBellClick?.();
+    if (bellMesh) {
+      const hits = raycaster.intersectObject(bellMesh);
+      if (hits.length) {
+        triggerBellVisual();
+        callbacks.onBellClick?.();
+        return;
+      }
+    }
+    // Check click on any of the 6 lotus seats
+    if (seatMeshes.length) {
+      const pads = seatMeshes.map(s => s.pad);
+      const sHits = raycaster.intersectObjects(pads, false);
+      if (sHits.length) {
+        const idx = sHits[0].object.userData.seatIndex;
+        const seat = seatMeshes[idx];
+        if (seat) {
+          localSeatIndex = idx;
+          localMoveTarget = { x: seat.x, z: seat.z, faceAltar: true };
+          spawnGroundRipple(seat.x, seat.z, 0x86efac);
+          callbacks.onSeatClick?.(idx, seat.x, seat.z);
+          return;
+        }
+      }
+    }
+    // Smooth 3D game Click-to-Move on ground
+    if (groundMesh) {
+      const gHits = raycaster.intersectObject(groundMesh);
+      if (gHits.length) {
+        const pt = gHits[0].point;
+        const cx = Math.max(-7.2, Math.min(7.2, pt.x));
+        const cz = Math.max(-6.2, Math.min(7.8, pt.z));
+        localMoveTarget = { x: cx, z: cz, faceAltar: false };
+        spawnGroundRipple(cx, cz, 0xffe099);
+      }
     }
   });
 
-  // Round 6: Smooth Camera, Orbit, WASD Walking, Auto-Walk & 3 Presets
+  // Round 6 + Round 1 Game Upgrade: Smooth Damped Camera, Orbit, Zoom, WASD & Boundary Clamp
   const camState = {
     yaw: 0, targetYaw: 0, pitch: 0.08, targetPitch: 0.08,
     posX: 0, posZ: 4.8, posY: 1.55,
+    zoomOffset: 0, targetZoomOffset: 0,
     dragging: false, lastX: 0, lastY: 0,
     autoWalk: false, viewMode: 'cushion',
     keys: new Set(),
   };
 
-  canvas.addEventListener('pointerdown', (e) => { camState.dragging = true; camState.lastX = e.clientX; camState.lastY = e.clientY; });
+  canvas.addEventListener('pointerdown', (e) => {
+    camState.dragging = true;
+    camState.lastX = e.clientX; camState.lastY = e.clientY;
+    pointerDownX = e.clientX; pointerDownY = e.clientY;
+  });
   window.addEventListener('pointerup', () => { camState.dragging = false; });
   window.addEventListener('pointermove', (e) => {
     if (!camState.dragging) return;
@@ -686,7 +798,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     callbacks.onPoseChange?.(camState.posX, camState.posZ, camState.yaw);
   });
   canvas.addEventListener('wheel', (e) => {
-    camState.posZ = Math.max(-18, Math.min(14, camState.posZ + e.deltaY * 0.005));
+    camState.targetZoomOffset = Math.max(-3.2, Math.min(5.5, camState.targetZoomOffset + e.deltaY * 0.0045));
   }, { passive: true });
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -794,7 +906,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     }
     mp.needsUpdate = true;
 
-    // Expanding golden bell waves
+    // Expanding golden bell waves, ground ripples & ascending incense prayer beams
     for (let i = bellWaves.length - 1; i >= 0; i--) {
       const bw = bellWaves[i];
       bw.age += dt;
@@ -808,16 +920,74 @@ export function createZen3DEngine(canvas, callbacks = {}) {
         bellWaves.splice(i, 1);
       }
     }
+    for (let i = groundRipples.length - 1; i >= 0; i--) {
+      const gr = groundRipples[i];
+      gr.age += dt;
+      const s = 1 + gr.age * 5.2;
+      gr.mesh.scale.set(s, s, 1);
+      gr.mesh.material.opacity = Math.max(0, 0.92 - gr.age * 1.1);
+      if (gr.age > 0.9) {
+        scene.remove(gr.mesh);
+        gr.mesh.geometry.dispose();
+        gr.mesh.material.dispose();
+        groundRipples.splice(i, 1);
+      }
+    }
+    for (let i = incenseBeams.length - 1; i >= 0; i--) {
+      const ib = incenseBeams[i];
+      ib.age += dt;
+      ib.mesh.position.y = 1.85 + ib.age * 0.9;
+      ib.mesh.scale.set(1 + ib.age * 0.35, 1 + ib.age * 0.25, 1 + ib.age * 0.35);
+      ib.mesh.material.opacity = Math.max(0, 0.55 - ib.age * 0.24);
+      if (ib.age > 2.4) {
+        scene.remove(ib.mesh);
+        ib.mesh.geometry.dispose();
+        ib.mesh.material.dispose();
+        incenseBeams.splice(i, 1);
+      }
+    }
 
-    // Smooth camera + WASD / Auto-Walk (Round 6)
-    camState.yaw += (camState.targetYaw - camState.yaw) * Math.min(1, dt * 6);
-    camState.pitch += (camState.targetPitch - camState.pitch) * Math.min(1, dt * 6);
-    const speed = 2.6 * dt;
+    // Smooth remote peer interpolation
+    for (const [, rec] of remotePeers) {
+      if (rec.targetPos) {
+        rec.mesh.position.lerp(rec.targetPos, Math.min(1, dt * 6.5));
+      }
+      if (typeof rec.targetYaw === 'number') {
+        rec.mesh.rotation.y += (rec.targetYaw - rec.mesh.rotation.y) * Math.min(1, dt * 6.5);
+      }
+    }
+
+    // Smooth local Avatar click-to-move walking & lotus seat alignment
+    if (localMoveTarget && localAvatarMesh) {
+      const dx = localMoveTarget.x - localAvatarMesh.position.x;
+      const dz = localMoveTarget.z - localAvatarMesh.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.06) {
+        const step = Math.min(dist, dt * 3.8);
+        localAvatarMesh.position.x += (dx / dist) * step;
+        localAvatarMesh.position.z += (dz / dist) * step;
+        const targetRot = Math.atan2(dx, dz);
+        localAvatarMesh.rotation.y += (targetRot - localAvatarMesh.rotation.y) * Math.min(1, dt * 8);
+        localAvatarMesh.position.y = 0.2 + Math.abs(Math.sin(t * 9)) * 0.06;
+      } else {
+        localAvatarMesh.position.set(localMoveTarget.x, 0.16, localMoveTarget.z);
+        if (localMoveTarget.faceAltar) {
+          localAvatarMesh.rotation.y = Math.atan2(0 - localMoveTarget.x, -1.6 - localMoveTarget.z);
+        }
+        callbacks.onPoseChange?.(localAvatarMesh.position.x, localAvatarMesh.position.z, localAvatarMesh.rotation.y);
+        localMoveTarget = null;
+      }
+    }
+
+    // Smooth camera + WASD / Auto-Walk + Zoom Damping + Boundary Clamping
+    camState.yaw += (camState.targetYaw - camState.yaw) * Math.min(1, dt * 7);
+    camState.pitch += (camState.targetPitch - camState.pitch) * Math.min(1, dt * 7);
+    camState.zoomOffset += (camState.targetZoomOffset - camState.zoomOffset) * Math.min(1, dt * 7);
+    const speed = 2.8 * dt;
     let moved = false;
     if (camState.keys.has('w') || camState.keys.has('arrowup') || camState.autoWalk) {
       camState.posX -= Math.sin(camState.yaw) * speed * (camState.autoWalk ? 0.45 : 1);
       camState.posZ -= Math.cos(camState.yaw) * speed * (camState.autoWalk ? 0.45 : 1);
-      if (camState.posZ < -20) camState.posZ = 4.5;
       moved = true;
     }
     if (camState.keys.has('s') || camState.keys.has('arrowdown')) {
@@ -835,8 +1005,17 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       camState.posZ -= Math.sin(camState.yaw) * speed;
       moved = true;
     }
-    const bob = moved ? Math.sin(t * 4.5) * 0.035 : Math.sin(t * 0.7) * 0.012;
-    camera.position.set(camState.posX, camState.posY + bob, camState.posZ);
+    // Keep camera inside sanctuary courtyard boundaries
+    camState.posX = Math.max(-7.5, Math.min(7.5, camState.posX));
+    camState.posZ = Math.max(-6.5, Math.min(10.5, camState.posZ));
+    if (moved && localAvatarMesh) {
+      localAvatarMesh.position.x += (camState.posX - Math.sin(camState.yaw) * 1.9 - localAvatarMesh.position.x) * Math.min(1, dt * 5);
+      localAvatarMesh.position.z += (camState.posZ - Math.cos(camState.yaw) * 1.9 - localAvatarMesh.position.z) * Math.min(1, dt * 5);
+    }
+    const zoomX = Math.sin(camState.yaw) * camState.zoomOffset;
+    const zoomZ = Math.cos(camState.yaw) * camState.zoomOffset;
+    const bob = moved ? Math.sin(t * 4.5) * 0.032 : Math.sin(t * 0.7) * 0.01;
+    camera.position.set(camState.posX + zoomX, camState.posY + bob, camState.posZ + zoomZ);
     camera.rotation.order = 'YXZ';
     camera.rotation.y = camState.yaw;
     camera.rotation.x = camState.pitch;
@@ -868,7 +1047,18 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       else { camState.posX = 0; camState.posZ = 4.8; camState.posY = 1.6; camState.targetYaw = 0; camState.targetPitch = 0.05; }
     },
     triggerBell: triggerBellVisual,
-    getPose() { return { x: camState.posX, z: camState.posZ, yaw: camState.yaw }; },
+    triggerIncense: triggerIncenseVisual,
+    sitOnSeat(idx) {
+      const seat = seatMeshes[idx];
+      if (!seat) return;
+      localSeatIndex = idx;
+      localMoveTarget = { x: seat.x, z: seat.z, faceAltar: true };
+      spawnGroundRipple(seat.x, seat.z, 0x86efac);
+    },
+    getPose() {
+      if (localAvatarMesh) return { x: localAvatarMesh.position.x, z: localAvatarMesh.position.z, yaw: localAvatarMesh.rotation.y, seat: localSeatIndex };
+      return { x: camState.posX, z: camState.posZ, yaw: camState.yaw, seat: localSeatIndex };
+    },
     // Step 3: Avatar API
     setLocalAvatar(profile) {
       localAvatarProfile = { ...localAvatarProfile, ...profile };
@@ -880,12 +1070,16 @@ export function createZen3DEngine(canvas, callbacks = {}) {
         if (rec) avatarsGroup.remove(rec.mesh);
         const mesh = buildAvatarMesh(data.avatar || { display_name: data.name || '同修', robe_color: '#6b4c35', posture: 'sit' });
         avatarsGroup.add(mesh);
-        rec = { mesh, profileKey: JSON.stringify(data.avatar || {}) };
+        rec = { mesh, profileKey: JSON.stringify(data.avatar || {}), targetPos: null, targetYaw: 0 };
         remotePeers.set(peerId, rec);
       }
       if (data.pose) {
-        rec.mesh.position.set(data.pose.x || 1.6, 0.16, data.pose.z || 1.1);
-        rec.mesh.rotation.y = data.pose.yaw || 0;
+        rec.targetPos = new THREE.Vector3(data.pose.x || 1.6, 0.16, data.pose.z || 1.1);
+        rec.targetYaw = data.pose.yaw || 0;
+        if (rec.mesh.position.lengthSq() < 0.01) {
+          rec.mesh.position.copy(rec.targetPos);
+          rec.mesh.rotation.y = rec.targetYaw;
+        }
       }
       if (rec.mesh.userData.halo) {
         rec.mesh.userData.halo.scale.setScalar(data.speaking ? 1.25 : 1.0);

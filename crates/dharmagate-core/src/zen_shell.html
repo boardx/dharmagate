@@ -803,7 +803,11 @@ if (window.createZen3DEngine) {
     onBellClick: () => ringBell(),
     onBreathPhase: (label) => { const el = document.getElementById('breath-label'); if (el) el.textContent = label; },
     onFps: (fps) => { const el = document.getElementById('fps-pill'); if (el) el.textContent = `${fps} FPS`; },
-    onPoseChange: () => updateSpatialAudio(),
+    onPoseChange: () => { updateSpatialAudio(); broadcastPresence(); },
+    onSeatClick: (idx) => {
+      setStatus(`已移步落座第 ${idx + 1} 号莲花禅席（点击任意地面可自由漫步）`);
+      broadcastPresence();
+    },
   });
 }
 
@@ -2147,6 +2151,7 @@ function offerRoomIncense() {
   const wish = (wishInput?.value || '').trim() || '愿身心安乐，法喜充满';
   if (wishInput) wishInput.value = '';
   ringBell();
+  zen3d?.triggerIncense?.();
   zen3d?.triggerBell();
   roomIncenseCount++;
   const pill = document.getElementById('zen-incense-total');
@@ -2265,6 +2270,7 @@ function connectZenRoom(roomCode) {
       const pill = document.getElementById('zen-incense-total');
       if (pill) pill.textContent = `共上 ${roomIncenseCount} 炷香`;
       ringBell();
+      zen3d?.triggerIncense?.();
       zen3d?.triggerBell();
       appendRoomChat(msg.name || '同修', `🕯️ 敬上心香一炷 · ${msg.wish || '愿身心安乐'}`);
       return;
