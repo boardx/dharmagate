@@ -4137,21 +4137,10 @@ function initSites3DGlobe(items = []) {
             type: 'circle',
             source: 'sacred-sites',
             paint: {
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 11, 6, 16, 12, 24],
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 14, 6, 18, 12, 26],
               'circle-color': ['get', 'color'],
-              'circle-opacity': 0.34,
-              'circle-blur': 0.85,
-            },
-          },
-          {
-            id: 'sites-pin',
-            type: 'circle',
-            source: 'sacred-sites',
-            paint: {
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.8, 6, 7.0, 12, 9.5],
-              'circle-color': ['get', 'color'],
-              'circle-stroke-width': 2,
-              'circle-stroke-color': '#071411',
+              'circle-opacity': 0.26,
+              'circle-blur': 0.9,
             },
           },
         ],
@@ -4517,8 +4506,8 @@ function renderMediaPosterCards(container, items, kind) {
     const posterSrc = ytMatch ? `https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg` : fallbackImg;
     const badge = kind === 'video' ? '📺 视频精选' : '🎬 佛教影视';
     return `<article class="media-poster-card">` +
-      `<div class="media-poster-thumb" onclick="openItemReader('${esc(it.id)}')">` +
-      `<img src="${posterSrc}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">` +
+      `<div class="media-poster-thumb" style="background:url('${fallbackImg}') center/cover no-repeat;" onclick="openItemReader('${esc(it.id)}')">` +
+      `<img src="${posterSrc}" alt="${esc(title)}" loading="lazy" style="opacity:0;transition:opacity 0.35s ease;" onload="this.style.opacity=1;" onerror="this.remove();">` +
       `<div class="media-poster-scrim"></div>` +
       `<span class="media-kind-pill">${badge}</span>` +
       `<span class="media-play-badge" aria-hidden="true">▶</span>` +
