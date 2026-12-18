@@ -1845,18 +1845,30 @@
         <h2 class="section-seal-head"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">迹</span><span>我的道场参访足迹</span></h2>
         <div id="visits-list" class="list"></div>
         <h2 style="margin-top:14px;">本机 LanceDB 修学记忆轨迹（打开 / 看过 / 读过 / 问过）</h2>
-        <div class="row" style="margin-bottom:6px;">
-          <select id="lancedb-type-filter" onchange="loadLanceDbHistory()">
+        <div class="row" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;align-items:center;">
+          <select id="lancedb-type-filter" onchange="setLanceKindFilter(this.value)">
             <option value="all">全部轨迹</option>
             <option value="sutra_open">打开过的佛经</option>
             <option value="sutra_view">看过的佛经</option>
             <option value="sutra_read">读过/听过的佛经</option>
             <option value="ai_question">问过的问题</option>
           </select>
-          <input id="lancedb-search" type="search" placeholder="语义检索打开/看过/读过的佛经或问过的问题…" oninput="loadLanceDbHistory()">
+          <input id="lancedb-search" type="search" style="flex:1;min-width:200px;" placeholder="语义检索打开/看过/读过的佛经或问过的问题…" oninput="loadLanceDbHistory()">
           <span class="pill" id="lancedb-stats-pill">LanceDB 本地向量库</span>
         </div>
+        <div class="row" id="lancedb-quick-filters" style="margin-bottom:8px;flex-wrap:wrap;gap:5px;align-items:center;">
+          <button type="button" class="tab-btn active" data-lkind="all" onclick="setLanceKindFilter('all')">全部轨迹</button>
+          <button type="button" class="tab-btn" data-lkind="sutra_open" onclick="setLanceKindFilter('sutra_open')">📖 打开佛经</button>
+          <button type="button" class="tab-btn" data-lkind="sutra_view" onclick="setLanceKindFilter('sutra_view')">👁 看过佛经</button>
+          <button type="button" class="tab-btn" data-lkind="sutra_read" onclick="setLanceKindFilter('sutra_read')">🔊 读过/听过</button>
+          <button type="button" class="tab-btn" data-lkind="ai_question" onclick="setLanceKindFilter('ai_question')">💬 问过问题</button>
+          <span style="width:1px;height:14px;background:rgba(223,189,126,0.22);margin:0 3px;"></span>
+          <button type="button" class="tab-btn active" data-ltime="all" onclick="setLanceTimeFilter('all')">全部时间</button>
+          <button type="button" class="tab-btn" data-ltime="today" onclick="setLanceTimeFilter('today')">今日</button>
+          <button type="button" class="tab-btn" data-ltime="7d" onclick="setLanceTimeFilter('7d')">近 7 日</button>
+        </div>
         <div id="lancedb-events-list" class="list"></div>
+        <div id="lancedb-scroll-sentinel" style="text-align:center;padding:12px;font-size:12px;color:var(--muted);" hidden>下滑自动加载更多轨迹…</div>
       </section>
 
       <!-- TAB: LOCAL MODELS (On-demand installation, never bundled in installer) -->
@@ -3166,12 +3178,86 @@ function formatEventTime(msStr) {
   return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+let lanceAllItems = [];
+let lanceVisibleCount = 12;
+let lanceTimeFilter = 'all';
+let lanceScrollObserver = null;
+
+function setLanceKindFilter(kind) {
+  const sel = document.getElementById('lancedb-type-filter');
+  if (sel) sel.value = kind;
+  document.querySelectorAll('#lancedb-quick-filters [data-lkind]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lkind === kind);
+  });
+  loadLanceDbHistory();
+}
+
+function setLanceTimeFilter(tf) {
+  lanceTimeFilter = tf || 'all';
+  document.querySelectorAll('#lancedb-quick-filters [data-ltime]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ltime === lanceTimeFilter);
+  });
+  lanceVisibleCount = 12;
+  renderLanceDbSlice();
+}
+
+function renderLanceDbSlice() {
+  const box = document.getElementById('lancedb-events-list');
+  const sentinel = document.getElementById('lancedb-scroll-sentinel');
+  if (!box) return;
+  const now = Date.now();
+  const todayKey = localDayKeyFromDate(new Date());
+  const filtered = lanceAllItems.filter(ev => {
+    if (lanceTimeFilter === 'all') return true;
+    const n = Number(ev.created_at);
+    if (!n || Number.isNaN(n)) return false;
+    if (lanceTimeFilter === 'today') return localDayKeyFromDate(new Date(n > 1e12 ? n : n * 1000)) === todayKey;
+    if (lanceTimeFilter === '7d') return (now - (n > 1e12 ? n : n * 1000)) <= 7 * 86400000;
+    return true;
+  });
+  const labels = { sutra_open: '打开佛经', sutra_view: '看过佛经', sutra_read: '读过/听过', ai_question: '问过问题' };
+  const evSeals = { sutra_open: '阅', sutra_view: '看', sutra_read: '诵', ai_question: '问' };
+  if (!filtered.length) {
+    box.innerHTML = '<div class="item">当前筛选条件下暂无 LanceDB 轨迹记录。</div>';
+    if (sentinel) sentinel.hidden = true;
+    return;
+  }
+  const slice = filtered.slice(0, lanceVisibleCount);
+  box.innerHTML = slice.map(ev => {
+    const cleanDetail = String(ev.detail || '').replace(/#{1,6}\s*/g, '').replace(/\*\*/g, '').slice(0, 160);
+    return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">${evSeals[ev.event_type] || '记'}</span><div style="min-width:0;"><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong style="font-family:'Songti SC',Georgia,serif;">${esc(ev.title || ev.item_id)}</strong>` +
+      `<small>${formatEventTime(ev.created_at) ? `${formatEventTime(ev.created_at)} · ` : ''}${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(cleanDetail)}</small></div></div>` +
+      (ev.item_id && ev.item_id.startsWith('T') ? `<button class="ghost" onclick="openSutraById('${esc(ev.item_id)}','${esc(ev.title)}')">重读</button>` : '') +
+      `</div>`;
+  }).join('');
+  if (sentinel) {
+    sentinel.hidden = false;
+    if (lanceVisibleCount < filtered.length) {
+      sentinel.textContent = `已显示 ${slice.length} / ${filtered.length} 条 · 下滑自动加载更多轨迹…`;
+    } else {
+      sentinel.textContent = `已显示全部 ${filtered.length} 条修学轨迹`;
+    }
+    if (!lanceScrollObserver && typeof IntersectionObserver !== 'undefined') {
+      lanceScrollObserver = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting) && lanceVisibleCount < lanceAllItems.length) {
+          lanceVisibleCount += 15;
+          renderLanceDbSlice();
+        }
+      }, { rootMargin: '160px' });
+      lanceScrollObserver.observe(sentinel);
+    }
+  }
+}
+
 async function loadLanceDbHistory() {
   const box = document.getElementById('lancedb-events-list');
   const kind = document.getElementById('lancedb-type-filter')?.value || 'all';
   const q = document.getElementById('lancedb-search')?.value.trim() || '';
+  document.querySelectorAll('#lancedb-quick-filters [data-lkind]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lkind === kind);
+  });
   try {
-    const res = await (await fetch(`/api/lancedb/events?kind=${encodeURIComponent(kind)}&q=${encodeURIComponent(q)}&limit=50`)).json();
+    const res = await (await fetch(`/api/lancedb/events?kind=${encodeURIComponent(kind)}&q=${encodeURIComponent(q)}&limit=500`)).json();
     const s = res.stats || {};
     const summaryText = `修学足迹：已阅 ${s.sutra_open || 0} · 诵读 ${s.sutra_read || 0} · 问道 ${s.ai_question || 0}`;
     const pill = document.getElementById('lancedb-stats-pill');
@@ -3179,14 +3265,9 @@ async function loadLanceDbHistory() {
     const homePill = document.getElementById('wsx-lancedb-pill');
     if (homePill) homePill.textContent = summaryText;
     if (!box) return;
-    const labels = { sutra_open: '打开佛经', sutra_view: '看过佛经', sutra_read: '读过/听过', ai_question: '问过问题' };
-    const evSeals = { sutra_open: '阅', sutra_view: '看', sutra_read: '诵', ai_question: '问' };
-    box.innerHTML = (res.items || []).length
-      ? res.items.map(ev => `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">${evSeals[ev.event_type] || '记'}</span><div style="min-width:0;"><span class="badge">${labels[ev.event_type] || ev.event_type}</span><strong style="font-family:'Songti SC',Georgia,serif;">${esc(ev.title || ev.item_id)}</strong>` +
-          `<small>${formatEventTime(ev.created_at) ? `${formatEventTime(ev.created_at)} · ` : ''}${ev.progress_pct ? `进度 ${ev.progress_pct}% · ` : ''}${esc(ev.detail || '')}</small></div></div>` +
-          (ev.item_id && ev.item_id.startsWith('T') ? `<button class="ghost" onclick="openSutraById('${esc(ev.item_id)}','${esc(ev.title)}')">重读</button>` : '') +
-          `</div>`).join('')
-      : '<div class="item">暂无 LanceDB 轨迹记录；打开佛经、滚动阅读、语音朗读或提问后会自动写入本机 LanceDB。</div>';
+    lanceAllItems = res.items || [];
+    lanceVisibleCount = 12;
+    renderLanceDbSlice();
   } catch {}
 }
 
