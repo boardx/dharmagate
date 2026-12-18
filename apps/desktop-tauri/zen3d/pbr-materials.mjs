@@ -146,7 +146,7 @@ export function createSongPBRMaterials() {
       ctx.fillStyle = pg;
       ctx.fillRect(42, 46, w - 84, h - 92);
       // Soft Song ink-wash misty mountains at bottom of scroll
-      ctx.fillStyle = 'rgba(54,78,68,0.16)';
+      ctx.fillStyle = 'rgba(48, 70, 62, 0.14)';
       ctx.beginPath();
       ctx.moveTo(42, h - 120);
       ctx.quadraticCurveTo(150, h - 250, 260, h - 175);
@@ -155,28 +155,96 @@ export function createSongPBRMaterials() {
       ctx.lineTo(42, h - 46);
       ctx.closePath();
       ctx.fill();
-      // Subtle sun halo
-      const sg = ctx.createRadialGradient(w * 0.5, 220, 10, w * 0.5, 220, 110);
-      sg.addColorStop(0, 'rgba(212,168,86,0.22)');
-      sg.addColorStop(1, 'rgba(212,168,86,0)');
+      // Delicate ink-wash bamboo sprig in upper-right corner
+      ctx.save();
+      ctx.strokeStyle = 'rgba(42, 62, 54, 0.24)';
+      ctx.fillStyle = 'rgba(42, 62, 54, 0.22)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(w - 46, 170);
+      ctx.quadraticCurveTo(w - 115, 130, w - 150, 82);
+      ctx.stroke();
+      [[-108, 128, -0.45], [-132, 108, -0.95], [-88, 146, 0.15], [-146, 86, -0.2]].forEach(([dx, y, rot]) => {
+        ctx.save();
+        ctx.translate(w + dx, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+      // Subtle sun / moon halo behind calligraphy
+      const sg = ctx.createRadialGradient(w * 0.52, 275, 12, w * 0.52, 275, 135);
+      sg.addColorStop(0, 'rgba(216, 172, 90, 0.22)');
+      sg.addColorStop(1, 'rgba(216, 172, 90, 0)');
       ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(w * 0.5, 220, 110, 0, Math.PI * 2); ctx.fill();
-      // Main brushed calligraphy glyph
-      ctx.fillStyle = '#1b2622';
-      ctx.font = 'bold 210px "Songti SC", "STSong", Georgia, serif';
+      ctx.beginPath(); ctx.arc(w * 0.52, 275, 135, 0, Math.PI * 2); ctx.fill();
+
+      // Authentic Chinese Brush Calligraphy Glyph (行楷/狂草毛笔水墨质感)
+      ctx.save();
+      ctx.translate(w * 0.53, 305);
+      ctx.rotate(-0.045);
+      const calliFont = '700 258px "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", "BiauKaiTC", serif';
+      ctx.font = calliFont;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, w * 0.5, 315);
-      // Poetic subtitle
-      ctx.fillStyle = '#536158';
-      ctx.font = '26px "Songti SC", "STSong", Georgia, serif';
-      ctx.fillText(subtitle, w * 0.5, 510);
-      // Crimson Song artist seal
-      ctx.fillStyle = '#9e3b28';
-      ctx.fillRect(w - 122, 540, 38, 38);
-      ctx.fillStyle = '#f6efe0';
-      ctx.font = 'bold 20px "Songti SC", serif';
-      ctx.fillText('印', w - 103, 560);
+      // 1) Wet-ink outer bleed (水墨晕染)
+      ctx.shadowColor = 'rgba(18, 24, 20, 0.34)';
+      ctx.shadowBlur = 9;
+      ctx.fillStyle = 'rgba(20, 26, 22, 0.88)';
+      ctx.fillText(glyph, 0, 0);
+      // 2) Rich concentrated pine-soot ink core (松烟浓墨)
+      ctx.shadowBlur = 2;
+      const inkGrad = ctx.createLinearGradient(-90, -120, 90, 120);
+      inkGrad.addColorStop(0, '#111613');
+      inkGrad.addColorStop(0.55, '#1e2621');
+      inkGrad.addColorStop(1, '#2b332d');
+      ctx.fillStyle = inkGrad;
+      ctx.fillText(glyph, 1.5, -1);
+      // 3) Subtle dry-brush flying-white grain (飞白纸纹)
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.strokeStyle = 'rgba(241, 232, 212, 0.22)';
+      ctx.lineWidth = 1.6;
+      for (let k = 0; k < 14; k++) {
+        const yOff = -110 + k * 17 + (k % 3) * 3;
+        ctx.beginPath();
+        ctx.moveTo(-110, yOff);
+        ctx.quadraticCurveTo(0, yOff - 8, 110, yOff + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Authentic Vertical Song Calligraphy Colophon (竖排落款) on left side
+      const colophon = (subtitle || '應無所住而生其心').replace(/\s+/g, '');
+      ctx.save();
+      ctx.fillStyle = '#3a463f';
+      ctx.font = '500 23px "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const chars = [...colophon].slice(0, 12);
+      chars.forEach((ch, idx) => {
+        ctx.fillText(ch, 96, 172 + idx * 29);
+      });
+      ctx.restore();
+
+      // Hand-carved Crimson Song Artist Seal (朱文篆印) below vertical colophon
+      const sealX = 78;
+      const sealY = Math.min(542, 178 + chars.length * 29 + 12);
+      ctx.save();
+      ctx.fillStyle = '#a33624';
+      ctx.beginPath();
+      ctx.roundRect(sealX, sealY, 36, 36, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#f5ecd8';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(sealX + 3.5, sealY + 3.5, 29, 29);
+      ctx.fillStyle = '#f8f0df';
+      ctx.font = 'bold 21px "Kaiti TC", "STKaiti", "Songti SC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('禪', sealX + 18, sealY + 19);
+      ctx.restore();
     });
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     return tex;

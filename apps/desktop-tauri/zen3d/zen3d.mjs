@@ -187,9 +187,10 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   let bellAngle = 0;
   let incenseBoost = 0;
 
-  let localAvatarProfile = { display_name: '行者', robe_color: '#2f5446', skin_tone: '#e7c4a4', aura_color: '#8edbb0', hat_style: 'none', hand_prop: 'beads' };
+  let localAvatarProfile = { display_name: '青衫居士', avatar_style: 'scholar_tea', robe_color: '#2e4e42', skin_tone: '#f3d2b6', aura_color: '#96e4b8', hat_style: 'none', hand_prop: 'beads' };
   let localAvatarMesh = null;
   let aiGuideMesh = null;
+  let companionMeshes = [];
   let localSeatIndex = 2;
   let localMoveTarget = null;
   const remotePeers = new Map();
@@ -239,7 +240,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   function spawnAiGuideAvatar(name = '玄奘小沙弥 ✦') {
     if (aiGuideMesh) avatarsGroup.remove(aiGuideMesh);
     aiGuideMesh = buildSculptedMonk(
-      { display_name: name, robe_color: '#3c4c40', skin_tone: '#edd0b0', aura_color: '#f7c96d', hat_style: 'none', hand_prop: 'lantern' },
+      { display_name: name, avatar_style: 'little_monk', robe_color: '#4a5d4e', skin_tone: '#f3d2b6', aura_color: '#f7c96d', hat_style: 'none', hand_prop: 'lantern' },
       mats,
       true
     );
@@ -248,6 +249,24 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     aiGuideMesh.position.set(seat.x, 0.25, seat.z);
     aiGuideMesh.lookAt(0, 0.25, 0.6);
     avatarsGroup.add(aiGuideMesh);
+
+    // Cozy diverse cute AI companions on flanking cushions so the hall feels alive & warm!
+    companionMeshes.forEach((m) => avatarsGroup.remove(m));
+    companionMeshes = [];
+    const cozyCast = [
+      { seatIdx: 0, profile: { display_name: '禅猫小橘 ✦', avatar_style: 'zen_cat', robe_color: '#b85a3a', aura_color: '#ffd088' } },
+      { seatIdx: 4, profile: { display_name: '月宫玉兔 ✦', avatar_style: 'jade_rabbit', robe_color: '#5f8780', aura_color: '#b8f2e6' } },
+      { seatIdx: 3, profile: { display_name: '青莲居士 ✦', avatar_style: 'lotus_maiden', robe_color: '#4e776c', aura_color: '#f6b8ca' } },
+    ];
+    cozyCast.forEach(({ seatIdx, profile }) => {
+      const s = world?.seatMeshes?.[seatIdx];
+      if (!s) return;
+      const cm = buildSculptedMonk(profile, mats, false);
+      cm.position.set(s.x, 0.25, s.z);
+      cm.lookAt(0, 0.25, -0.4);
+      avatarsGroup.add(cm);
+      companionMeshes.push(cm);
+    });
   }
 
   function spawnGroundRipple(x, z, colorHex = 0xffe096) {
@@ -540,11 +559,18 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     }
     ptAttr.needsUpdate = true;
 
-    // 5. Monk Breathing, Seat Movement & Emote Animations
+    // 5. Monk Breathing, Cute Head/Ear Motion, Seat Movement & Emote Animations
     const animateMonk = (m, phaseOff = 0) => {
       if (!m?.userData?.body) return;
       const b = 1 + Math.sin(t * 1.1 + phaseOff) * 0.018 + breathFactor * 0.02;
       m.userData.body.scale.set(1, b, 1);
+      if (m.userData.headGroup) {
+        m.userData.headGroup.rotation.z = Math.sin(t * 0.85 + phaseOff) * 0.045;
+        m.userData.headGroup.rotation.x = Math.sin(t * 0.55 + phaseOff * 1.3) * 0.035;
+      }
+      if (m.userData.earGroup) {
+        m.userData.earGroup.rotation.z = Math.sin(t * 2.6 + phaseOff) * 0.04;
+      }
       if (m.userData.halo) m.userData.halo.rotation.z = t * 0.35;
       if (m.userData.handLantern) m.userData.handLantern.position.y = 0.72 + Math.sin(t * 2.1 + phaseOff) * 0.04;
       if (m.userData.emotePulse > 0) {
@@ -570,6 +596,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       animateMonk(localAvatarMesh, 0);
     }
     if (aiGuideMesh) animateMonk(aiGuideMesh, 1.4);
+    companionMeshes.forEach((cm, idx) => animateMonk(cm, 2.2 + idx * 1.1));
     remotePeers.forEach((rec, idx) => {
       if (rec.targetPos) rec.mesh.position.lerp(rec.targetPos, dt * 4.0);
       animateMonk(rec.mesh, idx * 0.7);

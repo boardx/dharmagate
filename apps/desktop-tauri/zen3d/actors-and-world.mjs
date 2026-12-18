@@ -27,143 +27,440 @@ export function makeNameTagSprite(text, isAi = false) {
   return sp;
 }
 
+function resolveArchetype(profile = {}, isAi = false) {
+  const explicit = profile.avatar_style || profile.archetype || '';
+  const valid = new Set(['little_monk', 'lotus_maiden', 'scholar_tea', 'zen_cat', 'cloud_deer', 'jade_rabbit']);
+  if (valid.has(explicit)) return explicit;
+  if (valid.has(profile.hat_style)) return profile.hat_style;
+  const nm = String(profile.display_name || '');
+  if (/猫|橘/.test(nm)) return 'zen_cat';
+  if (/鹿|敦煌/.test(nm)) return 'cloud_deer';
+  if (/兔|月/.test(nm)) return 'jade_rabbit';
+  if (/莲华|青莲|莲池|女/.test(nm)) return 'lotus_maiden';
+  if (/茶|青衫|竹|文士|居士/.test(nm)) return 'scholar_tea';
+  if (isAi || /沙弥|玄奘|禅僧|法师/.test(nm)) return 'little_monk';
+  return 'scholar_tea';
+}
+
+function makeCuteFaceTexture(archetype, skinHex) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  // Base warm porcelain/fur skin
+  const baseCol = archetype === 'zen_cat' ? '#f7d8b5'
+    : archetype === 'jade_rabbit' ? '#fbf6ee'
+    : archetype === 'cloud_deer' ? '#f4dfc4'
+    : (skinHex || '#f3d2b6');
+  ctx.fillStyle = baseCol;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Subtle top hair / fur shading for cute Chibi framing
+  if (archetype === 'lotus_maiden' || archetype === 'scholar_tea') {
+    ctx.fillStyle = '#232026';
+    ctx.beginPath();
+    ctx.rect(0, 0, 256, 98);
+    ctx.fill();
+    // Cute curved bangs framing the face center (u=0.5 => x=128)
+    ctx.fillStyle = baseCol;
+    ctx.beginPath();
+    ctx.ellipse(128, 128, 52, 54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Delicate wisps of bangs
+    ctx.fillStyle = '#232026';
+    ctx.beginPath();
+    ctx.moveTo(86, 86); ctx.quadraticCurveTo(106, 108, 122, 86);
+    ctx.moveTo(124, 84); ctx.quadraticCurveTo(142, 110, 168, 86);
+    ctx.fill();
+  } else if (archetype === 'zen_cat') {
+    // Cute orange tabby forehead stripes
+    ctx.fillStyle = '#de8d46';
+    ctx.beginPath(); ctx.ellipse(128, 66, 62, 34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c46f2b';
+    [-16, 0, 16].forEach((dx) => {
+      ctx.beginPath(); ctx.roundRect(124 + dx, 76, 7, 22, 4); ctx.fill();
+    });
+  } else if (archetype === 'cloud_deer') {
+    // Warm fawn crown + tiny golden forehead star
+    ctx.fillStyle = '#e0b384';
+    ctx.beginPath(); ctx.ellipse(128, 58, 72, 34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8d26a';
+    ctx.beginPath();
+    ctx.moveTo(128, 92); ctx.lineTo(132, 102); ctx.lineTo(142, 105);
+    ctx.lineTo(132, 108); ctx.lineTo(128, 118); ctx.lineTo(124, 108);
+    ctx.lineTo(114, 105); ctx.lineTo(124, 102); ctx.closePath();
+    ctx.fill();
+  }
+
+  // Soft rosy cheek blushes (腮红)
+  [98, 158].forEach((cx) => {
+    const rg = ctx.createRadialGradient(cx, 146, 2, cx, 146, 18);
+    rg.addColorStop(0, 'rgba(244, 132, 138, 0.56)');
+    rg.addColorStop(1, 'rgba(244, 132, 138, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(cx, 146, 18, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Cute expressive eyes (centered around x=128, y=130)
+  ctx.strokeStyle = '#2c201b';
+  ctx.lineWidth = 4.2;
+  ctx.lineCap = 'round';
+  if (archetype === 'zen_cat' || archetype === 'jade_rabbit' || archetype === 'lotus_maiden') {
+    // Happy crescent smiling eyes (◠ ◠)
+    [106, 150].forEach((ex) => {
+      ctx.beginPath();
+      ctx.arc(ex, 133, 9.5, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    });
+  } else {
+    // Serene smiling meditative eyes (˘ ˘) with warm gentle brows
+    [106, 150].forEach((ex) => {
+      ctx.beginPath();
+      ctx.arc(ex, 126, 9.5, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+    });
+  }
+  // Soft eyebrows
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = 'rgba(72, 52, 42, 0.65)';
+  ctx.beginPath();
+  ctx.moveTo(96, 114); ctx.quadraticCurveTo(106, 110, 115, 114);
+  ctx.moveTo(141, 114); ctx.quadraticCurveTo(150, 110, 160, 114);
+  ctx.stroke();
+
+  // Cute mouth & animal whiskers
+  ctx.strokeStyle = '#8b4e3e';
+  ctx.lineWidth = 3.0;
+  if (archetype === 'zen_cat' || archetype === 'jade_rabbit') {
+    // Tiny pink nose + cute :3 / w smile
+    ctx.fillStyle = '#e88b94';
+    ctx.beginPath(); ctx.ellipse(128, 141, 4.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(122, 147, 5.5, 0.1 * Math.PI, 0.92 * Math.PI);
+    ctx.arc(134, 147, 5.5, 0.08 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    if (archetype === 'zen_cat') {
+      ctx.strokeStyle = 'rgba(74, 52, 38, 0.72)';
+      ctx.lineWidth = 2;
+      [-1, 1].forEach((dir) => {
+        [139, 147, 155].forEach((wy, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(128 + dir * 24, wy);
+          ctx.lineTo(128 + dir * 48, wy + (idx - 1) * 4);
+          ctx.stroke();
+        });
+      });
+    }
+  } else {
+    // Warm peaceful smile
+    ctx.beginPath();
+    ctx.arc(128, 144, 8, 0.18 * Math.PI, 0.82 * Math.PI);
+    ctx.stroke();
+  }
+
+  // Subtle vermilion/gold forehead urna / lotus dot for monk & lotus maiden
+  if (archetype === 'little_monk') {
+    ctx.fillStyle = '#d94d3a';
+    ctx.beginPath(); ctx.arc(128, 108, 3.6, 0, Math.PI * 2); ctx.fill();
+  } else if (archetype === 'lotus_maiden') {
+    ctx.fillStyle = '#e85d75';
+    ctx.beginPath();
+    ctx.moveTo(128, 100); ctx.lineTo(131.5, 108); ctx.lineTo(128, 114); ctx.lineTo(124.5, 108); ctx.closePath();
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /**
- * Sculpted Expressive Song-Dynasty Monk / Practitioner Avatar
- * Replaces primitive bowling-pin shapes with layered kasaya robe, cross-legged lotus base,
- * diagonal stole, prayer beads, bamboo hat / zen cap, luminous halo & breathing animation.
+ * Diverse Adorable Chibi Song-Dynasty Zen Avatar Builder
+ * 6 distinct archetypes: little_monk, lotus_maiden, scholar_tea, zen_cat, cloud_deer, jade_rabbit
  */
 export function buildSculptedMonk(profile = {}, mats, isAi = false) {
   const g = new THREE.Group();
-  const robeCol = new THREE.Color(profile.robe_color || (isAi ? '#34473e' : '#2f5446'));
-  const skinCol = new THREE.Color(profile.skin_tone || '#e7c4a4');
-  const auraCol = new THREE.Color(profile.aura_color || (isAi ? '#f6c86e' : '#8edbb0'));
+  const archetype = resolveArchetype(profile, isAi);
+  const defaultRobe = archetype === 'lotus_maiden' ? '#568579'
+    : archetype === 'zen_cat' ? '#b85a3a'
+    : archetype === 'cloud_deer' ? '#3d7478'
+    : archetype === 'jade_rabbit' ? '#6a8e87'
+    : (isAi ? '#4a5d4e' : '#3a5d4f');
+  const robeCol = new THREE.Color(profile.robe_color || defaultRobe);
+  const skinCol = new THREE.Color(profile.skin_tone || '#f3d2b6');
+  const auraCol = new THREE.Color(profile.aura_color || (isAi ? '#f6c86e' : '#96e4b8'));
 
-  const robeMat = new THREE.MeshStandardMaterial({ color: robeCol, roughness: 0.72, metalness: 0.04 });
-  const robeInnerMat = new THREE.MeshStandardMaterial({ color: robeCol.clone().multiplyScalar(0.68), roughness: 0.78 });
-  const sashMat = new THREE.MeshStandardMaterial({ color: isAi ? 0xd9a852 : 0xb88b48, roughness: 0.42, metalness: 0.35 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.58, metalness: 0.02 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: robeCol, roughness: 0.68, metalness: 0.05 });
+  const robeInnerMat = new THREE.MeshStandardMaterial({ color: robeCol.clone().multiplyScalar(0.72), roughness: 0.74 });
+  const sashMat = new THREE.MeshStandardMaterial({ color: isAi ? 0xe4b258 : 0xcfa054, roughness: 0.36, metalness: 0.38 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.56, metalness: 0.02 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x221f26, roughness: 0.45, metalness: 0.12 });
+  const pinkInnerMat = new THREE.MeshStandardMaterial({ color: 0xf4a8b4, roughness: 0.6 });
 
   const body = new THREE.Group();
   g.add(body);
 
-  // Cross-legged seated lotus lower robe base (sculpted wide oval drape)
-  const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.46, 0.32, 20), robeMat);
-  lowerRobe.position.y = 0.16;
+  // Cute plump cross-legged seated lotus lower robe base
+  const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.44, 0.30, 22), robeMat);
+  lowerRobe.position.y = 0.15;
   lowerRobe.castShadow = true;
   lowerRobe.receiveShadow = true;
   body.add(lowerRobe);
 
   // Left & Right folded lotus knees wrapped in fabric
-  [-0.22, 0.22].forEach((kx) => {
-    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), robeMat);
+  [-0.21, 0.21].forEach((kx) => {
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), robeMat);
     knee.scale.set(1.15, 0.62, 0.95);
-    knee.position.set(kx, 0.11, 0.14);
+    knee.position.set(kx, 0.105, 0.14);
     knee.castShadow = true;
     body.add(knee);
   });
 
-  // Upper torso & flowing Song robe sleeves
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.44, 18), robeMat);
-  torso.position.y = 0.50;
+  // Upper torso (slightly more compact for adorable Chibi proportions!)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.24, 0.38, 20), robeMat);
+  torso.position.y = 0.45;
   torso.castShadow = true;
   body.add(torso);
 
-  // Diagonal Kasaya stole drape (iconic Buddhist monastic sash)
-  const stole = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.032, 10, 24), sashMat);
-  stole.position.set(0, 0.52, 0.01);
-  stole.rotation.set(0.55, 0.22, 0.65);
-  body.add(stole);
+  // Collar / Kasaya / Ribbon detail per archetype
+  if (archetype === 'zen_cat') {
+    // Crimson silk collar + shiny golden bell
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 10, 24), new THREE.MeshStandardMaterial({ color: 0xc23b2b, roughness: 0.4 }));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 0.63, 0.01);
+    body.add(collar);
+    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 12), mats.antiqueGold);
+    bell.position.set(0, 0.60, 0.175);
+    body.add(bell);
+    // Cute curved orange cat tail peeking out behind
+    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.26, 8, 12), new THREE.MeshStandardMaterial({ color: 0xde8d46, roughness: 0.62 }));
+    tail.position.set(0.24, 0.22, -0.34);
+    tail.rotation.set(-0.55, 0.3, -0.6);
+    body.add(tail);
+  } else if (archetype === 'jade_rabbit') {
+    // Fluffy snowy puff tail behind
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), new THREE.MeshStandardMaterial({ color: 0xfbf6ee, roughness: 0.85 }));
+    puff.position.set(0, 0.18, -0.40);
+    body.add(puff);
+    // Soft celadon cape shoulder collar
+    const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.14, 20), new THREE.MeshStandardMaterial({ color: 0x8db6a9, roughness: 0.65 }));
+    cape.position.y = 0.56;
+    body.add(cape);
+  } else {
+    // Diagonal Kasaya stole drape (iconic Song monastic / scholar sash)
+    const stole = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.030, 10, 24), sashMat);
+    stole.position.set(0, 0.47, 0.01);
+    stole.rotation.set(0.55, 0.22, 0.65);
+    body.add(stole);
+  }
 
   // Waist belt sash
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.024, 8, 22), sashMat);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.022, 8, 22), sashMat);
   belt.rotation.x = Math.PI / 2;
-  belt.position.y = 0.36;
+  belt.position.y = 0.33;
   body.add(belt);
 
+  // Flowing celestial ribbon (披帛) for lotus_maiden & cloud_deer
+  if (archetype === 'lotus_maiden' || archetype === 'cloud_deer') {
+    const ribMat = new THREE.MeshStandardMaterial({
+      color: archetype === 'cloud_deer' ? 0x5cc4b8 : 0xf4b6c4,
+      emissive: archetype === 'cloud_deer' ? 0x1b5954 : 0x6b2838,
+      emissiveIntensity: 0.25,
+      roughness: 0.4,
+      transparent: true,
+      opacity: 0.86,
+    });
+    const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.024, 10, 32, Math.PI * 1.15), ribMat);
+    ribbon.position.set(0, 0.62, -0.06);
+    ribbon.rotation.set(0.22, 0, -0.22);
+    body.add(ribbon);
+  }
+
   // Wide draped Song sleeves meeting at the front
-  [-0.20, 0.20].forEach((sx) => {
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.22, 6, 12), robeInnerMat);
-    sleeve.position.set(sx, 0.48, 0.07);
+  [-0.19, 0.19].forEach((sx) => {
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.20, 6, 12), robeInnerMat);
+    sleeve.position.set(sx, 0.44, 0.07);
     sleeve.rotation.set(0.45, 0, sx < 0 ? 0.48 : -0.48);
     sleeve.castShadow = true;
     body.add(sleeve);
   });
 
-  // Hands resting in Dhyana Mudra + glowing prayer beads (念珠)
-  const hands = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), skinMat);
-  hands.scale.set(1.35, 0.65, 0.85);
-  hands.position.set(0, 0.36, 0.22);
+  // Hands resting in Dhyana Mudra + prayer beads or celadon teacup
+  const hands = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), skinMat);
+  hands.scale.set(1.3, 0.65, 0.85);
+  hands.position.set(0, 0.34, 0.22);
   body.add(hands);
 
-  const beadRing = new THREE.Group();
-  beadRing.position.set(0, 0.37, 0.24);
-  const beadMat = new THREE.MeshStandardMaterial({ color: 0xdba654, roughness: 0.3, metalness: 0.45 });
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), beadMat);
-    b.position.set(Math.cos(a) * 0.07, Math.sin(a) * 0.025, Math.sin(a) * 0.045);
-    beadRing.add(b);
+  if (archetype === 'scholar_tea') {
+    // Cute Song celadon teacup resting in hands
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.042, 0.065, 16), mats.celadon);
+    cup.position.set(0, 0.38, 0.24);
+    body.add(cup);
+  } else {
+    const beadRing = new THREE.Group();
+    beadRing.position.set(0, 0.35, 0.24);
+    const beadMat = new THREE.MeshStandardMaterial({ color: 0xdba654, roughness: 0.28, metalness: 0.45 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), beadMat);
+      b.position.set(Math.cos(a) * 0.068, Math.sin(a) * 0.025, Math.sin(a) * 0.042);
+      beadRing.add(b);
+    }
+    body.add(beadRing);
   }
-  body.add(beadRing);
 
-  // Neck + Sculpted serene head
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.08, 12), skinMat);
-  neck.position.y = 0.74;
-  body.add(neck);
+  // Adorable Chibi Head Group (with expressive face texture + archetype ears/hair/antlers!)
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 0.84, 0);
+  body.add(headGroup);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 18), skinMat);
-  head.position.y = 0.89;
+  const faceTex = makeCuteFaceTexture(archetype, profile.skin_tone);
+  const headMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.56, metalness: 0.02 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 24, 20), headMat);
+  head.rotation.y = -Math.PI / 2; // Align UV center (u=0.5) to +Z front!
   head.castShadow = true;
-  body.add(head);
+  headGroup.add(head);
 
-  // Serene meditative closed eyes (subtle dark ink strokes on front face)
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x2a1f18 });
-  [-0.052, 0.052].forEach((ex) => {
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.01), eyeMat);
-    eye.position.set(ex, 0.895, 0.146);
-    body.add(eye);
-  });
+  const earGroup = new THREE.Group();
+  headGroup.add(earGroup);
 
-  // Headgear: Bamboo Hat (斗笠) or Song Zen Cap (僧帽)
+  // Archetype-specific adorable hair, ears, antlers & ornaments
+  if (archetype === 'lotus_maiden') {
+    // Song double hair buns (双丫髻) + golden pins + pink lotus blossom!
+    [-0.14, 0.14].forEach((bx) => {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), hairMat);
+      bun.position.set(bx, 0.155, -0.02);
+      headGroup.add(bun);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), mats.antiqueGold);
+      pin.position.set(bx, 0.155, -0.02);
+      pin.rotation.z = bx < 0 ? 0.7 : -0.7;
+      headGroup.add(pin);
+    });
+    // Mini blooming pink lotus flower ornament on left bun
+    const flower = new THREE.Group();
+    flower.position.set(-0.15, 0.14, 0.055);
+    const petalMat = new THREE.MeshStandardMaterial({ color: 0xf79eb4, emissive: 0x6b2032, emissiveIntensity: 0.25, roughness: 0.4 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const pt = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), petalMat);
+      pt.scale.set(0.7, 1.3, 0.5);
+      pt.position.set(Math.cos(a) * 0.028, Math.sin(a) * 0.028, 0);
+      flower.add(pt);
+    }
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), mats.antiqueGold);
+    flower.add(core);
+    headGroup.add(flower);
+  } else if (archetype === 'scholar_tea') {
+    // Song scholar topknot + jade hairpin (束发玉冠)
+    const knot = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.062, 0.085, 14), hairMat);
+    knot.position.set(0, 0.21, -0.02);
+    headGroup.add(knot);
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.012, 8, 18), mats.antiqueGold);
+    crown.rotation.x = Math.PI / 2;
+    crown.position.set(0, 0.195, -0.02);
+    headGroup.add(crown);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.19, 8), mats.celadon);
+    pin.rotation.z = Math.PI / 2;
+    pin.position.set(0, 0.21, -0.02);
+    headGroup.add(pin);
+  } else if (archetype === 'zen_cat') {
+    // Pointy adorable orange cat ears with pink inner ears
+    const catFurMat = new THREE.MeshStandardMaterial({ color: 0xde8d46, roughness: 0.62 });
+    [-0.125, 0.125].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.14, 12), catFurMat);
+      ear.position.set(ex, 0.185, 0.01);
+      ear.rotation.z = ex < 0 ? 0.34 : -0.34;
+      earGroup.add(ear);
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.09, 10), pinkInnerMat);
+      inner.position.set(ex * 0.98, 0.18, 0.038);
+      inner.rotation.z = ex < 0 ? 0.34 : -0.34;
+      earGroup.add(inner);
+    });
+  } else if (archetype === 'cloud_deer') {
+    // Adorable branching golden Dunhuang antlers + soft fawn ears
+    const fawnMat = new THREE.MeshStandardMaterial({ color: 0xe0b384, roughness: 0.6 });
+    [-1, 1].forEach((side) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), fawnMat);
+      ear.scale.set(1.5, 0.65, 0.55);
+      ear.position.set(side * 0.185, 0.115, 0.0);
+      ear.rotation.z = side * 0.35;
+      earGroup.add(ear);
+      // Main antler stem + cute branch
+      const stem = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.17, 6, 10), mats.antiqueGold);
+      stem.position.set(side * 0.095, 0.245, 0.0);
+      stem.rotation.z = -side * 0.28;
+      earGroup.add(stem);
+      const branch = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.085, 6, 8), mats.antiqueGold);
+      branch.position.set(side * 0.14, 0.285, 0.01);
+      branch.rotation.z = -side * 0.85;
+      earGroup.add(branch);
+    });
+  } else if (archetype === 'jade_rabbit') {
+    // Tall soft white bunny ears (right ear adorably bent slightly!)
+    const bunnyMat = new THREE.MeshStandardMaterial({ color: 0xfbf6ee, roughness: 0.62 });
+    const leftEar = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.22, 8, 12), bunnyMat);
+    leftEar.position.set(-0.085, 0.28, -0.01);
+    leftEar.rotation.z = 0.16;
+    earGroup.add(leftEar);
+    const leftIn = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.16, 6, 10), pinkInnerMat);
+    leftIn.position.set(-0.082, 0.275, 0.022);
+    leftIn.rotation.z = 0.16;
+    earGroup.add(leftIn);
+
+    const rightEar = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.21, 8, 12), bunnyMat);
+    rightEar.position.set(0.098, 0.26, 0.02);
+    rightEar.rotation.set(0.28, 0, -0.34);
+    earGroup.add(rightEar);
+    const rightIn = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.15, 6, 10), pinkInnerMat);
+    rightIn.position.set(0.095, 0.255, 0.048);
+    rightIn.rotation.set(0.28, 0, -0.34);
+    earGroup.add(rightIn);
+  }
+
+  // Optional Headgear override: Bamboo Hat (斗笠) or Song Zen Cap (僧帽)
   const hatStyle = profile.hat_style || 'none';
   if (hatStyle === 'bamboo_hat') {
     const hat = new THREE.Mesh(
-      new THREE.ConeGeometry(0.38, 0.16, 24),
+      new THREE.ConeGeometry(0.42, 0.17, 24),
       new THREE.MeshStandardMaterial({ color: 0xc8a468, roughness: 0.82 })
     );
-    hat.position.y = 1.05;
+    hat.position.y = 0.20;
     hat.castShadow = true;
-    body.add(hat);
+    headGroup.add(hat);
   } else if (hatStyle === 'zen_cap') {
     const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.162, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      new THREE.SphereGeometry(0.202, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
       robeInnerMat
     );
-    cap.position.y = 0.90;
-    body.add(cap);
+    cap.position.y = 0.015;
+    headGroup.add(cap);
   }
 
   // Luminous Sacred Halo Ring behind head (subtle golden rim glow without washing out face!)
   const haloMat = new THREE.MeshStandardMaterial({
     color: auraCol,
     emissive: auraCol,
-    emissiveIntensity: isAi ? 1.45 : 1.15,
+    emissiveIntensity: isAi ? 1.35 : 1.05,
     roughness: 0.25,
     metalness: 0.4,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.78,
   });
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.014, 12, 36), haloMat);
-  halo.position.set(0, 0.90, -0.11);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.013, 12, 36), haloMat);
+  halo.position.set(0, 0.86, -0.14);
   body.add(halo);
 
-  // Optional Handheld Lantern (floating gently beside avatar with warm light)
-  if (profile.hand_prop === 'lantern' || isAi) {
+  // Floating Companion Charm / Lantern (moon pearl for jade_rabbit, warm lantern for AI/lantern prop)
+  if (archetype === 'jade_rabbit') {
+    const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 14), mats.lanternGlow);
+    pearl.position.set(0.36, 0.76, 0.18);
+    body.add(pearl);
+    g.userData.handLantern = pearl;
+  } else if (profile.hand_prop === 'lantern' || profile.accessory === 'lantern' || isAi) {
     const lan = new THREE.Group();
     lan.position.set(0.38, 0.72, 0.18);
-    const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.13, 12), mats.lanternGlow);
-    const topCap = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.04, 12), mats.darkTimber);
-    topCap.position.y = 0.08;
+    const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.125, 12), mats.lanternGlow);
+    const topCap = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.038, 12), mats.darkTimber);
+    topCap.position.y = 0.078;
     lan.add(bulb, topCap);
     body.add(lan);
     g.userData.handLantern = lan;
@@ -171,10 +468,13 @@ export function buildSculptedMonk(profile = {}, mats, isAi = false) {
 
   // Name plaque
   const tag = makeNameTagSprite(profile.display_name || (isAi ? '玄奘小沙弥 ✦' : '行者'), isAi);
-  tag.position.set(0, 1.38, 0);
+  tag.position.set(0, 1.44, 0);
   g.add(tag);
 
   g.userData.body = body;
+  g.userData.headGroup = headGroup;
+  g.userData.earGroup = earGroup;
+  g.userData.archetype = archetype;
   g.userData.halo = halo;
   g.userData.baseY = 0;
   return g;

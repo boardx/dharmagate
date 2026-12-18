@@ -1149,12 +1149,13 @@
           </div>
         </div>
         <div class="row" style="flex-wrap:wrap;margin-bottom:12px;justify-content:space-between;">
-          <div class="row" style="gap:6px;">
-            <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 行脚禅僧</button>
-            <button type="button" class="quick-chip" onclick="applyAvatarPreset('scholar')">🍵 青衫居士</button>
-            <button type="button" class="quick-chip" onclick="applyAvatarPreset('dunhuang')">✨ 敦煌金莲</button>
-            <button type="button" class="quick-chip" onclick="applyAvatarPreset('hermit')">🎋 山林茶客</button>
-            <button type="button" class="quick-chip" onclick="applyAvatarPreset('pureland')">🕯️ 净土行者</button>
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('monk')">🪷 玄奘小沙弥</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('lotus')">🌸 青莲居士</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('scholar')">🍵 松风茶客</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('cat')">🐱 禅猫小橘</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('deer')">🦌 九色灵鹿</button>
+            <button type="button" class="quick-chip" onclick="applyAvatarPreset('rabbit')">🐰 月宫玉兔</button>
           </div>
           <button type="button" class="ghost" onclick="randomizeSongAvatar()">🎲 随缘随机换装</button>
         </div>
@@ -1229,12 +1230,28 @@
               </div>
             </div>
             <div class="av-field">
-              <label>帽冠样式</label>
-              <select id="av-hat" hidden onchange="syncLiveAvatarPreview()"><option value="none">自然无帽</option><option value="zen_cap">禅帽</option><option value="bamboo_hat">行脚斗笠</option></select>
-              <div class="av-tile-group" id="av-hat-tiles">
-                <button type="button" class="av-tile active" data-val="none" onclick="pickAvatarTile('av-hat','none')">🌿 自然无帽</button>
-                <button type="button" class="av-tile" data-val="zen_cap" onclick="pickAvatarTile('av-hat','zen_cap')">🧢 宋式禅帽</button>
+              <label>3D 萌系宋风形象 / 帽冠</label>
+              <select id="av-hat" hidden onchange="syncLiveAvatarPreview()">
+                <option value="little_monk">玄奘小沙弥</option>
+                <option value="lotus_maiden">青莲双丫髻</option>
+                <option value="scholar_tea">宋风束发玉冠</option>
+                <option value="zen_cat">禅猫小橘</option>
+                <option value="cloud_deer">九色灵鹿</option>
+                <option value="jade_rabbit">月宫玉兔</option>
+                <option value="bamboo_hat">行脚斗笠</option>
+                <option value="zen_cap">宋式禅帽</option>
+                <option value="none">自然无帽</option>
+              </select>
+              <div class="av-tile-group" id="av-hat-tiles" style="grid-template-columns:repeat(3,1fr);">
+                <button type="button" class="av-tile" data-val="little_monk" onclick="pickAvatarTile('av-hat','little_monk')">🪷 小沙弥</button>
+                <button type="button" class="av-tile" data-val="lotus_maiden" onclick="pickAvatarTile('av-hat','lotus_maiden')">🌸 青莲双髻</button>
+                <button type="button" class="av-tile active" data-val="scholar_tea" onclick="pickAvatarTile('av-hat','scholar_tea')">🍵 束发玉冠</button>
+                <button type="button" class="av-tile" data-val="zen_cat" onclick="pickAvatarTile('av-hat','zen_cat')">🐱 禅猫小橘</button>
+                <button type="button" class="av-tile" data-val="cloud_deer" onclick="pickAvatarTile('av-hat','cloud_deer')">🦌 九色灵鹿</button>
+                <button type="button" class="av-tile" data-val="jade_rabbit" onclick="pickAvatarTile('av-hat','jade_rabbit')">🐰 月宫玉兔</button>
                 <button type="button" class="av-tile" data-val="bamboo_hat" onclick="pickAvatarTile('av-hat','bamboo_hat')">🎋 行脚斗笠</button>
+                <button type="button" class="av-tile" data-val="zen_cap" onclick="pickAvatarTile('av-hat','zen_cap')">🧢 宋式禅帽</button>
+                <button type="button" class="av-tile" data-val="none" onclick="pickAvatarTile('av-hat','none')">🌿 自然无帽</button>
               </div>
             </div>
             <div class="av-field">
@@ -4065,11 +4082,12 @@ async function loadAvatarData() {
 }
 
 const AVATAR_PRESETS = {
-  monk: { display_name: '明心禅僧', tradition: '禅宗 · 止观', bio: '行住坐卧皆是禅，邀你共坐松风下。', robe_color: '#6b4c35', skin_tone: '#e8c4a2', aura_color: '#dfbd7e', hat_style: 'zen_cap', accessory: 'beads', posture: 'sit' },
-  scholar: { display_name: '青衫居士', tradition: '般若 · 心经', bio: '案头一卷心经，灯下一杯清茶。', robe_color: '#2e4e42', skin_tone: '#edd0b4', aura_color: '#86efac', hat_style: 'none', accessory: 'scroll', posture: 'sit' },
-  dunhuang: { display_name: '敦煌莲华', tradition: '华严 · 敦煌美学', bio: '如莲不著水，亦如日月不住空。', robe_color: '#9e5232', skin_tone: '#f0d2b6', aura_color: '#fbbf24', hat_style: 'none', accessory: 'lantern', posture: 'sit' },
-  hermit: { display_name: '竹林茶客', tradition: '曹洞 · 吃茶去', bio: '松风煮茗，随缘结识同频善友。', robe_color: '#3f574a', skin_tone: '#e3bc96', aura_color: '#d4b47a', hat_style: 'bamboo_hat', accessory: 'lantern', posture: 'walk' },
-  pureland: { display_name: '莲池行者', tradition: '净土 · 念佛回向', bio: '每晚共放一盏莲灯，愿诸众生安乐。', robe_color: '#4c3b52', skin_tone: '#ebd0b7', aura_color: '#fde68a', hat_style: 'none', accessory: 'beads', posture: 'sit' },
+  monk: { display_name: '明心小沙弥', tradition: '禅宗 · 止观', bio: '行住坐卧皆是禅，邀你共坐松风下。', robe_color: '#6b4c35', skin_tone: '#f3d2b6', aura_color: '#dfbd7e', hat_style: 'little_monk', accessory: 'beads', posture: 'sit' },
+  lotus: { display_name: '青莲居士', tradition: '般若 · 心经', bio: '如莲不著水，一念清凉自在。', robe_color: '#4e776c', skin_tone: '#f5d8be', aura_color: '#f6b8ca', hat_style: 'lotus_maiden', accessory: 'lantern', posture: 'sit' },
+  scholar: { display_name: '松风茶客', tradition: '曹洞 · 吃茶去', bio: '案头一卷心经，灯下一杯清茶。', robe_color: '#2e4e42', skin_tone: '#f0d0b4', aura_color: '#86efac', hat_style: 'scholar_tea', accessory: 'scroll', posture: 'sit' },
+  cat: { display_name: '禅猫小橘', tradition: '灵宠 · 欢喜禅', bio: '呼噜呼噜观呼吸，晒着月光一起打坐喵~', robe_color: '#b85a3a', skin_tone: '#f7d8b5', aura_color: '#ffd088', hat_style: 'zen_cat', accessory: 'beads', posture: 'sit' },
+  deer: { display_name: '九色灵鹿', tradition: '敦煌 · 慈悲林', bio: '踏云而来，与十方善友同听清越引磬。', robe_color: '#3d7478', skin_tone: '#f4dfc4', aura_color: '#7ee6dc', hat_style: 'cloud_deer', accessory: 'lantern', posture: 'sit' },
+  rabbit: { display_name: '月宫玉兔', tradition: '净土 · 莲池月', bio: '每晚放飞一盏莲灯，愿诸众生身心安乐。', robe_color: '#5f8780', skin_tone: '#fbf6ee', aura_color: '#b8f2e6', hat_style: 'jade_rabbit', accessory: 'lantern', posture: 'sit' },
 };
 
 function syncLiveAvatarPreview() {
@@ -4109,9 +4127,9 @@ function pickAvatarTile(selectId, val) {
   if (s) { s.value = val; syncLiveAvatarPreview(); strikeWoodblock(); }
 }
 function randomizeSongAvatar() {
-  const robes = ['#2e4e42','#54746b','#9e3f2b','#7d6847','#26302d'];
-  const auras = ['#dfbd7e','#f3dfb6','#86efac','#f6d48b'];
-  const hats = ['none','zen_cap','bamboo_hat'];
+  const robes = ['#2e4e42','#54746b','#9e3f2b','#7d6847','#4e776c','#3d7478','#b85a3a'];
+  const auras = ['#dfbd7e','#f6b8ca','#86efac','#ffd088','#7ee6dc','#b8f2e6'];
+  const hats = ['little_monk','lotus_maiden','scholar_tea','zen_cat','cloud_deer','jade_rabbit','bamboo_hat'];
   const accs = ['beads','lantern','scroll'];
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   document.getElementById('av-robe').value = pick(robes);
