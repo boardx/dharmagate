@@ -29,6 +29,8 @@
 | BG-20 | 佛教宗派传承图谱 & 大德详传 | 将「宗派」与「历代祖师 / 近现代大德」彻底分离；新增 ReactFlow 风格可拖拽缩放 18 宗派法脉传承图谱与大德全屏详传阅读页（支持语音朗读） | ✅ 已完成（`audit_schools_flow.png`, `audit_master_detail_reader.png`） |
 | BG-21 | 3D 真实纯语音打坐与念佛共修 | 彻底移除全部假 NPC（默认仅真实在席者）；完成 10 轮围绕「打坐共修 / 念佛共修」的纯语音连麦（`video: false`）、入定自动闭麦 + 空格发言、同步木鱼节拍共念与自动功课落库 | ✅ 已完成（`audit_3d_real_only_sit.png`, `audit_3d_real_only_chant.png`） |
 | BG-22 | 全量隔离 E2E 自动化测试套件 | 落地 `scripts/e2e-desktop-audit.mjs` + 29 项 Rust 契约单测（隔离临时目录/随机端口/死端口 Ollama）；首轮实测 29/29 + 9/9 全绿（0 错），并当场捕获修复 SQLite UTC 跨日时区 Bug | ✅ 已完成（`e2e_baseline_report.json`） |
+| BG-23 | 多人共修统一 UI + WebRTC 纯语音实测 | 修复邀请/受邀不同界面、同席重叠、ICE 丢包与已有同修未主动发 Offer 等 5 大 Bug；2-Peer Playwright 实测双人同房（`2/1000`）、双向聊天/上香/同步静坐与 WebRTC `connected`（`audioTracks: 1, videoTracks: 0`） | ✅ 已完成（`audit_multiuser_2peer_sync.png`） |
+| BG-24 | 81 道场 10 轮千人空间建筑总纲与接线 | 产出 `docs/81-SANCTUARIES-ARCHITECTURE-1000P.md` 与 `sites_arch_81.js`，81/81 座道场均具独特历史地标、毛笔题字、专属声景与 `1,110–1,908` 人三圈层容量并接入客户端 | ✅ 已完成（`81/81`, `minCap: 1110`） |
 
 ## 三、下一阶段技术与体验 Backlog（Queued）
 
