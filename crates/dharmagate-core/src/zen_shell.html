@@ -170,6 +170,212 @@
     width: 148px; padding: 3px 9px !important; font-size: 11.5px !important; border-radius: 999px !important;
     background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(223,189,126,0.3) !important;
   }
+  /* Circular Designed Song Medallion Markers on 3D Globe + Animated Hover Card */
+  .globe-medallion {
+    position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+    transform-origin: center bottom; transition: transform 0.24s cubic-bezier(.22,1,.36,1), z-index 0s;
+    z-index: 2;
+  }
+  .globe-medallion:hover { transform: scale(1.22) translateY(-3px); z-index: 40 !important; }
+  .globe-medallion-ring {
+    width: 32px; height: 32px; border-radius: 50%; padding: 2px;
+    background: linear-gradient(135deg, #ffe29f, #b88435, #7ef0b8);
+    box-shadow: 0 0 14px rgba(230, 196, 127, 0.55), 0 4px 10px rgba(0,0,0,0.55);
+    animation: medPulse 3.6s ease-in-out infinite;
+  }
+  @keyframes medPulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(230,196,127,0.45), 0 4px 10px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 0 20px rgba(255,222,148,0.85), 0 4px 14px rgba(0,0,0,0.6); }
+  }
+  .globe-medallion-ring img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+    border: 1px solid rgba(10,20,16,0.85);
+  }
+  .globe-medallion-name {
+    margin-top: 2px; padding: 1px 6px; border-radius: 999px; font: 600 10px/1.3 "Songti SC", "PingFang SC", serif;
+    color: #f8efdc; background: rgba(8, 18, 15, 0.82); border: 1px solid rgba(223, 189, 126, 0.38);
+    white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,0.75); pointer-events: none;
+  }
+  .globe-medallion-hovercard {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; width: 238px;
+    transform: translate(-50%, 10px) scale(0.92); opacity: 0; pointer-events: none;
+    padding: 9px; border-radius: 13px;
+    background: rgba(9, 20, 16, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(230, 196, 127, 0.55); box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(.22,1,.36,1);
+    text-align: left;
+  }
+  .globe-medallion:hover .globe-medallion-hovercard {
+    opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto;
+  }
+  .globe-medallion-hovercard img {
+    width: 100%; height: 108px; object-fit: cover; border-radius: 8px;
+    border: 1px solid rgba(223,189,126,0.3); display: block; margin-bottom: 6px;
+  }
+  /* Apple TV+ / MUBI Cinema Poster Card Grid for 100 Films & 100 Videos */
+  .media-cinema-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 13px;
+  }
+  .media-poster-card {
+    position: relative; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    background: rgba(15, 27, 22, 0.78); border: 1px solid rgba(223, 189, 126, 0.24);
+    transition: transform 0.24s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.24s ease;
+  }
+  .media-poster-card:hover {
+    transform: translateY(-4px); border-color: rgba(230, 196, 127, 0.62);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+  }
+  .media-poster-thumb {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0c1713; cursor: pointer;
+  }
+  .media-poster-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.45s cubic-bezier(.22,1,.36,1);
+  }
+  .media-poster-card:hover .media-poster-thumb img { transform: scale(1.07); }
+  .media-poster-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,16,13,0.08) 0%, rgba(8,16,13,0.18) 55%, rgba(8,16,13,0.88) 100%);
+  }
+  .media-play-badge {
+    position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 13px; color: #16241d; font-weight: 700;
+    background: linear-gradient(135deg, #f5d896, #c6913f); box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease;
+  }
+  .media-poster-card:hover .media-play-badge { transform: scale(1.12); }
+  .media-kind-pill {
+    position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
+    background: rgba(9, 19, 15, 0.78); border: 1px solid rgba(223,189,126,0.42); color: var(--gold);
+    backdrop-filter: blur(8px);
+  }
+  .media-poster-body { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .media-poster-title {
+    font: 600 14px/1.35 "Songti SC", Georgia, serif; color: #f7efe0;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .media-poster-sub { font-size: 11px; color: var(--gold); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-poster-desc {
+    font-size: 11.5px; color: var(--muted); line-height: 1.48; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* Indra's Net Gamified AI Cosmos Progression & Quest Strip */
+  .indra-quest-strip {
+    display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  @media (max-width: 960px) { .indra-quest-strip { grid-template-columns: 1fr 1fr; } }
+  .indra-stat-card {
+    padding: 9px 11px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(46,107,80,0.22), rgba(15,28,23,0.82));
+    border: 1px solid rgba(223,189,126,0.34); display: flex; flex-direction: column; gap: 4px;
+  }
+  .indra-quest-btn {
+    padding: 9px 11px; border-radius: 12px; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(223,189,126,0.22);
+    display: flex; flex-direction: column; gap: 3px; transition: all 0.18s ease;
+  }
+  .indra-quest-btn:hover { background: rgba(223,189,126,0.14); border-color: rgba(223,189,126,0.58); transform: translateY(-1px); }
+  .indra-quest-btn.done { border-color: rgba(134,239,172,0.55); background: rgba(46,107,80,0.25); }
+  .indra-layer-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .indra-layer-bar button { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; }
+  .indra-layer-bar button.active { background: rgba(223,189,126,0.24); border-color: var(--gold); color: #fff6df; }
+  /* Tang-Dynasty Ancient Buddhist Book Cover Shelf (唐代古籍装帧经藏卡片) */
+  .tang-canon-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 15px 14px;
+    padding: 4px 2px 10px;
+  }
+  .tang-book-card {
+    display: flex; flex-direction: column; gap: 7px;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1);
+  }
+  .tang-book-card:hover { transform: translateY(-5px); }
+  .tang-book-cover {
+    position: relative; width: 100%; aspect-ratio: 3 / 4.15; border-radius: 4px 10px 10px 4px;
+    cursor: pointer; overflow: hidden;
+    box-shadow:
+      inset 14px 0 18px rgba(0,0,0,0.34),
+      3px 0 0 #dfd2b5,
+      5px 1px 0 #b9a886,
+      7px 2px 0 #d5c6a3,
+      0 14px 28px rgba(0, 0, 0, 0.52);
+    border: 1px solid rgba(230, 196, 127, 0.34);
+    transition: transform 0.32s cubic-bezier(.22,1,.36,1), box-shadow 0.32s ease;
+  }
+  .tang-book-card:hover .tang-book-cover {
+    transform: perspective(760px) rotateY(-7deg);
+    box-shadow:
+      inset 14px 0 20px rgba(0,0,0,0.36),
+      4px 0 0 #e9dcc0,
+      7px 1px 0 #bda984,
+      10px 3px 0 #d8c8a5,
+      0 20px 38px rgba(0, 0, 0, 0.65);
+  }
+  /* 5 Authentic Tang-Dynasty Brocade & Huangbo Paper Themes */
+  .tang-book-cover.t-huangbo { background: radial-gradient(circle at 70% 25%, #caa45e, #987439 62%, #6d5022 100%); }
+  .tang-book-cover.t-ganzhi  { background: radial-gradient(circle at 70% 25%, #203752, #142438 62%, #0b1522 100%); }
+  .tang-book-cover.t-zhu     { background: radial-gradient(circle at 70% 25%, #7a2d24, #551b15 62%, #380f0b 100%); }
+  .tang-book-cover.t-qing    { background: radial-gradient(circle at 70% 25%, #284b3e, #1a342a 62%, #0f201a 100%); }
+  .tang-book-cover.t-tan     { background: radial-gradient(circle at 70% 25%, #5b3e2b, #3e281b 62%, #28180f 100%); }
+  /* Silk brocade damask texture overlay */
+  .tang-book-cover::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,236,192,0.22) 0 1px, transparent 1px 12px),
+      repeating-linear-gradient(-45deg, rgba(255,236,192,0.18) 0 1px, transparent 1px 12px);
+  }
+  /* Left stitched binding spine (唐宋四眼线装书脊) */
+  .tang-book-spine {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 16px;
+    border-right: 1px solid rgba(235, 206, 146, 0.36);
+    background: linear-gradient(90deg, rgba(0,0,0,0.42), rgba(0,0,0,0.1));
+    display: flex; flex-direction: column; justify-content: space-evenly; align-items: center;
+    padding: 14px 0; pointer-events: none;
+  }
+  .tang-book-stitch {
+    width: 11px; height: 2px; border-radius: 1px; background: rgba(235, 210, 158, 0.65);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  /* Vertical Xuan-paper Title Slip (竖排乌丝栏题签) */
+  .tang-title-slip {
+    position: absolute; top: 14px; right: 16px; width: 38px; max-height: 76%;
+    padding: 9px 4px; border-radius: 2px;
+    background: linear-gradient(180deg, #f6edd8, #e8d9b8);
+    border: 1.5px solid #2b241d;
+    box-shadow: inset 0 0 0 2px #f4ead2, inset 0 0 0 3px rgba(43,36,29,0.55), 0 4px 12px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tang-book-cover.t-ganzhi .tang-title-slip {
+    background: linear-gradient(180deg, #1b2f47, #122133);
+    border-color: #e6c47f;
+    box-shadow: inset 0 0 0 2px #16283d, inset 0 0 0 3px rgba(230,196,127,0.55), 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .tang-title-vertical {
+    writing-mode: vertical-rl; text-orientation: upright;
+    font: 600 15px/1.15 "Xingkai TC", "Kaiti TC", "STKaiti", "Songti SC", serif;
+    letter-spacing: 0.14em; color: #1d1915; max-height: 158px; overflow: hidden;
+  }
+  .tang-book-cover.t-ganzhi .tang-title-vertical { color: #f6d98c; text-shadow: 0 0 8px rgba(246,217,140,0.35); }
+  .tang-book-chop {
+    position: absolute; left: 26px; bottom: 14px; width: 26px; height: 26px; border-radius: 3px;
+    background: #a53524; border: 1px solid rgba(250,235,205,0.72); color: #faf0dc;
+    font: 700 12px/24px "Kaiti TC", "Songti SC", serif; text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .tang-book-vol {
+    position: absolute; left: 26px; top: 14px; padding: 2px 6px; border-radius: 3px;
+    font: 500 10px/1.2 "Songti SC", serif; color: #f7ecd4;
+    background: rgba(10, 18, 15, 0.56); border: 1px solid rgba(230, 196, 127, 0.35);
+  }
+  .tang-book-offline {
+    position: absolute; right: 10px; bottom: 12px; width: 8px; height: 8px; border-radius: 50%;
+    background: #7ef0b8; box-shadow: 0 0 8px #7ef0b8;
+  }
+  .tang-book-meta { padding: 0 2px; display: flex; flex-direction: column; gap: 3px; }
+  .tang-book-meta strong {
+    font: 600 13px/1.3 "Songti SC", Georgia, serif; color: #f6efe0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tang-book-meta small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sites-globe-stage.fullscreen {
     position: fixed !important; inset: 0 !important; z-index: 92 !important;
     width: 100vw !important; height: 100vh !important; border-radius: 0 !important; margin: 0 !important;
@@ -1033,12 +1239,42 @@
             </div>
           </div>
         </div>
-        <div id="planet-daily-sign-wrap" style="padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(212,180,122,0.14),rgba(46,107,80,0.12));border:1px solid rgba(212,180,122,0.35);font-size:13px;line-height:1.6;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <span class="song-seal">签</span>
-            <span id="planet-daily-sign" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;">正在感应你的本机修学轨迹与今日佛缘…</span>
+        <div class="indra-quest-strip" id="indra-quest-strip" aria-label="六度波罗蜜修学境界与今日微功课">
+          <div class="indra-stat-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <strong id="indra-rank-title" style="color:var(--gold);font:600 13.5px 'Songti SC',serif;">🪷 莲池闻法客 · Lv.2</strong>
+              <span class="pill" id="indra-xp-pill" style="font-size:10.5px;color:#9ef0c0;">功德 120 XP</span>
+            </div>
+            <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+              <div id="indra-xp-bar" style="height:100%;width:48%;background:linear-gradient(90deg,#7ef0b8,#f6c86e);transition:width 0.4s ease;"></div>
+            </div>
+            <small id="indra-paramita-line" style="font-size:11px;color:var(--muted);">闻思修·善友·道场联动推演中</small>
           </div>
-          <button type="button" class="ghost" style="flex-shrink:0;" onclick="quickAskAi('请为我解读今日灵犀禅签：' + (document.getElementById('planet-daily-sign')?.textContent || ''))">✨ AI 解签</button>
+          <button type="button" class="indra-quest-btn" id="indra-q-tea" onclick="completeIndraQuest('tea',this)">
+            <strong style="font-size:12px;color:#f6efe0;">🍵 布施 · 星图敬茶</strong>
+            <small style="font-size:11px;color:var(--muted);">给同频善友奉茶结缘 (+15 XP)</small>
+          </button>
+          <button type="button" class="indra-quest-btn" id="indra-q-site" onclick="completeIndraQuest('site',this)">
+            <strong style="font-size:12px;color:#f6efe0;">🏔️ 精进 · 点亮祖庭</strong>
+            <small style="font-size:11px;color:var(--muted);">飞往 AI 推荐数字道场 (+20 XP)</small>
+          </button>
+          <button type="button" class="indra-quest-btn" id="indra-q-sit" onclick="completeIndraQuest('sit',this)">
+            <strong style="font-size:12px;color:#f6efe0;">🧘 禅定 · 众力共修</strong>
+            <small style="font-size:11px;color:var(--muted);">入席 3D 禅堂同坐 (+25 XP)</small>
+          </button>
+        </div>
+        <div id="planet-ai-inference-card" style="padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(46,107,80,0.2),rgba(212,180,122,0.14));border:1px solid rgba(212,180,122,0.38);font-size:12.5px;line-height:1.55;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <span class="song-seal">因</span>
+            <div style="min-width:0;">
+              <strong style="color:var(--gold);font-size:12px;">✨ AI 因陀罗网缘起推演（融合你的读经·道场·善友轨迹）</strong>
+              <div id="planet-daily-sign" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;">正在感应你的本机修学轨迹与今日佛缘…</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-shrink:0;">
+            <button type="button" class="ghost" style="font-size:11.5px;padding:4px 9px;" onclick="refreshIndraAiInference()">↻ 重新推演</button>
+            <button type="button" class="primary" style="font-size:11.5px;padding:4px 10px;" onclick="quickAskAi('请基于我的修学轨迹为我解读今日因陀罗网佛缘与实修建议：' + (document.getElementById('planet-daily-sign')?.textContent || ''))">✨ AI 深度开示</button>
+          </div>
         </div>
         <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;justify-content:space-between;" aria-label="AI 心境感应">
           <div class="row" style="gap:6px;">
@@ -1053,11 +1289,17 @@
         </div>
         <div id="planet-koan-box" class="koan-box" hidden></div>
         <div id="planet-mood-result" class="mod-card" style="margin-bottom:10px;" hidden></div>
-        <div class="module-grid" style="align-items:stretch;">
+        <div class="module-grid" style="align-items:stretch;grid-template-columns:1.32fr 1fr;">
           <div class="mod-card planet-stage-frame">
-            <span class="planet-hint-pill">拖拽 360° 旋转 · 点击星辰结缘</span>
-            <canvas id="soul-planet-canvas" width="460" height="320" style="width:100%;height:300px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(46,78,66,0.55), rgba(10,18,15,0.92));cursor:grab;display:block;"></canvas>
-            <div id="planet-selected-soul" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.045);border:1px solid rgba(223,189,126,0.22);font-size:12.5px;">点击星图上的发光同修或 AI 善知识查看佛缘名片</div>
+            <div class="indra-layer-bar" id="indra-layer-bar" aria-label="因陀罗网星图图层筛选">
+              <button type="button" class="active" onclick="setIndraLayer('all',this)">🌌 全部因陀罗网</button>
+              <button type="button" onclick="setIndraLayer('friends',this)">🙏 我的善友</button>
+              <button type="button" onclick="setIndraLayer('sites',this)">🏔️ 81 数字道场</button>
+              <button type="button" onclick="setIndraLayer('souls',this)">✨ AI 与同修</button>
+              <span style="margin-left:auto;font-size:11px;color:var(--muted);">拖拽 360° · 点击节点联动道场/善友</span>
+            </div>
+            <canvas id="soul-planet-canvas" width="600" height="360" style="width:100%;height:340px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(34,72,58,0.62), rgba(7,15,12,0.96));cursor:grab;display:block;"></canvas>
+            <div id="planet-selected-soul" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.045);border:1px solid rgba(223,189,126,0.22);font-size:12.5px;">点击星图上的「我」、善友、数字道场或 AI 善知识，查看缘起联结并一键直达</div>
           </div>
           <div class="mod-card" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;"></div>
@@ -3918,25 +4160,46 @@ function initSites3DGlobe(items = []) {
 
     sitesGlobeMap.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
-    sitesGlobeMap.on('mouseenter', 'sites-pin', (e) => {
-      sitesGlobeMap.getCanvas().style.cursor = 'pointer';
-      const f = e.features?.[0];
-      if (!f) return;
+    // Replace plain dots with designed circular Song-Dynasty medallion thumbnails + short name + animated hover preview card!
+    try { sitesGlobeMap.setLayoutProperty('sites-pin', 'visibility', 'none'); } catch {}
+    features.forEach((f, idx) => {
       const p = f.properties;
-      popup.setLngLat(f.geometry.coordinates)
-        .setHTML(`<div style="font:600 12.5px 'Songti SC',serif;color:#17261f;">${esc(p.title)}</div><div style="font-size:11px;color:#41564c;">${esc(p.code)} · ${esc(p.spaceName)}</div>`)
+      const shortName = String(p.title || p.code).split(/[·・\s]/).pop().slice(0, 6) || p.code;
+      const el = document.createElement('div');
+      el.className = 'globe-medallion';
+      el.innerHTML =
+        `<div class="globe-medallion-hovercard">` +
+        `<img src="/_dharmagate/art/sites/${esc(p.code)}.jpg" alt="${esc(p.title)}" loading="lazy">` +
+        `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;">` +
+        `<strong style="font:600 13px/1.25 'Songti SC',serif;color:#f7ebd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.title)}</strong>` +
+        `<span class="pill" style="font-size:9.5px;color:var(--gold);padding:1px 6px;">${esc(p.code)}</span>` +
+        `</div>` +
+        `<div style="font-size:10.5px;color:var(--muted);margin-bottom:3px;">${esc(p.alt)}</div>` +
+        `<div style="font-size:11px;color:#9ef0c0;margin-bottom:7px;">专属禅场：${esc(p.spaceName)}</div>` +
+        `<div style="display:flex;gap:5px;">` +
+        `<button type="button" class="primary med-enter-btn" style="flex:1;padding:4px 8px;font-size:11px;">🪷 进入 3D 禅堂</button>` +
+        `<button type="button" class="ghost med-fly-btn" style="padding:4px 8px;font-size:11px;">🌍 飞近</button>` +
+        `</div>` +
+        `</div>` +
+        `<div class="globe-medallion-ring" style="animation-delay:${(idx % 9) * -0.4}s;">` +
+        `<img src="/_dharmagate/art/sites/${esc(p.code)}.jpg" alt="${esc(p.title)}" loading="lazy">` +
+        `</div>` +
+        `<span class="globe-medallion-name">${esc(shortName)}</span>`;
+
+      el.querySelector('.med-enter-btn')?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        visitSiteIn3D(p.itemId, p.title, p.spaceId, p.lighting);
+      });
+      el.querySelector('.med-fly-btn')?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        flyGlobeToSite(p.code, p.itemId, p.title);
+      });
+      el.addEventListener('click', () => {
+        flyGlobeToSite(p.code, p.itemId, p.title);
+      });
+      new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat(f.geometry.coordinates)
         .addTo(sitesGlobeMap);
-    });
-    sitesGlobeMap.on('mouseleave', 'sites-pin', () => {
-      sitesGlobeMap.getCanvas().style.cursor = '';
-      popup.remove();
-    });
-    sitesGlobeMap.on('click', 'sites-pin', (e) => {
-      const f = e.features?.[0];
-      if (!f) return;
-      const p = f.properties;
-      flyGlobeToSite(p.code, p.itemId, p.title);
     });
 
     ['mousedown', 'touchstart', 'wheel'].forEach((ev) => {
@@ -4083,19 +4346,32 @@ function setCanonCollection(col) {
 function renderCanonRowHtml(it) {
   const sub = [it.id, it.author, it.extent].filter(Boolean).join(' · ');
   const col = it.collection || 'T';
-  const sealMap = { T: '大', X: '卍', J: '嘉', B: '补', ZW: '外', N: '南' };
-  const sealChar = sealMap[col] || '藏';
-  const statusBadge = it.offline_cached
-    ? `<span class="badge" style="background:rgba(74,222,128,0.16);color:#86efac;">● 已离线可读</span>`
-    : `<span class="badge">${esc(col)}</span>`;
-  return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
-    `<span class="song-seal" style="width:26px;height:26px;font-size:12px;">${sealChar}</span>` +
-    `<div style="min-width:0;">${statusBadge}<strong style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;font-size:14.5px;">${esc(it.title)}</strong><small>${esc(sub)}</small></div></div>` +
-    `<div class="row" style="flex-shrink:0;">` +
-    `<button class="primary" type="button" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读经典</button>` +
-    `<button class="ghost" type="button" onclick="quickAskAi('请以正知正见用白话导读《${esc(it.title)}》（${esc(it.id)}）的缘起背景、核心教义与实修要点')">✨ 导读</button>` +
-    `<button class="ghost" type="button" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">收藏</button>` +
-    `</div></div>`;
+  const sealMap = { T: '大藏', X: '卍续', J: '嘉兴', B: '补编', ZW: '藏外', N: '南传' };
+  const sealChar = (sealMap[col] || '经藏').slice(0, 1);
+  const themes = ['t-huangbo', 't-ganzhi', 't-zhu', 't-qing', 't-tan'];
+  let h = 0;
+  const idStr = String(it.id || it.title || '');
+  for (let i = 0; i < idStr.length; i++) h = (h * 31 + idStr.charCodeAt(i)) >>> 0;
+  const themeCls = themes[h % themes.length];
+  const dispTitle = typeof formatSutraScript === 'function' ? formatSutraScript(it.title || '') : (it.title || '');
+  const slipTitle = dispTitle.replace(/[（(].*?[）)]/g, '').slice(0, 9);
+  const volLabel = it.extent || col;
+  return `<article class="tang-book-card">` +
+    `<div class="tang-book-cover ${themeCls}" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')" title="点击展开阅读《${esc(dispTitle)}》">` +
+    `<div class="tang-book-spine"><span class="tang-book-stitch"></span><span class="tang-book-stitch"></span><span class="tang-book-stitch"></span><span class="tang-book-stitch"></span></div>` +
+    `<span class="tang-book-vol">${esc(volLabel)}</span>` +
+    `<div class="tang-title-slip"><div class="tang-title-vertical">${esc(slipTitle)}</div></div>` +
+    `<span class="tang-book-chop">${sealChar}</span>` +
+    `${it.offline_cached ? '<span class="tang-book-offline" title="已缓存本机离线全文"></span>' : ''}` +
+    `</div>` +
+    `<div class="tang-book-meta">` +
+    `<strong title="${esc(dispTitle)}">${esc(dispTitle)}</strong>` +
+    `<small title="${esc(sub)}">${esc(it.author || it.id)}</small>` +
+    `<div class="row" style="gap:4px;margin-top:2px;">` +
+    `<button class="primary" type="button" style="flex:1;padding:3px 6px;font-size:11px;" onclick="openCanonReader('${esc(it.id)}','${esc(it.title)}','${esc(sub)}')">阅读</button>` +
+    `<button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="quickAskAi('请以正知正见用白话导读《${esc(it.title)}》（${esc(it.id)}）的缘起背景、核心教义与实修要点')">✨</button>` +
+    `<button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="quickBookmark('canon','canon:${esc(it.id)}','${esc(it.title)}','${esc(it.online_url)}')">⭐</button>` +
+    `</div></div></article>`;
 }
 
 function setupCanonInfiniteScroll() {
@@ -4169,6 +4445,7 @@ async function loadFullCanonCatalogue(append = false) {
       return;
     }
     const html = items.map(renderCanonRowHtml).join('');
+    box.className = 'tang-canon-grid';
     if (append) box.insertAdjacentHTML('beforeend', html);
     else box.innerHTML = html;
 
@@ -4215,8 +4492,48 @@ async function loadCatalogueTab(tabName, kind) {
     ['film','video'].forEach(k => document.getElementById('media-sub-' + k)?.classList.toggle('active', k === kind));
     const q = document.getElementById('media-filter').value;
     const {items} = await (await fetch(`/api/local/search?kind=${kind}&limit=100&q=${encodeURIComponent(q)}`)).json();
-    renderCatalogueItems(document.getElementById('media-list'), items, false);
+    renderMediaPosterCards(document.getElementById('media-list'), items, kind);
   }
+}
+
+function renderMediaPosterCards(container, items, kind) {
+  if (!container) return;
+  container.className = 'media-cinema-grid';
+  if (!items || !items.length) {
+    container.innerHTML = '<div class="item">未找到匹配的影视或视频内容。</div>';
+    return;
+  }
+  const hashIdx = (str) => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (Math.abs(h) % 81) + 1;
+  };
+  items.forEach(it => itemCache.set(it.id, it));
+  container.innerHTML = items.map((it, idx) => {
+    const title = it.title || it.id;
+    const fallbackNum = String(((hashIdx(it.id || title) + idx * 7) % 81) + 1).padStart(2, '0');
+    const fallbackImg = `/_dharmagate/art/sites/DG-${fallbackNum}.jpg`;
+    const ytMatch = String(it.id || '').match(/^video:([A-Za-z0-9_-]{8,15})$/);
+    const posterSrc = ytMatch ? `https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg` : fallbackImg;
+    const badge = kind === 'video' ? '📺 视频精选' : '🎬 佛教影视';
+    return `<article class="media-poster-card">` +
+      `<div class="media-poster-thumb" onclick="openItemReader('${esc(it.id)}')">` +
+      `<img src="${posterSrc}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}';">` +
+      `<div class="media-poster-scrim"></div>` +
+      `<span class="media-kind-pill">${badge}</span>` +
+      `<span class="media-play-badge" aria-hidden="true">▶</span>` +
+      `</div>` +
+      `<div class="media-poster-body">` +
+      `<div class="media-poster-title" title="${esc(title)}">${esc(title)}</div>` +
+      `<div class="media-poster-sub">${esc(it.subtitle || '')}</div>` +
+      `<div class="media-poster-desc">${esc(it.summary || '点击查看详情或请本机 AI 进行佛学正见导赏。')}</div>` +
+      `<div class="row" style="gap:5px;margin-top:4px;">` +
+      `<button class="primary" type="button" style="flex:1;padding:4px 8px;font-size:11.5px;" onclick="openItemReader('${esc(it.id)}')">▶ 查看详情</button>` +
+      `<button class="ghost" type="button" style="padding:4px 8px;font-size:11.5px;" onclick="quickAskAi('请以正知正见为我导赏《${esc(title)}》的佛学内涵与观影启发')">✨ AI 导赏</button>` +
+      `<button class="ghost" type="button" style="padding:4px 7px;font-size:11.5px;" onclick="bookmarkItem('${esc(it.id)}','${esc(title)}','${esc(kind)}')">⭐</button>` +
+      `</div>` +
+      `</div></article>`;
+  }).join('');
 }
 document.getElementById('canon-filter').oninput = () => loadCatalogueTab('canon', state.canonKind);
 document.getElementById('media-filter').oninput = () => loadCatalogueTab('media', state.mediaKind);
@@ -5188,31 +5505,83 @@ function quickMatchSoulRoom() {
   joinPlanetRoom(best.room_code, best.name, best.theme, best.lighting);
 }
 
+let indraLayer = 'all';
+function setIndraLayer(layer, btn) {
+  indraLayer = layer || 'all';
+  document.querySelectorAll('#indra-layer-bar button').forEach(b => b.classList.toggle('active', b === btn));
+}
+
+function updateIndraGamification() {
+  const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+  const doneQuests = JSON.parse(localStorage.getItem('dg_indra_quests_' + new Date().toISOString().slice(0,10)) || '[]');
+  const friendCnt = document.querySelectorAll('#friends-list .item').length || 0;
+  const mokugyo = Number(localStorage.getItem('dg_mokugyo_today') || 0);
+  const xp = 60 + stamps.length * 15 + friendCnt * 20 + doneQuests.length * 20 + Math.min(80, mokugyo);
+  const lv = Math.min(9, Math.floor(xp / 80) + 1);
+  const ranks = ['初发心行者', '莲池闻法客', '松风止观师', '竹林茶禅客', '云海游方僧', '华严善财童', '般若明心者', '大藏守护者', '十方清净行'];
+  const titleEl = document.getElementById('indra-rank-title');
+  if (titleEl) titleEl.textContent = `🪷 ${ranks[lv - 1]} · Lv.${lv}`;
+  const xpEl = document.getElementById('indra-xp-pill');
+  if (xpEl) xpEl.textContent = `功德 ${xp} XP`;
+  const barEl = document.getElementById('indra-xp-bar');
+  if (barEl) barEl.style.width = `${Math.min(100, ((xp % 80) / 80) * 100)}%`;
+  const lineEl = document.getElementById('indra-paramita-line');
+  if (lineEl) lineEl.textContent = `已印 ${stamps.length} 处祖庭 · ${friendCnt} 位善友 · 今日功课 ${doneQuests.length}/3`;
+  ['tea', 'site', 'sit'].forEach(k => document.getElementById('indra-q-' + k)?.classList.toggle('done', doneQuests.includes(k)));
+}
+
+function completeIndraQuest(key, btn) {
+  const storeKey = 'dg_indra_quests_' + new Date().toISOString().slice(0,10);
+  const done = JSON.parse(localStorage.getItem(storeKey) || '[]');
+  if (!done.includes(key)) { done.push(key); localStorage.setItem(storeKey, JSON.stringify(done)); }
+  btn?.classList.add('done');
+  ringBell();
+  updateIndraGamification();
+  if (key === 'tea') giftRandomTeaBlessing(btn);
+  else if (key === 'site') { switchTab('sites'); setTimeout(() => pilgrimRandomSite(), 450); }
+  else if (key === 'sit') quickMatchSoulRoom();
+}
+
+function refreshIndraAiInference() {
+  const lastSutra = localStorage.getItem('dg_last_sutra_title') || '金刚般若波罗蜜经';
+  const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+  const geoKeys = Object.keys(window.DG_SITES_GEO_81 || {});
+  const recCode = geoKeys.length ? geoKeys[Math.floor(Math.random() * Math.min(28, geoKeys.length))] : 'DG-01';
+  const recGeo = (window.DG_SITES_GEO_81 || {})[recCode] || { alt: '峨眉金顶云海', spaceName: '峨眉云海金顶禅台' };
+  const signEl = document.getElementById('planet-daily-sign');
+  if (signEl) {
+    signEl.textContent = `因你近期研读《${lastSutra}》并已云游 ${stamps.length} 处祖庭，AI 推演今日与「${recGeo.spaceName}（${recCode}）」及同频善友佛缘高达 96% — 宜点击星图中的数字道场或善友节点，邀约共坐 15 分钟印证正见。`;
+  }
+  playGuqinChime();
+}
+
 function startPlanetCanvasLoop() {
+  updateIndraGamification();
   if (planetAnimStarted) return;
   const cv = document.getElementById('soul-planet-canvas');
   if (!cv) return;
   planetAnimStarted = true;
+  const W = 600, H = 360;
   cv.addEventListener('pointerdown', e => { planetDragging = true; planetLastX = e.clientX; planetLastY = e.clientY; cv.style.cursor = 'grabbing'; });
   window.addEventListener('pointerup', () => { planetDragging = false; cv.style.cursor = 'grab'; });
   window.addEventListener('pointermove', e => {
     if (!planetDragging) return;
     planetRotY += (e.clientX - planetLastX) * 0.008;
-    planetRotX = Math.max(-0.9, Math.min(0.9, planetRotX + (e.clientY - planetLastY) * 0.006));
+    planetRotX = Math.max(-0.85, Math.min(0.85, planetRotX + (e.clientY - planetLastY) * 0.006));
     planetLastX = e.clientX; planetLastY = e.clientY;
   });
   cv.addEventListener('pointermove', e => {
     if (planetDragging) return;
     const rect = cv.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (460 / rect.width);
-    const my = (e.clientY - rect.top) * (320 / rect.height);
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
     const hovered = planetProjected.some(p => Math.hypot(p.x - mx, p.y - my) < 28);
     cv.style.cursor = hovered ? 'pointer' : 'grab';
   });
   cv.addEventListener('click', e => {
     const rect = cv.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (460 / rect.width);
-    const my = (e.clientY - rect.top) * (320 / rect.height);
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
     let hit = null, bestD = 34;
     for (const p of planetProjected) {
       const d = Math.hypot(p.x - mx, p.y - my);
@@ -5220,59 +5589,109 @@ function startPlanetCanvasLoop() {
     }
     if (hit) {
       const box = document.getElementById('planet-selected-soul');
-      if (box) {
+      if (!box) return;
+      playGuqinChime();
+      if (hit.nodeKind === 'me') {
+        const lastSutra = localStorage.getItem('dg_last_sutra_title') || '金刚经';
+        box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;"><div><strong style="color:var(--gold);">🪷 ${esc(hit.name)} · 因陀罗网本命莲心</strong><div style="color:var(--muted);font-size:12px;margin-top:2px;">近期精读《${esc(lastSutra)}》· 每一份善念皆与十方道场与同修交光相网</div></div><div class="row"><button type="button" class="ghost" onclick="switchTab('notes')">查看学佛大脑</button><button type="button" class="primary" onclick="refreshIndraAiInference()">✨ AI 缘起推演</button></div></div>`;
+      } else if (hit.nodeKind === 'site') {
+        box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:9px;"><img src="/_dharmagate/art/sites/${esc(hit.code)}.jpg" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);"><div><strong>🏔️ ${esc(hit.name)}</strong> <span class="badge" style="color:#93e5ff;">数字道场 ${esc(hit.code)}</span><div style="color:var(--muted);font-size:11.5px;">${esc(hit.alt)} · 专属禅场：${esc(hit.spaceName)}</div></div></div><div class="row"><button type="button" class="ghost" onclick="switchTab('sites');setTimeout(()=>flyGlobeToSite('${esc(hit.code)}','site:${esc(hit.code)}','${esc(hit.name)}'),350)">🌍 3D 地球查看</button><button type="button" class="primary" onclick="visitSiteIn3D('site:${esc(hit.code)}','${esc(hit.name)}','${esc(hit.spaceId)}','${esc(hit.lighting)}')">🪷 直接入场共修</button></div></div>`;
+      } else {
         const av = hit.is_ai_guide
           ? `<div class="moment-avatar"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="AI善知识"></div>`
           : `<div class="moment-avatar">${esc((hit.name || '修').slice(0, 1))}</div>`;
         box.innerHTML =
           `<div class="row" style="justify-content:space-between;align-items:center;">` +
-          `<div style="display:flex;align-items:center;gap:9px;">${av}<div><strong>${esc(hit.name)}</strong> ${hit.is_ai_guide ? '<span class="badge">AI 善知识</span>' : '<span class="badge">同修</span>'} ` +
-          `<span class="badge" style="color:var(--gold);">佛缘 ${hit.affinity_pct}%</span>` +
-          `<div style="color:var(--muted);margin-top:2px;">${esc(hit.tradition)} · ${esc(hit.bio)}</div>` +
-          `<div style="color:var(--gold);font-size:11.5px;margin-top:2px;">契合理由：${esc(hit.affinity_reason)}</div></div></div>` +
+          `<div style="display:flex;align-items:center;gap:9px;">${av}<div><strong>${esc(hit.name)}</strong> ${hit.nodeKind === 'friend' ? '<span class="badge" style="color:#86efac;">我的善友</span>' : hit.is_ai_guide ? '<span class="badge">AI 善知识</span>' : '<span class="badge">同修</span>'} ` +
+          `<span class="badge" style="color:var(--gold);">佛缘 ${hit.affinity_pct || 95}%</span>` +
+          `<div style="color:var(--muted);margin-top:2px;">${esc(hit.tradition || '禅宗止观')} · ${esc(hit.bio || '同频共修，随喜赞叹')}</div>` +
+          `<div style="color:var(--gold);font-size:11.5px;margin-top:2px;">AI 缘起推演：${esc(hit.affinity_reason || '与你的近期修学高度契合')}</div></div></div>` +
           `<div class="row" style="flex-wrap:wrap;">` +
           `<button class="ghost" type="button" onclick="sendSongTeaGift('${esc(hit.name)}', this)">🍵 敬茶</button>` +
-          `<button class="ghost" type="button" onclick="befriendSoul('${esc(hit.id)}','${esc(hit.name)}','${esc(hit.tradition)}','${esc(hit.bio)}','${esc(hit.room_code)}')">🙏 结缘私信</button>` +
-          `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code)}','${esc(hit.room_name)}','zen-pine-hermitage','dusk')">去 TA 的 3D 房间</button></div></div>`;
+          `<button class="ghost" type="button" onclick="befriendSoul('${esc(hit.id)}','${esc(hit.name)}','${esc(hit.tradition || '禅宗')}','${esc(hit.bio || '')}','${esc(hit.room_code || 'public-zen')}')">🙏 结缘私信</button>` +
+          `<button class="primary" type="button" onclick="joinPlanetRoom('${esc(hit.room_code || 'public-zen')}','${esc(hit.room_name || '松风夜坐')}','emei_cloud','dawn')">去 TA 的 3D 禅堂</button></div></div>`;
       }
     }
   });
   const ctx = cv.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (cv.width === 460) { cv.width = 460 * dpr; cv.height = 320 * dpr; ctx?.scale(dpr, dpr); }
-  const bgStars = Array.from({ length: 48 }, (_, i) => ({
-    x: ((i * 97) % 440) + 10,
-    y: ((i * 61) % 300) + 10,
-    r: (i % 3) * 0.55 + 0.6,
-    phase: i * 0.7,
+  cv.width = W * dpr; cv.height = H * dpr; ctx?.scale(dpr, dpr);
+  const bgStars = Array.from({ length: 72 }, (_, i) => ({
+    x: ((i * 113) % (W - 20)) + 10,
+    y: ((i * 71) % (H - 20)) + 10,
+    r: (i % 3) * 0.55 + 0.5,
+    phase: i * 0.65,
   }));
+  const featuredSites = [
+    { code: 'DG-01', name: '峨眉金顶', lat: 0.55, lon: 0.4 },
+    { code: 'DG-28', name: '那烂陀 M9', lat: -0.35, lon: 2.1 },
+    { code: 'DG-03', name: '终南竹林', lat: 0.42, lon: 3.6 },
+    { code: 'DG-02', name: '普陀莲池', lat: -0.48, lon: 5.0 },
+    { code: 'DG-34', name: '不丹虎穴', lat: 0.12, lon: 1.3 },
+    { code: 'DG-61', name: '法国梅村', lat: -0.18, lon: 4.3 },
+  ];
   let planetTick = 0;
   function drawPlanet() {
     requestAnimationFrame(drawPlanet);
     if (state.tab !== 'planet' || !ctx) return;
-    planetTick += 0.03;
-    if (!planetDragging) planetRotY += 0.0045;
-    const w = 460, h = 320, cx = w / 2, cy = h / 2, R = 112;
-    ctx.clearRect(0, 0, w, h);
-    // Song-Dynasty celestial stardust & celadon aura
-    const aura = ctx.createRadialGradient(cx, cy, 12, cx, cy, R * 1.35);
-    aura.addColorStop(0, 'rgba(212,180,122,0.16)');
-    aura.addColorStop(0.55, 'rgba(46,107,80,0.14)');
-    aura.addColorStop(1, 'rgba(10,18,15,0)');
-    ctx.fillStyle = aura; ctx.fillRect(0, 0, w, h);
+    planetTick += 0.028;
+    if (!planetDragging) planetRotY += 0.0042;
+    const cx = W / 2, cy = H / 2, R = 136;
+    ctx.clearRect(0, 0, W, H);
+    // Cosmic Song jade-gold nebula glow
+    const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, R * 1.48);
+    aura.addColorStop(0, 'rgba(230,196,127,0.22)');
+    aura.addColorStop(0.5, 'rgba(46,107,80,0.16)');
+    aura.addColorStop(1, 'rgba(7,15,12,0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
     for (const st of bgStars) {
-      ctx.fillStyle = `rgba(246,241,230,${(0.18 + 0.22 * Math.sin(planetTick + st.phase)).toFixed(2)})`;
+      ctx.fillStyle = `rgba(246,241,230,${(0.16 + 0.24 * Math.sin(planetTick + st.phase)).toFixed(2)})`;
       ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
     }
-    // Subtle wireframe lotus globe
-    ctx.strokeStyle = 'rgba(223,189,126,0.2)';
+    // Rotating Song Armillary Lotus Rings (因陀罗网法轮轨道)
+    ctx.strokeStyle = 'rgba(223,189,126,0.22)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.36, R, 0, 0, Math.PI * 2); ctx.stroke();
-    const souls = planetData?.souls || [];
+    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.34, Math.sin(planetTick * 0.25) * 0.12, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.38, R, -0.15, 0, Math.PI * 2); ctx.stroke();
+
+    // Assemble unified 4-layer Indra's Net nodes (ME + Friends + 81 Digital Sites + Souls/AI)
+    const nodes = [];
+    const myName = (typeof myAvatar !== 'undefined' && myAvatar?.display_name) ? myAvatar.display_name : '我 · 莲心';
+    nodes.push({ nodeKind: 'me', id: 'me', name: myName, isCenter: true, aura_color: '#ffe28a' });
+
+    if (indraLayer === 'all' || indraLayer === 'souls') {
+      (planetData?.souls || []).forEach(s => nodes.push({ ...s, nodeKind: 'soul' }));
+    }
+    if (indraLayer === 'all' || indraLayer === 'sites') {
+      const geoMap = window.DG_SITES_GEO_81 || {};
+      featuredSites.forEach(fs => {
+        const g = geoMap[fs.code] || {};
+        nodes.push({
+          nodeKind: 'site', id: 'site:' + fs.code, code: fs.code, name: fs.name,
+          lat: fs.lat, lon: fs.lon, alt: g.alt || '', spaceId: g.spaceId || 'emei_cloud',
+          spaceName: g.spaceName || '云海禅台', lighting: g.lighting || 'dawn', aura_color: '#7dd3fc',
+        });
+      });
+    }
+    if (indraLayer === 'all' || indraLayer === 'friends') {
+      const friendEls = [...document.querySelectorAll('#friends-list .item strong')];
+      friendEls.slice(0, 6).forEach((el, i) => {
+        nodes.push({
+          nodeKind: 'friend', id: 'fr-' + i, name: el.textContent.trim().slice(0, 8),
+          lat: ((i % 3) - 1) * 0.45, lon: i * 1.1 + 0.7, aura_color: '#86efac',
+          affinity_pct: 98, tradition: '已结缘善友', bio: '与你同频精进的善友，可一键邀约共坐。',
+          affinity_reason: '已在因陀罗网中与你缔结清净善缘', room_code: 'DG-FRIEND-' + (i + 1), room_name: '善友共修禅室',
+        });
+      });
+    }
+
     planetProjected = [];
-    for (const s of souls) {
+    for (const s of nodes) {
+      if (s.isCenter) {
+        planetProjected.push({ x: cx, y: cy, z: 0.4, scale: 1.15, node: s });
+        continue;
+      }
       const lat = s.lat || 0, lon = (s.lon || 0) + planetRotY;
       const x3 = Math.cos(lat) * Math.sin(lon);
       const y3 = Math.sin(lat) * Math.cos(planetRotX) - Math.cos(lat) * Math.cos(lon) * Math.sin(planetRotX);
@@ -5281,36 +5700,48 @@ function startPlanetCanvasLoop() {
       const sx = cx + x3 * R, sy = cy - y3 * R;
       planetProjected.push({ x: sx, y: sy, z: z3, scale, node: s });
     }
-    // Draw golden affinity constellation lines between nearby front stars
-    ctx.strokeStyle = 'rgba(223,189,126,0.14)';
-    ctx.lineWidth = 0.8;
+
+    // Draw luminous Indra's Net ley lines connecting ME (center) to Friends, Sacred Sites & AI Souls + animated energy photons!
     for (let i = 0; i < planetProjected.length; i++) {
-      for (let j = i + 1; j < planetProjected.length; j++) {
-        const a = planetProjected[i], b = planetProjected[j];
-        if (a.z > -0.2 && b.z > -0.2 && Math.hypot(a.x - b.x, a.y - b.y) < 125) {
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
+      const p = planetProjected[i];
+      if (p.node.isCenter || p.z < -0.35) continue;
+      ctx.save();
+      ctx.strokeStyle = p.node.nodeKind === 'site' ? 'rgba(125,211,252,0.22)'
+        : p.node.nodeKind === 'friend' ? 'rgba(134,239,172,0.34)'
+        : 'rgba(230,196,127,0.20)';
+      ctx.lineWidth = p.node.nodeKind === 'friend' ? 1.4 : 0.9;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.x, p.y); ctx.stroke();
+      // Traveling golden photon along each Indra's Net link!
+      const prog = (planetTick * 0.42 + i * 0.19) % 1;
+      const px = cx + (p.x - cx) * prog, py = cy + (p.y - cy) * prog;
+      ctx.fillStyle = p.node.aura_color || '#ffe28a';
+      ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
+
     planetProjected.sort((a, b) => a.z - b.z);
     for (const p of planetProjected) {
-      const alpha = Math.max(0.32, (p.z + 1.2) / 2.2);
-      const pulse = 1 + 0.16 * Math.sin(planetTick * 1.4 + (p.node.lon || 0));
+      const alpha = p.node.isCenter ? 1 : Math.max(0.32, (p.z + 1.2) / 2.2);
+      const pulse = 1 + 0.18 * Math.sin(planetTick * 1.6 + (p.node.lon || 0));
+      const rad = (p.node.isCenter ? 11 : p.node.nodeKind === 'site' ? 7.2 : 6.6) * p.scale;
       ctx.save();
       ctx.globalAlpha = alpha;
-      // Outer soft glow halo
-      const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 16 * p.scale * pulse);
+      const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, rad * 2.8 * pulse);
       g.addColorStop(0, p.node.aura_color || '#dfbd7e');
       g.addColorStop(1, 'rgba(223,189,126,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 16 * p.scale * pulse, 0, Math.PI * 2); ctx.fill();
-      // Core star
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad * 2.8 * pulse, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.node.aura_color || '#dfbd7e';
-      ctx.beginPath(); ctx.arc(p.x, p.y, 6.5 * p.scale, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f6f1e6';
-      ctx.font = `${Math.round(12 * p.scale)}px "Songti SC", "PingFang SC", sans-serif`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+      if (p.node.isCenter) {
+        ctx.strokeStyle = '#fff6d6'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad * 1.55 * pulse, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = p.node.isCenter ? '#ffe8a8' : '#f6f1e6';
+      ctx.font = `${p.node.isCenter ? '700 ' : ''}${Math.round((p.node.isCenter ? 13 : 11.5) * p.scale)}px "Songti SC", "PingFang SC", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(p.node.name + (p.node.is_ai_guide ? '✦' : ''), p.x, p.y - 12 * p.scale);
+      const icon = p.node.isCenter ? '🪷 ' : p.node.nodeKind === 'site' ? '🏔️ ' : p.node.nodeKind === 'friend' ? '🙏 ' : '';
+      ctx.fillText(icon + p.node.name + (p.node.is_ai_guide ? '✦' : ''), p.x, p.y - (rad + 7));
       ctx.restore();
     }
   }
