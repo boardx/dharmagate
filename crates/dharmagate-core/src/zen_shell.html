@@ -3817,9 +3817,15 @@ function initSites3DGlobe(items = []) {
         sources: {
           'abstract-land': {
             type: 'raster',
-            tiles: ['https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png'],
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
             tileSize: 256,
-            maxzoom: 16,
+            maxzoom: 8,
+          },
+          'abstract-shade': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 13,
           },
           'aws-terrarium': {
             type: 'raster-dem',
@@ -3839,18 +3845,27 @@ function initSites3DGlobe(items = []) {
         },
         terrain: { source: 'aws-terrarium', exaggeration: 2.35 },
         layers: [
-          { id: 'song-ocean-bg', type: 'background', paint: { 'background-color': '#071411' } },
+          { id: 'song-ocean-bg', type: 'background', paint: { 'background-color': '#081814' } },
           {
             id: 'abstract-base',
             type: 'raster',
             source: 'abstract-land',
             paint: {
-              'raster-opacity': 0.56,
-              'raster-hue-rotate': 135,
-              'raster-saturation': -0.25,
-              'raster-contrast': 0.22,
+              'raster-opacity': 0.72,
+              'raster-hue-rotate': 16,
+              'raster-saturation': -0.42,
+              'raster-contrast': 0.18,
               'raster-brightness-min': 0.04,
-              'raster-brightness-max': 0.52,
+              'raster-brightness-max': 0.56,
+            },
+          },
+          {
+            id: 'abstract-hillshade-dark',
+            type: 'raster',
+            source: 'abstract-shade',
+            paint: {
+              'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.22, 8, 0.62, 13, 0.78],
+              'raster-contrast': 0.25,
             },
           },
           {
