@@ -781,4 +781,50 @@ mod full_canon_tests {
         assert_eq!(paras[0], "觀自在菩薩，行深般若波羅蜜多時。");
         assert_eq!(paras[1], "照見五蘊皆空。");
     }
+
+    #[test]
+    fn t2s_and_s2t_3048_char_maps_loaded() {
+        assert!(t2s_char_map().len() >= 2800, "T2S ICU map should contain ~3048 pairs");
+        assert!(s2t_char_map().len() >= 2500, "S2T reverse map should be populated");
+        assert_eq!(normalize_cjk_search("應無所住而生其心"), "应无所住而生其心");
+        assert_eq!(normalize_cjk_search("应无所住，而生其心！"), "应无所住而生其心");
+        assert_eq!(simp_to_trad_hint("应无所住"), "應無所住");
+    }
+
+    #[test]
+    fn simplified_punctuated_query_matches_traditional_diamond_sutra() {
+        let hits1 = search_offline_canon_sentences("应无所住，而生其心", 10);
+        assert!(hits1.iter().any(|h| h["id"] == "T08n0235"), "Diamond Sutra must match simplified punctuated phrase");
+        let hits2 = search_offline_canon_sentences("应无所住 而生其心", 10);
+        assert!(hits2.iter().any(|h| h["id"] == "T08n0235"), "Diamond Sutra must match space-separated clauses");
+    }
+
+    #[test]
+    fn punctuation_only_query_returns_empty_safely() {
+        assert!(search_offline_canon_sentences("，，，   。。。！？", 10).is_empty());
+        assert_eq!(normalize_cjk_search("  ，。；：！？  "), "");
+    }
+
+    #[test]
+    fn in_memory_sqlite_long_sutra_p149_search() {
+        let store = crate::knowledge_store::KnowledgeStore::open_in_memory().expect("in-memory sqlite");
+        let mut paras: Vec<String> = (1..=160).map(|i| format!("第{}段一般經文內容。", i)).collect();
+        paras[148] = "經中如應無所住而生其心，應生無所住心。".to_string();
+        let entry = CanonTextEntry {
+            id: "B07n0023".to_string(),
+            title: "金剛般若波羅蜜經講義".to_string(),
+            author: "江味農著".to_string(),
+            extent: "5卷".to_string(),
+            complete_offline: true,
+            paragraphs: paras,
+            online_url: "https://dharmagate.us/canon/zh?unit=B07n0023".to_string(),
+        };
+        store.upsert_canon_text(&entry).expect("upsert long sutra");
+        let hits = store.search_cached_canon_sentences("应无所住，而生其心", 10);
+        assert!(hits.iter().any(|h| h["id"] == "T08n0235"), "built-in Diamond Sutra should match");
+        assert!(
+            hits.iter().any(|h| h["id"] == "B07n0023" && h["locator"] == "第 149 段"),
+            "long sutra p.149 should match with exact locator"
+        );
+    }
 }

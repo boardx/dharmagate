@@ -7588,7 +7588,9 @@ function parseTsToLocalDayKey(raw) {
   } else {
     const s = String(raw).trim();
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-      const iso = s.includes('T') ? s : s.replace(' ', 'T');
+      // SQLite datetime('now') stores UTC as 'YYYY-MM-DD HH:MM:SS' without timezone suffix
+      const hasTz = /[Zz]|[+-]\d{2}:?\d{2}$/.test(s);
+      const iso = s.includes('T') ? (hasTz ? s : s + 'Z') : (s.replace(' ', 'T') + (hasTz ? '' : 'Z'));
       d = new Date(iso);
       if (Number.isNaN(d.getTime())) return s.slice(0, 10);
     }
