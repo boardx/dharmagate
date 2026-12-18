@@ -9,6 +9,7 @@
     --bg: #0f1915; --panel: rgba(20, 33, 27, 0.86); --panel-solid: #16251e;
     --line: rgba(212, 172, 92, 0.24); --ink: #eef2ea; --muted: #a9bbb0;
     --gold: #dfbd7e; --accent: #2e6b50; --accent-hover: #3a8564;
+    --ai-pane-w: 320px;
     font: 14.5px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -36,11 +37,28 @@
   button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 550; }
   button.primary:hover { background: var(--accent-hover); }
   button.ghost { background: transparent; border-color: var(--line); color: var(--muted); padding: 3px 8px; font-size: 12px; }
-  .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 12px; min-height: 0; transition: grid-template-columns 0.22s ease; }
+  .main-grid { display: grid; grid-template-columns: 1fr var(--ai-pane-w, 320px); gap: 12px; min-height: 0; transition: grid-template-columns 0.22s ease; }
+  .main-grid.ai-resizing { transition: none !important; user-select: none; }
   .main-grid.ai-collapsed { grid-template-columns: 1fr 0px; gap: 0; }
   .main-grid.ai-collapsed #ai-aside { display: none; }
-  .main-grid.zen-layout { grid-template-columns: 292px 1fr 310px; }
+  .main-grid.zen-layout { grid-template-columns: 292px 1fr var(--ai-pane-w, 320px); }
   .main-grid.zen-layout.ai-collapsed { grid-template-columns: 292px 1fr 0px; }
+  #ai-aside { position: relative; min-width: 0; }
+  .ai-resize-handle {
+    position: absolute; top: 8px; bottom: 8px; left: 0; width: 10px;
+    cursor: col-resize; z-index: 35; display: flex; align-items: center; justify-content: center;
+    touch-action: none; pointer-events: auto;
+  }
+  .ai-resize-handle::after {
+    content: ""; width: 3px; height: 44px; border-radius: 999px;
+    background: rgba(223, 189, 126, 0.28); transition: background 0.16s ease, height 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ai-resize-handle:hover::after, .ai-resize-handle.dragging::after {
+    background: rgba(223, 189, 126, 0.92); height: 88px;
+    box-shadow: 0 0 12px rgba(223, 189, 126, 0.55);
+  }
+  body.ai-resizing-active, body.ai-resizing-active * { cursor: col-resize !important; user-select: none !important; }
+  body.ai-resizing-active iframe { pointer-events: none !important; }
   .item button, .mod-card button { white-space: nowrap; flex-shrink: 0; }
   .ai-quick-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
   .ai-quick-chips button { font-size: 11.5px; padding: 6px 8px; border-radius: 10px; background: rgba(223,189,126,0.09); border: 1px solid rgba(223,189,126,0.24); color: var(--gold); cursor: pointer; text-align: center; transition: background 0.15s, border-color 0.15s; }
@@ -1544,6 +1562,7 @@
 
     <!-- Right Grounded Local AI Assistant -->
     <aside class="card" id="ai-aside" aria-label="本机 AI 禅修引导师">
+      <div class="ai-resize-handle" id="ai-resize-handle" role="separator" aria-orientation="vertical" aria-label="拖动调整禅修引导师面板宽度（双击恢复默认）" tabindex="0" title="左右拖动调整宽度 · 双击恢复默认"></div>
       <div class="row" style="justify-content:space-between;align-items:center;">
         <div style="display:flex;align-items:center;gap:9px;min-width:0;">
           <div class="ai-avatar-ring"><img src="/_dharmagate/art/ai-xuanzang-guide.jpg" alt="玄奘正觉 AI 引导师"></div>
@@ -3989,6 +4008,90 @@ function toggleAiSidebar() {
     btn.classList.toggle('ai-open', !collapsed);
   }
 }
+
+(function initAiPanelResize() {
+  const STORAGE_KEY = 'dg_ai_pane_width';
+  const DEFAULT_W = 320;
+  const MIN_W = 260;
+  const getMaxW = () => Math.max(360, Math.min(720, Math.floor(window.innerWidth * 0.58)));
+  const clampW = (w) => Math.round(Math.max(MIN_W, Math.min(getMaxW(), Number(w) || DEFAULT_W)));
+
+  function applyAiWidth(w, persist = false) {
+    const next = clampW(w);
+    document.documentElement.style.setProperty('--ai-pane-w', `${next}px`);
+    if (persist) {
+      try { localStorage.setItem(STORAGE_KEY, String(next)); } catch {}
+    }
+    return next;
+  }
+
+  // Restore saved width immediately on startup
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) applyAiWidth(parseInt(saved, 10), false);
+  } catch {}
+
+  const handle = document.getElementById('ai-resize-handle');
+  const grid = document.getElementById('main-grid');
+  const aside = document.getElementById('ai-aside');
+  if (!handle || !grid || !aside) return;
+
+  let dragging = false;
+  let startX = 0;
+  let startW = DEFAULT_W;
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    startX = e.clientX;
+    startW = aside.getBoundingClientRect().width || DEFAULT_W;
+    handle.classList.add('dragging');
+    grid.classList.add('ai-resizing');
+    document.body.classList.add('ai-resizing-active');
+    handle.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+
+  handle.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = startX - e.clientX; // Moving left edge leftward increases right panel width
+    applyAiWidth(startW + dx, false);
+  });
+
+  const finishDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove('dragging');
+    grid.classList.remove('ai-resizing');
+    document.body.classList.remove('ai-resizing-active');
+    try { handle.releasePointerCapture?.(e.pointerId); } catch {}
+    const finalW = applyAiWidth(aside.getBoundingClientRect().width, true);
+    setStatus?.(`已记住禅修引导师面板宽度：${finalW}px（双击边界可恢复默认）`);
+  };
+  handle.addEventListener('pointerup', finishDrag);
+  handle.addEventListener('pointercancel', finishDrag);
+
+  handle.addEventListener('dblclick', () => {
+    const w = applyAiWidth(DEFAULT_W, true);
+    setStatus?.(`已恢复禅修引导师默认宽度：${w}px`);
+  });
+
+  handle.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const cur = aside.getBoundingClientRect().width || DEFAULT_W;
+      const delta = e.key === 'ArrowLeft' ? 24 : -24;
+      applyAiWidth(cur + delta, true);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) applyAiWidth(parseInt(saved, 10), false);
+    } catch {}
+  });
+})();
 
 function quickAskAi(promptText) {
   const g = document.getElementById('main-grid');
