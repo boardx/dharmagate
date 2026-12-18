@@ -597,6 +597,15 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
             include_bytes!("../assets/vendor/t2s_map.js").as_slice(),
         )
             .into_response(),
+        "masters_deep.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/masters_deep.js").as_slice(),
+        )
+            .into_response(),
         _ => (StatusCode::NOT_FOUND, "vendor asset not found").into_response(),
     }
 }

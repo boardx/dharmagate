@@ -150,6 +150,69 @@
   .home-day-bar { width: 100%; max-width: 22px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f6c86e, #2e6b50); transition: height 0.45s ease; min-height: 6px; }
   .home-day-col.today .home-day-bar { box-shadow: 0 0 12px rgba(246, 200, 110, 0.55); }
   .home-day-lbl { font-size: 10.5px; color: var(--muted); }
+  .home-day-val { font-size: 9.5px; color: var(--gold); font-family: ui-monospace, monospace; }
+  .home-viz-tabs { display: inline-flex; gap: 3px; background: rgba(255,255,255,0.06); padding: 2px; border-radius: 999px; border: 1px solid rgba(223,189,126,0.25); }
+  .home-viz-tabs button { font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); }
+  .home-viz-tabs button.active { background: var(--accent); color: #fff; font-weight: 600; }
+  /* Deep Patriarchs & Modern Masters 2-Column Biography Grid */
+  .masters-bio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 13px; }
+  .master-bio-card {
+    padding: 14px 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 7px;
+    background: linear-gradient(150deg, rgba(24, 42, 34, 0.82), rgba(12, 22, 18, 0.9));
+    border: 1px solid rgba(223, 189, 126, 0.28); transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .master-bio-card:hover { border-color: rgba(230, 196, 127, 0.6); transform: translateY(-2px); }
+  .master-quote {
+    padding: 6px 10px; border-left: 2.5px solid var(--gold); border-radius: 4px;
+    background: rgba(223, 189, 126, 0.08); font: 500 12.5px/1.55 "Songti SC", Georgia, serif; color: #f6ead0;
+  }
+  /* Panoramic Full-Viewport Animated 3D Social Cosmos Stage (✦ 灵犀 10-round redesign) */
+  .planet-panorama-stage {
+    position: relative; width: 100%; height: calc(100vh - 134px); min-height: 600px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(223, 189, 126, 0.36);
+    background: radial-gradient(circle at 46% 48%, #163229 0%, #091713 58%, #040a08 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  #soul-planet-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  .planet-hud-top {
+    position: absolute; top: 12px; left: 12px; right: 12px; z-index: 16;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .planet-hud-pill {
+    pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(8, 18, 15, 0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(223, 189, 126, 0.34);
+  }
+  .planet-hud-pill button { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; }
+  .planet-hud-pill button.active { background: rgba(223,189,126,0.24); border-color: var(--gold); color: #fff6df; }
+  .planet-ai-whisper {
+    position: absolute; top: 62px; left: 14px; z-index: 15; width: min(440px, calc(100% - 28px));
+    padding: 9px 12px; border-radius: 13px;
+    background: rgba(9, 20, 16, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(223, 189, 126, 0.3); font-size: 12px; line-height: 1.48;
+  }
+  .planet-side-drawer {
+    position: absolute; top: 62px; right: 14px; bottom: 14px; width: min(352px, calc(100% - 28px)); z-index: 18;
+    padding: 12px; border-radius: 15px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+    background: rgba(9, 20, 16, 0.85); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border: 1px solid rgba(223, 189, 126, 0.36); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+  }
+  .planet-panorama-stage.drawer-collapsed .planet-side-drawer { transform: translateX(112%); opacity: 0; pointer-events: none; }
+  .planet-drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .planet-drawer-tabs button { font-size: 11.5px; padding: 5px 6px; border-radius: 9px; }
+  .planet-drawer-tabs button.active { background: var(--accent); color: #fff; border-color: transparent; }
+  .planet-bottom-card {
+    position: absolute; left: 14px; bottom: 14px; z-index: 16; width: min(480px, calc(100% - 390px));
+    padding: 11px 13px; border-radius: 14px;
+    background: rgba(9, 20, 16, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(223, 189, 126, 0.44); box-shadow: 0 16px 38px rgba(0,0,0,0.55);
+    font-size: 12.5px;
+  }
+  .planet-panorama-stage.drawer-collapsed .planet-bottom-card { width: min(580px, calc(100% - 28px)); }
   body.meditating .zen-top-floating { border-color: rgba(223,189,126,0.8); box-shadow: 0 0 24px rgba(223,189,126,0.28); }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-thumb { background: rgba(223,189,126,0.22); border-radius: 999px; }
@@ -303,10 +366,10 @@
   .indra-layer-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .indra-layer-bar button { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; }
   .indra-layer-bar button.active { background: rgba(223,189,126,0.24); border-color: var(--gold); color: #fff6df; }
-  /* Tang-Dynasty Ancient Buddhist Book Cover Shelf (唐代古籍装帧经藏卡片) */
+  /* Tang-Dynasty Ancient Buddhist Book Cover Shelf (+50% Larger Majestic Editions) */
   .tang-canon-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 15px 14px;
-    padding: 4px 2px 10px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 20px 18px;
+    padding: 6px 4px 12px;
   }
   .tang-book-card {
     display: flex; flex-direction: column; gap: 7px;
@@ -359,36 +422,36 @@
     width: 11px; height: 2px; border-radius: 1px; background: rgba(235, 210, 158, 0.65);
     box-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
-  /* Vertical Xuan-paper Title Slip (竖排乌丝栏题签) */
+  /* Vertical Xuan-paper Title Slip (竖排乌丝栏题签 +50%) */
   .tang-title-slip {
-    position: absolute; top: 14px; right: 16px; width: 38px; max-height: 76%;
-    padding: 9px 4px; border-radius: 2px;
+    position: absolute; top: 18px; right: 20px; width: 52px; max-height: 78%;
+    padding: 12px 5px; border-radius: 2px;
     background: linear-gradient(180deg, #f6edd8, #e8d9b8);
-    border: 1.5px solid #2b241d;
-    box-shadow: inset 0 0 0 2px #f4ead2, inset 0 0 0 3px rgba(43,36,29,0.55), 0 4px 12px rgba(0,0,0,0.35);
+    border: 1.8px solid #2b241d;
+    box-shadow: inset 0 0 0 2.5px #f4ead2, inset 0 0 0 3.8px rgba(43,36,29,0.55), 0 5px 14px rgba(0,0,0,0.38);
     display: flex; align-items: center; justify-content: center;
   }
   .tang-book-cover.t-ganzhi .tang-title-slip {
     background: linear-gradient(180deg, #1b2f47, #122133);
     border-color: #e6c47f;
-    box-shadow: inset 0 0 0 2px #16283d, inset 0 0 0 3px rgba(230,196,127,0.55), 0 4px 12px rgba(0,0,0,0.45);
+    box-shadow: inset 0 0 0 2.5px #16283d, inset 0 0 0 3.8px rgba(230,196,127,0.55), 0 5px 14px rgba(0,0,0,0.45);
   }
   .tang-title-vertical {
     writing-mode: vertical-rl; text-orientation: upright;
-    font: 600 15px/1.15 "Xingkai TC", "Kaiti TC", "STKaiti", "Songti SC", serif;
-    letter-spacing: 0.14em; color: #1d1915; max-height: 158px; overflow: hidden;
+    font: 600 20px/1.15 "Xingkai TC", "Kaiti TC", "STKaiti", "Songti SC", serif;
+    letter-spacing: 0.14em; color: #1d1915; max-height: 248px; overflow: hidden;
   }
   .tang-book-cover.t-ganzhi .tang-title-vertical { color: #f6d98c; text-shadow: 0 0 8px rgba(246,217,140,0.35); }
   .tang-book-chop {
-    position: absolute; left: 26px; bottom: 14px; width: 26px; height: 26px; border-radius: 3px;
-    background: #a53524; border: 1px solid rgba(250,235,205,0.72); color: #faf0dc;
-    font: 700 12px/24px "Kaiti TC", "Songti SC", serif; text-align: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    position: absolute; left: 30px; bottom: 18px; width: 34px; height: 34px; border-radius: 4px;
+    background: #a53524; border: 1.2px solid rgba(250,235,205,0.75); color: #faf0dc;
+    font: 700 16px/32px "Kaiti TC", "Songti SC", serif; text-align: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
   }
   .tang-book-vol {
-    position: absolute; left: 26px; top: 14px; padding: 2px 6px; border-radius: 3px;
-    font: 500 10px/1.2 "Songti SC", serif; color: #f7ecd4;
-    background: rgba(10, 18, 15, 0.56); border: 1px solid rgba(230, 196, 127, 0.35);
+    position: absolute; left: 30px; top: 18px; padding: 3px 8px; border-radius: 4px;
+    font: 500 11.5px/1.2 "Songti SC", serif; color: #f7ecd4;
+    background: rgba(10, 18, 15, 0.58); border: 1px solid rgba(230, 196, 127, 0.38);
   }
   .tang-book-offline {
     position: absolute; right: 10px; bottom: 12px; width: 8px; height: 8px; border-radius: 50%;
@@ -1120,29 +1183,38 @@
             </div>
 
             <div class="home-panel-box">
-              <div class="row" style="justify-content:space-between;align-items:center;">
+              <div class="row" style="justify-content:space-between;align-items:center;gap:6px;">
                 <strong style="font:600 15px/1 'Songti SC',serif;color:#f6efe0;">📊 定课执行情况可视化</strong>
-                <span class="pill" id="home-streak-pill" style="color:#9ef0c0;border-color:rgba(134,239,172,0.38);">连续精进 3 日</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div class="home-viz-tabs" aria-label="切换每日或每周真实定课视图">
+                    <button type="button" id="viz-mode-daily" class="active" onclick="setHomeVizMode('daily')">每日(7日)</button>
+                    <button type="button" id="viz-mode-weekly" onclick="setHomeVizMode('weekly')">每周(4周)</button>
+                  </div>
+                  <span class="pill" id="home-streak-pill" style="color:#9ef0c0;border-color:rgba(134,239,172,0.38);font-size:11px;">实时数据</span>
+                </div>
               </div>
               <div class="home-viz-grid">
                 <svg viewBox="0 0 120 120" width="114" height="114" aria-label="今日定课执行圆环">
                   <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9"/>
-                  <circle id="ring-sit" cx="60" cy="60" r="48" fill="none" stroke="#7ef0b8" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="150" transform="rotate(-90 60 60)"/>
+                  <circle id="ring-sit" cx="60" cy="60" r="48" fill="none" stroke="#7ef0b8" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 60 60)"/>
                   <circle cx="60" cy="60" r="35" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
-                  <circle id="ring-read" cx="60" cy="60" r="35" fill="none" stroke="#f6c86e" stroke-width="8" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="80" transform="rotate(-90 60 60)"/>
+                  <circle id="ring-read" cx="60" cy="60" r="35" fill="none" stroke="#f6c86e" stroke-width="8" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9" transform="rotate(-90 60 60)"/>
                   <circle cx="60" cy="60" r="23" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
-                  <circle id="ring-chant" cx="60" cy="60" r="23" fill="none" stroke="#93e5ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="72" transform="rotate(-90 60 60)"/>
-                  <text id="ring-pct-text" x="60" y="64" text-anchor="middle" fill="#f8f3e6" font-size="14" font-weight="700" font-family="ui-monospace,monospace">50%</text>
+                  <circle id="ring-chant" cx="60" cy="60" r="23" fill="none" stroke="#93e5ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="144.5" transform="rotate(-90 60 60)"/>
+                  <text id="ring-pct-text" x="60" y="64" text-anchor="middle" fill="#f8f3e6" font-size="14" font-weight="700" font-family="ui-monospace,monospace">0%</text>
                 </svg>
                 <div style="display:flex;flex-direction:column;gap:6px;">
-                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#7ef0b8;">●</span> 静坐定课：<strong id="viz-sit-label">待完成</strong></div>
-                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#f6c86e;">●</span> 读经闻法：<strong id="viz-read-label">待完成</strong></div>
-                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#93e5ff;">●</span> 道场与共修：<strong id="viz-chant-label">待完成</strong></div>
-                  <small style="color:var(--muted);font-size:11px;margin-top:2px;">每完成左侧一项定课，右侧圆环与近 7 日柱状图即时更新。</small>
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#7ef0b8;">●</span> 静坐定课：<strong id="viz-sit-label">统计中…</strong></div>
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#f6c86e;">●</span> 读经闻法：<strong id="viz-read-label">统计中…</strong></div>
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#93e5ff;">●</span> 道场与共修：<strong id="viz-chant-label">统计中…</strong></div>
+                  <small id="viz-real-summary" style="color:var(--muted);font-size:11px;margin-top:2px;">100% 源自本机 SQLite &amp; LanceDB 实时修学记录</small>
                 </div>
               </div>
               <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">
-                <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">近 7 日定课执行率</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span id="home-chart-caption" style="font-size:11.5px;color:var(--muted);">近 7 日真实定课与修学记录</span>
+                  <button type="button" class="ghost" style="font-size:10.5px;padding:1px 7px;" onclick="switchTab('notes')">查看完整档案 →</button>
+                </div>
                 <div class="home-7day-bars" id="home-7day-bars"></div>
               </div>
             </div>
@@ -1155,123 +1227,101 @@
         </div>
       </section>
 
-      <!-- TAB: SOUL PLANET (3D Interactive Lotus Starfield & AI Affinity Party Hall) -->
+      <!-- TAB: SOUL PLANET (Full-Viewport Panoramic Animated 3D Indra's Net AI Social Cosmos) -->
       <section id="tab-planet" hidden>
-        <div class="song-banner" style="margin-bottom:10px;">
-          <img class="song-banner-bg" src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="莲华灵犀星海">
-          <div class="song-banner-scrim"></div>
-          <div class="song-banner-content" style="padding:13px 16px;">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
-                <span class="song-seal">缘</span>
-                <h1 style="margin:0;font-size:20px;letter-spacing:0.06em;">莲华灵犀星图 · AI 佛缘 3D 社交派对</h1>
-              </div>
-              <small style="color:#d0d8d1;">拖拽旋转 3D 缘分星球，点击任意同修或 AI 善知识，一键入席上香、奉茶、同步打坐</small>
+        <div class="planet-panorama-stage" id="planet-panorama-stage" aria-label="全景 3D 因陀罗网佛缘宇宙">
+          <canvas id="soul-planet-canvas"></canvas>
+
+          <div class="planet-hud-top">
+            <div class="planet-hud-pill" id="indra-layer-bar">
+              <span class="song-seal" style="width:20px;height:20px;font-size:10px;">缘</span>
+              <strong style="font:600 13px/1 'Songti SC',serif;color:#f6efe0;margin-right:3px;">因陀罗网 · 全景佛缘星海</strong>
+              <button type="button" class="active" onclick="setIndraLayer('all',this)">🌌 全景</button>
+              <button type="button" onclick="setIndraLayer('friends',this)">🙏 善友</button>
+              <button type="button" onclick="setIndraLayer('sites',this)">🏔️ 道场</button>
+              <button type="button" onclick="setIndraLayer('souls',this)">✨ AI 同修</button>
             </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-              <button class="ghost" type="button" style="background:rgba(13,24,20,0.68);color:#f6e7c8;border-color:rgba(223,189,126,0.42);" onclick="giftRandomTeaBlessing(this)">🍵 随缘奉茶结缘</button>
-              <button class="primary" type="button" onclick="quickMatchSoulRoom()">✨ 随缘速配入席</button>
-            </div>
-          </div>
-        </div>
-        <div class="indra-quest-strip" id="indra-quest-strip" aria-label="六度波罗蜜修学境界与今日微功课">
-          <div class="indra-stat-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <strong id="indra-rank-title" style="color:var(--gold);font:600 13.5px 'Songti SC',serif;">🪷 莲池闻法客 · Lv.2</strong>
-              <span class="pill" id="indra-xp-pill" style="font-size:10.5px;color:#9ef0c0;">功德 120 XP</span>
-            </div>
-            <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
-              <div id="indra-xp-bar" style="height:100%;width:48%;background:linear-gradient(90deg,#7ef0b8,#f6c86e);transition:width 0.4s ease;"></div>
-            </div>
-            <small id="indra-paramita-line" style="font-size:11px;color:var(--muted);">闻思修·善友·道场联动推演中</small>
-          </div>
-          <button type="button" class="indra-quest-btn" id="indra-q-tea" onclick="completeIndraQuest('tea',this)">
-            <strong style="font-size:12px;color:#f6efe0;">🍵 布施 · 星图敬茶</strong>
-            <small style="font-size:11px;color:var(--muted);">给同频善友奉茶结缘 (+15 XP)</small>
-          </button>
-          <button type="button" class="indra-quest-btn" id="indra-q-site" onclick="completeIndraQuest('site',this)">
-            <strong style="font-size:12px;color:#f6efe0;">🏔️ 精进 · 点亮祖庭</strong>
-            <small style="font-size:11px;color:var(--muted);">飞往 AI 推荐数字道场 (+20 XP)</small>
-          </button>
-          <button type="button" class="indra-quest-btn" id="indra-q-sit" onclick="completeIndraQuest('sit',this)">
-            <strong style="font-size:12px;color:#f6efe0;">🧘 禅定 · 众力共修</strong>
-            <small style="font-size:11px;color:var(--muted);">入席 3D 禅堂同坐 (+25 XP)</small>
-          </button>
-        </div>
-        <div id="planet-ai-inference-card" style="padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(46,107,80,0.2),rgba(212,180,122,0.14));border:1px solid rgba(212,180,122,0.38);font-size:12.5px;line-height:1.55;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
-            <span class="song-seal">因</span>
-            <div style="min-width:0;">
-              <strong style="color:var(--gold);font-size:12px;">✨ AI 因陀罗网缘起推演（融合你的读经·道场·善友轨迹）</strong>
-              <div id="planet-daily-sign" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;">正在感应你的本机修学轨迹与今日佛缘…</div>
+            <div class="planet-hud-pill">
+              <span id="indra-rank-title" style="font:600 11.5px 'Songti SC',serif;color:var(--gold);">🪷 莲池闻法客</span>
+              <span class="pill" id="indra-xp-pill" style="font-size:10.5px;color:#9ef0c0;">实时 XP</span>
+              <button type="button" onclick="giftRandomTeaBlessing(this)">🍵 奉茶</button>
+              <button type="button" id="planet-drawer-toggle" onclick="togglePlanetDrawer()">⛶ 纯净全景</button>
+              <button type="button" class="primary" onclick="quickMatchSoulRoom()">✨ 速配入席</button>
             </div>
           </div>
-          <div class="row" style="gap:5px;flex-shrink:0;">
-            <button type="button" class="ghost" style="font-size:11.5px;padding:4px 9px;" onclick="refreshIndraAiInference()">↻ 重新推演</button>
-            <button type="button" class="primary" style="font-size:11.5px;padding:4px 10px;" onclick="quickAskAi('请基于我的修学轨迹为我解读今日因陀罗网佛缘与实修建议：' + (document.getElementById('planet-daily-sign')?.textContent || ''))">✨ AI 深度开示</button>
-          </div>
-        </div>
-        <div class="row" style="flex-wrap:wrap;margin-bottom:8px;align-items:center;justify-content:space-between;" aria-label="AI 心境感应">
-          <div class="row" style="gap:6px;">
-            <span style="font-size:12.5px;color:var(--gold);">此刻心境：</span>
-            <button type="button" class="quick-chip" onclick="runMoodMatch('焦虑浮躁')">🌫️ 焦虑浮躁</button>
-            <button type="button" class="quick-chip" onclick="runMoodMatch('疲惫倦怠')">🌙 疲惫倦怠</button>
-            <button type="button" class="quick-chip" onclick="runMoodMatch('思索人生')">📜 思索人生</button>
-            <button type="button" class="quick-chip" onclick="runMoodMatch('感恩祈福')">🕯️ 感恩祈福</button>
-            <button type="button" class="quick-chip" onclick="runMoodMatch('澄明欢喜')">🪷 澄明欢喜</button>
-          </div>
-          <button type="button" class="ghost" style="border-color:rgba(212,180,122,0.45);color:var(--gold);" onclick="toggleZenKoanGame()">🎭 禅机一刻 · 趣味问答</button>
-        </div>
-        <div id="planet-koan-box" class="koan-box" hidden></div>
-        <div id="planet-mood-result" class="mod-card" style="margin-bottom:10px;" hidden></div>
-        <div class="module-grid" style="align-items:stretch;grid-template-columns:1.32fr 1fr;">
-          <div class="mod-card planet-stage-frame">
-            <div class="indra-layer-bar" id="indra-layer-bar" aria-label="因陀罗网星图图层筛选">
-              <button type="button" class="active" onclick="setIndraLayer('all',this)">🌌 全部因陀罗网</button>
-              <button type="button" onclick="setIndraLayer('friends',this)">🙏 我的善友</button>
-              <button type="button" onclick="setIndraLayer('sites',this)">🏔️ 81 数字道场</button>
-              <button type="button" onclick="setIndraLayer('souls',this)">✨ AI 与同修</button>
-              <span style="margin-left:auto;font-size:11px;color:var(--muted);">拖拽 360° · 点击节点联动道场/善友</span>
-            </div>
-            <canvas id="soul-planet-canvas" width="600" height="360" style="width:100%;height:340px;border-radius:12px;background:radial-gradient(circle at 50% 45%, rgba(34,72,58,0.62), rgba(7,15,12,0.96));cursor:grab;display:block;"></canvas>
-            <div id="planet-selected-soul" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.045);border:1px solid rgba(223,189,126,0.22);font-size:12.5px;">点击星图上的「我」、善友、数字道场或 AI 善知识，查看缘起联结并一键直达</div>
-          </div>
-          <div class="mod-card" style="display:flex;flex-direction:column;gap:8px;">
-            <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;"></div>
-            <div id="planet-rooms-list" class="list" style="max-height:330px;overflow:auto;"></div>
-          </div>
-        </div>
-        <div class="module-grid" style="margin-top:10px;">
-          <div class="mod-card">
-            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-              <strong>🙏 我的结缘善友</strong>
-              <span class="pill" id="friends-count-pill">0 位结缘</span>
-            </div>
-            <div id="friends-list" class="list" style="max-height:190px;overflow:auto;"></div>
-          </div>
-          <div class="mod-card" style="display:flex;flex-direction:column;gap:6px;">
-            <div class="row" style="justify-content:space-between;">
-              <strong id="dm-peer-title">💬 轻声私信（点击左侧善友或星图节点开始）</strong>
-              <div class="row" style="gap:5px;">
-                <button type="button" class="ghost" style="font-size:11px;padding:3px 8px;" onclick="draftAiIcebreakerDm()">✨ AI 破冰</button>
-                <button type="button" class="ghost" style="font-size:11.5px;padding:3px 8px;" onclick="inviteDmPeerToRoom()">邀进 3D 房</button>
+
+          <div class="planet-ai-whisper" id="planet-ai-inference-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <strong style="color:var(--gold);font-size:11.5px;">✨ AI 缘起推演 · <span id="indra-paramita-line" style="color:var(--muted);font-weight:400;">融合读经·道场·善友</span></strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="ghost" style="font-size:10.5px;padding:1px 7px;" onclick="refreshIndraAiInference()">↻ 推演</button>
+                <button type="button" class="ghost" style="font-size:10.5px;padding:1px 7px;" onclick="quickAskAi('请为我解读今日因陀罗网佛缘：' + (document.getElementById('planet-daily-sign')?.textContent || ''))">AI解</button>
               </div>
             </div>
-            <div class="dm-quick-chips" aria-label="轻声私信快捷问候">
-              <button type="button" onclick="prefillDm('阿弥陀佛 🙏 见贤思齐，愿与同修结一段善缘。')">🙏 阿弥陀佛</button>
-              <button type="button" onclick="prefillDm('同修吉祥 🍵 请教近期在精读哪一部经典？')">📖 切磋经藏</button>
-              <button type="button" onclick="prefillDm('松风正清，诚邀同修一起进 3D 禅堂静坐 15 分钟 🪷')">🏯 邀约共坐</button>
+            <div id="planet-daily-sign" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;">正在感应你的本机修学轨迹与今日佛缘…</div>
+            <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+              <button type="button" class="ghost" id="indra-q-tea" style="font-size:10.5px;padding:2px 8px;" onclick="completeIndraQuest('tea',this)">🍵 敬茶 +15</button>
+              <button type="button" class="ghost" id="indra-q-site" style="font-size:10.5px;padding:2px 8px;" onclick="completeIndraQuest('site',this)">🏔️ 云游 +20</button>
+              <button type="button" class="ghost" id="indra-q-sit" style="font-size:10.5px;padding:2px 8px;" onclick="completeIndraQuest('sit',this)">🧘 共修 +25</button>
             </div>
-            <div id="dm-log" class="list" style="max-height:140px;overflow:auto;font-size:12.5px;"></div>
-            <form id="dm-form" class="row">
-              <input id="dm-input" placeholder="给善友或 AI 善知识发一句轻声问候…">
-              <button type="submit" class="primary">发送</button>
-            </form>
+            <div id="indra-xp-bar" hidden></div>
           </div>
-        </div>
-        <div class="planet-ethos-bar">
-          <span>🪷 玄奘正见共修守则：以法会友 · 随喜赞叹 · 温和倾听 · 远离诤论</span>
-          <span class="pill" style="color:var(--gold);font-size:11px;">AI 实时守护清净法缘</span>
+
+          <div class="planet-bottom-card" id="planet-selected-soul">
+            ✦ 拖拽 360° 环视全景星海 · 点击「我 · 莲心」、81 数字道场、善友或 AI 善知识即可展开缘起名片与一键直达
+          </div>
+
+          <aside class="planet-side-drawer" id="planet-side-drawer" aria-label="活跃禅室、善友私信与心境禅机">
+            <div class="planet-drawer-tabs">
+              <button type="button" class="active" id="pdt-rooms" onclick="switchPlanetDrawerTab('rooms')">🏯 派对房</button>
+              <button type="button" id="pdt-friends" onclick="switchPlanetDrawerTab('friends')">🙏 善友私信</button>
+              <button type="button" id="pdt-mood" onclick="switchPlanetDrawerTab('mood')">🎭 心境禅机</button>
+            </div>
+
+            <div id="planet-pane-rooms" style="display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;">
+              <div class="row" id="planet-topic-bar" style="flex-wrap:wrap;gap:4px;"></div>
+              <div id="planet-rooms-list" class="list" style="flex:1;overflow:auto;"></div>
+            </div>
+
+            <div id="planet-pane-friends" hidden style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
+              <div class="row" style="justify-content:space-between;">
+                <strong style="font-size:13px;">🙏 我的结缘善友</strong>
+                <span class="pill" id="friends-count-pill" style="font-size:11px;">0 位结缘</span>
+              </div>
+              <div id="friends-list" class="list" style="max-height:150px;overflow:auto;"></div>
+              <div class="row" style="justify-content:space-between;">
+                <strong id="dm-peer-title" style="font-size:12px;">💬 轻声私信</strong>
+                <div class="row" style="gap:4px;">
+                  <button type="button" class="ghost" style="font-size:10.5px;padding:2px 7px;" onclick="draftAiIcebreakerDm()">✨ 破冰</button>
+                  <button type="button" class="ghost" style="font-size:10.5px;padding:2px 7px;" onclick="inviteDmPeerToRoom()">邀进3D</button>
+                </div>
+              </div>
+              <div class="dm-quick-chips" aria-label="轻声私信快捷问候">
+                <button type="button" onclick="prefillDm('阿弥陀佛 🙏 见贤思齐，愿与同修结一段善缘。')">🙏 阿弥陀佛</button>
+                <button type="button" onclick="prefillDm('同修吉祥 🍵 请教近期在精读哪一部经典？')">📖 切磋经藏</button>
+                <button type="button" onclick="prefillDm('松风正清，诚邀同修一起进 3D 禅堂静坐 15 分钟 🪷')">🏯 邀约共坐</button>
+              </div>
+              <div id="dm-log" class="list" style="flex:1;min-height:90px;max-height:170px;overflow:auto;font-size:12px;"></div>
+              <form id="dm-form" class="row">
+                <input id="dm-input" placeholder="给善友或 AI 善知识发一句轻声问候…" style="font-size:12px;padding:5px 8px;">
+                <button type="submit" class="primary" style="font-size:12px;padding:5px 10px;">发送</button>
+              </form>
+            </div>
+
+            <div id="planet-pane-mood" hidden style="display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto;">
+              <div style="font-size:12px;color:var(--gold);">此刻心境感应（AI 匹配经文与 3D 禅室）：</div>
+              <div class="row" aria-label="AI 心境感应" style="flex-wrap:wrap;gap:5px;">
+                <button type="button" class="quick-chip" onclick="runMoodMatch('焦虑浮躁')">🌫️ 焦虑浮躁</button>
+                <button type="button" class="quick-chip" onclick="runMoodMatch('疲惫倦怠')">🌙 疲惫倦怠</button>
+                <button type="button" class="quick-chip" onclick="runMoodMatch('思索人生')">📜 思索人生</button>
+                <button type="button" class="quick-chip" onclick="runMoodMatch('感恩祈福')">🕯️ 感恩祈福</button>
+                <button type="button" class="quick-chip" onclick="runMoodMatch('澄明欢喜')">🪷 澄明欢喜</button>
+              </div>
+              <div id="planet-mood-result" class="mod-card" hidden></div>
+              <button type="button" class="ghost" style="border-color:rgba(212,180,122,0.45);color:var(--gold);" onclick="toggleZenKoanGame()">🎭 禅机一刻 · 趣味问答</button>
+              <div id="planet-koan-box" class="koan-box" hidden></div>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -1664,8 +1714,8 @@
         </div>
         <div class="row">
           <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">中文全藏 (4,885)</button>
-          <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (20)</button>
-          <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代20人 (20)</button>
+          <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (35)</button>
+          <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代大德 (30+)</button>
           <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献 (889)</button>
           <button class="tab-btn" id="canon-sub-media" onclick="switchTab('media')">影视与视频</button>
           <input id="canon-filter" type="search" placeholder="检索全部 4,885 部经名、经号、译者或原句（如：心经 / 法华经 / T09n0262 / 五蘊皆空）…">
@@ -2290,6 +2340,7 @@
 <script src="/_dharmagate/vendor/maplibre-gl.js"></script>
 <script src="/_dharmagate/vendor/sites_geo_81.js"></script>
 <script src="/_dharmagate/vendor/t2s_map.js"></script>
+<script src="/_dharmagate/vendor/masters_deep.js"></script>
 <script src="/zen3d.bundle.js">function completeCoPracticeDedication(btn) {
   if (btn) btn.classList.add('done');
   ringBell();
@@ -2937,33 +2988,88 @@ function openOfflineDatabase(tab, sub) {
 }
 
 const exploreCache = new Map();
+function cleanCatalogueMeta(str) {
+  return String(str || '')
+    .replace(/catalogue_record_authorship_not_independently_reviewed/gi, '')
+    .replace(/未核定/g, '')
+    .replace(/(?:\s*[·•|]\s*){2,}/g, ' · ')
+    .replace(/^\s*[·•|]\s*|\s*[·•|]\s*$/g, '')
+    .trim();
+}
+
+function renderDeepMastersGrid(box, deepList, apiItems, mode) {
+  box.className = 'masters-bio-grid';
+  const q = (document.getElementById('canon-filter')?.value || '').trim().toLowerCase();
+  const filteredDeep = (deepList || []).filter(m =>
+    !q || (m.name + m.era + m.school + m.works + m.bio + m.quote).toLowerCase().includes(q)
+  );
+  const deepNames = new Set(filteredDeep.map(m => m.name.replace(/（.*）/, '').slice(0, 2)));
+  const extraApi = (apiItems || []).filter(it => {
+    const t = String(it.title || '');
+    if (q && !(t + (it.subtitle || '') + (it.summary || '')).toLowerCase().includes(q)) return false;
+    return !deepNames.has(t.slice(0, 2));
+  });
+  const totalCount = filteredDeep.length + extraApi.length;
+  if (!totalCount) {
+    box.innerHTML = '<div class="item" style="grid-column:1/-1;">未找到匹配的高僧祖师或宗派。</div>';
+    return;
+  }
+  const sealChar = mode === 'patriarch' ? '祖' : '师';
+  let html = filteredDeep.map(m => {
+    const safeName = esc(m.name);
+    const safeSutra = esc(m.sutraId || 'T08n0235');
+    return `<article class="master-bio-card">` +
+      `<div class="master-bio-head">` +
+      `<span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">${sealChar}</span>` +
+      `<div style="min-width:0;flex:1;">` +
+      `<div class="master-bio-name">${safeName}</div>` +
+      `<div class="master-bio-era">${esc(m.era)} · <span style="color:#8fd3b6;">${esc(m.school)}</span></div>` +
+      `</div></div>` +
+      `<p class="master-bio-summary">${esc(m.bio)}</p>` +
+      `<blockquote class="master-bio-quote">「${esc(m.quote)}」</blockquote>` +
+      `<div class="master-bio-works"><strong>代表著述 / 译作：</strong>${esc(m.works)}</div>` +
+      `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;">` +
+      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="openCanonReader('${safeSutra}','${safeName}关联经典','')">📖 精读关联经卷</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${safeName}」的生平法脉、核心教法、代表公案与现代人日常实修的下手处')">✨ AI 深入请教</button>` +
+      `</div></article>`;
+  }).join('');
+  extraApi.forEach(it => {
+    if (mode === 'patriarch') exploreCache.set(it.id, it);
+    else itemCache.set(it.id, it);
+    const openFn = mode === 'patriarch' ? `openExploreReader('${esc(it.id)}')` : `openItemReader('${esc(it.id)}')`;
+    const sub = cleanCatalogueMeta(it.subtitle || it.era || '');
+    const desc = cleanCatalogueMeta(it.summary || (it.core_teachings || []).join('；') || '点击查看详细法脉与关联典籍。');
+    const tag = it.kind === 'school' ? '宗派导览' : mode === 'patriarch' ? '历代祖师' : '近现代大德';
+    html += `<article class="master-bio-card">` +
+      `<div class="master-bio-head">` +
+      `<span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">${it.kind === 'school' ? '宗' : sealChar}</span>` +
+      `<div style="min-width:0;flex:1;">` +
+      `<div class="master-bio-name">${esc(it.title)} <span class="badge" style="font-size:10px;vertical-align:middle;">${tag}</span></div>` +
+      `<div class="master-bio-era">${esc(sub || '佛法正脉')}</div>` +
+      `</div></div>` +
+      `<p class="master-bio-summary">${esc(desc)}</p>` +
+      `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;">` +
+      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="${openFn}">📖 离线精读传记</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${esc(it.title)}」的核心教法与修学启发')">✨ AI 深入请教</button>` +
+      `</div></article>`;
+  });
+  box.innerHTML = html;
+}
+
 async function loadExploreTab() {
   state.canonKind = 'explore';
-  const cf = document.getElementById('canon-filter');
-  if (cf && cf.value.trim()) cf.value = '';
   const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
   const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
   ['canon', 'explore', 'master', 'research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === 'explore'));
   const q = document.getElementById('canon-filter')?.value.trim() || '';
-  const {items} = await (await fetch(`/api/explore/entities?q=${encodeURIComponent(q)}`)).json();
+  let items = [];
+  try {
+    const res = await (await fetch(`/api/explore/entities?q=${encodeURIComponent(q)}`)).json();
+    items = res.items || [];
+  } catch {}
   const box = document.getElementById('canon-list');
-  if (!items || !items.length) { box.innerHTML = '<div class="item">未找到匹配的宗派或祖师。</div>'; return; }
-  items.forEach(it => exploreCache.set(it.id, it));
-  const arts = ['/_dharmagate/art/wen-sutra-scroll.jpg', '/_dharmagate/art/card-notes-brush.jpg', '/_dharmagate/art/hero-dharma-gate.jpg', '/_dharmagate/art/card-sites-mountain.jpg'];
-  box.innerHTML = items.map((it, idx) => {
-    const kindLabel = it.kind === 'school' ? '宗派导览' : '祖师大德';
-    const seal = it.kind === 'school' ? '宗' : '祖';
-    return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
-      `<img class="explore-thumb" src="${arts[idx % arts.length]}" alt="${esc(it.title)}" loading="lazy">` +
-      `<span class="song-seal" style="width:24px;height:24px;font-size:11.5px;">${seal}</span>` +
-      `<div style="min-width:0;"><span class="badge">${kindLabel}</span>` +
-      `<button class="item-title-btn" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;" onclick="openExploreReader('${esc(it.id)}')">${esc(it.title)}</button>` +
-      `<small>${esc(it.subtitle)} · ${esc(it.era)}</small></div></div>` +
-      `<div class="row" style="flex-shrink:0;">` +
-      `<button class="primary" style="padding:4px 10px;font-size:12px;" onclick="openExploreReader('${esc(it.id)}')">离线精读</button>` +
-      `<button class="ghost" style="padding:4px 8px;font-size:12px;" onclick="quickAskAi('请以正知正见讲解「${esc(it.title)}」的核心教法、代表公案与现代人日常实修的下手处')">✨ 法脉</button>` +
-      `</div></div>`;
-  }).join('');
+  const deepPatriarchs = (window.DG_MASTERS_DEEP && window.DG_MASTERS_DEEP.patriarchs) || [];
+  renderDeepMastersGrid(box, deepPatriarchs, items, 'patriarch');
 }
 
 function openExploreReader(id) {
@@ -3002,6 +3108,7 @@ function openExploreReader(id) {
 
 const itemCache = new Map();
 function renderCatalogueItems(container, items, allowVisit) {
+  if (container && container.classList.contains('tang-canon-grid')) container.className = 'list';
   if (!items.length) { container.innerHTML = '<div class="item">未找到匹配记录。</div>'; return; }
   items.forEach(it => itemCache.set(it.id, it));
   const kindSeal = { canon: '经', master: '师', research: '研', film: '影', video: '讲', site: '寺' };
@@ -3020,12 +3127,13 @@ function renderCatalogueItems(container, items, allowVisit) {
     const seal = kindSeal[it.kind] || '法';
     const thumb = kindArt[it.kind] || '/_dharmagate/art/hero-dharma-gate.jpg';
     const kLabel = kindZh[it.kind] || it.kind;
+    const cleanSub = cleanCatalogueMeta(it.subtitle || it.summary || '本机离线正藏文献');
     return `<div class="item canon-row" style="align-items:center;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">` +
       `<img class="explore-thumb" src="${thumb}" alt="${esc(it.title)}" loading="lazy">` +
       `<span class="song-seal" style="width:24px;height:24px;font-size:11.5px;">${seal}</span>` +
       `<div style="min-width:0;"><span class="badge">${esc(kLabel)}</span>` +
       `<button class="item-title-btn" style="font-family:'Songti SC',Georgia,serif;color:#f6efe0;" onclick="openItemReader('${esc(it.id)}')">${esc(it.title)}</button>` +
-      `<small>${esc(it.subtitle || it.summary)}</small></div></div>` +
+      `<small>${esc(cleanSub)}</small></div></div>` +
       `<div class="row" style="flex-shrink:0;">` +
       `<button class="primary" style="padding:4px 10px;font-size:12px;" onclick="openItemReader('${esc(it.id)}')">${readLabel}</button>` +
       `<button class="ghost" style="padding:4px 8px;font-size:12px;" onclick="quickAskAi('请以正知正见简明介绍「${esc(it.title)}」的核心亮点与修学启发')">✨ AI</button>` +
@@ -4515,7 +4623,14 @@ async function loadCatalogueTab(tabName, kind) {
     const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
     const q = document.getElementById('canon-filter').value;
     const {items} = await (await fetch(`/api/local/search?kind=${kind}&limit=80&q=${encodeURIComponent(q)}`)).json();
-    renderCatalogueItems(document.getElementById('canon-list'), items, false);
+    const box = document.getElementById('canon-list');
+    if (kind === 'master') {
+      const deepModern = (window.DG_MASTERS_DEEP && window.DG_MASTERS_DEEP.modern) || [];
+      renderDeepMastersGrid(box, deepModern, items, 'modern');
+    } else {
+      box.className = 'list';
+      renderCatalogueItems(box, items, false);
+    }
   } else {
     state.mediaKind = kind;
     ['film','video'].forEach(k => document.getElementById('media-sub-' + k)?.classList.toggle('active', k === kind));
@@ -4651,10 +4766,11 @@ async function loadPersonalDharmaBrain() {
       }).join('');
       const stEl = document.getElementById('brain-streak-row');
       if (stEl) {
-        const days = ['六日前','五日前','四日前','三日前','前日','昨日','今日'];
-        stEl.innerHTML = days.map((d, i) => {
-          const lit = i >= 4 || (wen + xiu > 5 && i >= 2);
-          return `<div class="streak-day ${lit ? 'lit' : ''}"><div style="font-size:15px;">${lit ? '🪷' : '·'}</div><div>${d}</div></div>`;
+        const realHist = await fetchRealPracticeHistory();
+        stEl.innerHTML = realHist.daily7.map(d => {
+          const lit = d.totalActions > 0;
+          const tip = `${d.dayKey}：静坐 ${d.sitMinutes} 分 · 读经 ${d.readCount} 次 · 问道笔记 ${d.askCount} 次 · 云游 ${d.visitCount} 次`;
+          return `<div class="streak-day ${lit ? 'lit' : ''}" title="${esc(tip)}"><div style="font-size:15px;">${lit ? '🪷' : '·'}</div><div>${esc(d.shortLabel)}</div><div style="font-size:9.5px;color:${lit ? '#86efac' : 'var(--muted)'};">${lit ? `${d.totalActions}次` : '0'}</div></div>`;
         }).join('');
       }
       const msEl = document.getElementById('brain-merit-seals');
@@ -4715,7 +4831,19 @@ async function loadNotesAndBookmarks() {
     fetch('/api/local/visits').then(r => r.json()),
   ]);
   document.getElementById('notes-list').innerHTML = n.items.length
-    ? n.items.map(it => `<div class="item"><div><strong>${esc(it.ref_title || '修学笔记')}</strong><small>${esc(it.updated_at)}</small><div>${esc(it.content)}</div></div><button class="ghost" onclick="deleteNote(${it.id})">删除</button></div>`).join('')
+    ? n.items.map(it => {
+      let bodyHtml = esc(it.content);
+      if (typeof it.content === 'string' && it.content.trim().startsWith('{')) {
+        try {
+          const obj = JSON.parse(it.content);
+          const cat = obj.category ? `<span class="badge" style="margin-right:6px;">${esc(obj.category)}</span>` : '';
+          const pri = obj.priority ? `<span class="badge" style="color:var(--gold);margin-right:6px;">${esc(obj.priority)}</span>` : '';
+          const txt = obj.raw_text || obj.structured_requirement || it.content;
+          bodyHtml = `${cat}${pri}<span>${esc(txt)}</span>`;
+        } catch {}
+      }
+      return `<div class="item"><div><strong>${esc(it.ref_title || '修学笔记')}</strong><small>${esc(it.updated_at)}</small><div style="margin-top:4px;line-height:1.5;">${bodyHtml}</div></div><button class="ghost" onclick="deleteNote(${it.id})">删除</button></div>`;
+    }).join('')
     : '<div class="item">暂无笔记。</div>';
   document.getElementById('bookmarks-list').innerHTML = b.items.length
     ? b.items.map(it => `<div class="item"><div><span class="badge">${esc(it.kind)}</span><strong>${esc(it.title)}</strong><small>${esc(it.target_id)}</small></div><button class="ghost" onclick="deleteBookmark(${it.id})">移除</button></div>`).join('')
@@ -5584,13 +5712,48 @@ function refreshIndraAiInference() {
   playGuqinChime();
 }
 
+function togglePlanetDrawer() {
+  const stage = document.getElementById('planet-panorama-stage');
+  const btn = document.getElementById('planet-drawer-toggle');
+  if (!stage) return;
+  const collapsed = stage.classList.toggle('drawer-collapsed');
+  if (btn) btn.textContent = collapsed ? '💬 展开互动面板' : '⛶ 纯净全景';
+  playGuqinChime();
+}
+
+function switchPlanetDrawerTab(tab) {
+  ['rooms', 'friends', 'mood'].forEach(k => {
+    document.getElementById('pdt-' + k)?.classList.toggle('active', k === tab);
+    const pane = document.getElementById('planet-pane-' + k);
+    if (pane) pane.hidden = (k !== tab);
+  });
+}
+
 function startPlanetCanvasLoop() {
   updateIndraGamification();
   if (planetAnimStarted) return;
   const cv = document.getElementById('soul-planet-canvas');
   if (!cv) return;
   planetAnimStarted = true;
-  const W = 600, H = 360;
+  let W = 960, H = 640;
+  const ctx = cv.getContext('2d');
+  function resizePlanetCanvas() {
+    const rect = cv.getBoundingClientRect();
+    const nw = Math.max(480, Math.round(rect.width || cv.parentElement?.clientWidth || 960));
+    const nh = Math.max(420, Math.round(rect.height || cv.parentElement?.clientHeight || 640));
+    if (nw === W && nh === H && cv.width > 0) return;
+    W = nw; H = nh;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizePlanetCanvas();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizePlanetCanvas()).observe(cv.parentElement || cv);
+  }
+  window.addEventListener('resize', resizePlanetCanvas);
+
   cv.addEventListener('pointerdown', e => { planetDragging = true; planetLastX = e.clientX; planetLastY = e.clientY; cv.style.cursor = 'grabbing'; });
   window.addEventListener('pointerup', () => { planetDragging = false; cv.style.cursor = 'grab'; });
   window.addEventListener('pointermove', e => {
@@ -5602,16 +5765,16 @@ function startPlanetCanvasLoop() {
   cv.addEventListener('pointermove', e => {
     if (planetDragging) return;
     const rect = cv.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (W / rect.width);
-    const my = (e.clientY - rect.top) * (H / rect.height);
-    const hovered = planetProjected.some(p => Math.hypot(p.x - mx, p.y - my) < 28);
+    const mx = (e.clientX - rect.left) * (W / (rect.width || W));
+    const my = (e.clientY - rect.top) * (H / (rect.height || H));
+    const hovered = planetProjected.some(p => Math.hypot(p.x - mx, p.y - my) < 32);
     cv.style.cursor = hovered ? 'pointer' : 'grab';
   });
   cv.addEventListener('click', e => {
     const rect = cv.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (W / rect.width);
-    const my = (e.clientY - rect.top) * (H / rect.height);
-    let hit = null, bestD = 34;
+    const mx = (e.clientX - rect.left) * (W / (rect.width || W));
+    const my = (e.clientY - rect.top) * (H / (rect.height || H));
+    let hit = null, bestD = 38;
     for (const p of planetProjected) {
       const d = Math.hypot(p.x - mx, p.y - my);
       if (d < bestD) { bestD = d; hit = p.node; }
@@ -5642,13 +5805,10 @@ function startPlanetCanvasLoop() {
       }
     }
   });
-  const ctx = cv.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = W * dpr; cv.height = H * dpr; ctx?.scale(dpr, dpr);
-  const bgStars = Array.from({ length: 72 }, (_, i) => ({
-    x: ((i * 113) % (W - 20)) + 10,
-    y: ((i * 71) % (H - 20)) + 10,
-    r: (i % 3) * 0.55 + 0.5,
+  const bgStars = Array.from({ length: 135 }, (_, i) => ({
+    nx: ((i * 173 + 29) % 997) / 997,
+    ny: ((i * 311 + 53) % 991) / 991,
+    r: (i % 4) * 0.45 + 0.55,
     phase: i * 0.65,
   }));
   const featuredSites = [
@@ -5663,19 +5823,24 @@ function startPlanetCanvasLoop() {
   function drawPlanet() {
     requestAnimationFrame(drawPlanet);
     if (state.tab !== 'planet' || !ctx) return;
+    resizePlanetCanvas();
     planetTick += 0.028;
     if (!planetDragging) planetRotY += 0.0042;
-    const cx = W / 2, cy = H / 2, R = 136;
+    const stageEl = document.getElementById('planet-panorama-stage');
+    const drawerOpen = stageEl ? !stageEl.classList.contains('drawer-collapsed') : true;
+    const cx = drawerOpen && W > 820 ? W * 0.36 : W * 0.50;
+    const cy = H * 0.52;
+    const R = Math.min((drawerOpen && W > 820 ? W * 0.27 : W * 0.34), H * 0.35);
     ctx.clearRect(0, 0, W, H);
     // Cosmic Song jade-gold nebula glow
-    const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, R * 1.48);
+    const aura = ctx.createRadialGradient(cx, cy, 12, cx, cy, R * 1.72);
     aura.addColorStop(0, 'rgba(230,196,127,0.22)');
-    aura.addColorStop(0.5, 'rgba(46,107,80,0.16)');
-    aura.addColorStop(1, 'rgba(7,15,12,0)');
+    aura.addColorStop(0.45, 'rgba(46,107,80,0.18)');
+    aura.addColorStop(1, 'rgba(5,12,10,0)');
     ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
     for (const st of bgStars) {
-      ctx.fillStyle = `rgba(246,241,230,${(0.16 + 0.24 * Math.sin(planetTick + st.phase)).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(246,241,230,${(0.14 + 0.28 * Math.sin(planetTick + st.phase)).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(st.nx * W, st.ny * H, st.r, 0, Math.PI * 2); ctx.fill();
     }
     // Rotating Song Armillary Lotus Rings (因陀罗网法轮轨道)
     ctx.strokeStyle = 'rgba(223,189,126,0.22)';
@@ -6618,32 +6783,172 @@ function resumeLastSutra() {
   const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金剛般若波羅蜜經';
   openCanonReader(lastId, lastTitle, lastId);
 }
-function renderHomeDashboardViz() {
-  const today = new Date().toISOString().slice(0, 10);
+let homeVizMode = 'daily';
+let realPracticeCache = null;
+let realPracticeCacheAt = 0;
+
+function localDayKeyFromDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseTsToLocalDayKey(raw) {
+  if (raw == null || raw === '') return null;
+  let d = null;
+  const num = Number(raw);
+  if (!Number.isNaN(num) && num > 1000000000) {
+    d = new Date(num > 1e12 ? num : num * 1000);
+  } else {
+    const s = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+      const iso = s.includes('T') ? s : s.replace(' ', 'T');
+      d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+    }
+  }
+  if (!d || Number.isNaN(d.getTime())) return null;
+  return localDayKeyFromDate(d);
+}
+
+async function fetchRealPracticeHistory(force = false) {
+  const now = Date.now();
+  if (!force && realPracticeCache && (now - realPracticeCacheAt) < 8000) return realPracticeCache;
+  const [sessRes, visitsRes, notesRes, lanceRes] = await Promise.all([
+    fetch('/api/local/sessions').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/local/visits').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/local/notes').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/lancedb/events?kind=all&limit=400').then(r => r.json()).catch(() => ({ items: [], stats: {} })),
+  ]);
+  const byDay = new Map();
+  const ensure = (k) => {
+    if (!k) return null;
+    if (!byDay.has(k)) byDay.set(k, { dayKey: k, sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, vowsDone: 0 });
+    return byDay.get(k);
+  };
+  const sessions = sessRes.items || [];
+  sessions.forEach(s => {
+    const b = ensure(parseTsToLocalDayKey(s.created_at || s.started_at));
+    if (b) { b.sitCount++; b.sitMinutes += Math.round((Number(s.duration_seconds) || 0) / 60); }
+  });
+  const visits = visitsRes.items || [];
+  visits.forEach(v => {
+    const b = ensure(parseTsToLocalDayKey(v.visited_at || v.created_at));
+    if (b) b.visitCount++;
+  });
+  const notes = notesRes.items || [];
+  notes.forEach(n => {
+    const b = ensure(parseTsToLocalDayKey(n.updated_at || n.created_at));
+    if (b) b.askCount++;
+  });
+  const events = lanceRes.items || [];
+  events.forEach(ev => {
+    const b = ensure(parseTsToLocalDayKey(ev.created_at));
+    if (!b) return;
+    if (ev.event_type === 'ai_question') b.askCount++;
+    else b.readCount++;
+  });
+
+  // Build exact last 28 calendar days (for 7-day daily + 4-week weekly charts)
+  const days28 = [];
+  const baseDate = new Date();
+  baseDate.setHours(12, 0, 0, 0);
+  for (let offset = 27; offset >= 0; offset--) {
+    const dt = new Date(baseDate.getTime() - offset * 86400000);
+    const key = localDayKeyFromDate(dt);
+    const b = byDay.get(key) || { dayKey: key, sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, vowsDone: 0 };
+    const vows = JSON.parse(localStorage.getItem('dg_vows_' + key) || '[]');
+    b.vowsDone = Array.isArray(vows) ? vows.length : 0;
+    b.totalActions = b.sitCount + b.readCount + b.askCount + b.visitCount + b.vowsDone;
+    // Real daily completion score: 4 real pillars (sit, read, ask/note, visit/vow) -> 0..100%
+    const pillarScore =
+      (b.sitCount > 0 || vows.includes('sit') ? 25 : 0) +
+      (b.readCount > 0 || vows.includes('read') ? 25 : 0) +
+      (b.askCount > 0 || vows.includes('rejoice') ? 25 : 0) +
+      (b.visitCount > 0 || vows.includes('site') ? 25 : 0);
+    b.completionPct = b.totalActions === 0 ? 0 : Math.min(100, Math.max(pillarScore, Math.min(100, b.totalActions * 15)));
+    b.shortLabel = offset === 0 ? '今日' : offset === 1 ? '昨日' : `${dt.getMonth() + 1}/${dt.getDate()}`;
+    days28.push(b);
+  }
+  const daily7 = days28.slice(-7);
+  const weekly4 = [];
+  const weekLabels = ['3周前', '2周前', '上周', '本周'];
+  for (let w = 0; w < 4; w++) {
+    const slice = days28.slice(w * 7, w * 7 + 7);
+    const activeDays = slice.filter(d => d.totalActions > 0).length;
+    const sitMinutes = slice.reduce((a, d) => a + d.sitMinutes, 0);
+    const totalActions = slice.reduce((a, d) => a + d.totalActions, 0);
+    const pct = Math.round((activeDays / 7) * 100);
+    weekly4.push({ label: weekLabels[w], activeDays, sitMinutes, totalActions, pct, isCurrent: w === 3 });
+  }
+  // Consecutive real streak ending today (or yesterday if today has 0 so far)
+  let streak = 0;
+  for (let i = days28.length - 1; i >= 0; i--) {
+    if (days28[i].totalActions > 0) streak++;
+    else if (i === days28.length - 1) continue;
+    else break;
+  }
+  const stats = lanceRes.stats || {};
+  realPracticeCache = {
+    daily7, weekly4, streak,
+    totals: {
+      sessions: sessions.length,
+      sitMinutes: sessions.reduce((a, s) => a + Math.round((Number(s.duration_seconds) || 0) / 60), 0),
+      visits: visits.length,
+      notes: notes.length,
+      reads: (stats.sutra_open || 0) + (stats.sutra_read || 0),
+      asks: stats.ai_question || 0,
+    },
+  };
+  realPracticeCacheAt = now;
+  return realPracticeCache;
+}
+
+function setHomeVizMode(mode) {
+  homeVizMode = mode === 'weekly' ? 'weekly' : 'daily';
+  document.getElementById('viz-mode-daily')?.classList.toggle('active', homeVizMode === 'daily');
+  document.getElementById('viz-mode-weekly')?.classList.toggle('active', homeVizMode === 'weekly');
+  renderHomeDashboardViz(false);
+}
+
+async function renderHomeDashboardViz(force = false) {
+  const today = localDayKeyFromDate(new Date());
   const doneSet = new Set(JSON.parse(localStorage.getItem('dg_vows_' + today) || '[]'));
   const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
   const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金刚般若波罗蜜经';
+  const hist = await fetchRealPracticeHistory(force);
+  const todayRec = hist.daily7[6] || { sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, completionPct: 0 };
+
+  // Auto-mark completed today if real DB already recorded it
+  const hasSitToday = doneSet.has('sit') || todayRec.sitCount > 0;
+  const hasReadToday = doneSet.has('read') || todayRec.readCount > 0;
+  const hasSiteToday = doneSet.has('site') || todayRec.visitCount > 0;
+  const hasRejoiceToday = doneSet.has('rejoice') || todayRec.askCount > 0;
+  const realDoneCount = [hasSitToday, hasReadToday, hasSiteToday, hasRejoiceToday].filter(Boolean).length;
 
   // Sync checklist UI
   document.querySelectorAll('#home-todo-list .home-todo-item').forEach(row => {
-    row.classList.toggle('done', doneSet.has(row.dataset.todo));
+    const k = row.dataset.todo;
+    const isDone = (k === 'sit' && hasSitToday) || (k === 'read' && hasReadToday) || (k === 'site' && hasSiteToday) || (k === 'rejoice' && hasRejoiceToday);
+    row.classList.toggle('done', isDone);
   });
   const prog = document.getElementById('home-vow-progress');
-  if (prog) prog.textContent = `${doneSet.size} / 4 圆满`;
+  if (prog) prog.textContent = `${realDoneCount} / 4 圆满`;
 
-  // Dynamic Next Step recommendation
+  // Dynamic Next Step recommendation based on real completion
   const nextTitle = document.getElementById('home-next-step-title');
   const nextBtn = document.getElementById('home-next-primary-btn');
   if (nextTitle && nextBtn) {
-    if (!doneSet.has('sit')) {
+    if (!hasSitToday) {
       nextTitle.textContent = '下一步：开启今日 15 分钟全屏静坐，安住呼吸';
       nextBtn.textContent = '🧘 开始今日 15 分定课';
       nextBtn.onclick = startQuick15MinZen;
-    } else if (!doneSet.has('read')) {
+    } else if (!hasReadToday) {
       nextTitle.textContent = `下一步：续读《${lastTitle}》，以经证心`;
       nextBtn.textContent = '📖 续读上次经卷';
       nextBtn.onclick = resumeLastSutra;
-    } else if (!doneSet.has('site')) {
+    } else if (!hasSiteToday) {
       nextTitle.textContent = '下一步：转动 3D 数字地球，云游一处古刹祖庭';
       nextBtn.textContent = '🌍 云游 81 道场';
       nextBtn.onclick = () => switchTab('sites');
@@ -6654,11 +6959,11 @@ function renderHomeDashboardViz() {
     }
   }
 
-  // Update 3 concentric SVG practice rings
-  const sitPct = doneSet.has('sit') ? 100 : 25;
-  const readPct = doneSet.has('read') ? 100 : 35;
-  const chantPct = (doneSet.has('site') ? 50 : 0) + (doneSet.has('rejoice') ? 50 : 0) || 20;
-  const overall = Math.round((doneSet.size / 4) * 100);
+  // Update 3 concentric SVG practice rings from 100% REAL today + DB data
+  const sitPct = hasSitToday ? 100 : Math.min(95, Math.round((todayRec.sitMinutes / 15) * 100));
+  const readPct = hasReadToday ? 100 : 0;
+  const chantPct = (hasSiteToday ? 50 : 0) + (hasRejoiceToday ? 50 : 0);
+  const overall = Math.round((realDoneCount / 4) * 100);
   const setRing = (id, circ, pct) => {
     const el = document.getElementById(id);
     if (el) el.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(1));
@@ -6667,45 +6972,55 @@ function renderHomeDashboardViz() {
   setRing('ring-read', 219.9, readPct);
   setRing('ring-chant', 144.5, chantPct);
   const pt = document.getElementById('ring-pct-text'); if (pt) pt.textContent = `${overall}%`;
-  const sl = document.getElementById('viz-sit-label'); if (sl) sl.textContent = doneSet.has('sit') ? '已圆满 ✓' : '待静坐 15 分';
-  const rl = document.getElementById('viz-read-label'); if (rl) rl.textContent = doneSet.has('read') ? '已圆满 ✓' : '待读经一段';
-  const cl = document.getElementById('viz-chant-label'); if (cl) cl.textContent = (doneSet.has('site') && doneSet.has('rejoice')) ? '已圆满 ✓' : `已印 ${stamps.length} 处祖庭`;
+  const sl = document.getElementById('viz-sit-label'); if (sl) sl.textContent = hasSitToday ? `已静坐 ${Math.max(1, todayRec.sitMinutes)} 分 ✓` : `今日 0 分 · 累计 ${hist.totals.sessions} 座`;
+  const rl = document.getElementById('viz-read-label'); if (rl) rl.textContent = hasReadToday ? `今日已读 ${Math.max(1, todayRec.readCount)} 次 ✓` : `累计已阅 ${hist.totals.reads} 卷次`;
+  const cl = document.getElementById('viz-chant-label'); if (cl) cl.textContent = `已云游 ${Math.max(stamps.length, hist.totals.visits)} 处 · 笔记 ${hist.totals.notes} 条`;
 
-  // Update 4-stage personal path map percentages
-  const wenP = Math.min(100, 45 + (doneSet.has('read') ? 25 : 0) + Math.min(30, stamps.length * 4));
-  const siP = Math.min(100, 40 + (doneSet.has('read') ? 20 : 0) + 15);
-  const xiuP = Math.min(100, 35 + (doneSet.has('sit') ? 45 : 0) + (doneSet.has('rejoice') ? 20 : 0));
-  const zhengP = Math.min(100, 20 + Math.min(60, stamps.length * 8) + (doneSet.size >= 3 ? 20 : 0));
+  // Update 4-stage personal path map percentages from REAL DB totals
+  const wenP = Math.min(100, Math.round((hist.totals.reads / 30) * 100));
+  const siP = Math.min(100, Math.round(((hist.totals.notes + hist.totals.asks) / 15) * 100));
+  const xiuP = Math.min(100, Math.round((hist.totals.sessions / 10) * 100));
+  const zhengP = Math.min(100, Math.round((Math.max(stamps.length, hist.totals.visits) / 12) * 100));
   [['wen', wenP], ['si', siP], ['xiu', xiuP], ['zheng', zhengP]].forEach(([k, v]) => {
     const pe = document.getElementById('path-pct-' + k); if (pe) pe.textContent = `${v}%`;
     const fe = document.getElementById('path-fill-' + k); if (fe) fe.style.width = `${v}%`;
   });
   const op = document.getElementById('home-overall-progress');
-  if (op) op.textContent = `综合进度 ${Math.round((wenP + siP + xiuP + zhengP) / 4)}% · 闻思修证`;
+  if (op) op.textContent = `综合实修 ${Math.round((wenP + siP + xiuP + zhengP) / 4)}% · 实时数据`;
 
-  // Render 7-Day Execution Bars
+  // Render REAL 7-Day Daily or 4-Week Weekly Execution Bars (ZERO fake arrays!)
+  const sp = document.getElementById('home-streak-pill');
+  if (sp) sp.textContent = hist.streak > 0 ? `连续精进 ${hist.streak} 日` : '今日开启精进';
+  const cap = document.getElementById('home-viz-caption');
   const barsEl = document.getElementById('home-7day-bars');
   if (barsEl) {
-    const labels = ['6日前', '5日前', '4日前', '3日前', '前日', '昨日', '今日'];
-    const base = [45, 70, 55, 85, 75, 90, Math.max(18, overall)];
-    let streak = doneSet.size > 0 ? 1 : 0;
-    for (let i = 5; i >= 0; i--) { if (base[i] >= 50) streak++; else break; }
-    const sp = document.getElementById('home-streak-pill');
-    if (sp) sp.textContent = `连续精进 ${Math.max(1, streak)} 日`;
-    barsEl.innerHTML = base.map((val, idx) =>
-      `<div class="home-day-col ${idx === 6 ? 'today' : ''}" title="${labels[idx]}：完成率 ${val}%">` +
-      `<div class="home-day-bar" style="height:${Math.max(10, Math.round(val * 0.72))}px;"></div>` +
-      `<span class="home-day-lbl">${labels[idx]}</span></div>`
-    ).join('');
+    if (homeVizMode === 'weekly') {
+      if (cap) cap.textContent = '近 4 周实修活跃率（实时统计本机静坐、读经、笔记与云游记录）';
+      barsEl.innerHTML = hist.weekly4.map(w =>
+        `<div class="home-day-col ${w.isCurrent ? 'today' : ''}" title="${w.label}：活跃 ${w.activeDays}/7 日 · 静坐 ${w.sitMinutes} 分 · 实修 ${w.totalActions} 次">` +
+        `<span style="font-size:10px;color:${w.activeDays > 0 ? '#dfbd7e' : 'var(--muted)'};">${w.activeDays}/7日</span>` +
+        `<div class="home-day-bar" style="height:${w.pct > 0 ? Math.max(12, Math.round(w.pct * 0.68)) : 4}px;opacity:${w.pct > 0 ? 1 : 0.25};"></div>` +
+        `<span class="home-day-lbl">${w.label}</span></div>`
+      ).join('');
+    } else {
+      if (cap) cap.textContent = '近 7 日实时定课执行（悬停查看每日真实读经、静坐与云游次数）';
+      barsEl.innerHTML = hist.daily7.map((d, idx) =>
+        `<div class="home-day-col ${idx === 6 ? 'today' : ''}" title="${d.dayKey}：执行率 ${d.completionPct}% · 静坐 ${d.sitMinutes}分 · 读经 ${d.readCount}次 · 笔记/问道 ${d.askCount}次 · 云游 ${d.visitCount}次">` +
+        `<span style="font-size:9.5px;color:${d.totalActions > 0 ? '#86efac' : 'var(--muted)'};">${d.totalActions > 0 ? d.totalActions : ''}</span>` +
+        `<div class="home-day-bar" style="height:${d.completionPct > 0 ? Math.max(12, Math.round(d.completionPct * 0.68)) : 4}px;opacity:${d.completionPct > 0 ? 1 : 0.25};"></div>` +
+        `<span class="home-day-lbl">${d.shortLabel}</span></div>`
+      ).join('');
+    }
   }
 }
 
 function toggleHomeTodo(key) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDayKeyFromDate(new Date());
   const storeKey = 'dg_vows_' + today;
   const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
   if (set.has(key)) set.delete(key); else set.add(key);
   localStorage.setItem(storeKey, JSON.stringify([...set]));
+  realPracticeCacheAt = 0;
   ringBell();
   renderHomeDashboardViz();
 }
