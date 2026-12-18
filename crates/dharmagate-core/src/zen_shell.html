@@ -320,6 +320,60 @@
   .home-viz-tabs button { font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); }
   .home-viz-tabs button.active { background: var(--accent); color: #fff; font-weight: 600; }
   /* Deep Patriarchs & Modern Masters 2-Column Biography Grid */
+  /* ReactFlow-style Interactive Buddhist Schools Lineage Canvas */
+  .rf-shell {
+    border-radius: 16px; border: 1px solid rgba(223, 189, 126, 0.3);
+    background: rgba(8, 17, 14, 0.88); overflow: hidden; margin-bottom: 14px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  }
+  .rf-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; background: rgba(16, 30, 24, 0.92);
+    border-bottom: 1px solid rgba(223, 189, 126, 0.2);
+  }
+  .rf-group-chips, .rf-zoom-btns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .rf-zoom-btns button { padding: 3px 9px; font-size: 12px; }
+  .rf-viewport {
+    position: relative; width: 100%; height: 470px; overflow: hidden; cursor: grab;
+    background-image: radial-gradient(rgba(223, 189, 126, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .rf-stage {
+    position: absolute; top: 0; left: 0; width: 1220px; height: 900px;
+    transform-origin: 0 0; will-change: transform;
+  }
+  .rf-edges { position: absolute; inset: 0; pointer-events: none; }
+  .rf-edge-anim { animation: rfDash 1.4s linear infinite; }
+  @keyframes rfDash { to { stroke-dashoffset: -20; } }
+  .rf-nodes { position: absolute; inset: 0; }
+  .rf-node {
+    position: absolute; width: 204px; min-height: 74px; padding: 9px 11px 9px 13px;
+    border-radius: 13px; background: rgba(15, 29, 23, 0.92);
+    border: 1.5px solid rgba(223, 189, 126, 0.35);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+    cursor: pointer; user-select: none;
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease, opacity 0.22s ease;
+  }
+  .rf-node:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 30px rgba(0,0,0,0.5); }
+  .rf-node.rf-selected {
+    background: linear-gradient(145deg, rgba(38, 78, 60, 0.96), rgba(16, 32, 26, 0.96));
+    box-shadow: 0 0 0 2px rgba(255, 226, 154, 0.45), 0 16px 34px rgba(0, 0, 0, 0.55);
+  }
+  .rf-node.rf-dim { opacity: 0.34; }
+  .rf-node-dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; }
+  .rf-node-title { font: 600 13px/1.25 'Songti SC', Georgia, serif; color: #f8f0dc; padding-right: 12px; }
+  .rf-node-meta { font-size: 10.5px; color: var(--gold); margin-top: 3px; }
+  .rf-node-founder { font-size: 10.5px; color: #a9bfb3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rf-hint {
+    padding: 6px 12px; font-size: 11px; color: var(--muted); text-align: center;
+    background: rgba(12, 23, 19, 0.86); border-top: 1px solid rgba(223, 189, 126, 0.14);
+  }
+  .rf-selected-banner {
+    padding: 14px 16px; border-radius: 14px; margin-bottom: 14px;
+    background: linear-gradient(145deg, rgba(30, 58, 46, 0.58), rgba(13, 25, 20, 0.92));
+    border: 1px solid rgba(223, 189, 126, 0.42);
+    display: flex; flex-direction: column; gap: 8px;
+  }
   .masters-bio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 13px; }
   .master-bio-card {
     padding: 14px 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 7px;
@@ -1915,8 +1969,9 @@
         </div>
         <div class="row">
           <button class="tab-btn active" id="canon-sub-canon" onclick="loadCatalogueTab('canon','canon')">中文全藏 (4,885)</button>
-          <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">宗派与祖师 (35)</button>
-          <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">近现代大德 (30+)</button>
+          <button class="tab-btn" id="canon-sub-schools" onclick="loadSchoolsTab()">🏛️ 佛教宗派 (18)</button>
+          <button class="tab-btn" id="canon-sub-explore" onclick="loadExploreTab()">🙏 历代祖师</button>
+          <button class="tab-btn" id="canon-sub-master" onclick="loadCatalogueTab('canon','master')">🪷 近现代大德</button>
           <button class="tab-btn" id="canon-sub-research" onclick="loadCatalogueTab('canon','research')">研究文献 (889)</button>
           <button class="tab-btn" id="canon-sub-media" onclick="switchTab('media')">影视与视频</button>
           <input id="canon-filter" type="search" placeholder="检索全部 4,885 部经名、经号、译者或原句（如：心经 / 法华经 / T09n0262 / 五蘊皆空）…">
@@ -2554,6 +2609,7 @@
 <script src="/_dharmagate/vendor/sites_geo_81.js"></script>
 <script src="/_dharmagate/vendor/t2s_map.js"></script>
 <script src="/_dharmagate/vendor/masters_deep.js"></script>
+<script src="/_dharmagate/vendor/schools_flow.js"></script>
 <script src="/zen3d.bundle.js">function completeCoPracticeDedication(btn) {
   if (btn) btn.classList.add('done');
   ringBell();
@@ -3210,40 +3266,137 @@ function cleanCatalogueMeta(str) {
     .trim();
 }
 
+function openDeepMasterReader(mode, idx) {
+  const list = mode === 'patriarch'
+    ? (window.DG_MASTERS_DEEP?.patriarchs || [])
+    : (window.DG_MASTERS_DEEP?.modern || []);
+  const m = list[idx];
+  if (!m) return;
+  const overlay = document.getElementById('reader-overlay');
+  const aiDr = document.getElementById('reader-ai-drawer'); if (aiDr) aiDr.hidden = true;
+  document.getElementById('reader-title').textContent = m.name;
+  document.getElementById('reader-meta').textContent = `${mode === 'patriarch' ? '历代祖师详传' : '近现代大德详传'} · ${m.era} · ${m.school}`;
+  const body = document.getElementById('reader-body');
+  const paras = [
+    `【时代与法脉】${m.era}，所属宗派与传承：${m.school}。`,
+    `【生平与弘法历程】${m.bio}`,
+    `【核心法语开示】「${m.quote}」`,
+    `【代表著述与译作】${m.works}。`,
+    `【现代实修启发】修学「${m.name}」的教法，宜先结合代表典籍建立正知正见，再于日常起心动念与静坐观息中反复印证，不落空谈。`,
+  ];
+  renderReadableParagraphs(paras);
+  if (m.sutraId) {
+    body.insertAdjacentHTML('beforeend',
+      `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">` +
+      `<strong>关联大藏经典：</strong>` +
+      `<button class="primary" onclick="openCanonReader('${esc(m.sutraId)}','${esc(m.name)}关联经典','')">📖 立即离线精读 (${esc(m.sutraId)})</button>` +
+      `<button class="ghost" onclick="quickAskAi('请以正知正见详细讲解「${esc(m.name)}」的生平公案、思想脉络与当代实修要点')">✨ 请本机 AI 深入开示</button>` +
+      `</div>`);
+  }
+  document.getElementById('reader-actions').innerHTML =
+    `<div class="row"><button onclick="bookmarkItem('page','master:${esc(m.name)}','${esc(m.name)}','/explore')">收藏大德传记</button>` +
+    `<button onclick="askAiAboutItem('${esc(m.name)}','${esc(m.school)}')">问本机 AI</button></div>`;
+  overlay.hidden = false;
+  currentReaderMeta = { id: 'master:' + m.name, title: m.name };
+  lastViewLoggedKey = '';
+  loadOfflineTtsVoices();
+  recordLanceEvent('sutra_open', currentReaderMeta.id, m.name, `精读${mode === 'patriarch' ? '历代祖师' : '近现代大德'}详传：${m.school}`, 0);
+}
+
+let activeSchoolsFlowCtrl = null;
+function renderSchoolSelectedBanner(node) {
+  const el = document.getElementById('rf-selected-banner');
+  if (!el || !node) return;
+  el.innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">` +
+    `<div><div style="display:flex;align-items:center;gap:8px;">` +
+    `<span class="song-seal" style="width:24px;height:24px;font-size:12px;">宗</span>` +
+    `<strong style="font:600 17px/1.2 'Songti SC',Georgia,serif;color:#f8f0dc;">${esc(node.name)}</strong>` +
+    `<span class="pill" style="color:var(--gold);font-size:11px;">${esc(node.era)}</span>` +
+    `</div><div style="font-size:12px;color:#8fd3b6;margin-top:4px;">代表祖师：${esc(node.founder)} · 源流地域：${esc(node.region)}</div></div>` +
+    `<div class="row" style="gap:6px;">` +
+    `<button class="primary" type="button" style="padding:5px 12px;font-size:12px;" onclick="openCanonReader('${esc(node.sutraId)}','${esc(node.sutraName)}','')">📖 精读代表经典《${esc(node.sutraName)}》</button>` +
+    `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见系统讲解「${esc(node.name)}」的历史传承、核心教义与日常实修方法')">✨ AI 讲解本宗</button>` +
+    `</div></div>` +
+    `<div style="font-size:13px;color:#dce5de;line-height:1.6;">${esc(node.summary)}</div>` +
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">` +
+    `<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);"><strong style="color:var(--gold);">核心教义：</strong>${esc(node.teachings)}</div>` +
+    `<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);"><strong style="color:#86efac;">实修法门：</strong>${esc(node.practice)}</div>` +
+    `</div>`;
+}
+
+function loadSchoolsTab() {
+  state.canonKind = 'schools';
+  const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
+  const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
+  ['canon', 'schools', 'explore', 'master', 'research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === 'schools'));
+  const box = document.getElementById('canon-list');
+  if (!box || !window.DG_SCHOOLS_LINEAGE) return;
+  box.className = 'list';
+  const q = (document.getElementById('canon-filter')?.value || '').trim().toLowerCase();
+  const nodes = window.DG_SCHOOLS_LINEAGE.nodes.filter(n =>
+    !q || (n.name + n.era + n.founder + n.region + n.teachings + n.summary).toLowerCase().includes(q)
+  );
+  box.innerHTML =
+    `<div class="rf-shell" id="schools-flow-container"></div>` +
+    `<div class="rf-selected-banner" id="rf-selected-banner"></div>` +
+    `<div class="masters-bio-grid" id="schools-cards-grid">` +
+    nodes.map(n =>
+      `<article class="master-bio-card">` +
+      `<div class="master-bio-head"><span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">宗</span>` +
+      `<div style="min-width:0;flex:1;"><div class="master-bio-name" style="cursor:pointer;" onclick="activeSchoolsFlowCtrl?.focusNode('${esc(n.id)}');document.getElementById('schools-flow-container')?.scrollIntoView({behavior:'smooth'});">${esc(n.name)}</div>` +
+      `<div class="master-bio-era">${esc(n.era)} · <span style="color:#8fd3b6;">${esc(n.founder)}</span></div></div></div>` +
+      `<p class="master-bio-summary">${esc(n.summary)}</p>` +
+      `<div class="master-bio-works"><strong>核心教义：</strong>${esc(n.teachings)}</div>` +
+      `<div class="master-bio-works"><strong>实修法门：</strong>${esc(n.practice)}</div>` +
+      `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">` +
+      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="activeSchoolsFlowCtrl?.focusNode('${esc(n.id)}');document.getElementById('schools-flow-container')?.scrollIntoView({behavior:'smooth'});">🗺️ 在传承图定位</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="openCanonReader('${esc(n.sutraId)}','${esc(n.sutraName)}','')">📖 《${esc(n.sutraName)}》</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见讲解「${esc(n.name)}」的传承脉络与核心修法')">✨ AI 详解</button>` +
+      `</div></article>`
+    ).join('') + `</div>`;
+  activeSchoolsFlowCtrl = window.renderDharmaSchoolsFlow(
+    document.getElementById('schools-flow-container'),
+    (node) => renderSchoolSelectedBanner(node)
+  );
+}
+
 function renderDeepMastersGrid(box, deepList, apiItems, mode) {
   box.className = 'masters-bio-grid';
   const q = (document.getElementById('canon-filter')?.value || '').trim().toLowerCase();
-  const filteredDeep = (deepList || []).filter(m =>
+  const indexedDeep = (deepList || []).map((m, origIdx) => ({ m, origIdx })).filter(({ m }) =>
     !q || (m.name + m.era + m.school + m.works + m.bio + m.quote).toLowerCase().includes(q)
   );
-  const deepNames = new Set(filteredDeep.map(m => m.name.replace(/（.*）/, '').slice(0, 2)));
+  const deepNames = new Set(indexedDeep.map(({ m }) => m.name.replace(/（.*）/, '').slice(0, 2)));
   const extraApi = (apiItems || []).filter(it => {
+    if (mode === 'patriarch' && it.kind === 'school') return false;
     const t = String(it.title || '');
     if (q && !(t + (it.subtitle || '') + (it.summary || '')).toLowerCase().includes(q)) return false;
     return !deepNames.has(t.slice(0, 2));
   });
-  const totalCount = filteredDeep.length + extraApi.length;
+  const totalCount = indexedDeep.length + extraApi.length;
   if (!totalCount) {
-    box.innerHTML = '<div class="item" style="grid-column:1/-1;">未找到匹配的高僧祖师或宗派。</div>';
+    box.innerHTML = '<div class="item" style="grid-column:1/-1;">未找到匹配的祖师或大德。</div>';
     return;
   }
   const sealChar = mode === 'patriarch' ? '祖' : '师';
-  let html = filteredDeep.map(m => {
+  let html = indexedDeep.map(({ m, origIdx }) => {
     const safeName = esc(m.name);
     const safeSutra = esc(m.sutraId || 'T08n0235');
     return `<article class="master-bio-card">` +
       `<div class="master-bio-head">` +
       `<span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">${sealChar}</span>` +
       `<div style="min-width:0;flex:1;">` +
-      `<div class="master-bio-name">${safeName}</div>` +
+      `<div class="master-bio-name" style="cursor:pointer;" onclick="openDeepMasterReader('${mode}',${origIdx})">${safeName}</div>` +
       `<div class="master-bio-era">${esc(m.era)} · <span style="color:#8fd3b6;">${esc(m.school)}</span></div>` +
       `</div></div>` +
       `<p class="master-bio-summary">${esc(m.bio)}</p>` +
       `<blockquote class="master-bio-quote">「${esc(m.quote)}」</blockquote>` +
       `<div class="master-bio-works"><strong>代表著述 / 译作：</strong>${esc(m.works)}</div>` +
-      `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;">` +
-      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="openCanonReader('${safeSutra}','${safeName}关联经典','')">📖 精读关联经卷</button>` +
-      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${safeName}」的生平法脉、核心教法、代表公案与现代人日常实修的下手处')">✨ AI 深入请教</button>` +
+      `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">` +
+      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="openDeepMasterReader('${mode}',${origIdx})">📖 进入查看详传</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="openCanonReader('${safeSutra}','${safeName}关联经典','')">📜 读关联经卷</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${safeName}」的生平法脉、核心教法、代表公案与现代人日常实修的下手处')">✨ AI 请教</button>` +
       `</div></article>`;
   }).join('');
   extraApi.forEach(it => {
@@ -3252,18 +3405,18 @@ function renderDeepMastersGrid(box, deepList, apiItems, mode) {
     const openFn = mode === 'patriarch' ? `openExploreReader('${esc(it.id)}')` : `openItemReader('${esc(it.id)}')`;
     const sub = cleanCatalogueMeta(it.subtitle || it.era || '');
     const desc = cleanCatalogueMeta(it.summary || (it.core_teachings || []).join('；') || '点击查看详细法脉与关联典籍。');
-    const tag = it.kind === 'school' ? '宗派导览' : mode === 'patriarch' ? '历代祖师' : '近现代大德';
+    const tag = mode === 'patriarch' ? '历代祖师' : '近现代大德';
     html += `<article class="master-bio-card">` +
       `<div class="master-bio-head">` +
-      `<span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">${it.kind === 'school' ? '宗' : sealChar}</span>` +
+      `<span class="song-seal" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">${sealChar}</span>` +
       `<div style="min-width:0;flex:1;">` +
-      `<div class="master-bio-name">${esc(it.title)} <span class="badge" style="font-size:10px;vertical-align:middle;">${tag}</span></div>` +
+      `<div class="master-bio-name" style="cursor:pointer;" onclick="${openFn}">${esc(it.title)} <span class="badge" style="font-size:10px;vertical-align:middle;">${tag}</span></div>` +
       `<div class="master-bio-era">${esc(sub || '佛法正脉')}</div>` +
       `</div></div>` +
       `<p class="master-bio-summary">${esc(desc)}</p>` +
       `<div class="row" style="gap:6px;margin-top:auto;padding-top:4px;">` +
-      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="${openFn}">📖 离线精读传记</button>` +
-      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${esc(it.title)}」的核心教法与修学启发')">✨ AI 深入请教</button>` +
+      `<button class="primary" type="button" style="padding:5px 11px;font-size:12px;" onclick="${openFn}">📖 进入查看详传</button>` +
+      `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见深入讲解「${esc(it.title)}」的核心教法与修学启发')">✨ AI 请教</button>` +
       `</div></article>`;
   });
   box.innerHTML = html;
@@ -3273,7 +3426,7 @@ async function loadExploreTab() {
   state.canonKind = 'explore';
   const bar = document.getElementById('canon-collection-bar'); if (bar) bar.hidden = true;
   const sentinel = document.getElementById('canon-scroll-sentinel'); if (sentinel) sentinel.hidden = true;
-  ['canon', 'explore', 'master', 'research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === 'explore'));
+  ['canon', 'schools', 'explore', 'master', 'research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === 'explore'));
   const q = document.getElementById('canon-filter')?.value.trim() || '';
   let items = [];
   try {
@@ -4458,40 +4611,43 @@ function initSites3DGlobe(items = []) {
     sitesGlobeMap = new maplibregl.Map({
       container: 'sites-globe-map',
       center: [100.5, 27.5],
-      zoom: 2.35,
+      zoom: 2.45,
       pitch: 24,
       bearing: 0,
       antialias: true,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      maxTileCacheSize: 512,
+      fadeDuration: 0,
       maxPitch: 78,
       attributionControl: false,
       style: {
         version: 8,
         projection: { type: 'globe' },
         sky: {
-          'sky-color': '#06110e',
-          'sky-horizon-blend': 0.52,
-          'horizon-color': '#275347',
-          'horizon-fog-blend': 0.55,
-          'fog-color': '#0b1e19',
-          'fog-ground-blend': 0.42,
-          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.88, 10, 0.35],
+          'sky-color': '#050f0c',
+          'sky-horizon-blend': 0.48,
+          'horizon-color': '#234e42',
+          'horizon-fog-blend': 0.50,
+          'fog-color': '#091b16',
+          'fog-ground-blend': 0.36,
+          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.95, 5, 0.78, 10, 0.25],
         },
         sources: {
           'abstract-land': {
             type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
+            tiles: ['/api/globe/tile/imagery/{z}/{x}/{y}'],
             tileSize: 256,
-            maxzoom: 8,
+            maxzoom: 16,
           },
           'abstract-shade': {
             type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/{z}/{y}/{x}'],
+            tiles: ['/api/globe/tile/hillshade/{z}/{x}/{y}'],
             tileSize: 256,
             maxzoom: 13,
           },
           'aws-terrarium': {
             type: 'raster-dem',
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            tiles: ['/api/globe/tile/dem/{z}/{x}/{y}'],
             tileSize: 256,
             encoding: 'terrarium',
             maxzoom: 14,
@@ -4505,20 +4661,20 @@ function initSites3DGlobe(items = []) {
             data: { type: 'FeatureCollection', features },
           },
         },
-        terrain: { source: 'aws-terrarium', exaggeration: 2.35 },
+        terrain: { source: 'aws-terrarium', exaggeration: 2.15 },
         layers: [
-          { id: 'song-ocean-bg', type: 'background', paint: { 'background-color': '#081814' } },
+          { id: 'song-ocean-bg', type: 'background', paint: { 'background-color': '#061512' } },
           {
             id: 'abstract-base',
             type: 'raster',
             source: 'abstract-land',
             paint: {
-              'raster-opacity': 0.72,
-              'raster-hue-rotate': 16,
-              'raster-saturation': -0.42,
-              'raster-contrast': 0.18,
-              'raster-brightness-min': 0.04,
-              'raster-brightness-max': 0.56,
+              'raster-opacity': 0.96,
+              'raster-saturation': -0.14,
+              'raster-contrast': 0.14,
+              'raster-brightness-min': 0.05,
+              'raster-brightness-max': 0.94,
+              'raster-resampling': 'linear',
             },
           },
           {
@@ -4526,8 +4682,8 @@ function initSites3DGlobe(items = []) {
             type: 'raster',
             source: 'abstract-shade',
             paint: {
-              'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.22, 8, 0.62, 13, 0.78],
-              'raster-contrast': 0.25,
+              'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.12, 7, 0.32, 13, 0.44],
+              'raster-contrast': 0.18,
             },
           },
           {
@@ -4535,10 +4691,10 @@ function initSites3DGlobe(items = []) {
             type: 'hillshade',
             source: 'aws-terrarium',
             paint: {
-              'hillshade-exaggeration': 0.95,
+              'hillshade-exaggeration': 0.65,
               'hillshade-illumination-direction': 315,
               'hillshade-shadow-color': '#05100d',
-              'hillshade-highlight-color': '#e8c47a',
+              'hillshade-highlight-color': '#ebd08f',
               'hillshade-accent-color': '#2b6654',
             },
           },
@@ -4992,8 +5148,12 @@ async function loadCatalogueTab(tabName, kind) {
       await loadExploreTab();
       return;
     }
+    if (kind === 'schools') {
+      loadSchoolsTab();
+      return;
+    }
     state.canonKind = kind;
-    ['canon','explore','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
+    ['canon','schools','explore','master','research'].forEach(k => document.getElementById('canon-sub-' + k)?.classList.toggle('active', k === kind));
     if (kind === 'canon') {
       canonPage = 1;
       await loadFullCanonCatalogue(false);

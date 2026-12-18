@@ -152,6 +152,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/ai/status", get(ai_status))
         .route("/api/ai/chat", post(ai_chat))
         .route("/api/social/planet", get(social_planet))
+        .route("/api/globe/tile/{layer}/{z}/{x}/{y}", get(globe_tile_proxy))
         .route("/api/social/mood-match", get(social_mood_match))
         .route("/api/social/co-practice-summary", post(social_co_practice_summary))
         .route("/api/social/ai-host", post(social_ai_host))
@@ -606,6 +607,15 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
             include_bytes!("../assets/vendor/masters_deep.js").as_slice(),
         )
             .into_response(),
+        "schools_flow.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/schools_flow.js").as_slice(),
+        )
+            .into_response(),
         "ZhiMangXing-Regular.ttf" => (
             StatusCode::OK,
             [
@@ -616,6 +626,103 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
         )
             .into_response(),
         _ => (StatusCode::NOT_FOUND, "vendor asset not found").into_response(),
+    }
+}
+
+async fn globe_tile_proxy(
+    State(st): State<Arc<AppState>>,
+    Path((layer, z, x, y)): Path<(String, u8, u32, u32)>,
+) -> impl IntoResponse {
+    if z > 17 {
+        return (StatusCode::BAD_REQUEST, "zoom out of range").into_response();
+    }
+    let (upstream_url, ext, content_type) = match layer.as_str() {
+        "imagery" => (
+            format!(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{}/{}/{}",
+                z, y, x
+            ),
+            "jpg",
+            "image/jpeg",
+        ),
+        "hillshade" => (
+            format!(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/{}/{}/{}",
+                z, y, x
+            ),
+            "jpg",
+            "image/jpeg",
+        ),
+        "dem" => (
+            format!(
+                "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{}/{}/{}.png",
+                z, x, y
+            ),
+            "png",
+            "image/png",
+        ),
+        _ => return (StatusCode::BAD_REQUEST, "unknown globe tile layer").into_response(),
+    };
+
+    let tile_dir = st
+        .config
+        .db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("globe_tiles")
+        .join(&layer)
+        .join(z.to_string());
+    let tile_path = tile_dir.join(format!("{}_{}.{}", x, y, ext));
+
+    // 1. Permanent local disk cache HIT (< 1ms, zero network)
+    if let Ok(bytes) = tokio::fs::read(&tile_path).await {
+        if !bytes.is_empty() {
+            return (
+                StatusCode::OK,
+                [
+                    (axum::http::header::CONTENT_TYPE, content_type),
+                    (axum::http::header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+                    (axum::http::HeaderName::from_static("x-dg-tile-cache"), "HIT"),
+                ],
+                bytes,
+            )
+                .into_response();
+        }
+    }
+
+    // 2. Cache MISS: fetch once from free upstream, persist to disk for all future loads
+    static GLOBE_HTTP: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    let client = GLOBE_HTTP.get_or_init(|| {
+        reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(12))
+            .user_agent("DharmaGate-Desktop/1.0")
+            .build()
+            .unwrap_or_default()
+    });
+    match client.get(&upstream_url).send().await {
+        Ok(resp) if resp.status().is_success() => {
+            if let Ok(bytes) = resp.bytes().await {
+                if !bytes.is_empty() {
+                    let _ = tokio::fs::create_dir_all(&tile_dir).await;
+                    let tmp_path = tile_dir.join(format!("{}_{}.{}.tmp", x, y, ext));
+                    if tokio::fs::write(&tmp_path, &bytes).await.is_ok() {
+                        let _ = tokio::fs::rename(&tmp_path, &tile_path).await;
+                    }
+                    return (
+                        StatusCode::OK,
+                        [
+                            (axum::http::header::CONTENT_TYPE, content_type),
+                            (axum::http::header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+                            (axum::http::HeaderName::from_static("x-dg-tile-cache"), "MISS"),
+                        ],
+                        bytes.to_vec(),
+                    )
+                        .into_response();
+                }
+            }
+            (StatusCode::BAD_GATEWAY, "empty tile response").into_response()
+        }
+        _ => (StatusCode::BAD_GATEWAY, "upstream tile fetch failed").into_response(),
     }
 }
 

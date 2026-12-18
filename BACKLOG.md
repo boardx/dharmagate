@@ -25,6 +25,8 @@
 | ID | 模块 | 目标 | 当前进度 |
 | :--- | :--- | :--- | :---: |
 | BG-14 | 3D 共修左侧面板 & HUD | 以 Apple VisionOS / macOS HIG 标准完成 **10 轮 UI/UX 深度重构**（3/10 → 9.2/10），含 3 态实机截图验收 | ✅ 已完成（`audit_apple_3d_sidebar_default.png`, `incense.png`, `mandala.png`） |
+| BG-19 | 3D 地球高清与本地缓存 | 升级 Retina 高清卫星影像（`World_Imagery z16` + `pixelRatio: 2`）+ Rust 磁盘永久瓦片缓存代理（`MISS → HIT`，零重复加载） | ✅ 已完成（`audit_globe_hd_cached.png`） |
+| BG-20 | 佛教宗派传承图谱 & 大德详传 | 将「宗派」与「历代祖师 / 近现代大德」彻底分离；新增 ReactFlow 风格可拖拽缩放 18 宗派法脉传承图谱与大德全屏详传阅读页（支持语音朗读） | ✅ 已完成（`audit_schools_flow.png`, `audit_master_detail_reader.png`） |
 
 ## 三、下一阶段技术与体验 Backlog（Queued）
 
