@@ -11,7 +11,8 @@ function esc(s) {
 }
 
 export function isZenSocialPath(pathname) {
-  return pathname === '/zh/social' || pathname === '/zh/social/' || pathname === '/social' || pathname === '/social/';
+  const clean = String(pathname || '').replace(/\/+$/, '') || '/';
+  return clean === '/zh/social' || clean === '/social' || clean === '/zen-social' || clean === '/zh/zen-social';
 }
 
 export function renderZenSocialPage(request) {
