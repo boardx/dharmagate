@@ -1689,6 +1689,7 @@
         <button class="ghost" onclick="setReaderFont(18)">小字</button>
         <button class="ghost" onclick="setReaderFont(22)">中字</button>
         <button class="ghost" onclick="setReaderFont(28)">大字</button>
+        <button class="ghost" id="reader-script-btn" type="button" onclick="toggleSutraScript()" title="加载时即时切换经文繁/简体，自动本地记住选择">繁體 / 简体</button>
         <button class="ghost" id="reader-theme-btn" onclick="cycleReaderTheme()">素宣 / 天青 / 墨夜</button>
         <button class="ghost" type="button" onclick="saveReaderExcerptToBrain()" title="将选中经句或当前经典摘录至个人学佛大脑">✍️ 摘录入脑</button>
         <button class="primary" onclick="closeReader()">返回主界面 (Esc)</button>
@@ -2072,6 +2073,7 @@
 
 <script src="/_dharmagate/vendor/maplibre-gl.js"></script>
 <script src="/_dharmagate/vendor/sites_geo_81.js"></script>
+<script src="/_dharmagate/vendor/t2s_map.js"></script>
 <script src="/zen3d.bundle.js">function completeCoPracticeDedication(btn) {
   if (btn) btn.classList.add('done');
   ringBell();
@@ -3004,8 +3006,11 @@ async function openItemReader(itemId) {
   lastViewLoggedKey = '';
   loadOfflineTtsVoices();
   recordLanceEvent('sutra_open', currentReaderMeta.id, it.title, `打开${it.kind}：${it.subtitle || ''}`, 0);
-  titleEl.textContent = it.title;
-  metaEl.textContent = `${it.id} · ${it.subtitle || it.kind}`;
+  readerRawTitle = it.title || '';
+  readerRawMeta = `${it.id} · ${it.subtitle || it.kind}`;
+  syncSutraScriptBtn();
+  titleEl.textContent = formatSutraScript(readerRawTitle);
+  metaEl.textContent = formatSutraScript(readerRawMeta);
   bodyEl.innerHTML = '<p>加载中…</p>';
   actEl.innerHTML = '';
 
@@ -3015,8 +3020,10 @@ async function openItemReader(itemId) {
   if (it.kind === 'canon') {
     const cleanId = it.id.replace(/^canon:/, '');
     const {entry} = await (await fetch(`/api/canon/text/${encodeURIComponent(cleanId)}`)).json();
-    titleEl.textContent = entry.title || it.title;
-    metaEl.textContent = `${entry.id} · ${entry.author || it.subtitle} · ${entry.extent || ''}`;
+    readerRawTitle = entry.title || it.title || '';
+    readerRawMeta = `${entry.id} · ${entry.author || it.subtitle} · ${entry.extent || ''}`;
+    titleEl.textContent = formatSutraScript(readerRawTitle);
+    metaEl.textContent = formatSutraScript(readerRawMeta);
     renderReadableParagraphs(entry.paragraphs || []);
     const chantBtn = `<button onclick="startChantForSutra('${esc(entry.title || it.title)}')">诵持此经</button>`;
     const onlineBtn = `<button type="button" class="ghost" onclick="openExternalUrl('${esc(entry.online_url)}')">在浏览器打开在线校勘全文 ↗</button>`;
@@ -3047,11 +3054,48 @@ async function openItemReader(itemId) {
   bodyEl.focus({preventScroll: true});
 }
 
-// --- Qwen3-TTS 0.6B CustomVoice Engine for Fullscreen Sutra Reader (All / Paragraph / Selection) ---
+// --- On-the-fly Sutra Traditional/Simplified Script Preference (persisted locally) ---
+let readerRawTitle = '';
+let readerRawMeta = '';
+let readerRawParagraphs = [];
 let readerParagraphs = [];
 let readerRenderedCount = 0;
 let ttsQueueRunId = 0;
 let activeTtsAudio = null;
+
+function getSutraScriptPref() {
+  try { return localStorage.getItem('dg_sutra_script') === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant'; } catch { return 'zh-Hant'; }
+}
+function formatSutraScript(text) {
+  if (!text) return '';
+  if (getSutraScriptPref() === 'zh-Hans' && typeof window.DG_T2S_CONVERT === 'function') {
+    return window.DG_T2S_CONVERT(text);
+  }
+  return String(text);
+}
+function syncSutraScriptBtn() {
+  const btn = document.getElementById('reader-script-btn');
+  if (!btn) return;
+  const isSimp = getSutraScriptPref() === 'zh-Hans';
+  btn.textContent = isSimp ? '当前：简体（切繁體）' : '当前：繁體（切简体）';
+  btn.style.borderColor = isSimp ? 'rgba(46, 107, 80, 0.55)' : '';
+}
+function toggleSutraScript() {
+  const next = getSutraScriptPref() === 'zh-Hans' ? 'zh-Hant' : 'zh-Hans';
+  try { localStorage.setItem('dg_sutra_script', next); } catch {}
+  syncSutraScriptBtn();
+  const titleEl = document.getElementById('reader-title');
+  const metaEl = document.getElementById('reader-meta');
+  const bodyEl = document.getElementById('reader-body');
+  const prevScroll = bodyEl ? bodyEl.scrollTop : 0;
+  if (titleEl && readerRawTitle) titleEl.textContent = formatSutraScript(readerRawTitle);
+  if (metaEl && readerRawMeta) metaEl.textContent = formatSutraScript(readerRawMeta);
+  if (readerRawParagraphs.length) {
+    renderReadableParagraphs(readerRawParagraphs, true);
+    if (bodyEl) bodyEl.scrollTop = prevScroll;
+  }
+  setTtsStatus(next === 'zh-Hans' ? '已切换为简体显示并记住偏好（后续经文均按简体加载）' : '已切换为繁體原字显示并记住偏好（后续经文均按繁體加载）');
+}
 
 function renderParaChunkHtml(start, end) {
   let html = '';
@@ -3078,8 +3122,11 @@ function appendNextReaderChunk(batchSize = 120) {
   }
 }
 
-function renderReadableParagraphs(paragraphs) {
-  readerParagraphs = (paragraphs || []).map(p => String(p || '').trim()).filter(Boolean);
+function renderReadableParagraphs(paragraphs, keepRaw = false) {
+  if (!keepRaw) {
+    readerRawParagraphs = (paragraphs || []).map(p => String(p || '').trim()).filter(Boolean);
+  }
+  readerParagraphs = readerRawParagraphs.map(p => formatSutraScript(p));
   readerRenderedCount = 0;
   const bodyEl = document.getElementById('reader-body');
   bodyEl.innerHTML = `<div class="reader-body-inner"></div>`;
