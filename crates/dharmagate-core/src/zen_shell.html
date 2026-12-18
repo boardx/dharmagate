@@ -6163,9 +6163,8 @@ async function enterSanctuary(code) {
 let roomIncenseCount = 0;
 
 function buildPublicInviteUrl(code) {
-  const isLocal = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
-  if (isLocal) return `${window.location.origin}/?room=${encodeURIComponent(code)}`;
-  return `https://dharmagate.us/social?room=${encodeURIComponent(code)}`;
+  const safeCode = encodeURIComponent(code || 'DG-SOUL-CHAN');
+  return `https://dharmagate.us/social?room=${safeCode}`;
 }
 
 async function quickStartCoPractice() {
