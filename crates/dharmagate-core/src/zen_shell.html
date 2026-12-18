@@ -3096,7 +3096,32 @@ function renderReadableParagraphs(paragraphs) {
 
 async function loadOfflineTtsVoices() {
   const sel = document.getElementById('tts-voice-select');
-  if (!sel || sel.options.length > 0) return;
+  const rateSel = document.getElementById('tts-rate-select');
+  if (rateSel && !rateSel.dataset.boundPersist) {
+    rateSel.dataset.boundPersist = '1';
+    try {
+      const savedRate = localStorage.getItem('dg_tts_rate');
+      if (savedRate && [...rateSel.options].some(o => o.value === savedRate)) rateSel.value = savedRate;
+    } catch {}
+    rateSel.addEventListener('change', () => {
+      try { localStorage.setItem('dg_tts_rate', rateSel.value); } catch {}
+    });
+  }
+  if (!sel) return;
+  if (!sel.dataset.boundPersist) {
+    sel.dataset.boundPersist = '1';
+    sel.addEventListener('change', () => {
+      try { localStorage.setItem('dg_tts_voice', sel.value); } catch {}
+      setTtsStatus(`已记住朗读音色：${sel.options[sel.selectedIndex]?.textContent || sel.value}`);
+    });
+  }
+  if (sel.options.length > 0) {
+    try {
+      const saved = localStorage.getItem('dg_tts_voice');
+      if (saved && [...sel.options].some(o => o.value === saved)) sel.value = saved;
+    } catch {}
+    return;
+  }
   try {
     const data = await (await fetch('/api/tts/voices')).json();
     (data.voices || []).forEach(v => {
@@ -3105,6 +3130,10 @@ async function loadOfflineTtsVoices() {
       opt.textContent = v.name;
       sel.appendChild(opt);
     });
+    try {
+      const saved = localStorage.getItem('dg_tts_voice');
+      if (saved && [...sel.options].some(o => o.value === saved)) sel.value = saved;
+    } catch {}
     setTtsStatus(data.ready
       ? 'Qwen3-TTS 0.6B CustomVoice 已就绪（点击段落或划选经句可朗读）'
       : '请先在「本地模型」安装 Qwen3-TTS 0.6B CustomVoice（2.49 GB）');
