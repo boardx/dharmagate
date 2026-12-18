@@ -88,6 +88,24 @@
   .zen-stat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.045); border: 1px solid var(--line); font-size: 12px; color: var(--muted); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
   .zen-stat-chip strong { color: #fff; font-weight: 600; }
   .zen-stat-chip:hover { border-color: var(--gold); color: var(--ink); }
+  /* 3D Zen Top Floating HUD: always crisp single horizontal row, never vertical wrapping */
+  .zen-top-floating {
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    max-width: calc(100% - 16px) !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .zen-top-floating::-webkit-scrollbar { display: none; }
+  .zen-top-floating button, .zen-top-floating span { white-space: nowrap !important; flex-shrink: 0; }
+  #zen-stage-hall-banner { max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+  @font-face {
+    font-family: 'DGBrush';
+    src: url('/_dharmagate/vendor/ZhiMangXing-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
   .zen-group { padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 6px; }
   .zen-group-title { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; opacity: 0.88; font-weight: 600; }
   .rv-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -950,44 +968,60 @@
         </div>
       </div>
       <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:8px;">
-      <div class="zen-group">
-        <div class="row" style="justify-content:space-between;">
-          <span class="zen-group-title">① 共修仪式 · 敬香静坐回向</span>
-          <span class="pill" id="zen-room-pill" style="font-size:10.5px;">未联机</span>
+      <div class="zen-group" style="padding:10px 11px;gap:8px;">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <span class="zen-group-title" style="font-size:12px;">🪷 共修道场</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <span class="pill" id="zen-peers-pill" style="font-size:10.5px;">1/10 在席</span>
+            <span class="pill" id="zen-room-pill" style="font-size:10.5px;">未联机</span>
+          </div>
         </div>
-        <div class="ritual-steps" aria-label="三步共修法仪">
-          <button type="button" class="ritual-step" id="rstep-incense" onclick="offerRoomIncense();this.classList.add('done')">① 敬香发愿</button>
-          <button type="button" class="ritual-step" id="rstep-sit" onclick="startSyncedMeditation();this.classList.add('done')">② 共修静坐</button>
-          <button type="button" class="ritual-step" id="rstep-dedicate" onclick="completeCoPracticeDedication(this)">③ 圆满回向</button>
+        <div class="row" style="gap:6px;">
+          <button class="primary" type="button" onclick="quickStartCoPractice()" style="flex:1;padding:6px 10px;font-size:12.5px;">🔗 邀好友共修</button>
+          <button class="ghost" type="button" onclick="copyInviteLink()" style="padding:6px 9px;font-size:12px;">复制链接</button>
         </div>
-        <div class="row" style="gap:5px;">
-          <span class="pill" id="zen-peers-pill">1/10 人在席</span>
-          <span class="pill" id="zen-incense-total">共上 0 炷香</span>
-          <span class="pill" id="zen-chant-total">共念 0 声</span>
+        <div class="row" style="gap:6px;">
+          <input id="zen-incense-wish" placeholder="发愿祈福（如：愿身心安乐）" style="font-size:12px;padding:5px 8px;">
+          <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()" style="padding:5px 10px;font-size:12px;white-space:nowrap;">🕯️ 上香</button>
         </div>
-        <div class="row">
-          <button class="primary" type="button" onclick="quickStartCoPractice()" style="flex:1;">一键建房邀好友</button>
-          <button class="ghost" type="button" onclick="copyInviteLink()">复制邀请</button>
-        </div>
-        <div class="row">
-          <input id="zen-incense-wish" placeholder="发愿祈福（如：愿身心安乐）" style="font-size:12px;padding:4px 8px;">
-          <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()">🕯️ 上香</button>
-        </div>
-        <div class="row">
-          <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:4px 6px;max-width:82px;">
-            <option value="10">10 分钟</option>
-            <option value="15">15 分钟</option>
-            <option value="20" selected>20 分钟</option>
-            <option value="30">30 分钟</option>
-            <option value="45">45 分钟</option>
+        <div class="row" style="gap:6px;">
+          <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:5px 6px;max-width:80px;">
+            <option value="10">10 分</option>
+            <option value="15">15 分</option>
+            <option value="20" selected>20 分</option>
+            <option value="30">30 分</option>
+            <option value="45">45 分</option>
           </select>
-          <button class="primary" type="button" onclick="startSyncedMeditation()" style="flex:1;">🔔 一起打坐</button>
-          <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()">语音</button>
+          <button class="primary" type="button" onclick="startSyncedMeditation()" style="flex:1;padding:5px 10px;font-size:12px;white-space:nowrap;">🔔 一起打坐</button>
+          <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()" style="padding:5px 8px;font-size:12px;">语音</button>
+        </div>
+        <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted);padding-top:2px;">
+          <span id="zen-incense-total">共上 0 炷香</span>
+          <span id="zen-chant-total">共念 0 声</span>
         </div>
       </div>
 
-      <details class="zen-group" open>
-        <summary class="zen-group-title" style="cursor:pointer;list-style:none;">② AI 善知识主持 · 席位与念佛 ▾</summary>
+      <div class="zen-group" style="padding:10px 11px;gap:7px;">
+        <div class="zen-group-title" style="font-size:12px;">💬 轻声共语（@AI 召唤导师）</div>
+        <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
+          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
+        </div>
+        <div id="zen-inline-chat" class="list" style="max-height:140px;overflow:auto;font-size:12.5px;"></div>
+        <form id="zen-inline-chat-form" class="row" style="gap:5px;">
+          <input id="zen-inline-chat-input" placeholder="轻声交流（@AI 提问）…" style="font-size:12px;padding:5px 8px;">
+          <button type="submit" class="primary" style="padding:5px 10px;font-size:12px;">发送</button>
+        </form>
+      </div>
+
+      <details class="zen-group" style="padding:8px 11px;">
+        <summary class="zen-group-title" style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span>⚙️ 席位 · AI 主持 · 法仪</span><span style="opacity:0.65;font-size:10.5px;">展开 ▾</span></summary>
+        <div class="ritual-steps" aria-label="三步共修法仪" style="margin-top:7px;">
+          <button type="button" class="ritual-step" id="rstep-incense" onclick="offerRoomIncense();this.classList.add('done')">① 敬香</button>
+          <button type="button" class="ritual-step" id="rstep-sit" onclick="startSyncedMeditation();this.classList.add('done')">② 静坐</button>
+          <button type="button" class="ritual-step" id="rstep-dedicate" onclick="completeCoPracticeDedication(this)">③ 回向</button>
+        </div>
         <div class="row" aria-label="10 席莲花禅座（最多支持 10 人共修）" style="gap:4px;margin-top:6px;flex-wrap:wrap;">
           <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
           <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
@@ -1000,13 +1034,13 @@
           <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(8)">9席</button>
           <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;color:var(--gold);" onclick="zen3d?.sitOnSeat?.(9)">AI席</button>
         </div>
-        <div class="row" style="gap:4px;margin-top:5px;">
+        <div class="row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
           <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">AI 破冰</button>
           <button class="ghost" type="button" onclick="summonAiHost('meditate')">AI 引导</button>
           <button class="ghost" type="button" onclick="summonAiHost('sutra')">AI 领诵</button>
           <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">纪要</button>
         </div>
-        <div class="row" style="gap:4px;margin-top:5px;">
+        <div class="row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
           <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(1)">+1</button>
           <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(7)">+7</button>
           <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(108)">+108</button>
@@ -1014,21 +1048,6 @@
           <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕专注</button>
         </div>
       </details>
-
-      <div class="zen-group">
-        <div class="zen-group-title">③ 轻声共语（@AI 召唤导师）</div>
-        <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('愿诸同修安乐')">回向安乐</button>
-        </div>
-        <div id="zen-inline-chat" class="list" style="max-height:110px;overflow:auto;font-size:12.5px;"></div>
-        <form id="zen-inline-chat-form" class="row">
-          <input id="zen-inline-chat-input" placeholder="轻声交流（@AI 提问）…" style="font-size:12px;padding:4px 8px;">
-          <button type="submit" class="ghost">发</button>
-        </form>
-      </div>
       </div>
     </aside>
 
@@ -4060,9 +4079,40 @@ function setTimerFullscreen(active) {
   }
 }
 
+async function recordMeditationSession(title, durationSec, source = 'timer_app') {
+  const sec = Math.max(1, Math.round(Number(durationSec) || 0));
+  const label = title || (source === 'zen_3d' ? '3D 道场共修静坐' : '全屏静坐计时定课');
+  try {
+    await fetch('/api/local/sessions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'timer',
+        title: label,
+        duration_sec: sec,
+        count: 0,
+        note: source === 'zen_3d' ? '来自 3D 共修道场静坐' : '来自静坐计时应用',
+      }),
+    });
+    const mins = Math.max(1, Math.round(sec / 60));
+    const today = localDayKeyFromDate(new Date());
+    const storeKey = 'dg_vows_' + today;
+    const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
+    set.add('sit');
+    localStorage.setItem(storeKey, JSON.stringify([...set]));
+    realPracticeCacheAt = 0;
+    setStatus(`✓ 已记录静坐功课「${label}」(${sec >= 60 ? `${mins} 分钟` : `${sec} 秒`}) 到本机静坐记录`);
+    if (typeof loadSessions === 'function') loadSessions();
+    if (typeof loadSummary === 'function') loadSummary();
+    if (typeof renderHomeDashboardViz === 'function') renderHomeDashboardViz(true);
+  } catch {}
+}
+
 window.addEventListener('message', e => {
   if (e.data && e.data.type === 'dg-timer-fullscreen') {
     setTimerFullscreen(e.data.active);
+  } else if (e.data && e.data.type === 'dg-timer-session-complete') {
+    recordMeditationSession(e.data.title || '全屏静坐计时定课', e.data.duration_sec, 'timer_app');
   }
 });
 
@@ -4409,18 +4459,41 @@ function initSites3DGlobe(items = []) {
     if (sitesGlobeMap.isStyleLoaded()) mountWebGLMedallions();
     else sitesGlobeMap.once('style.load', mountWebGLMedallions);
 
-    // Smart viewport-clamped animated hover card (never clips off top/side edges!)
+    // Globe-anchored hover card: locked to the medallion dot's [lng, lat] as the globe rotates (NEVER chases cursor!)
     const hoverCard = document.getElementById('globe-hover-card');
     const stageEl = document.getElementById('sites-globe-stage');
     let hoverHideTimer = null;
+    let activeHoverAnchor = null;
     const hideHoverCardSoon = () => {
       clearTimeout(hoverHideTimer);
-      hoverHideTimer = setTimeout(() => hoverCard?.classList.remove('visible'), 260);
+      hoverHideTimer = setTimeout(() => {
+        hoverCard?.classList.remove('visible');
+        activeHoverAnchor = null;
+      }, 360);
     };
-    const showHoverCardForFeature = (f, pt) => {
+    const positionHoverCardAtAnchor = () => {
+      if (!activeHoverAnchor || !hoverCard || !stageEl || !sitesGlobeMap) return;
+      const pt = sitesGlobeMap.project(activeHoverAnchor.coords);
+      const sw = stageEl.clientWidth || 1000;
+      const sh = stageEl.clientHeight || 720;
+      // Hide cleanly if the anchored dot rotated off-screen / behind the horizon
+      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y) || pt.x < -30 || pt.x > sw + 30 || pt.y < -30 || pt.y > sh + 30) {
+        hoverCard.classList.remove('visible');
+        return;
+      }
+      const cw = 248, ch = 232;
+      const left = Math.max(12, Math.min(sw - cw - 12, pt.x + 26 > sw - cw - 12 ? pt.x - cw - 24 : pt.x + 26));
+      const top = Math.max(12, Math.min(sh - ch - 12, pt.y - ch * 0.45));
+      hoverCard.style.left = `${Math.round(left)}px`;
+      hoverCard.style.top = `${Math.round(top)}px`;
+    };
+    const showHoverCardForFeature = (f) => {
       if (!hoverCard || !stageEl || !f) return;
       clearTimeout(hoverHideTimer);
       const p = f.properties;
+      const coords = Array.isArray(f.geometry?.coordinates) ? f.geometry.coordinates.slice(0, 2) : null;
+      if (!coords) return;
+      activeHoverAnchor = { code: p.code, coords };
       document.getElementById('ghc-img').src = `/_dharmagate/art/sites/${p.code}.jpg`;
       document.getElementById('ghc-title').textContent = p.title;
       document.getElementById('ghc-code').textContent = p.code;
@@ -4428,32 +4501,28 @@ function initSites3DGlobe(items = []) {
       document.getElementById('ghc-hall').textContent = `专属禅场：${p.spaceName}`;
       document.getElementById('ghc-enter-btn').onclick = () => {
         hoverCard.classList.remove('visible');
+        activeHoverAnchor = null;
         visitSiteIn3D(p.itemId, p.title, p.spaceId, p.lighting);
       };
       document.getElementById('ghc-fly-btn').onclick = () => {
         hoverCard.classList.remove('visible');
+        activeHoverAnchor = null;
         flyGlobeToSite(p.code, p.itemId, p.title);
       };
-      const sw = stageEl.clientWidth || 1000;
-      const sh = stageEl.clientHeight || 720;
-      const cw = 248, ch = 232;
-      const left = Math.max(12, Math.min(sw - cw - 12, pt.x - cw / 2));
-      const top = pt.y > ch + 28 ? (pt.y - ch - 24) : Math.min(sh - ch - 12, pt.y + 26);
-      hoverCard.style.left = `${Math.round(left)}px`;
-      hoverCard.style.top = `${Math.round(top)}px`;
+      positionHoverCardAtAnchor();
       hoverCard.classList.add('visible');
     };
     hoverCard?.addEventListener('mouseenter', () => clearTimeout(hoverHideTimer));
     hoverCard?.addEventListener('mouseleave', hideHoverCardSoon);
+    sitesGlobeMap.on('move', positionHoverCardAtAnchor);
+    sitesGlobeMap.on('render', positionHoverCardAtAnchor);
 
     sitesGlobeMap.on('mouseenter', 'sites-medallions', (e) => {
       sitesGlobeMap.getCanvas().style.cursor = 'pointer';
       const f = e.features?.[0];
-      if (f) showHoverCardForFeature(f, e.point);
-    });
-    sitesGlobeMap.on('mousemove', 'sites-medallions', (e) => {
-      const f = e.features?.[0];
-      if (f) showHoverCardForFeature(f, e.point);
+      if (f && (!activeHoverAnchor || activeHoverAnchor.code !== f.properties?.code)) {
+        showHoverCardForFeature(f);
+      }
     });
     sitesGlobeMap.on('mouseleave', 'sites-medallions', () => {
       sitesGlobeMap.getCanvas().style.cursor = '';
@@ -4463,6 +4532,7 @@ function initSites3DGlobe(items = []) {
       const f = e.features?.[0];
       if (!f) return;
       hoverCard?.classList.remove('visible');
+      activeHoverAnchor = null;
       const p = f.properties;
       flyGlobeToSite(p.code, p.itemId, p.title);
     });
@@ -4840,12 +4910,39 @@ function setTimerMinutes(mins) {
   if (state.timerRunning) toggleTimer();
   state.timerInitialSec = mins * 60; state.timerSec = mins * 60; renderTimer();
 }
+let zenSitStartedAt = 0;
 function toggleTimer() {
-  if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; document.body.classList.remove('meditating'); renderTimer(); return; }
-  ringBell(); state.timerRunning = true; document.body.classList.add('meditating');
+  if (state.timerRunning) {
+    clearInterval(state.timerHandle);
+    state.timerRunning = false;
+    document.body.classList.remove('meditating');
+    if (zenSitStartedAt > 0) {
+      const elapsed = Math.round((Date.now() - zenSitStartedAt) / 1000);
+      zenSitStartedAt = 0;
+      if (elapsed >= 10) {
+        recordMeditationSession((state.currentSpace?.name || '3D 道场') + ' · 共修静坐', elapsed, 'zen_3d');
+      }
+    }
+    renderTimer();
+    return;
+  }
+  ringBell();
+  state.timerRunning = true;
+  zenSitStartedAt = Date.now();
+  document.body.classList.add('meditating');
   state.timerHandle = setInterval(() => {
     if (state.timerSec > 0) { state.timerSec--; renderTimer(); }
-    else { clearInterval(state.timerHandle); state.timerRunning = false; document.body.classList.remove('meditating'); ringBell(); saveCurrentPractice('timer'); state.timerSec = state.timerInitialSec; renderTimer(); }
+    else {
+      clearInterval(state.timerHandle);
+      state.timerRunning = false;
+      document.body.classList.remove('meditating');
+      ringBell();
+      const elapsed = zenSitStartedAt > 0 ? Math.max(state.timerInitialSec, Math.round((Date.now() - zenSitStartedAt) / 1000)) : state.timerInitialSec;
+      zenSitStartedAt = 0;
+      recordMeditationSession((state.currentSpace?.name || '3D 道场') + ' · 共修静坐', elapsed, 'zen_3d');
+      state.timerSec = state.timerInitialSec;
+      renderTimer();
+    }
   }, 1000);
   renderTimer();
 }
@@ -6858,10 +6955,9 @@ function updateSongShichenGreeting() {
   if (el) el.textContent = label;
 }
 function startQuick15MinZen() {
-  switchTab('zen');
-  setTimerMinutes(15);
-  if (!state.timerRunning) toggleTimer();
-  setStatus('🔔 已开启今日 15 分钟定课静坐 · 观息安住当下');
+  switchTab('practice');
+  loadPracticeView('/practice/timer', 'timer');
+  setStatus('🧘 已进入静坐计时应用 · 点击「开始」即开启全屏静坐并自动记录时长');
 }
 
 // --- UI #1 (v0.5.0) Home 9/10 Interactive Helpers ---
@@ -6960,8 +7056,14 @@ async function fetchRealPracticeHistory(force = false) {
   };
   const sessions = sessRes.items || [];
   sessions.forEach(s => {
-    const b = ensure(parseTsToLocalDayKey(s.created_at || s.started_at));
-    if (b) { b.sitCount++; b.sitMinutes += Math.round((Number(s.duration_seconds) || 0) / 60); }
+    const b = ensure(parseTsToLocalDayKey(s.completed_at || s.created_at || s.started_at));
+    if (!b) return;
+    if (s.mode === 'timer') {
+      b.sitCount++;
+      b.sitMinutes += Math.max(1, Math.round((Number(s.duration_sec ?? s.duration_seconds) || 0) / 60));
+    } else {
+      b.askCount++;
+    }
   });
   const visits = visitsRes.items || [];
   visits.forEach(v => {
@@ -7024,8 +7126,8 @@ async function fetchRealPracticeHistory(force = false) {
   realPracticeCache = {
     daily7, weekly4, streak,
     totals: {
-      sessions: sessions.length,
-      sitMinutes: sessions.reduce((a, s) => a + Math.round((Number(s.duration_seconds) || 0) / 60), 0),
+      sessions: sessions.filter(s => s.mode === 'timer').length,
+      sitMinutes: sessions.filter(s => s.mode === 'timer').reduce((a, s) => a + Math.round((Number(s.duration_sec ?? s.duration_seconds) || 0) / 60), 0),
       visits: visits.length,
       notes: notes.length,
       reads: (stats.sutra_open || 0) + (stats.sutra_read || 0),

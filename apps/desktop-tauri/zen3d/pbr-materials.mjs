@@ -132,7 +132,7 @@ export function createSongPBRMaterials() {
 
   // 5. Song-Dynasty Ink-Wash Calligraphy Hanging Scroll
   const makeScrollTex = (glyph = '禪', subtitle = '应无所住 · 而生其心') => {
-    const tex = makeCanvas(512, 768, (ctx, w, h) => {
+    const paintScroll = (ctx, w, h) => {
       // Silk brocade border
       ctx.fillStyle = '#36443c';
       ctx.fillRect(0, 0, w, h);
@@ -185,7 +185,7 @@ export function createSongPBRMaterials() {
       ctx.save();
       ctx.translate(w * 0.53, 305);
       ctx.rotate(-0.045);
-      const calliFont = '700 258px "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", "BiauKaiTC", serif';
+      const calliFont = '400 292px "DGBrush", "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", cursive, serif';
       ctx.font = calliFont;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -219,7 +219,7 @@ export function createSongPBRMaterials() {
       const colophon = (subtitle || '應無所住而生其心').replace(/\s+/g, '');
       ctx.save();
       ctx.fillStyle = '#3a463f';
-      ctx.font = '500 23px "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", serif';
+      ctx.font = '400 26px "DGBrush", "Xingkai TC", "Xingkai SC", "STXingkai", "Kaiti TC", "STKaiti", cursive, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const chars = [...colophon].slice(0, 12);
@@ -240,13 +240,27 @@ export function createSongPBRMaterials() {
       ctx.lineWidth = 1.6;
       ctx.strokeRect(sealX + 3.5, sealY + 3.5, 29, 29);
       ctx.fillStyle = '#f8f0df';
-      ctx.font = 'bold 21px "Kaiti TC", "STKaiti", "Songti SC", serif';
+      ctx.font = '400 22px "DGBrush", "Kaiti TC", "STKaiti", "Songti SC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('禪', sealX + 18, sealY + 19);
       ctx.restore();
-    });
+    };
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 768;
+    const ctx = canvas.getContext('2d');
+    paintScroll(ctx, 512, 768);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.load) {
+      document.fonts.load('400 292px "DGBrush"').then(() => {
+        ctx.clearRect(0, 0, 512, 768);
+        paintScroll(ctx, 512, 768);
+        tex.needsUpdate = true;
+      }).catch(() => {});
+    }
     return tex;
   };
 

@@ -606,6 +606,15 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
             include_bytes!("../assets/vendor/masters_deep.js").as_slice(),
         )
             .into_response(),
+        "ZhiMangXing-Regular.ttf" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "font/ttf"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=604800"),
+            ],
+            include_bytes!("../assets/vendor/ZhiMangXing-Regular.ttf").as_slice(),
+        )
+            .into_response(),
         _ => (StatusCode::NOT_FOUND, "vendor asset not found").into_response(),
     }
 }
