@@ -2368,109 +2368,203 @@
   </div>
 </div>
 
-<!-- Sacred Sound Studio Modal (Zen · Buddhist · Vajrayana · Mantra · Psychoacoustic Science) -->
+<!-- Sacred Sound Studio Modal (Visual-First Nano Banana Art · Apple/Song Minimalism) -->
+<style>
+  #sound-studio-overlay .ss-dialog{width:min(760px,95vw);max-height:92vh;overflow:auto;padding:20px;gap:14px;background:linear-gradient(165deg,rgba(15,28,23,0.97),rgba(10,19,15,0.98));border:1px solid rgba(223,189,126,0.36);border-radius:20px;box-shadow:0 28px 72px rgba(0,0,0,0.65);backdrop-filter:blur(24px);}
+  #sound-studio-overlay .ss-sec-label{font-size:11px;font-weight:600;color:rgba(223,189,126,0.82);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  #sound-studio-overlay .ss-scene-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  @media(max-width:640px){#sound-studio-overlay .ss-scene-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  #sound-studio-overlay .ss-scene-card{position:relative;height:112px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(223,189,126,0.22);background:#0c1713;cursor:pointer;padding:0;text-align:left;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;}
+  #sound-studio-overlay .ss-scene-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease;}
+  #sound-studio-overlay .ss-scene-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,13,0.12) 0%,rgba(8,16,13,0.35) 55%,rgba(8,16,13,0.88) 100%);}
+  #sound-studio-overlay .ss-scene-card:hover{transform:translateY(-2px);border-color:rgba(223,189,126,0.65);box-shadow:0 10px 24px rgba(0,0,0,0.42);}
+  #sound-studio-overlay .ss-scene-card:hover img{transform:scale(1.06);}
+  #sound-studio-overlay .ss-scene-card.active{border-color:#e8c783;box-shadow:0 0 0 2px rgba(232,199,131,0.32),0 12px 28px rgba(0,0,0,0.48);}
+  #sound-studio-overlay .ss-scene-tag{position:absolute;top:8px;right:8px;z-index:2;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(10,20,16,0.68);color:#ebd29b;border:1px solid rgba(223,189,126,0.35);backdrop-filter:blur(8px);}
+  #sound-studio-overlay .ss-scene-title{position:absolute;left:10px;bottom:9px;z-index:2;font:600 14px/1.2 'Songti SC',Georgia,serif;color:#f8edd6;letter-spacing:0.06em;text-shadow:0 2px 8px rgba(0,0,0,0.75);}
+  #sound-studio-overlay .ss-inst-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+  @media(max-width:600px){#sound-studio-overlay .ss-inst-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  #sound-studio-overlay .ss-inst-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 9px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.16);cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease;}
+  #sound-studio-overlay .ss-inst-tile:hover{transform:translateY(-2px);border-color:rgba(223,189,126,0.52);background:rgba(223,189,126,0.07);}
+  #sound-studio-overlay .ss-inst-tile.active{border-color:#e8c783;background:rgba(223,189,126,0.12);box-shadow:0 0 18px rgba(223,189,126,0.2);}
+  #sound-studio-overlay .ss-inst-tile img{width:54px;height:54px;border-radius:12px;object-fit:cover;border:1px solid rgba(223,189,126,0.28);box-shadow:0 4px 12px rgba(0,0,0,0.38);}
+  #sound-studio-overlay .ss-inst-name{font:600 12px/1.2 'Songti SC',Georgia,serif;color:#f5e7c9;}
+  #sound-studio-overlay .ss-inst-hz{font-size:10px;color:rgba(205,219,210,0.62);}
+  #sound-studio-overlay .ss-panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  @media(max-width:600px){#sound-studio-overlay .ss-panel-grid{grid-template-columns:1fr;}}
+  #sound-studio-overlay .ss-glass-box{background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.16);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+  #sound-studio-overlay .ss-wave-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+  #sound-studio-overlay .ss-wave-pill{padding:6px 4px;border-radius:9px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:rgba(232,238,233,0.75);cursor:pointer;text-align:center;transition:all .16s ease;}
+  #sound-studio-overlay .ss-wave-pill.active{background:rgba(52,115,87,0.45);border-color:#e4c078;color:#fff7e2;}
+  #sound-studio-overlay .ss-slider-row{display:flex;align-items:center;gap:10px;font-size:12px;color:#d6e2db;}
+  #sound-studio-overlay .ss-slider-row .ss-lbl{min-width:68px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  #sound-studio-overlay input[type="range"].ss-range{-webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:999px;background:rgba(223,189,126,0.22);outline:none;cursor:pointer;}
+  #sound-studio-overlay input[type="range"].ss-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#f3dca5,#cfa354);border:2px solid #102019;box-shadow:0 2px 8px rgba(0,0,0,0.45);cursor:pointer;}
+  #sound-studio-overlay .ss-mantra-bar{background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.18);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  #sound-studio-overlay .ss-mantra-pills{display:flex;gap:5px;flex-wrap:wrap;}
+  #sound-studio-overlay .ss-m-pill{padding:4px 10px;border-radius:999px;font-size:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:rgba(232,238,233,0.78);cursor:pointer;}
+  #sound-studio-overlay .ss-m-pill.active{background:rgba(223,189,126,0.18);border-color:#e4c078;color:#f8e8c2;}
+</style>
 <div class="modal-backdrop" id="sound-studio-overlay" hidden onclick="if(event.target===this)closeSoundStudio()">
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sound-studio-title" style="width:min(740px,95vw);max-height:90vh;overflow:auto;padding:18px;gap:12px;background:#121f1a;border:1px solid rgba(223,189,126,0.44);">
+  <div class="card ss-dialog" role="dialog" aria-modal="true" aria-labelledby="sound-studio-title">
     <div class="row" style="justify-content:space-between;align-items:center;">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="song-seal">音</span>
-        <div>
-          <h2 id="sound-studio-title" style="margin:0;font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f6e7c8;">禅密科学声场调音台 · Sacred Sound Studio</h2>
-          <small style="color:var(--muted);">融合禅宗法器物理建模 · 密宗 136.1Hz Om 共鸣 · 咒语节拍 · 科学脑波双耳节拍与 1/f 粉红噪音</small>
-        </div>
+        <h2 id="sound-studio-title" style="margin:0;font:600 18px/1.2 'Songti SC',Georgia,serif;color:#f6e7c8;letter-spacing:0.06em;">声场调音台</h2>
       </div>
-      <button class="ghost" type="button" onclick="closeSoundStudio()">关闭</button>
+      <button class="ghost" type="button" onclick="closeSoundStudio()" aria-label="关闭声场调音台" style="width:32px;height:32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">×</button>
     </div>
 
     <div>
-      <div style="font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:0.06em;">一 · 一键声学修学场景（自动平滑 1.2s 淡入，防爆音保护）</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('morning_zen')">
-          <strong style="color:#f6e7c8;">🌅 清晨止观</strong><small style="color:var(--muted);font-size:11px;">引磬 · 松风 1/f · α 10Hz</small>
+      <div class="ss-sec-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        <span>声境</span>
+      </div>
+      <div class="ss-scene-grid">
+        <button type="button" class="ss-scene-card" data-preset="morning_zen" onclick="applySacredPreset('morning_zen')">
+          <img src="/_dharmagate/art/sound-scene-morning.jpg" alt="清晨止观" loading="lazy">
+          <span class="ss-scene-tag">α 10Hz</span>
+          <span class="ss-scene-title">清晨止观</span>
         </button>
-        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('tibetan_samadhi')">
-          <strong style="color:#f6e7c8;">🏔️ 藏钵深定</strong><small style="color:var(--muted);font-size:11px;">136.1Hz 藏钵 · Om 共鸣 · θ 6Hz</small>
+        <button type="button" class="ss-scene-card" data-preset="tibetan_samadhi" onclick="applySacredPreset('tibetan_samadhi')">
+          <img src="/_dharmagate/art/sound-scene-bowl.jpg" alt="藏钵深定" loading="lazy">
+          <span class="ss-scene-tag">θ 6Hz</span>
+          <span class="ss-scene-title">藏钵深定</span>
         </button>
-        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('vajra_clarity')">
-          <strong style="color:#f6e7c8;">⚡ 金刚净心</strong><small style="color:var(--muted);font-size:11px;">金刚铃 · 432Hz 调律 · γ 40Hz</small>
+        <button type="button" class="ss-scene-card" data-preset="vajra_clarity" onclick="applySacredPreset('vajra_clarity')">
+          <img src="/_dharmagate/art/sound-scene-vajra.jpg" alt="金刚净心" loading="lazy">
+          <span class="ss-scene-tag">γ 40Hz</span>
+          <span class="ss-scene-title">金刚净心</span>
         </button>
-        <button type="button" class="ghost" style="text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px;" onclick="applySacredPreset('rain_sleep')">
-          <strong style="color:#f6e7c8;">🌧️ 夜雨安眠</strong><small style="color:var(--muted);font-size:11px;">古刹大钟 · 夜雨粉红 · δ 2.5Hz</small>
+        <button type="button" class="ss-scene-card" data-preset="rain_sleep" onclick="applySacredPreset('rain_sleep')">
+          <img src="/_dharmagate/art/sound-scene-rain.jpg" alt="夜雨安眠" loading="lazy">
+          <span class="ss-scene-tag">δ 2.5Hz</span>
+          <span class="ss-scene-title">夜雨安眠</span>
         </button>
       </div>
     </div>
 
     <div>
-      <div style="font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:0.06em;">二 · 禅佛密宗法器物理建模试音（实时 WebAudio 泛音合成）</div>
-      <div class="row" style="gap:7px;flex-wrap:wrap;">
-        <button type="button" class="ghost" onclick="auditionInstrument('yinqing')">🔔 禅宗引磬 (2093Hz 拍频)</button>
-        <button type="button" class="ghost" onclick="auditionInstrument('bowl')">🥣 喜马拉雅藏钵 (136.1Hz Om)</button>
-        <button type="button" class="ghost" onclick="auditionInstrument('vajra')">⚡ 密宗金刚铃 (3136Hz 般若)</button>
-        <button type="button" class="ghost" onclick="auditionInstrument('temple')">🏯 古刹青铜大钟 (110Hz 洪钟)</button>
-        <button type="button" class="ghost" onclick="auditionInstrument('mokugyo')">🪵 空腔清心木鱼 (双腔共振)</button>
+      <div class="ss-sec-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>法器</span>
+      </div>
+      <div class="ss-inst-grid">
+        <button type="button" class="ss-inst-tile" data-inst="yinqing" onclick="auditionInstrument('yinqing')">
+          <img src="/_dharmagate/art/sound-inst-yinqing.jpg" alt="引磬" loading="lazy">
+          <span class="ss-inst-name">引磬</span>
+          <span class="ss-inst-hz">2093Hz</span>
+        </button>
+        <button type="button" class="ss-inst-tile" data-inst="bowl" onclick="auditionInstrument('bowl')">
+          <img src="/_dharmagate/art/sound-inst-bowl.jpg" alt="藏钵" loading="lazy">
+          <span class="ss-inst-name">藏钵</span>
+          <span class="ss-inst-hz">136Hz</span>
+        </button>
+        <button type="button" class="ss-inst-tile" data-inst="vajra" onclick="auditionInstrument('vajra')">
+          <img src="/_dharmagate/art/sound-inst-vajra.jpg" alt="金刚铃" loading="lazy">
+          <span class="ss-inst-name">金刚铃</span>
+          <span class="ss-inst-hz">3136Hz</span>
+        </button>
+        <button type="button" class="ss-inst-tile" data-inst="temple" onclick="auditionInstrument('temple')">
+          <img src="/_dharmagate/art/sound-inst-bell.jpg" alt="古钟" loading="lazy">
+          <span class="ss-inst-name">古钟</span>
+          <span class="ss-inst-hz">110Hz</span>
+        </button>
+        <button type="button" class="ss-inst-tile" data-inst="mokugyo" onclick="auditionInstrument('mokugyo')">
+          <img src="/_dharmagate/art/sound-inst-muyu.jpg" alt="木鱼" loading="lazy">
+          <span class="ss-inst-name">木鱼</span>
+          <span class="ss-inst-hz">双腔</span>
+        </button>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
-      <div class="item" style="flex-direction:column;gap:8px;">
-        <div class="row" style="justify-content:space-between;width:100%;">
-          <strong style="font-size:13px;color:#f6e7c8;">🧠 科学脑波双耳节拍（Binaural Beats）</strong>
-          <span class="badge">🎧 建议佩戴耳机</span>
+    <div class="ss-panel-grid">
+      <div class="ss-glass-box">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:600;color:#f6e7c8;display:inline-flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e4c078" stroke-width="2"><path d="M2 12h3l2-6 4 12 3-8 2 2h6"/></svg>
+            双耳脑波
+          </span>
+          <span style="font-size:10px;color:rgba(205,219,210,0.68);">🎧 耳机</span>
         </div>
-        <select id="ss-binaural-mode" onchange="updateSacredSoundMix()" aria-label="双耳节拍模式" style="width:100%;">
-          <option value="off">关闭双耳节拍</option>
-          <option value="alpha">α 波 10 Hz · 止观清明专注（216 / 226 Hz）</option>
-          <option value="theta">θ 波 6 Hz · 深度禅定观照（216 / 222 Hz）</option>
-          <option value="delta">δ 波 2.5 Hz · 安眠身心修复（136.1 / 138.6 Hz）</option>
-          <option value="gamma">γ 波 40 Hz · 慈悲觉知清明（216 / 256 Hz）</option>
+        <select id="ss-binaural-mode" onchange="updateSacredSoundMix()" aria-label="双耳节拍模式" hidden>
+          <option value="off">关</option>
+          <option value="alpha">α</option>
+          <option value="theta">θ</option>
+          <option value="gamma">γ</option>
+          <option value="delta">δ</option>
         </select>
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
-          <span>双耳节拍音量</span>
-          <input id="ss-binaural-vol" type="range" min="0" max="100" value="35" oninput="updateSacredSoundMix()" style="width:150px;">
+        <div class="ss-wave-pills" id="ss-wave-pills">
+          <button type="button" class="ss-wave-pill active" data-wave="off" onclick="selectBinauralWave('off')">关</button>
+          <button type="button" class="ss-wave-pill" data-wave="alpha" onclick="selectBinauralWave('alpha')">α</button>
+          <button type="button" class="ss-wave-pill" data-wave="theta" onclick="selectBinauralWave('theta')">θ</button>
+          <button type="button" class="ss-wave-pill" data-wave="gamma" onclick="selectBinauralWave('gamma')">γ</button>
+          <button type="button" class="ss-wave-pill" data-wave="delta" onclick="selectBinauralWave('delta')">δ</button>
+        </div>
+        <label class="ss-slider-row">
+          <span class="ss-lbl">音量</span>
+          <input id="ss-binaural-vol" class="ss-range" type="range" min="0" max="100" value="35" oninput="updateSacredSoundMix()">
         </label>
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input id="ss-breath-sync" type="checkbox" checked onchange="updateSacredSoundMix()">
-          <span>开启 4-4-6 呼吸包络声场联动（14秒自然起伏）</span>
+        <label style="font-size:11px;color:rgba(214,226,219,0.82);display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="ss-breath-sync" type="checkbox" checked onchange="updateSacredSoundMix()" style="accent-color:#cfa354;">
+          <span>4-4-6 呼吸律动</span>
         </label>
       </div>
 
-      <div class="item" style="flex-direction:column;gap:8px;">
-        <strong style="font-size:13px;color:#f6e7c8;">🎼 多轨独立混音台（动态压缩防爆音）</strong>
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
-          <span>🍃 自然松风 + 1/f 粉红噪音</span>
-          <input id="ss-nature-vol" type="range" min="0" max="100" value="45" oninput="updateSacredSoundMix()" style="width:140px;">
+      <div class="ss-glass-box">
+        <span style="font-size:12px;font-weight:600;color:#f6e7c8;display:inline-flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e4c078" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          混音
+        </span>
+        <label class="ss-slider-row">
+          <span class="ss-lbl">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8fb8a3" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            松风
+          </span>
+          <input id="ss-nature-vol" class="ss-range" type="range" min="0" max="100" value="45" oninput="updateSacredSoundMix()">
         </label>
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
-          <span>🕉️ 密宗 136.1Hz Om 低频共鸣</span>
-          <input id="ss-drone-vol" type="range" min="0" max="100" value="30" oninput="updateSacredSoundMix()" style="width:140px;">
+        <label class="ss-slider-row">
+          <span class="ss-lbl">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e4c078" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            Om 频
+          </span>
+          <input id="ss-drone-vol" class="ss-range" type="range" min="0" max="100" value="30" oninput="updateSacredSoundMix()">
         </label>
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;width:100%;">
-          <span>🔔 法器主音量</span>
-          <input id="ss-inst-vol" type="range" min="10" max="100" value="75" oninput="updateSacredSoundMix()" style="width:140px;">
+        <label class="ss-slider-row">
+          <span class="ss-lbl">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e4c078" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+            法器
+          </span>
+          <input id="ss-inst-vol" class="ss-range" type="range" min="10" max="100" value="75" oninput="updateSacredSoundMix()">
         </label>
       </div>
     </div>
 
-    <div class="item" style="flex-direction:column;gap:7px;">
-      <div class="row" style="justify-content:space-between;width:100%;align-items:center;">
-        <strong style="font-size:13px;color:#f6e7c8;">📿 咒语共鸣节拍导引（Mantra Cadence）</strong>
-        <div class="row" style="gap:5px;">
-          <select id="ss-mantra-select" aria-label="选择咒语" style="font-size:12px;">
-            <option value="om_mani">六字大明咒 · 嗡嘛呢呗美吽</option>
-            <option value="amitabha">净土圣号 · 南无阿弥陀佛</option>
-            <option value="heart_mantra">般若心咒 · 揭谛揭谛波罗揭谛</option>
-          </select>
-          <button id="ss-mantra-btn" type="button" class="primary" style="font-size:12px;padding:4px 11px;" onclick="toggleMantraCadence()">启动咒语导引</button>
+    <div class="ss-mantra-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <select id="ss-mantra-select" aria-label="选择咒语" hidden>
+          <option value="om_mani">六字大明咒</option>
+          <option value="amitabha">阿弥陀佛</option>
+          <option value="heart_mantra">般若心咒</option>
+        </select>
+        <div class="ss-mantra-pills" id="ss-mantra-pills">
+          <button type="button" class="ss-m-pill active" data-mantra="om_mani" onclick="selectStudioMantra('om_mani')">六字大明咒</button>
+          <button type="button" class="ss-m-pill" data-mantra="amitabha" onclick="selectStudioMantra('amitabha')">阿弥陀佛</button>
+          <button type="button" class="ss-m-pill" data-mantra="heart_mantra" onclick="selectStudioMantra('heart_mantra')">般若心咒</button>
         </div>
       </div>
-      <div id="ss-mantra-display" style="font:600 18px/1.6 'Songti SC',Georgia,serif;color:var(--gold);letter-spacing:0.22em;text-align:center;padding:6px 0;">嗡 · 嘛 · 呢 · 呗 · 美 · 吽</div>
+      <div id="ss-mantra-display" style="font:600 17px/1.3 'Songti SC',Georgia,serif;color:var(--gold);letter-spacing:0.18em;">嗡 · 嘛 · 呢 · 呗 · 美 · 吽</div>
+      <div class="row" style="gap:6px;">
+        <button id="ss-mantra-btn" type="button" class="ghost" style="font-size:12px;padding:5px 11px;border-radius:999px;" onclick="toggleMantraCadence()">▶ 试听</button>
+        <button type="button" class="primary" style="font-size:12px;padding:5px 12px;border-radius:999px;" onclick="openTimerInMantraMode()">静坐持咒 →</button>
+      </div>
     </div>
 
-    <div class="row" style="justify-content:space-between;align-items:center;">
-      <span id="ss-status-pill" class="pill" style="color:var(--gold);">声场待机 · 点击上方场景即刻开启</span>
+    <div class="row" style="justify-content:space-between;align-items:center;padding-top:2px;">
+      <span id="ss-status-pill" class="pill" style="color:var(--gold);font-size:11px;">待机</span>
       <div class="row" style="gap:8px;">
-        <button type="button" class="ghost" onclick="stopAllSacredSound()">⏹ 柔和淡出停止</button>
-        <button type="button" class="primary" onclick="closeSoundStudio()">完成调音</button>
+        <button type="button" class="ghost" style="font-size:12px;padding:6px 12px;border-radius:999px;" onclick="stopAllSacredSound()">⏹ 停止</button>
+        <button type="button" class="primary" style="font-size:12px;padding:6px 16px;border-radius:999px;" onclick="closeSoundStudio()">完成</button>
       </div>
     </div>
   </div>
@@ -3149,12 +3243,51 @@ function auditionInstrument(style) {
   state.bellStyle = style;
   const sel = document.getElementById('bell-style-select');
   if (sel) sel.value = style;
+  document.querySelectorAll('#sound-studio-overlay .ss-inst-tile').forEach((el) => {
+    el.classList.toggle('active', el.dataset.inst === style);
+  });
   ringBell(style);
-  const names = { yinqing: '禅宗引磬', bowl: '喜马拉雅藏钵 (136.1Hz)', vajra: '密宗金刚铃', temple: '古刹青铜大钟', mokugyo: '空腔清心木鱼' };
-  setStatus(`已切换并试音：${names[style] || style}`);
+  const names = { yinqing: '引磬', bowl: '藏钵', vajra: '金刚铃', temple: '古钟', mokugyo: '木鱼' };
+  setStatus(`法器试音：${names[style] || style}`);
+}
+function selectBinauralWave(mode) {
+  const sel = document.getElementById('ss-binaural-mode');
+  if (sel) sel.value = mode;
+  document.querySelectorAll('#ss-wave-pills .ss-wave-pill').forEach((el) => {
+    el.classList.toggle('active', el.dataset.wave === mode);
+  });
+  updateSacredSoundMix();
+}
+function selectStudioMantra(key) {
+  const sel = document.getElementById('ss-mantra-select');
+  if (sel) sel.value = key;
+  document.querySelectorAll('#ss-mantra-pills .ss-m-pill').forEach((el) => {
+    el.classList.toggle('active', el.dataset.mantra === key);
+  });
+  const previews = {
+    om_mani: '嗡 · 嘛 · 呢 · 呗 · 美 · 吽',
+    amitabha: '南 · 无 · 阿 · 弥 · 陀 · 佛',
+    heart_mantra: '揭 · 谛 · 揭 · 谛 · 波 · 罗 · 揭 · 谛',
+  };
+  const disp = document.getElementById('ss-mantra-display');
+  if (disp && !sacredSound.mantraTimer) disp.textContent = previews[key] || previews.om_mani;
+  if (sacredSound.mantraTimer) {
+    toggleMantraCadence();
+    toggleMantraCadence();
+  }
+}
+function openTimerInMantraMode() {
+  const key = document.getElementById('ss-mantra-select')?.value || 'om_mani';
+  if (sacredSound.mantraTimer) toggleMantraCadence();
+  closeSoundStudio();
+  switchTab('practice');
+  loadPracticeView(`/practice/timer?mantra=${encodeURIComponent(key)}`, 'timer');
 }
 function updateSacredSoundMix() {
   sacredSound.binauralMode = document.getElementById('ss-binaural-mode')?.value || 'off';
+  document.querySelectorAll('#ss-wave-pills .ss-wave-pill').forEach((el) => {
+    el.classList.toggle('active', el.dataset.wave === sacredSound.binauralMode);
+  });
   sacredSound.binauralVol = (Number(document.getElementById('ss-binaural-vol')?.value) || 0) / 100;
   sacredSound.natureVol = (Number(document.getElementById('ss-nature-vol')?.value) || 0) / 100;
   sacredSound.droneVol = (Number(document.getElementById('ss-drone-vol')?.value) || 0) / 100;
@@ -3165,14 +3298,20 @@ function updateSacredSoundMix() {
 }
 function applySacredPreset(preset) {
   const map = {
-    morning_zen:     { inst: 'yinqing', bin: 'alpha', nat: 55, drone: 25, binV: 35, sync: true, label: '🌅 清晨止观（引磬 · α 10Hz · 松风）' },
-    tibetan_samadhi: { inst: 'bowl',    bin: 'theta', nat: 30, drone: 62, binV: 42, sync: true, label: '🏔️ 藏钵深定（136.1Hz 藏钵 · Om · θ 6Hz）' },
-    vajra_clarity:   { inst: 'vajra',   bin: 'gamma', nat: 20, drone: 40, binV: 32, sync: false, label: '⚡ 金刚净心（金刚铃 · γ 40Hz 觉知）' },
-    rain_sleep:      { inst: 'temple',  bin: 'delta', nat: 72, drone: 35, binV: 38, sync: true, label: '🌧️ 夜雨安眠（古刹大钟 · 1/f 夜雨 · δ 2.5Hz）' },
+    morning_zen:     { inst: 'yinqing', bin: 'alpha', nat: 55, drone: 25, binV: 35, sync: true, label: '清晨止观 · α 10Hz' },
+    tibetan_samadhi: { inst: 'bowl',    bin: 'theta', nat: 30, drone: 62, binV: 42, sync: true, label: '藏钵深定 · θ 6Hz' },
+    vajra_clarity:   { inst: 'vajra',   bin: 'gamma', nat: 20, drone: 40, binV: 32, sync: false, label: '金刚净心 · γ 40Hz' },
+    rain_sleep:      { inst: 'temple',  bin: 'delta', nat: 72, drone: 35, binV: 38, sync: true, label: '夜雨安眠 · δ 2.5Hz' },
   };
   const cfg = map[preset]; if (!cfg) return;
+  document.querySelectorAll('#sound-studio-overlay .ss-scene-card').forEach((el) => {
+    el.classList.toggle('active', el.dataset.preset === preset);
+  });
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setVal('ss-binaural-mode', cfg.bin);
+  document.querySelectorAll('#ss-wave-pills .ss-wave-pill').forEach((el) => {
+    el.classList.toggle('active', el.dataset.wave === cfg.bin);
+  });
   setVal('ss-nature-vol', cfg.nat);
   setVal('ss-drone-vol', cfg.drone);
   setVal('ss-binaural-vol', cfg.binV);
@@ -3184,7 +3323,7 @@ function applySacredPreset(preset) {
   sacredSound.breathSync = cfg.sync;
   auditionInstrument(cfg.inst);
   startSacredSoundLayers();
-  setStatus(`已切换声学场景：${cfg.label}`);
+  setStatus(`已切换声境：${cfg.label}`);
 }
 function toggleMantraCadence() {
   const btn = document.getElementById('ss-mantra-btn');
@@ -3192,7 +3331,7 @@ function toggleMantraCadence() {
   if (sacredSound.mantraTimer) {
     clearInterval(sacredSound.mantraTimer);
     sacredSound.mantraTimer = null;
-    if (btn) btn.textContent = '启动咒语导引';
+    if (btn) btn.textContent = '▶ 试听';
     return;
   }
   const dict = {
@@ -3203,11 +3342,11 @@ function toggleMantraCadence() {
   const key = document.getElementById('ss-mantra-select')?.value || 'om_mani';
   const syls = dict[key] || dict.om_mani;
   sacredSound.mantraIdx = 0;
-  if (btn) btn.textContent = '停止导引';
+  if (btn) btn.textContent = '⏹ 停止';
   const tick = () => {
     const idx = sacredSound.mantraIdx % syls.length;
     if (disp) {
-      disp.innerHTML = syls.map((s, i) => i === idx ? `<span style="color:#fff;text-shadow:0 0 14px #dfbd7e;font-size:23px;">${s}</span>` : `<span style="opacity:0.45;">${s}</span>`).join(' · ');
+      disp.innerHTML = syls.map((s, i) => i === idx ? `<span style="color:#fff;text-shadow:0 0 14px #dfbd7e;font-size:21px;">${s}</span>` : `<span style="opacity:0.42;">${s}</span>`).join(' · ');
     }
     if (idx === 0) playTibetanBowlSynth();
     else playHollowMokugyoSynth();
@@ -3219,6 +3358,9 @@ function toggleMantraCadence() {
 window.openSoundStudio = openSoundStudio;
 window.closeSoundStudio = closeSoundStudio;
 window.auditionInstrument = auditionInstrument;
+window.selectBinauralWave = selectBinauralWave;
+window.selectStudioMantra = selectStudioMantra;
+window.openTimerInMantraMode = openTimerInMantraMode;
 window.updateSacredSoundMix = updateSacredSoundMix;
 window.applySacredPreset = applySacredPreset;
 window.stopAllSacredSound = stopAllSacredSound;

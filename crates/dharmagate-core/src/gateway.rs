@@ -529,6 +529,15 @@ async fn zen_art_asset(Path(file): Path<String>) -> impl IntoResponse {
         "card-avatar-robe.jpg" => Some(include_bytes!("../assets/art/card-avatar-robe.jpg")),
         "card-media-cinema.jpg" => Some(include_bytes!("../assets/art/card-media-cinema.jpg")),
         "card-notes-brush.jpg" => Some(include_bytes!("../assets/art/card-notes-brush.jpg")),
+        "sound-scene-morning.jpg" => Some(include_bytes!("../assets/art/sound/scene-morning.jpg")),
+        "sound-scene-bowl.jpg" => Some(include_bytes!("../assets/art/sound/scene-bowl.jpg")),
+        "sound-scene-vajra.jpg" => Some(include_bytes!("../assets/art/sound/scene-vajra.jpg")),
+        "sound-scene-rain.jpg" => Some(include_bytes!("../assets/art/sound/scene-rain.jpg")),
+        "sound-inst-yinqing.jpg" => Some(include_bytes!("../assets/art/sound/inst-yinqing.jpg")),
+        "sound-inst-bowl.jpg" => Some(include_bytes!("../assets/art/sound/inst-bowl.jpg")),
+        "sound-inst-vajra.jpg" => Some(include_bytes!("../assets/art/sound/inst-vajra.jpg")),
+        "sound-inst-bell.jpg" => Some(include_bytes!("../assets/art/sound/inst-bell.jpg")),
+        "sound-inst-muyu.jpg" => Some(include_bytes!("../assets/art/sound/inst-muyu.jpg")),
         _ => None,
     };
     match bytes {
