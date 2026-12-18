@@ -92,6 +92,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/_dharmagate/brand/world.webp", get(brand_world_webp))
         .route("/_dharmagate/art/{file}", get(zen_art_asset))
         .route("/_dharmagate/art/sites/{file}", get(zen_site_art_asset))
+        .route("/_dharmagate/vendor/{file}", get(zen_vendor_asset))
         .route("/practice", get(practice_timer_page))
         .route("/practice/timer", get(practice_timer_page))
         .route("/practice/chant", get(practice_chant_page))
@@ -555,6 +556,39 @@ async fn zen_site_art_asset(Path(file): Path<String>) -> impl IntoResponse {
         )
             .into_response(),
         None => (StatusCode::NOT_FOUND, "site art not found").into_response(),
+    }
+}
+
+async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
+    match file.as_str() {
+        "maplibre-gl.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/maplibre-gl.js").as_slice(),
+        )
+            .into_response(),
+        "maplibre-gl.css" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "text/css; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/maplibre-gl.css").as_slice(),
+        )
+            .into_response(),
+        "sites_geo_81.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/sites_geo_81.js").as_slice(),
+        )
+            .into_response(),
+        _ => (StatusCode::NOT_FOUND, "vendor asset not found").into_response(),
     }
 }
 
