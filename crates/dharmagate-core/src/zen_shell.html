@@ -1184,7 +1184,7 @@
         </div>
       </div>
       <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:10px;">
-      <!-- Round 3 & 4: VisionOS Presence Header + Singular Primary CTA + Segmented Duration + Control Center Tiles -->
+      <!-- Rounds 1-9: 100% Real People Only + Meditation & Chanting Co-Practice + Audio-Only Voice -->
       <div class="apple-presence-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
           <div style="display:flex;align-items:center;gap:7px;min-width:0;">
@@ -1192,10 +1192,8 @@
             <strong style="font-size:13px;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="zen-room-pill">静修道场</strong>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <div class="apple-avatar-stack" aria-hidden="true">
-              <span class="apple-avatar-chip">玄</span>
-              <span class="apple-avatar-chip" style="background:linear-gradient(135deg,#b5783a,#7a4a1d);">橘</span>
-              <span class="apple-avatar-chip" style="background:linear-gradient(135deg,#4c7c89,#294852);">莲</span>
+            <div class="apple-avatar-stack" id="zen-real-avatars" aria-label="真实在席同修">
+              <span class="apple-avatar-chip" title="我">我</span>
             </div>
             <span id="zen-peers-pill" style="font-size:11px;color:var(--gold);font-weight:600;">1/10</span>
           </div>
@@ -1204,28 +1202,54 @@
           <span id="zen-incense-total">🕯️ 共上 0 炷香</span>
           <span id="zen-chant-total">📿 共念 0 声</span>
         </div>
-        <input type="hidden" id="zen-co-minutes" value="20">
-        <div class="apple-dur-pills" aria-label="共修静坐时长">
-          <button type="button" onclick="selectCoPracticeMinutes(10,this)">10分</button>
-          <button type="button" onclick="selectCoPracticeMinutes(15,this)">15分</button>
-          <button type="button" class="active" onclick="selectCoPracticeMinutes(20,this)">20分</button>
-          <button type="button" onclick="selectCoPracticeMinutes(30,this)">30分</button>
+        <!-- Co-Practice Mode Switcher: 打坐共修 vs 念佛共修 -->
+        <div class="apple-seg-control" style="grid-template-columns:1fr 1fr;" role="tablist" aria-label="共修场景切换">
+          <button type="button" class="active" id="zmode-btn-sit" onclick="switchCoPracticeMode('sit')">🧘 打坐共修</button>
+          <button type="button" id="zmode-btn-chant" onclick="switchCoPracticeMode('chant')">📿 念佛共修</button>
         </div>
-        <button class="apple-primary-sit-btn" type="button" onclick="startSyncedMeditation()">🔔 一起静坐 · 同步入定</button>
+        <div id="zen-mode-sit" style="display:flex;flex-direction:column;gap:7px;">
+          <input type="hidden" id="zen-co-minutes" value="20">
+          <div class="apple-dur-pills" aria-label="共修静坐时长">
+            <button type="button" onclick="selectCoPracticeMinutes(10,this)">10分</button>
+            <button type="button" onclick="selectCoPracticeMinutes(15,this)">15分</button>
+            <button type="button" class="active" onclick="selectCoPracticeMinutes(20,this)">20分</button>
+            <button type="button" onclick="selectCoPracticeMinutes(30,this)">30分</button>
+          </div>
+          <button class="apple-primary-sit-btn" type="button" onclick="startSyncedMeditation()">🔔 全房同步静坐 · 入定</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:rgba(194,209,199,0.82);cursor:pointer;">
+            <input type="checkbox" id="zen-auto-mute-sit" checked style="margin:0;">
+            <span>入定自动闭麦 · 按住空格轻声发言</span>
+          </label>
+        </div>
+        <div id="zen-mode-chant" hidden style="display:flex;flex-direction:column;gap:7px;">
+          <select id="zen-co-mantra" aria-label="共念圣号" style="font-size:12px;padding:5px 8px;border-radius:9px;">
+            <option value="南无阿弥陀佛">南无阿弥陀佛</option>
+            <option value="南无观世音菩萨">南无观世音菩萨</option>
+            <option value="南无地藏王菩萨">南无地藏王菩萨</option>
+            <option value="南无药师琉璃光如来">南无药师琉璃光如来</option>
+            <option value="嗡嘛呢呗美吽">嗡嘛呢呗美吽</option>
+          </select>
+          <div class="apple-dur-pills" style="grid-template-columns:repeat(3,1fr);" aria-label="同步木鱼节拍">
+            <button type="button" onclick="setChantBpm(60,this)">慢 60</button>
+            <button type="button" class="active" onclick="setChantBpm(72,this)">中 72</button>
+            <button type="button" onclick="setChantBpm(84,this)">快 84</button>
+          </div>
+          <button class="apple-primary-sit-btn" id="zen-chant-sync-btn" type="button" onclick="toggleSyncedChantRhythm()">🪘 开启同步木鱼共念</button>
+        </div>
       </div>
 
       <div class="apple-cc-grid">
         <button class="apple-cc-tile" type="button" onclick="quickStartCoPractice()">
           <span class="apple-cc-icon">🔗</span>
-          <div><strong>邀好友</strong><small>建房共修</small></div>
+          <div><strong>邀好友</strong><small>真实联机</small></div>
         </button>
         <button class="apple-cc-tile" id="zen-incense-btn" type="button" onclick="toggleIncenseWishDrawer()">
           <span class="apple-cc-icon">🕯️</span>
           <div><strong>敬香发愿</strong><small>供香祈福</small></div>
         </button>
         <button class="apple-cc-tile" id="zen-voice-btn" type="button" onclick="toggleVoiceChat()">
-          <span class="apple-cc-icon">🎙️</span>
-          <div><strong>语音连麦</strong><small>轻声共语</small></div>
+          <span class="apple-cc-icon" id="zen-voice-icon">🎙️</span>
+          <div><strong id="zen-voice-title">纯语音连麦</strong><small id="zen-voice-sub">无需视频</small></div>
         </button>
         <button class="apple-cc-tile" type="button" onclick="copyInviteLink()">
           <span class="apple-cc-icon">📋</span>
@@ -6819,19 +6843,126 @@ function sendRoomChant(delta = 1) {
   }, roomWs?.readyState === 1 ? 0 : 250);
 }
 
+let coPracticeChantBpm = 72;
+let coPracticeChantTimer = null;
+let coPracticeChantSessionCount = 0;
+let voiceMutedForSit = false;
+
+function switchCoPracticeMode(mode) {
+  const isChant = mode === 'chant';
+  document.getElementById('zmode-btn-sit')?.classList.toggle('active', !isChant);
+  document.getElementById('zmode-btn-chant')?.classList.toggle('active', isChant);
+  const sitEl = document.getElementById('zen-mode-sit');
+  const chantEl = document.getElementById('zen-mode-chant');
+  if (sitEl) sitEl.hidden = isChant;
+  if (chantEl) chantEl.hidden = !isChant;
+}
+
+function setChantBpm(bpm, btn) {
+  coPracticeChantBpm = bpm;
+  btn?.parentElement?.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+  if (coPracticeChantTimer) {
+    clearInterval(coPracticeChantTimer);
+    coPracticeChantTimer = setInterval(() => {
+      coPracticeChantSessionCount++;
+      sendRoomChant(1);
+    }, Math.round(60000 / coPracticeChantBpm));
+  }
+}
+
+function toggleSyncedChantRhythm() {
+  const btn = document.getElementById('zen-chant-sync-btn');
+  const mantra = document.getElementById('zen-co-mantra')?.value || '南无阿弥陀佛';
+  if (coPracticeChantTimer) {
+    clearInterval(coPracticeChantTimer);
+    coPracticeChantTimer = null;
+    if (btn) btn.textContent = '🪘 开启同步木鱼共念';
+    if (coPracticeChantSessionCount > 0) {
+      fetch('/api/local/sessions', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'chant', title: `3D 共念 · ${mantra}`, duration_sec: 0, count: coPracticeChantSessionCount }),
+      }).catch(() => {});
+      appendRoomChat('共修', `🪷 本次同步共念「${mantra}」共 ${coPracticeChantSessionCount} 声，已记入功课`);
+      setStatus(`✓ 已记录 3D 共念「${mantra}」${coPracticeChantSessionCount} 声`);
+      coPracticeChantSessionCount = 0;
+    }
+    return;
+  }
+  coPracticeChantSessionCount = 1;
+  sendRoomChant(1);
+  coPracticeChantTimer = setInterval(() => {
+    coPracticeChantSessionCount++;
+    sendRoomChant(1);
+  }, Math.round(60000 / coPracticeChantBpm));
+  if (btn) btn.textContent = `⏸ 停止共念 (${coPracticeChantBpm} BPM)`;
+  appendRoomChat('共修', `🪘 开启同步木鱼共念「${mantra}」(${coPracticeChantBpm} BPM)`);
+  setStatus(`🪘 已开启「${mantra}」同步木鱼共念（纯语音可同时跟念）`);
+}
+
+function updateVoiceTileUi(stateMode) {
+  const tile = document.getElementById('zen-voice-btn');
+  const ic = document.getElementById('zen-voice-icon');
+  const tt = document.getElementById('zen-voice-title');
+  const sb = document.getElementById('zen-voice-sub');
+  if (!tile) return;
+  if (stateMode === 'live') {
+    tile.classList.add('active');
+    if (ic) ic.textContent = '🔊';
+    if (tt) tt.textContent = '语音已连麦';
+    if (sb) sb.textContent = '点击关闭';
+  } else if (stateMode === 'muted_sit') {
+    tile.classList.remove('active');
+    if (ic) ic.textContent = '🤫';
+    if (tt) tt.textContent = '入定静音中';
+    if (sb) sb.textContent = '按空格发言';
+  } else {
+    tile.classList.remove('active');
+    if (ic) ic.textContent = '🎙️';
+    if (tt) tt.textContent = '纯语音连麦';
+    if (sb) sb.textContent = '无需视频';
+  }
+}
+
+function setMicTracksEnabled(enabled) {
+  localVoiceStream?.getAudioTracks().forEach(t => { t.enabled = Boolean(enabled); });
+}
+
+// Push-to-Talk (hold Space while sitting to speak gently without leaving meditation)
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && voiceActive && voiceMutedForSit && !e.repeat && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    setMicTracksEnabled(true);
+    updateVoiceTileUi('live');
+    broadcastPresence();
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && voiceActive && voiceMutedForSit && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    setMicTracksEnabled(false);
+    updateVoiceTileUi('muted_sit');
+    broadcastPresence();
+  }
+});
+
 function startSyncedMeditation() {
   const selMins = Number(document.getElementById('zen-co-minutes')?.value || 0);
   const mins = selMins > 0 ? selMins : Math.max(1, Math.round(state.timerInitialSec / 60));
   setTimerMinutes(mins);
   if (!state.timerRunning) toggleTimer();
+  const autoMute = document.getElementById('zen-auto-mute-sit')?.checked;
+  if (autoMute && voiceActive) {
+    voiceMutedForSit = true;
+    setMicTracksEnabled(false);
+    updateVoiceTileUi('muted_sit');
+  }
   if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
   setTimeout(() => {
     if (roomWs?.readyState === 1) {
       roomWs.send(JSON.stringify({type: 'meditation', from: peerId, action: 'start', minutes: mins, title: currentSanctuary?.name || '共修静坐'}));
     }
   }, roomWs?.readyState === 1 ? 0 : 250);
-  appendRoomChat('共修', `🔔 发起了 ${mins} 分钟全房同步静坐`);
-  setStatus(`已发起全房同步静坐（${mins} 分钟）`);
+  appendRoomChat('共修', `🔔 发起了 ${mins} 分钟全房同步静坐${autoMute && voiceActive ? '（已自动闭麦）' : ''}`);
+  setStatus(`🔔 已发起 ${mins} 分钟全房同步静坐 · 结束后自动记入静坐记录`);
 }
 
 let activeRoomCode = null;
@@ -6947,13 +7078,15 @@ document.getElementById('zen-inline-chat-form').onsubmit = e => {
 async function toggleVoiceChat() {
   if (voiceActive) {
     voiceActive = false;
+    voiceMutedForSit = false;
     localVoiceStream?.getTracks().forEach(t => t.stop());
     localVoiceStream = null;
     rtcPeers.forEach(pc => pc.close()); rtcPeers.clear();
-    document.getElementById('zen-voice-btn').textContent = '开启 3D 语音';
-    document.getElementById('builder-voice-btn').textContent = '开启 3D 语音 (WebRTC)';
+    updateVoiceTileUi('off');
+    const bBtn = document.getElementById('builder-voice-btn');
+    if (bBtn) bBtn.textContent = '开启 3D 纯语音 (WebRTC)';
     broadcastPresence();
-    setStatus('已关闭 3D 语音麦克风');
+    setStatus('已关闭纯语音连麦麦克风');
     return;
   }
   if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
@@ -6961,10 +7094,16 @@ async function toggleVoiceChat() {
     return;
   }
   try {
-    localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    // Strictly Audio-Only (video: false) for serene distraction-free meditation & chanting
+    localVoiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
     voiceActive = true;
-    document.getElementById('zen-voice-btn').textContent = '静音';
+    voiceMutedForSit = false;
+    updateVoiceTileUi('live');
     const bBtn = document.getElementById('builder-voice-btn');
+    if (bBtn) bBtn.textContent = '关闭语音连麦';
     if (bBtn) bBtn.textContent = '语音中（点击静音）';
     if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
     broadcastPresence();

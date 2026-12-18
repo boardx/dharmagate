@@ -225,7 +225,13 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     world = buildSongZenWorld(currentSpaceId, mats, waterMat);
     scene.add(world.root);
     renderLocalAvatar();
-    spawnAiGuideAvatar(aiGuideMesh?.userData?.aiName || '玄奘小沙弥 ✦');
+    // No fake NPCs by default — only real connected peers (and opt-in AI guide if explicitly summoned)
+    companionMeshes.forEach((m) => avatarsGroup.remove(m));
+    companionMeshes = [];
+    if (aiGuideMesh) {
+      avatarsGroup.remove(aiGuideMesh);
+      aiGuideMesh = null;
+    }
   }
 
   function renderLocalAvatar() {
@@ -249,24 +255,13 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     aiGuideMesh.position.set(seat.x, 0.25, seat.z);
     aiGuideMesh.lookAt(0, 0.25, 0.6);
     avatarsGroup.add(aiGuideMesh);
+  }
 
-    // Cozy diverse cute AI companions on flanking cushions so the hall feels alive & warm!
-    companionMeshes.forEach((m) => avatarsGroup.remove(m));
-    companionMeshes = [];
-    const cozyCast = [
-      { seatIdx: 0, profile: { display_name: '禅猫小橘 ✦', avatar_style: 'zen_cat', robe_color: '#b85a3a', aura_color: '#ffd088' } },
-      { seatIdx: 4, profile: { display_name: '月宫玉兔 ✦', avatar_style: 'jade_rabbit', robe_color: '#5f8780', aura_color: '#b8f2e6' } },
-      { seatIdx: 3, profile: { display_name: '青莲居士 ✦', avatar_style: 'lotus_maiden', robe_color: '#4e776c', aura_color: '#f6b8ca' } },
-    ];
-    cozyCast.forEach(({ seatIdx, profile }) => {
-      const s = world?.seatMeshes?.[seatIdx];
-      if (!s) return;
-      const cm = buildSculptedMonk(profile, mats, false);
-      cm.position.set(s.x, 0.25, s.z);
-      cm.lookAt(0, 0.25, -0.4);
-      avatarsGroup.add(cm);
-      companionMeshes.push(cm);
-    });
+  function dismissAiGuideAvatar() {
+    if (aiGuideMesh) {
+      avatarsGroup.remove(aiGuideMesh);
+      aiGuideMesh = null;
+    }
   }
 
   function spawnGroundRipple(x, z, colorHex = 0xffe096) {

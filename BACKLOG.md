@@ -27,6 +27,7 @@
 | BG-14 | 3D 共修左侧面板 & HUD | 以 Apple VisionOS / macOS HIG 标准完成 **10 轮 UI/UX 深度重构**（3/10 → 9.2/10），含 3 态实机截图验收 | ✅ 已完成（`audit_apple_3d_sidebar_default.png`, `incense.png`, `mandala.png`） |
 | BG-19 | 3D 地球高清与本地缓存 | 升级 Retina 高清卫星影像（`World_Imagery z16` + `pixelRatio: 2`）+ Rust 磁盘永久瓦片缓存代理（`MISS → HIT`，零重复加载） | ✅ 已完成（`audit_globe_hd_cached.png`） |
 | BG-20 | 佛教宗派传承图谱 & 大德详传 | 将「宗派」与「历代祖师 / 近现代大德」彻底分离；新增 ReactFlow 风格可拖拽缩放 18 宗派法脉传承图谱与大德全屏详传阅读页（支持语音朗读） | ✅ 已完成（`audit_schools_flow.png`, `audit_master_detail_reader.png`） |
+| BG-21 | 3D 真实纯语音打坐与念佛共修 | 彻底移除全部假 NPC（默认仅真实在席者）；完成 10 轮围绕「打坐共修 / 念佛共修」的纯语音连麦（`video: false`）、入定自动闭麦 + 空格发言、同步木鱼节拍共念与自动功课落库 | ✅ 已完成（`audit_3d_real_only_sit.png`, `audit_3d_real_only_chant.png`） |
 
 ## 三、下一阶段技术与体验 Backlog（Queued）
 
