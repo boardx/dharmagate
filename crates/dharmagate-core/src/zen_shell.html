@@ -19,7 +19,25 @@
   .hud { position: fixed; inset: 0; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: 12px 16px; gap: 10px; transition: opacity .4s ease; }
   body.pure-mode .hud { opacity: 0; }
   body.pure-mode .pure-hint { opacity: 0.6; }
-  body.timer-fullscreen #practice-iframe { position: fixed !important; inset: 0 !important; z-index: 95 !important; width: 100vw !important; height: 100vh !important; min-height: 100vh !important; border: 0 !important; border-radius: 0 !important; }
+  body.timer-fullscreen .hud { padding: 0 !important; gap: 0 !important; }
+  body.timer-fullscreen .bar,
+  body.timer-fullscreen #ai-aside,
+  body.timer-fullscreen #zen-sidebar,
+  body.timer-fullscreen .feedback-fab,
+  body.timer-fullscreen #tab-practice > :not(#practice-iframe) { display: none !important; }
+  body.timer-fullscreen #main-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
+  body.timer-fullscreen #workspace-pane {
+    position: fixed !important; inset: 0 !important; z-index: 95 !important;
+    padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    background: #f6f4ed !important; max-width: none !important; overflow: hidden !important;
+  }
+  body.timer-fullscreen #tab-practice { height: 100vh !important; padding: 0 !important; margin: 0 !important; }
+  body.timer-fullscreen #practice-iframe {
+    position: fixed !important; inset: 0 !important; z-index: 98 !important;
+    width: 100vw !important; height: 100vh !important; min-height: 100vh !important;
+    border: 0 !important; border-radius: 0 !important;
+  }
   .pure-hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .4s; letter-spacing: .08em; }
   .bar, .card { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -142,10 +160,15 @@
   .dm-bubble.mine { background: rgba(46,107,80,0.34); border-color: rgba(134,239,172,0.28); }
   .sites-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 11px; }
   .sites-globe-stage {
-    position: relative; width: 100%; height: 470px; border-radius: 16px; overflow: hidden;
-    margin-bottom: 12px; border: 1px solid rgba(223, 189, 126, 0.36);
-    background: radial-gradient(circle at 50% 45%, #122923 0%, #07100e 68%, #030706 100%);
+    position: relative; width: 100%; height: calc(100vh - 134px); min-height: 580px; border-radius: 16px; overflow: hidden;
+    margin-bottom: 0; border: 1px solid rgba(223, 189, 126, 0.36);
+    background: radial-gradient(circle at 50% 45%, #112620 0%, #07120f 68%, #030706 100%);
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  #tab-sites .passport-bar, #tab-sites .quick-chips, #tab-sites #sites-list, #tab-sites .sites-legacy-search { display: none !important; }
+  .globe-quick-search {
+    width: 148px; padding: 3px 9px !important; font-size: 11.5px !important; border-radius: 999px !important;
+    background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(223,189,126,0.3) !important;
   }
   .sites-globe-stage.fullscreen {
     position: fixed !important; inset: 0 !important; z-index: 92 !important;
@@ -1382,6 +1405,9 @@
               <button type="button" onclick="flyGlobeRegion('west')">🌿 欧美南半球</button>
             </div>
             <div class="globe-hud-group">
+              <input id="globe-jump-input" class="globe-quick-search" type="search" placeholder="🔍 飞往：峨眉/那烂陀…" onkeydown="if(event.key==='Enter'){jumpGlobeByQuery(this.value);}">
+              <button type="button" onclick="pilgrimRandomSite()" title="随缘飞往 81 处道场之一">🎲 随缘云游</button>
+              <span class="pill" id="globe-stamp-pill" style="font-size:11px;color:var(--gold);border-color:rgba(212,180,122,0.4);">已印 0/81</span>
               <button type="button" id="globe-spin-btn" onclick="toggleGlobeSpin()">⏸ 暂停自转</button>
               <button type="button" id="globe-fs-btn" onclick="toggleGlobeFullscreen()">⛶ 全屏地球</button>
               <button type="button" class="primary" onclick="switchTab('builder')">🏛️ 建院联机</button>
@@ -1402,7 +1428,7 @@
               </div>
             </div>
           </div>
-          <div class="globe-badge-hint" id="globe-badge-hint">✦ 免费开源 MapLibre 3D 地球 + AWS 真实山脉地形 · 点击任意光点飞往实景山川并进入专属 3D 禅堂</div>
+          <div class="globe-badge-hint" id="globe-badge-hint">✦ 抽象宋风青绿泥金 3D 山川数字地球（MapLibre + 免费 AWS 高程山脉）· 点击任意光点飞往山川并进入专属 3D 禅堂</div>
         </div>
         <div class="passport-bar" id="sites-passport-bar">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -1417,7 +1443,7 @@
             <span class="pill" id="sites-passport-count" style="color:var(--gold);border-color:rgba(212,180,122,0.45);">已盖章 0 / 81</span>
           </div>
         </div>
-        <div class="row"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"><span class="pill" id="sites-count-pill">81 处道场</span></div>
+        <div class="row sites-legacy-search"><input id="sites-filter" type="search" placeholder="筛选道场：峨眉、那烂陀、天台、DG-28、Nalanda…"><span class="pill" id="sites-count-pill">81 处道场</span></div>
         <div class="quick-chips" aria-label="道场快捷筛选">
           <button class="quick-chip" type="button" onclick="filterSitesQuick('')">全部 (81)</button>
           <button class="quick-chip" type="button" onclick="filterSitesQuick('那烂陀')">那烂陀</button>
@@ -3674,6 +3700,8 @@ async function loadSites(q = '') {
   const stamped = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
   const pCnt = document.getElementById('sites-passport-count');
   if (pCnt) pCnt.textContent = `已盖章 ${stamped.length} / 81`;
+  const gStamp = document.getElementById('globe-stamp-pill');
+  if (gStamp) gStamp.textContent = `已印 ${stamped.length}/81`;
   const pMeta = document.getElementById('sites-passport-meta');
   if (pMeta) pMeta.textContent = stamped.length >= 10 ? '获封「十方云游僧」· 继续参访解锁更多古刹印记' : stamped.length > 0 ? `已收集 ${stamped.length} 枚古刹朱砂印 · 点击「3D 参访」继续集印` : '点击任意道场「3D 参访」即可盖下朱砂云游印章';
   items.forEach(it => itemCache.set(it.id, it));
@@ -3751,6 +3779,19 @@ function initSites3DGlobe(items = []) {
     };
   });
 
+  // Build subtle Song armillary-sphere golden latitude/longitude graticule
+  const graticuleFeatures = [];
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const coords = [];
+    for (let lng = -180; lng <= 180; lng += 6) coords.push([lng, lat]);
+    graticuleFeatures.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } });
+  }
+  for (let lng = -180; lng < 180; lng += 30) {
+    const coords = [];
+    for (let lat = -84; lat <= 84; lat += 6) coords.push([lng, lat]);
+    graticuleFeatures.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } });
+  }
+
   try {
     sitesGlobeMap = new maplibregl.Map({
       container: 'sites-globe-map',
@@ -3765,20 +3806,20 @@ function initSites3DGlobe(items = []) {
         version: 8,
         projection: { type: 'globe' },
         sky: {
-          'sky-color': '#0b1c1a',
-          'sky-horizon-blend': 0.45,
-          'horizon-color': '#2b5348',
-          'horizon-fog-blend': 0.5,
-          'fog-color': '#102420',
-          'fog-ground-blend': 0.35,
-          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.85, 9, 0.25],
+          'sky-color': '#06110e',
+          'sky-horizon-blend': 0.52,
+          'horizon-color': '#275347',
+          'horizon-fog-blend': 0.55,
+          'fog-color': '#0b1e19',
+          'fog-ground-blend': 0.42,
+          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.88, 10, 0.35],
         },
         sources: {
-          'esri-sat': {
+          'abstract-land': {
             type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tiles: ['https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png'],
             tileSize: 256,
-            maxzoom: 17,
+            maxzoom: 16,
           },
           'aws-terrarium': {
             type: 'raster-dem',
@@ -3787,23 +3828,61 @@ function initSites3DGlobe(items = []) {
             encoding: 'terrarium',
             maxzoom: 14,
           },
+          'graticule': {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: graticuleFeatures },
+          },
           'sacred-sites': {
             type: 'geojson',
             data: { type: 'FeatureCollection', features },
           },
         },
-        terrain: { source: 'aws-terrarium', exaggeration: 1.85 },
+        terrain: { source: 'aws-terrarium', exaggeration: 2.35 },
         layers: [
-          { id: 'sat-base', type: 'raster', source: 'esri-sat', paint: { 'raster-saturation': -0.12, 'raster-contrast': 0.08 } },
-          { id: 'mountain-shade', type: 'hillshade', source: 'aws-terrarium', paint: { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': '#081713', 'hillshade-highlight-color': '#ffe7b8' } },
+          { id: 'song-ocean-bg', type: 'background', paint: { 'background-color': '#071411' } },
+          {
+            id: 'abstract-base',
+            type: 'raster',
+            source: 'abstract-land',
+            paint: {
+              'raster-opacity': 0.56,
+              'raster-hue-rotate': 135,
+              'raster-saturation': -0.25,
+              'raster-contrast': 0.22,
+              'raster-brightness-min': 0.04,
+              'raster-brightness-max': 0.52,
+            },
+          },
+          {
+            id: 'mountain-shade',
+            type: 'hillshade',
+            source: 'aws-terrarium',
+            paint: {
+              'hillshade-exaggeration': 0.95,
+              'hillshade-illumination-direction': 315,
+              'hillshade-shadow-color': '#05100d',
+              'hillshade-highlight-color': '#e8c47a',
+              'hillshade-accent-color': '#2b6654',
+            },
+          },
+          {
+            id: 'armillary-lines',
+            type: 'line',
+            source: 'graticule',
+            paint: {
+              'line-color': '#dfbd7e',
+              'line-width': 0.7,
+              'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.16, 6, 0.06, 9, 0.0],
+            },
+          },
           {
             id: 'sites-halo',
             type: 'circle',
             source: 'sacred-sites',
             paint: {
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 14, 12, 20],
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 11, 6, 16, 12, 24],
               'circle-color': ['get', 'color'],
-              'circle-opacity': 0.28,
+              'circle-opacity': 0.34,
               'circle-blur': 0.85,
             },
           },
@@ -3812,10 +3891,10 @@ function initSites3DGlobe(items = []) {
             type: 'circle',
             source: 'sacred-sites',
             paint: {
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.5, 6, 6.5, 12, 9],
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.8, 6, 7.0, 12, 9.5],
               'circle-color': ['get', 'color'],
               'circle-stroke-width': 2,
-              'circle-stroke-color': '#0b1814',
+              'circle-stroke-color': '#071411',
             },
           },
         ],
@@ -3870,6 +3949,21 @@ function initSites3DGlobe(items = []) {
     const hint = document.getElementById('globe-badge-hint');
     if (hint) hint.textContent = '3D 数字地球初始化失败：' + (err?.message || err);
   }
+}
+
+function jumpGlobeByQuery(q) {
+  const needle = String(q || '').trim().toLowerCase();
+  if (!needle) { flyGlobeRegion('global'); return; }
+  const geoMap = window.DG_SITES_GEO_81 || {};
+  for (const [code, g] of Object.entries(geoMap)) {
+    const it = sitesGlobeItemsByCode[code];
+    const hay = `${code} ${it?.title || ''} ${it?.subtitle || ''} ${g.alt || ''} ${g.spaceName || ''}`.toLowerCase();
+    if (hay.includes(needle)) {
+      flyGlobeToSite(code, it?.id || `site:${code}`, it?.title || code);
+      return;
+    }
+  }
+  setStatus(`未找到包含「${q}」的道场，可试试「峨眉」「那烂陀」「虎穴」「梅村」`);
 }
 
 function toggleGlobeSpin() {

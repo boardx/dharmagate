@@ -652,8 +652,8 @@ export function buildSongCrane() {
 export function buildSongZenWorld(spaceId, mats, waterMat) {
   const root = new THREE.Group();
   const id = String(spaceId || 'songfeng').toLowerCase();
-  const isBamboo = id.includes('bamboo') || id.includes('tea');
-  const isLotus = id.includes('lotus') || id.includes('pure') || id.includes('night');
+  const isBamboo = id.includes('zhulin') || id.includes('bamboo') || id.includes('tea');
+  const isLotus = id.includes('yueye') || id.includes('lotus') || id.includes('pure') || id.includes('night');
   const isCloud = id.includes('cloud') || id.includes('mountain') || id.includes('emei');
   const isNalanda = id.includes('nalanda') || id.includes('sutra') || id.includes('india');
   const isLibrary = id.includes('ci_en') || id.includes('library') || id.includes('canon');
@@ -665,116 +665,290 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     : isLibrary ? ['慧', '深入经藏 · 智慧如海']
     : ['禪', '应无所住 · 而生其心'];
 
-  // 1. Reflective Shimmering Water Pond / Cloud Sea surrounding the Pavilion
-  if (!isCloud) {
+  // 1. World Surroundings: Reflective Water Pond OR High-Altitude Volumetric Cloud Sea OR Nalanda Courtyard
+  if (!isCloud && !isNalanda) {
     const waterGeo = new THREE.PlaneGeometry(78, 78, 56, 56);
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
     water.position.y = -0.22;
     water.receiveShadow = true;
     root.add(water);
-  } else {
-    // High-altitude drifting cloud sea layer beneath the stone terrace
+  } else if (isCloud) {
+    // High-altitude drifting golden-white cloud sea beneath the cliff summit terrace
     const cloudMat = new THREE.MeshStandardMaterial({
-      color: 0xe8ece8,
-      emissive: 0x3b4d4a,
-      emissiveIntensity: 0.25,
+      color: 0xf4eee2,
+      emissive: 0x6b563a,
+      emissiveIntensity: 0.28,
       transparent: true,
-      opacity: 0.72,
-      roughness: 0.95,
+      opacity: 0.82,
+      roughness: 0.94,
     });
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2;
-      const r = 7.5 + (i % 3) * 4.5;
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (i % 4) * 0.7, 14, 10), cloudMat);
-      puff.scale.set(1.8, 0.32, 1.3);
-      puff.position.set(Math.cos(a) * r, -1.2 - (i % 3) * 0.35, Math.sin(a) * r);
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const r = 6.2 + (i % 4) * 3.8;
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (i % 4) * 0.8, 16, 12), cloudMat);
+      puff.scale.set(2.0, 0.36, 1.45);
+      puff.position.set(Math.cos(a) * r, -1.05 - (i % 3) * 0.4, Math.sin(a) * r);
       root.add(puff);
     }
+  } else if (isNalanda) {
+    // Warm ancient Indian sandstone monastery courtyard expanse
+    const sandGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(78, 78),
+      new THREE.MeshStandardMaterial({ color: 0x7c503a, roughness: 0.92, metalness: 0.02 })
+    );
+    sandGround.rotation.x = -Math.PI / 2;
+    sandGround.position.y = -0.26;
+    sandGround.receiveShadow = true;
+    root.add(sandGround);
   }
 
-  // 2. Elevated Song-Dynasty Pavilion Deck (Aged Cedar Planks + Stone Foundation)
-  const deckGeo = new THREE.BoxGeometry(9.6, 0.42, 8.2);
-  const deck = new THREE.Mesh(deckGeo, isNalanda ? mats.terracotta : (isCloud ? mats.stone : mats.cedar));
-  deck.position.set(0, -0.05, 0.3);
-  deck.receiveShadow = true;
-  root.add(deck);
-
-  // Carved stone plinth base descending into water
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(10.1, 0.45, 8.7), mats.stone);
-  plinth.position.set(0, -0.35, 0.3);
-  root.add(plinth);
+  // 2. Distinct Platform Geometry per World!
+  if (isCloud) {
+    // Circular Emei Golden Summit carved marble cliff terrace
+    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c3, roughness: 0.62, metalness: 0.08 });
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.0, 0.46, 36), marbleMat);
+    deck.position.set(0, -0.05, 0.2);
+    deck.receiveShadow = true;
+    root.add(deck);
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(5.52, 0.06, 10, 48), mats.antiqueGold);
+    goldRim.rotation.x = Math.PI / 2;
+    goldRim.position.set(0, 0.19, 0.2);
+    root.add(goldRim);
+    // Circular stone balustrade posts around summit rim
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      if (Math.sin(a) > 0.72) continue; // Keep front entrance open
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.78, 10), marbleMat);
+      post.position.set(Math.cos(a) * 5.25, 0.55, 0.2 + Math.sin(a) * 5.25);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), mats.antiqueGold);
+      cap.position.set(Math.cos(a) * 5.25, 0.98, 0.2 + Math.sin(a) * 5.25);
+      root.add(post, cap);
+    }
+  } else if (isLotus) {
+    // Open-air Octagonal White-Jade Lotus Island on moonlit lake
+    const jadeMat = new THREE.MeshStandardMaterial({ color: 0xcbd8d2, roughness: 0.42, metalness: 0.12 });
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(5.3, 5.7, 0.38, 8), jadeMat);
+    deck.position.set(0, -0.04, 0.25);
+    deck.receiveShadow = true;
+    root.add(deck);
+    // Giant Glowing Full Moon rising over the lake horizon!
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 28, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff3d1 })
+    );
+    moon.position.set(0, 5.6, -22);
+    root.add(moon);
+    // Ring of 10 giant luminous pink-gold blooming 3D lotus flowers around the island
+    const pinkLotusMat = new THREE.MeshStandardMaterial({ color: 0xffb3c6, emissive: 0xd96688, emissiveIntensity: 0.55, roughness: 0.35, side: THREE.DoubleSide });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.2;
+      const lx = Math.cos(a) * 7.2, lz = 0.2 + Math.sin(a) * 6.8;
+      const lg = new THREE.Group();
+      lg.position.set(lx, -0.14, lz);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 16), new THREE.MeshStandardMaterial({ color: 0x2a5c46, roughness: 0.7 }));
+      lg.add(pad);
+      for (let k = 0; k < 8; k++) {
+        const ka = (k / 8) * Math.PI * 2;
+        const pet = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 5), pinkLotusMat);
+        pet.position.set(Math.cos(ka) * 0.28, 0.16, Math.sin(ka) * 0.28);
+        pet.rotation.set(Math.sin(ka) * 0.72, -ka, -Math.cos(ka) * 0.72);
+        lg.add(pet);
+      }
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), mats.lanternGlow);
+      core.position.y = 0.18;
+      lg.add(core);
+      root.add(lg);
+    }
+  } else {
+    // Classic Song Cedar / Nalanda Terracotta / Ci-En Lacquer Courtyard Deck
+    const deckGeo = new THREE.BoxGeometry(9.6, 0.42, 8.2);
+    const deck = new THREE.Mesh(deckGeo, isNalanda ? mats.terracotta : mats.cedar);
+    deck.position.set(0, -0.05, 0.3);
+    deck.receiveShadow = true;
+    root.add(deck);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(10.1, 0.45, 8.7), isNalanda ? mats.terracotta : mats.stone);
+    plinth.position.set(0, -0.35, 0.3);
+    root.add(plinth);
+  }
 
   // Woven Song Tatami / Silk Meditation Carpet at center
-  const carpet = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.04, 5.2), mats.tatami);
+  const carpet = new THREE.Mesh(
+    isCloud || isLotus ? new THREE.CylinderGeometry(3.5, 3.55, 0.04, 28) : new THREE.BoxGeometry(6.6, 0.04, 5.2),
+    mats.tatami
+  );
   carpet.position.set(0, 0.17, 0.55);
   carpet.receiveShadow = true;
   root.add(carpet);
 
-  // Delicate low Song-Dynasty timber railings along left/right/front edges (leaving open views!)
-  const railMat = isNalanda ? mats.terracotta : mats.darkTimber;
-  [[-4.65, 0.3, 0, 8.0], [4.65, 0.3, 0, 8.0]].forEach(([rx, rz, rotY, len]) => {
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, len), railMat);
-    topRail.position.set(rx, 0.78, rz);
-    topRail.rotation.y = rotY;
-    root.add(topRail);
-    for (let p = -3.6; p <= 3.6; p += 1.8) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.68, 0.10), railMat);
-      post.position.set(rx, 0.45, rz + p);
-      root.add(post);
-    }
-  });
-
-  // 3. Open-Air Song-Dynasty Pavilion Pillars + Upturned Eaves Roof + Red Lacquer Dougong Brackets
-  const pillarPositions = [
-    [-4.35, -3.35], [4.35, -3.35],
-    [-4.35, 3.85], [4.35, 3.85],
-    [-2.2, -3.35], [2.2, -3.35],
-  ];
-  pillarPositions.forEach(([px, pz]) => {
-    const baseStone = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.16, 12), mats.stone);
-    baseStone.position.set(px, 0.22, pz);
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 4.15, 16), isNalanda ? mats.terracotta : mats.darkTimber);
-    col.position.set(px, 2.35, pz);
-    col.castShadow = true;
-    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), mats.lacquerRed);
-    bracket.position.set(px, 4.35, pz);
-    root.add(baseStone, col, bracket);
-  });
-
-  // Sweeping Song-Dynasty Pavilion Roof Canopy (visible from courtyard/orbit views, never blocks interior!)
-  const roofMain = new THREE.Mesh(new THREE.ConeGeometry(7.8, 1.9, 4), mats.darkTimber);
-  roofMain.rotation.y = Math.PI / 4;
-  roofMain.position.set(0, 5.45, 0.25);
-  roofMain.castShadow = true;
-  const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.24), mats.antiqueGold);
-  roofRidge.position.set(0, 6.42, 0.25);
-  root.add(roofMain, roofRidge);
-
-  // Back Focal Screen: Translucent Warm Backlit Shoji flanked by OPEN scenic windows to the mountains!
-  const backFrame = new THREE.Mesh(new THREE.BoxGeometry(4.3, 3.4, 0.14), mats.darkTimber);
-  backFrame.position.set(0, 1.9, -3.38);
-  const backShoji = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.1), mats.shoji);
-  backShoji.position.set(0, 1.9, -3.30);
-  root.add(backFrame, backShoji);
-
-  // Song-Dynasty Hand-Brushed Calligraphy Hanging Scroll at Center
-  const scrollMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.28), mats.makeScrollMaterial(scrollMeta[0], scrollMeta[1]));
-  scrollMesh.position.set(0, 2.08, -3.21);
-  const scrollRodTop = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.66, 12), mats.antiqueGold);
-  scrollRodTop.rotation.z = Math.PI / 2;
-  scrollRodTop.position.set(0, 3.24, -3.20);
-  const scrollRodBot = scrollRodTop.clone();
-  scrollRodBot.position.set(0, 0.92, -3.20);
-  root.add(scrollMesh, scrollRodTop, scrollRodBot);
-
-  // Optional Library Scripture Shelves for Ci-En / Library Space
-  if (isLibrary) {
-    [-3.15, 3.15].forEach((sx) => {
-      const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.6, 0.45), mats.lacquerRed);
-      shelf.position.set(sx, 1.48, -3.1);
-      root.add(shelf);
+  // Side timber railings (for pavilion/bamboo/nalanda/library)
+  if (!isCloud && !isLotus) {
+    const railMat = isNalanda ? mats.terracotta : (isLibrary ? mats.lacquerRed : mats.darkTimber);
+    [[-4.65, 0.3, 0, 8.0], [4.65, 0.3, 0, 8.0]].forEach(([rx, rz, rotY, len]) => {
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, len), railMat);
+      topRail.position.set(rx, 0.78, rz);
+      topRail.rotation.y = rotY;
+      root.add(topRail);
+      for (let p = -3.6; p <= 3.6; p += 1.8) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.68, 0.10), railMat);
+        post.position.set(rx, 0.45, rz + p);
+        root.add(post);
+      }
     });
+  }
+
+  // 3. Distinct Architectural Superstructure per World!
+  if (isCloud) {
+    // 3-Tier Shimmering Golden Summit Pagoda (峨眉金顶宝塔) behind altar — open sky above!
+    const pagoda = new THREE.Group();
+    pagoda.position.set(0, 0.18, -3.7);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.8, 0.7, 8), mats.stone);
+    base.position.y = 0.35;
+    pagoda.add(base);
+    [0, 1, 2].forEach((tier) => {
+      const y = 1.05 + tier * 1.15;
+      const s = 1 - tier * 0.22;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(1.05 * s, 1.15 * s, 0.85, 8), mats.lacquerRed);
+      body.position.y = y;
+      const eave = new THREE.Mesh(new THREE.ConeGeometry(1.75 * s, 0.55, 8), mats.antiqueGold);
+      eave.position.y = y + 0.58;
+      pagoda.add(body, eave);
+    });
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.15, 12), mats.antiqueGold);
+    spire.position.y = 4.65;
+    pagoda.add(spire);
+    root.add(pagoda);
+  } else if (isNalanda) {
+    // Authentic Ancient Indian Terracotta Brick Mahastupa (那烂陀大佛塔) + Arched Sandstone Colonnade!
+    const stupa = new THREE.Group();
+    stupa.position.set(0, 0.18, -3.85);
+    const sBase1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 2.8), mats.terracotta);
+    sBase1.position.y = 0.42;
+    const sBase2 = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.7, 2.2), mats.terracotta);
+    sBase2.position.y = 1.18;
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.32, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), mats.terracotta);
+    dome.position.y = 1.5;
+    const harmika = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.68), mats.antiqueGold);
+    harmika.position.y = 2.95;
+    const umbrella = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 16), mats.antiqueGold);
+    umbrella.position.y = 3.7;
+    stupa.add(sBase1, sBase2, dome, harmika, umbrella);
+    root.add(stupa);
+    // Flanking red-brick sandstone pillars (open-air archaeological cloister!)
+    [[-4.2, -3.2], [4.2, -3.2], [-4.2, 0.4], [4.2, 0.4], [-4.2, 3.6], [4.2, 3.6]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 3.4, 12), mats.terracotta);
+      col.position.set(px, 1.85, pz);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.7), mats.stone);
+      cap.position.set(px, 3.6, pz);
+      root.add(col, cap);
+    });
+  } else if (isBamboo) {
+    // Dense 360° Emerald Bamboo Grove + Light Open Slatted Bamboo Tea Pergola!
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0x3b7a4c, roughness: 0.48, metalness: 0.05 });
+    const bambooLeafMat = new THREE.MeshStandardMaterial({ color: 0x2c663b, roughness: 0.72 });
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      if (Math.sin(a) > 0.68 && Math.abs(Math.cos(a)) < 0.45) continue; // Keep camera corridor clear
+      const r = 5.4 + (i % 3) * 1.4;
+      const h = 5.2 + (i % 4) * 1.1;
+      const bx = Math.cos(a) * r, bz = 0.2 + Math.sin(a) * r;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, h, 8), bambooMat);
+      stalk.position.set(bx, h * 0.5 - 0.2, bz);
+      stalk.rotation.z = Math.sin(i * 1.7) * 0.06;
+      const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), bambooLeafMat);
+      canopy.scale.set(1.4, 0.5, 1.2);
+      canopy.position.set(bx, h - 0.5, bz);
+      root.add(stalk, canopy);
+    }
+    // Light slatted bamboo pergola beams overhead (lets sky & sunbeams filter through!)
+    [[-4.2, -3.2], [4.2, -3.2], [-4.2, 3.6], [4.2, 3.6]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.9, 10), bambooMat);
+      col.position.set(px, 2.1, pz);
+      root.add(col);
+    });
+    for (let z = -3.0; z <= 3.4; z += 1.05) {
+      const slat = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 9.0, 8), bambooMat);
+      slat.rotation.z = Math.PI / 2;
+      slat.position.set(0, 4.05, z);
+      root.add(slat);
+    }
+  } else if (isLotus) {
+    // Open-air Moonlit Lotus Island: 4 delicate jade lantern pillars (no roof blocking the moon!)
+    [[-3.6, -2.8], [3.6, -2.8], [-3.6, 2.8], [3.6, 2.8]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.4, 12), mats.stone);
+      col.position.set(px, 1.35, pz);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 14), mats.lanternGlow);
+      orb.position.set(px, 2.65, pz);
+      root.add(col, orb);
+    });
+  } else {
+    // Classic Song Pavilion (`songfeng`) OR Grand Vermilion Sutra Library (`ci_en`)
+    const colMat = isLibrary ? mats.lacquerRed : mats.darkTimber;
+    const pillarPositions = [
+      [-4.35, -3.35], [4.35, -3.35],
+      [-4.35, 3.85], [4.35, 3.85],
+      [-2.2, -3.35], [2.2, -3.35],
+    ];
+    pillarPositions.forEach(([px, pz]) => {
+      const baseStone = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.16, 12), mats.stone);
+      baseStone.position.set(px, 0.22, pz);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 4.15, 16), colMat);
+      col.position.set(px, 2.35, pz);
+      col.castShadow = true;
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), isLibrary ? mats.antiqueGold : mats.lacquerRed);
+      bracket.position.set(px, 4.35, pz);
+      root.add(baseStone, col, bracket);
+    });
+    const roofMain = new THREE.Mesh(new THREE.ConeGeometry(7.8, 1.9, 4), isLibrary ? mats.lacquerRed : mats.darkTimber);
+    roofMain.rotation.y = Math.PI / 4;
+    roofMain.position.set(0, 5.45, 0.25);
+    roofMain.castShadow = true;
+    const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.24), mats.antiqueGold);
+    roofRidge.position.set(0, 6.42, 0.25);
+    root.add(roofMain, roofRidge);
+    if (isLibrary) {
+      // Double-tier Imperial Sutra Library upper roof + 4 hanging palace silk lanterns + towering golden scroll shelves!
+      const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(4.6, 1.35, 4), mats.antiqueGold);
+      roofUpper.rotation.y = Math.PI / 4;
+      roofUpper.position.set(0, 6.85, 0.25);
+      root.add(roofUpper);
+      [[-3.2, -3.05], [3.2, -3.05], [-4.1, -1.2], [4.1, -1.2]].forEach(([sx, sz]) => {
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.8, 0.48), mats.lacquerRed);
+        shelf.position.set(sx, 1.55, sz);
+        root.add(shelf);
+        for (let row = 0; row < 4; row++) {
+          const scrollBar = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.16, 0.52), mats.antiqueGold);
+          scrollBar.position.set(sx, 0.65 + row * 0.58, sz);
+          root.add(scrollBar);
+        }
+      });
+      [[-2.8, 1.6], [2.8, 1.6], [-2.8, -1.6], [2.8, -1.6]].forEach(([lx, lz]) => {
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.1, 6), mats.antiqueGold);
+        cord.position.set(lx, 3.85, lz);
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), mats.lanternGlow);
+        globe.scale.set(1, 1.3, 1);
+        globe.position.set(lx, 3.15, lz);
+        root.add(cord, globe);
+      });
+    }
+  }
+
+  // Back Focal Screen & Hand-Brushed Calligraphy Hanging Scroll (skip opaque wall on open-air Cloud/Nalanda/Lotus so pagoda/stupa/moon shine!)
+  if (!isCloud && !isNalanda && !isLotus) {
+    const backFrame = new THREE.Mesh(new THREE.BoxGeometry(4.3, 3.4, 0.14), isLibrary ? mats.lacquerRed : mats.darkTimber);
+    backFrame.position.set(0, 1.9, -3.38);
+    const backShoji = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.1), mats.shoji);
+    backShoji.position.set(0, 1.9, -3.30);
+    root.add(backFrame, backShoji);
+
+    const scrollMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.28), mats.makeScrollMaterial(scrollMeta[0], scrollMeta[1]));
+    scrollMesh.position.set(0, 2.08, -3.21);
+    const scrollRodTop = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.66, 12), mats.antiqueGold);
+    scrollRodTop.rotation.z = Math.PI / 2;
+    scrollRodTop.position.set(0, 3.24, -3.20);
+    const scrollRodBot = scrollRodTop.clone();
+    scrollRodBot.position.set(0, 0.92, -3.20);
+    root.add(scrollMesh, scrollRodTop, scrollRodBot);
   }
 
   // 4. Sculpted Bronze Altar Ensemble (Altar Table + Tripod Bronze Censer + Curling Smoke + Hanging Temple Bell + Tea Set)
