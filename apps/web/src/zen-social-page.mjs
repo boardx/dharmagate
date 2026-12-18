@@ -157,18 +157,18 @@ export function renderZenSocialPage(request) {
   .bottom-dock {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 22;
     max-width: calc(100vw - 24px);
-    display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; overflow-x: auto;
-    padding: 9px 14px; border-radius: 999px;
-    background: rgba(10, 21, 17, 0.76); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(10, 21, 17, 0.78); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
     border: 1px solid rgba(230, 196, 127, 0.38);
     box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     scrollbar-width: none;
   }
   .bottom-dock::-webkit-scrollbar { display: none; }
-  .bottom-dock button, .bottom-dock select { flex-shrink: 0; font-size: 12.5px; padding: 6px 11px; }
+  .bottom-dock button, .bottom-dock select { flex-shrink: 0; font-size: 12px; padding: 5px 9px; white-space: nowrap; }
   .dock-timer {
-    font: 600 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--gold); letter-spacing: 0.06em; padding: 0 6px; flex-shrink: 0;
+    font: 600 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--gold); letter-spacing: 0.05em; padding: 0 4px; flex-shrink: 0;
   }
   .dock-sep { width: 1px; height: 22px; background: rgba(230, 196, 127, 0.24); flex-shrink: 0; }
   .lotus-float {
