@@ -6,6 +6,7 @@ pub mod lancedb_store;
 pub mod local_mcp;
 pub mod memory_manager;
 pub mod model_hub;
+pub mod site_thumbs;
 pub mod social_engine;
 pub mod supervisor;
 pub mod tts;

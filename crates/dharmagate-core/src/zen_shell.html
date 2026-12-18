@@ -3522,7 +3522,8 @@ async function loadSites(q = '') {
   box.innerHTML = items.map((it, idx) => {
     const title = it.title || it.id;
     const seal = /印度|那烂陀|菩提|鹿野/.test(title + (it.subtitle || '')) ? '印' : /净土|莲/.test(title + (it.subtitle || '')) ? '净' : /禅/.test(title + (it.subtitle || '')) ? '禅' : '山';
-    const art = artPool[idx % artPool.length];
+    const dgMatch = String(it.id || '').match(/DG-(\d{2})/i) || String(it.subtitle || '').match(/DG-(\d{2})/i);
+    const art = dgMatch ? `/_dharmagate/art/sites/DG-${dgMatch[1]}.jpg` : artPool[idx % artPool.length];
     const theme = themes[idx % themes.length];
     const isStamped = stamped.includes(it.id);
     return `<div class="site-art-card">` +

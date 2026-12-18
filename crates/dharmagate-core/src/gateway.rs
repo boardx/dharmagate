@@ -91,6 +91,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/_dharmagate/brand/monastery.webp", get(brand_monastery_webp))
         .route("/_dharmagate/brand/world.webp", get(brand_world_webp))
         .route("/_dharmagate/art/{file}", get(zen_art_asset))
+        .route("/_dharmagate/art/sites/{file}", get(zen_site_art_asset))
         .route("/practice", get(practice_timer_page))
         .route("/practice/timer", get(practice_timer_page))
         .route("/practice/chant", get(practice_chant_page))
@@ -539,6 +540,21 @@ async fn zen_art_asset(Path(file): Path<String>) -> impl IntoResponse {
         )
             .into_response(),
         None => (StatusCode::NOT_FOUND, "art not found").into_response(),
+    }
+}
+
+async fn zen_site_art_asset(Path(file): Path<String>) -> impl IntoResponse {
+    match crate::site_thumbs::get_site_thumb(file.as_str()) {
+        Some(data) => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "image/jpeg"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            data,
+        )
+            .into_response(),
+        None => (StatusCode::NOT_FOUND, "site art not found").into_response(),
     }
 }
 
