@@ -414,21 +414,123 @@ pub fn all_offline_explore_entities() -> Vec<ExploreEntity> {
     ]
 }
 
-/// Searches all built-in offline sutra paragraphs for exact phrase/keyword sentence hits.
+const T2S_MAP_JS: &str = include_str!("../assets/vendor/t2s_map.js");
+static T2S_CHAR_MAP: OnceLock<HashMap<char, char>> = OnceLock::new();
+static S2T_CHAR_MAP: OnceLock<HashMap<char, char>> = OnceLock::new();
+
+fn extract_js_string_const<'a>(src: &'a str, name: &str) -> Option<&'a str> {
+    let needle = format!("const {} = \"", name);
+    let start = src.find(&needle)? + needle.len();
+    let rest = &src[start..];
+    let end = rest.find('"')?;
+    Some(&rest[..end])
+}
+
+pub fn t2s_char_map() -> &'static HashMap<char, char> {
+    T2S_CHAR_MAP.get_or_init(|| {
+        let mut map = HashMap::with_capacity(3200);
+        if let (Some(t_str), Some(s_str)) = (
+            extract_js_string_const(T2S_MAP_JS, "T"),
+            extract_js_string_const(T2S_MAP_JS, "S"),
+        ) {
+            for (tc, sc) in t_str.chars().zip(s_str.chars()) {
+                map.insert(tc, sc);
+            }
+        }
+        map
+    })
+}
+
+pub fn s2t_char_map() -> &'static HashMap<char, char> {
+    S2T_CHAR_MAP.get_or_init(|| {
+        let mut map = HashMap::with_capacity(3200);
+        if let (Some(t_str), Some(s_str)) = (
+            extract_js_string_const(T2S_MAP_JS, "T"),
+            extract_js_string_const(T2S_MAP_JS, "S"),
+        ) {
+            for (tc, sc) in t_str.chars().zip(s_str.chars()) {
+                map.entry(sc).or_insert(tc);
+            }
+        }
+        map
+    })
+}
+
+pub fn simp_to_trad_hint(input: &str) -> String {
+    let map = s2t_char_map();
+    input
+        .chars()
+        .map(|ch| map.get(&ch).copied().unwrap_or(ch))
+        .collect()
+}
+
+fn is_search_ignored_char(ch: char) -> bool {
+    ch.is_whitespace()
+        || matches!(
+            ch,
+            '，' | '。' | '、' | '；' | '：' | '！' | '？' | '「' | '」' | '『' | '』'
+                | '（' | '）' | '《' | '》' | '【' | '】' | '—' | '…' | '·' | '　'
+                | ',' | '.' | ';' | ':' | '!' | '?' | '(' | ')' | '[' | ']' | '{' | '}'
+                | '"' | '\'' | '-' | '_' | '/' | '\\'
+        )
+}
+
+/// Normalizes Chinese & ASCII text for tolerant full-text matching:
+/// Traditional -> Simplified (3,048-char ICU map), strips punctuation & whitespace, lowercases ASCII.
+pub fn normalize_cjk_search(input: &str) -> String {
+    let map = t2s_char_map();
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        if is_search_ignored_char(ch) {
+            continue;
+        }
+        if let Some(&simp) = map.get(&ch) {
+            out.push(simp);
+        } else {
+            for lc in ch.to_lowercase() {
+                out.push(lc);
+            }
+        }
+    }
+    out
+}
+
+/// Splits a query by punctuation/whitespace into normalized clauses for fallback multi-clause matching.
+pub fn split_normalized_clauses(query: &str) -> Vec<String> {
+    query
+        .split(|c: char| is_search_ignored_char(c))
+        .map(normalize_cjk_search)
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+pub fn matches_normalized_text(text_norm: &str, q_norm: &str, clauses: &[String]) -> bool {
+    if !q_norm.is_empty() && text_norm.contains(q_norm) {
+        return true;
+    }
+    if clauses.len() >= 2 && clauses.iter().all(|c| text_norm.contains(c.as_str())) {
+        return true;
+    }
+    false
+}
+
+/// Searches all built-in offline sutra paragraphs with Traditional/Simplified & punctuation normalization.
 pub fn search_offline_canon_sentences(query: &str, limit: usize) -> Vec<serde_json::Value> {
-    let q = query.trim();
-    if q.is_empty() {
+    let q_norm = normalize_cjk_search(query);
+    if q_norm.is_empty() {
         return Vec::new();
     }
+    let clauses = split_normalized_clauses(query);
     let ids = [
-        "T01n0008", "T08n0235", "T08n0251", "T12n0366", "T15n0602", "T16n0677",
-        "T17n0784", "T22n1429", "T24n1484", "T30n1564", "T30n1568", "T32n1666",
+        "T08n0235", "T08n0251", "T12n0366", "T30n1564", "T01n0008", "T15n0602",
+        "T16n0677", "T17n0784", "T22n1429", "T24n1484", "T30n1568", "T32n1666",
     ];
     let mut hits = Vec::new();
     for id in ids {
         if let Some(entry) = get_offline_canon_text(id) {
             for (idx, para) in entry.paragraphs.iter().enumerate() {
-                if para.contains(q) {
+                let p_norm = normalize_cjk_search(para);
+                if matches_normalized_text(&p_norm, &q_norm, &clauses) {
                     hits.push(serde_json::json!({
                         "id": entry.id,
                         "title": entry.title,
@@ -494,34 +596,7 @@ pub fn lookup_full_canon_item(raw_id: &str) -> Option<&'static FullCanonItem> {
 }
 
 fn fold_canon_query(input: &str) -> String {
-    const PAIRS: &[(char, char)] = &[
-        ('經', '经'), ('論', '论'), ('剛', '刚'), ('羅', '罗'), ('華', '华'), ('嚴', '严'),
-        ('觀', '观'), ('無', '无'), ('量', '量'), ('壽', '寿'), ('藥', '药'), ('師', '师'),
-        ('彌', '弥'), ('釋', '释'), ('門', '门'), ('義', '义'), ('淨', '净'), ('禪', '禅'),
-        ('圓', '圆'), ('覺', '觉'), ('諸', '诸'), ('薩', '萨'), ('願', '愿'), ('樂', '乐'),
-        ('莊', '庄'), ('聖', '圣'), ('聞', '闻'), ('緣', '缘'), ('證', '证'), ('國', '国'),
-        ('龍', '龙'), ('樹', '树'), ('維', '维'), ('詰', '诘'), ('壇', '坛'), ('說', '说'),
-        ('廣', '广'), ('寶', '宝'), ('積', '积'), ('漢', '汉'), ('傳', '传'), ('長', '长'),
-        ('雜', '杂'), ('達', '达'), ('識', '识'), ('顯', '显'), ('蔵', '藏'), ('譯', '译'),
-        ('諦', '谛'), ('懺', '忏'), ('禮', '礼'), ('讚', '赞'), ('勝', '胜'), ('蓮', '莲'),
-        ('攝', '摄'), ('鈔', '钞'), ('錄', '录'), ('記', '记'), ('儀', '仪'), ('軌', '轨'),
-        ('呪', '咒'), ('燈', '灯'), ('語', '语'), ('問', '问'), ('編', '编'), ('補', '补'),
-        ('續', '续'), ('號', '号'), ('處', '处'), ('萬', '万'), ('為', '为'), ('與', '与'),
-        ('從', '从'), ('來', '来'), ('歸', '归'), ('發', '发'), ('護', '护'), ('頂', '顶'),
-        ('輪', '轮'), ('轉', '转'), ('賢', '贤'), ('聲', '声'), ('業', '业'), ('報', '报'),
-        ('應', '应'), ('現', '现'), ('實', '实'), ('體', '体'), ('塵', '尘'), ('煩', '烦'),
-        ('惱', '恼'), ('斷', '断'), ('滅', '灭'), ('離', '离'), ('愛', '爱'), ('見', '见'),
-        ('網', '网'), ('優', '优'), ('陰', '阴'), ('陽', '阳'), ('時', '时'), ('間', '间'),
-    ];
-    let mut out = String::with_capacity(input.len());
-    for ch in input.to_lowercase().chars() {
-        if let Some((_, simp)) = PAIRS.iter().find(|(trad, _)| *trad == ch) {
-            out.push(*simp);
-        } else {
-            out.push(ch);
-        }
-    }
-    out
+    normalize_cjk_search(input)
 }
 
 fn canon_alias_hint(id: &str) -> &'static str {

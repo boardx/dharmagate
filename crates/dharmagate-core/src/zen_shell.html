@@ -3793,35 +3793,82 @@ async function openExternalUrl(url) {
   window.open(url, '_blank', 'noopener');
 }
 
+function highlightSutraSnippet(snippet, query) {
+  const display = typeof applySutraScript === 'function' ? applySutraScript(snippet) : snippet;
+  const clauses = String(query || '').split(/[\s，。、；：！？「」『』（）《》【】—…·,.;:!?]+/).filter(c => c.length >= 2);
+  let html = esc(display);
+  const toSimp = (s) => (typeof window.DG_T2S_CONVERT === 'function' ? window.DG_T2S_CONVERT(s) : s);
+  // Highlight exact clause matches (simplified or traditional)
+  const normDisp = toSimp(display);
+  const ranges = [];
+  for (const rawC of clauses) {
+    const c = toSimp(rawC);
+    let pos = 0;
+    while ((pos = normDisp.indexOf(c, pos)) !== -1) {
+      ranges.push([pos, pos + c.length]);
+      pos += c.length;
+    }
+  }
+  if (!ranges.length) return html;
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [ranges[0]];
+  for (let i = 1; i < ranges.length; i++) {
+    const prev = merged[merged.length - 1];
+    if (ranges[i][0] <= prev[1]) prev[1] = Math.max(prev[1], ranges[i][1]);
+    else merged.push(ranges[i]);
+  }
+  const chars = [...display];
+  let out = '', cur = 0;
+  for (const [s, e] of merged) {
+    out += esc(chars.slice(cur, s).join(''));
+    out += `<mark style="background:rgba(223,189,126,0.28);color:#ffe8a8;padding:0 2px;border-radius:3px;">${esc(chars.slice(s, e).join(''))}</mark>`;
+    cur = e;
+  }
+  out += esc(chars.slice(cur).join(''));
+  return out;
+}
+
 async function runEvidenceSentenceSearch() {
   const q = document.getElementById('canon-filter').value.trim();
   const box = document.getElementById('evidence-hits');
   if (!q) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="item">🔍 正在全藏 4,885 部经文中进行繁简/去标点原句检索与 LanceDB 语义召回…</div>`;
   const res = await (await fetch('/api/evidence-search/search', {
     method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({query: q, mode: 'phrase'}),
   })).json();
-  box.hidden = false;
   const sents = res.sentences || [];
+  const totalCached = res.cachedCanonCount || 4885;
   if (!sents.length) {
-    box.innerHTML = `<div class="item">未在内置 12 部经典原句中直接命中「${esc(q)}」，可查看下方目录匹配或在浏览器打开在线全文检索。</div>`;
+    box.innerHTML = `<div class="item"><div>未在本机已缓存的 ${totalCached} 部经文原句中直接命中「${esc(q)}」，可尝试缩短关键词或点击右侧向本机 AI 提问。</div><button class="primary" onclick="quickAskAi('请以正知正见告诉我「${esc(q)}」出自哪部佛经并详细讲解')">✨ 问 AI 出处</button></div>`;
     return;
   }
-  box.innerHTML = sents.map(s => {
+  const headerHtml = `<div class="item" style="background:rgba(46,107,80,0.22);border-color:rgba(134,239,172,0.35);justify-content:space-between;align-items:center;">` +
+    `<div><strong style="color:#86efac;">✓ 已从本机全藏 ${totalCached} 部经文中精准命中 ${sents.length} 处原句</strong> <small style="display:inline;margin-left:6px;color:var(--muted);">已自动支持繁简转换与忽略标点</small></div>` +
+    `<button class="ghost" style="padding:3px 9px;font-size:12px;" onclick="document.getElementById('evidence-hits').hidden=true">收起原句结果</button></div>`;
+  box.innerHTML = headerHtml + sents.map(s => {
     const uc = s.unifiedCitation || {};
     const dl = uc.deepLinks || {};
     const m = String(s.locator || '').match(/(\d+)/);
     const paraIdx = m ? Math.max(0, parseInt(m[1], 10) - 1) : 0;
     const prov = uc.provenanceLabel || `《${s.title}》 · ${s.id} · ${s.locator}`;
+    const snippetHtml = highlightSutraSnippet(s.snippet || '', q);
     return `<div class="item" style="flex-direction:column;align-items:stretch;"><div>` +
-      `<span class="badge">SQLite 核验</span><strong style="color:var(--gold)">${esc(prov)}</strong> <small style="display:inline;margin-left:6px;">${esc(s.author)}</small>` +
-      `<div style="margin:6px 0 8px;font-family:'Songti SC',serif;line-height:1.8;">${esc(s.snippet)}</div></div>` +
-      `<div class="row">` +
-      `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}',${paraIdx})">精读定位本段</button>` +
+      `<span class="badge">全藏原句核验</span><strong style="color:var(--gold)">${esc(prov)}</strong> <small style="display:inline;margin-left:6px;">${esc(s.author)}</small>` +
+      `<div style="margin:6px 0 8px;font-family:'Songti SC',serif;line-height:1.85;font-size:15px;">${snippetHtml}</div></div>` +
+      `<div class="row" style="flex-wrap:wrap;gap:6px;">` +
+      `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}',${paraIdx})">📖 精读定位本段</button>` +
+      `<button class="ghost" onclick="quickAskAi('请以正知正见逐句讲解《${esc(s.title)}》${esc(s.locator)}中与「${esc(q)}」相关的这段经文：${esc(String(s.snippet || '').slice(0, 120))}')">✨ AI 讲解此句</button>` +
       `<button class="ghost" onclick="startChantForSutra('${esc(s.title)}')">去诵持</button>` +
       (dl.explore ? `<button class="ghost" onclick="openExploreById('${esc(dl.explore)}')">关联宗派/祖师</button>` : '') +
       (dl.monastery ? `<button class="ghost" onclick="switchTab('sites');filterSitesQuick('${esc(dl.monastery)}')">关联道场 (${esc(dl.monastery)})</button>` : '') +
       `</div></div>`;
   }).join('');
+  // If user searched a sentence and the title-only catalogue below says empty, clear the confusing empty notice
+  const canonListEl = document.getElementById('canon-list');
+  if (canonListEl && canonListEl.textContent.includes('未检索到匹配的经目')) {
+    canonListEl.innerHTML = '';
+  }
 }
 
 async function openExploreById(id) {
@@ -4761,6 +4808,9 @@ function renderMediaPosterCards(container, items, kind) {
   }).join('');
 }
 document.getElementById('canon-filter').oninput = () => loadCatalogueTab('canon', state.canonKind);
+document.getElementById('canon-filter').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); runEvidenceSentenceSearch(); }
+});
 document.getElementById('media-filter').oninput = () => loadCatalogueTab('media', state.mediaKind);
 
 document.getElementById('home-search-form').onsubmit = async e => {

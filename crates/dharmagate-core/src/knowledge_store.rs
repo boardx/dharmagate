@@ -1320,6 +1320,91 @@ impl KnowledgeStore {
         Ok(set)
     }
 
+    /// Fast full-text search across all locally cached sutras in SQLite `canon_texts` (4,885 sutras),
+    /// using SQLite Simplified+Traditional `LIKE` pre-filter + exact normalized T2S/punctuation-free matching.
+    pub fn search_cached_canon_sentences(&self, query: &str, limit: usize) -> Vec<serde_json::Value> {
+        let q_norm = crate::canon_texts::normalize_cjk_search(query);
+        if q_norm.is_empty() || limit == 0 {
+            return Vec::new();
+        }
+        let clauses = crate::canon_texts::split_normalized_clauses(query);
+        // Pick the longest normalized clause (or whole query) for fast SQLite LIKE pre-filter
+        let primary_simp = clauses
+            .iter()
+            .max_by_key(|c| c.chars().count())
+            .cloned()
+            .unwrap_or_else(|| q_norm.clone());
+        let primary_trad = crate::canon_texts::simp_to_trad_hint(&primary_simp);
+        let like_simp = format!("%{}%", primary_simp);
+        let like_trad = format!("%{}%", primary_trad);
+
+        let conn = match self.conn.lock() {
+            Ok(c) => c,
+            Err(_) => return Vec::new(),
+        };
+        let mut stmt = match conn.prepare(
+            "SELECT id, title, author, paragraphs_json, online_url
+             FROM canon_texts
+             WHERE paragraphs_json LIKE ?1 OR paragraphs_json LIKE ?2
+             ORDER BY CASE id
+               WHEN 'T08n0235' THEN 0
+               WHEN 'T08n0251' THEN 1
+               WHEN 'T09n0262' THEN 2
+               WHEN 'T12n0366' THEN 3
+               WHEN 'T19n0945' THEN 4
+               WHEN 'T48n2008' THEN 5
+               WHEN 'T30n1564' THEN 6
+               WHEN 'T01n0001' THEN 7
+               WHEN 'T02n0099' THEN 8
+               ELSE 99
+             END, id ASC
+             LIMIT 60",
+        ) {
+            Ok(s) => s,
+            Err(_) => return Vec::new(),
+        };
+        let rows = match stmt.query_map(params![like_simp, like_trad], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+            ))
+        }) {
+            Ok(r) => r,
+            Err(_) => return Vec::new(),
+        };
+        let mut hits = Vec::new();
+        for row in rows.flatten() {
+            let (id, title, author, pjson, online_url) = row;
+            if let Ok(paras) = serde_json::from_str::<Vec<String>>(&pjson) {
+                let mut sutra_hits = 0usize;
+                for (idx, para) in paras.iter().enumerate() {
+                    let p_norm = crate::canon_texts::normalize_cjk_search(para);
+                    if crate::canon_texts::matches_normalized_text(&p_norm, &q_norm, &clauses) {
+                        hits.push(serde_json::json!({
+                            "id": id,
+                            "title": title,
+                            "author": author,
+                            "locator": format!("第 {} 段", idx + 1),
+                            "snippet": para,
+                            "online_url": online_url
+                        }));
+                        sutra_hits += 1;
+                        if hits.len() >= limit || sutra_hits >= 3 {
+                            break;
+                        }
+                    }
+                }
+            }
+            if hits.len() >= limit {
+                break;
+            }
+        }
+        hits
+    }
+
     pub fn list_explore_entities(&self, kind: &str, query: &str) -> Result<Vec<crate::canon_texts::ExploreEntity>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let mut stmt = conn

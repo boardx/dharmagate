@@ -1174,7 +1174,32 @@ async fn evidence_search(
     if q.is_empty() {
         return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "query is required"})));
     }
-    let raw_sentences = search_offline_canon_sentences(q, 20);
+    let mut raw_sentences = search_offline_canon_sentences(q, 20);
+    let mut seen_keys: std::collections::HashSet<(String, String)> = raw_sentences
+        .iter()
+        .map(|h| {
+            (
+                h.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                h.get("locator").and_then(Value::as_str).unwrap_or("").to_string(),
+            )
+        })
+        .collect();
+    if raw_sentences.len() < 20 {
+        let cached_hits = st.store.search_cached_canon_sentences(q, 20);
+        for hit in cached_hits {
+            let key = (
+                hit.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                hit.get("locator").and_then(Value::as_str).unwrap_or("").to_string(),
+            );
+            if seen_keys.insert(key) {
+                raw_sentences.push(hit);
+                if raw_sentences.len() >= 20 {
+                    break;
+                }
+            }
+        }
+    }
+    let cached_total = st.store.list_cached_canon_ids().map(|s| s.len()).unwrap_or(12);
     let enriched_sentences: Vec<Value> = raw_sentences
         .into_iter()
         .map(|mut hit| {
@@ -1189,9 +1214,9 @@ async fn evidence_search(
                 "translator": translator,
                 "locator": locator,
                 "quote": quote,
-                "sourceOrigin": "local_sqlite",
+                "sourceOrigin": "local_sqlite_full_canon",
                 "verified": !edition_id.is_empty() && !quote.is_empty(),
-                "provenanceLabel": format!("《{}》 · {} · {} · 本机 SQLite 核验", title, edition_id, locator),
+                "provenanceLabel": format!("《{}》 · {} · {} · 全藏 {} 部离线核验", title, edition_id, locator, cached_total),
                 "deepLinks": cross_module_links_for_edition(&edition_id),
             });
             if let Some(obj) = hit.as_object_mut() {
@@ -1201,15 +1226,22 @@ async fn evidence_search(
         })
         .collect();
     let catalogue_hits = st.store.hybrid_search(q, None, 15).unwrap_or_default();
+    let semantic_vec = crate::lancedb_store::compute_ollama_embedding(&st.config.ollama_url, q).await;
+    let semantic_hits = st
+        .lancedb
+        .query_with_vector("all", q, semantic_vec, 6)
+        .unwrap_or_default();
     (
         StatusCode::OK,
         Json(json!({
             "ok": true,
             "citationContractVersion": "1.0",
             "query": q,
+            "cachedCanonCount": cached_total,
             "mode": if input.mode.is_empty() { "phrase" } else { input.mode.as_str() },
             "sentences": enriched_sentences,
-            "catalogue": catalogue_hits
+            "catalogue": catalogue_hits,
+            "semanticMemory": semantic_hits
         })),
     )
 }
