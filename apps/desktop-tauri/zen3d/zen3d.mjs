@@ -245,7 +245,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
       true
     );
     aiGuideMesh.userData.aiName = name;
-    const seat = world?.seatMeshes?.[5] || { x: 1.65, z: -1.05 };
+    const seat = world?.seatMeshes?.[9] || world?.seatMeshes?.[5] || { x: 1.95, z: -0.95 };
     aiGuideMesh.position.set(seat.x, 0.25, seat.z);
     aiGuideMesh.lookAt(0, 0.25, 0.6);
     avatarsGroup.add(aiGuideMesh);

@@ -657,16 +657,153 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   const isCloud = id.includes('cloud') || id.includes('mountain') || id.includes('emei');
   const isNalanda = id.includes('nalanda') || id.includes('sutra') || id.includes('india');
   const isLibrary = id.includes('ci_en') || id.includes('library') || id.includes('canon');
+  const isKyoto = id.includes('kyoto') || id.includes('karesansui') || id.includes('japan_zen');
+  const isKoya = id.includes('koya') || id.includes('shingon');
+  const isTibet = id.includes('tibet') || id.includes('gompa') || id.includes('vajra');
+  const isSea = id.includes('sea_') || id.includes('theravada') || id.includes('thai') || id.includes('forest');
 
   const scrollMeta = isBamboo ? ['茶', '吃茶去 · 翠竹听泉']
     : isLotus ? ['蓮', '池中莲花 · 微妙香洁']
     : isCloud ? ['空', '云海观心 · 澄明寂静']
     : isNalanda ? ['法', '缘起中道 · 正知正见']
     : isLibrary ? ['慧', '深入经藏 · 智慧如海']
+    : isKyoto ? ['寂', '枯山水庭 · 独坐大雄峰']
+    : isKoya ? ['密', '高野古杉 · 阿字本不生']
+    : isTibet ? ['覺', '雪域扎仓 · 悲智双运']
+    : isSea ? ['念', '南传森林 · 正念止观']
     : ['禪', '应无所住 · 而生其心'];
 
-  // 1. World Surroundings: Reflective Water Pond OR High-Altitude Volumetric Cloud Sea OR Nalanda Courtyard
-  if (!isCloud && !isNalanda) {
+  // 1. World Surroundings per Tradition (Water / Cloud Sea / Nalanda / Kyoto Raked Sand / Koya Cedar Forest / Tibet Snow Plateau / SEA Palm Grove)
+  if (isKyoto) {
+    // Kyoto Karesansui Raked White Gravel Sea + Mossy Rock Islands + Crimson Japanese Maples!
+    const sandMat = new THREE.MeshStandardMaterial({ color: 0xd9d5c9, roughness: 0.96, metalness: 0.0 });
+    const gravel = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), sandMat);
+    gravel.rotation.x = -Math.PI / 2;
+    gravel.position.y = -0.24;
+    gravel.receiveShadow = true;
+    root.add(gravel);
+    // Concentric raked gravel ripple rings around 3 mossy boulder islands
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xb5afa0, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x3b6344, roughness: 0.9 });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x4b4f4d, roughness: 0.85 });
+    [[-7.8, -1.5, 1.3], [7.6, -2.2, 1.1], [0.5, -8.5, 1.5]].forEach(([rx, rz, sc]) => {
+      const moss = new THREE.Mesh(new THREE.CylinderGeometry(1.5 * sc, 1.8 * sc, 0.28, 16), mossMat);
+      moss.position.set(rx, -0.14, rz);
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95 * sc, 0), rockMat);
+      rock.scale.set(1.1, 1.4, 0.85);
+      rock.position.set(rx, 0.55 * sc, rz);
+      root.add(moss, rock);
+      [2.2, 2.8, 3.4].forEach((rr) => {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(rr * sc - 0.06, rr * sc, 36), ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(rx, -0.22, rz);
+        root.add(ring);
+      });
+    });
+    // Crimson Japanese Autumn Maples (红叶枫树)
+    const mapleMat = new THREE.MeshStandardMaterial({ color: 0xb83828, roughness: 0.72 });
+    [[-6.8, -5.2], [6.8, -5.0], [-7.5, 3.2]].forEach(([mx, mz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.2, 8), mats.darkTimber);
+      trunk.position.set(mx, 1.3, mz);
+      const fol1 = new THREE.Mesh(new THREE.SphereGeometry(1.65, 12, 10), mapleMat);
+      fol1.scale.set(1.4, 0.55, 1.2); fol1.position.set(mx, 3.1, mz);
+      const fol2 = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 10), new THREE.MeshStandardMaterial({ color: 0xd95838, roughness: 0.7 }));
+      fol2.scale.set(1.3, 0.48, 1.1); fol2.position.set(mx + 0.7, 2.6, mz + 0.5);
+      root.add(trunk, fol1, fol2);
+    });
+  } else if (isKoya) {
+    // Mount Koya Shingon Ancient Cedar Forest Floor + Mossy Torii Gate + Stone Lantern Avenue!
+    const forestFloor = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshStandardMaterial({ color: 0x1f3628, roughness: 0.94 }));
+    forestFloor.rotation.x = -Math.PI / 2;
+    forestFloor.position.y = -0.25;
+    root.add(forestFloor);
+    const cedarBark = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.88 });
+    const cedarLeaf = new THREE.MeshStandardMaterial({ color: 0x1c4530, roughness: 0.82 });
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      if (Math.sin(a) > 0.7 && Math.abs(Math.cos(a)) < 0.4) continue;
+      const r = 7.4 + (i % 3) * 2.4;
+      const cx = Math.cos(a) * r, cz = Math.sin(a) * r;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 8.5, 10), cedarBark);
+      tr.position.set(cx, 3.9, cz);
+      const cn = new THREE.Mesh(new THREE.ConeGeometry(1.9, 5.2, 8), cedarLeaf);
+      cn.position.set(cx, 7.6, cz);
+      root.add(tr, cn);
+    }
+    // Iconic Vermilion Shingon Sanctuary Gate behind altar
+    const gateL = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 5.2, 12), mats.lacquerRed);
+    gateL.position.set(-2.4, 2.5, -4.8);
+    const gateR = gateL.clone(); gateR.position.x = 2.4;
+    const beamTop = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.32, 0.42), mats.lacquerRed);
+    beamTop.position.set(0, 5.05, -4.8);
+    const beamSub = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 0.26), mats.antiqueGold);
+    beamSub.position.set(0, 4.35, -4.8);
+    root.add(gateL, gateR, beamTop, beamSub);
+  } else if (isTibet) {
+    // Tibetan Plateau Snow-Capped Highlands + Five-Color Prayer Flags + Golden Prayer Wheels!
+    const plateau = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshStandardMaterial({ color: 0x6b5c4c, roughness: 0.92 }));
+    plateau.rotation.x = -Math.PI / 2;
+    plateau.position.y = -0.25;
+    root.add(plateau);
+    // Distant snow-capped Himalayan peaks
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.78 });
+    [[-14, -18, 9], [-5, -22, 11], [6, -21, 10], [16, -17, 8.5]].forEach(([px, pz, ph]) => {
+      const pk = new THREE.Mesh(new THREE.ConeGeometry(ph * 0.72, ph, 6), snowMat);
+      pk.position.set(px, ph * 0.45 - 0.5, pz);
+      root.add(pk);
+    });
+    // 5-Color Tibetan Prayer Flag Strands (蓝白红绿黄五色风马经幡)
+    const flagColors = [0x2b6cb0, 0xf7fafc, 0xc53030, 0x2f855a, 0xd69e2e];
+    [[-4.8, -3.5, 4.8, -3.5], [-4.8, -3.5, -4.8, 3.8], [4.8, -3.5, 4.8, 3.8]].forEach(([x1, z1, x2, z2]) => {
+      for (let i = 0; i < 10; i++) {
+        const t = (i + 0.5) / 10;
+        const fx = x1 + (x2 - x1) * t, fz = z1 + (z2 - z1) * t;
+        const sag = Math.sin(t * Math.PI) * 0.45;
+        const flag = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.42, 0.34),
+          new THREE.MeshStandardMaterial({ color: flagColors[i % 5], side: THREE.DoubleSide, roughness: 0.75 })
+        );
+        flag.position.set(fx, 4.25 - sag, fz);
+        if (Math.abs(x1 - x2) < 0.1) flag.rotation.y = Math.PI / 2;
+        root.add(flag);
+      }
+    });
+    // Golden Prayer Wheels row along right terrace edge
+    for (let w = 0; w < 5; w++) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.44, 14), mats.antiqueGold);
+      wheel.position.set(4.55, 0.85, -1.8 + w * 0.9);
+      root.add(wheel);
+    }
+  } else if (isSea) {
+    // Southeast Asian Theravada Forest Monastery: Lush Emerald Meadow + Tall Tropical Palms + White Chedi Stupa!
+    const meadow = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshStandardMaterial({ color: 0x294d34, roughness: 0.9 }));
+    meadow.rotation.x = -Math.PI / 2;
+    meadow.position.y = -0.25;
+    root.add(meadow);
+    // White-and-Gold Theravada Chedi Bell Stupa behind the sala
+    const whiteStucco = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.58 });
+    const chediBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 1.1, 16), whiteStucco);
+    chediBase.position.set(0, 0.65, -4.6);
+    const chediBell = new THREE.Mesh(new THREE.SphereGeometry(1.2, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), whiteStucco);
+    chediBell.position.set(0, 1.2, -4.6);
+    const chediSpire = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.8, 16), mats.antiqueGold);
+    chediSpire.position.set(0, 3.35, -4.6);
+    root.add(chediBase, chediBell, chediSpire);
+    // Tropical Palm Trees around clearing
+    const palmLeaf = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.68, side: THREE.DoubleSide });
+    [[-6.6, -4.2], [6.6, -4.2], [-7.2, 2.4], [7.2, 2.4]].forEach(([px, pz]) => {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 5.4, 8), mats.cedar);
+      tr.position.set(px, 2.4, pz);
+      root.add(tr);
+      for (let f = 0; f < 6; f++) {
+        const a = (f / 6) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.05, 0.42), palmLeaf);
+        frond.position.set(px + Math.cos(a) * 0.9, 5.05, pz + Math.sin(a) * 0.9);
+        frond.rotation.set(0, -a, -0.35);
+        root.add(frond);
+      }
+    });
+  } else if (!isCloud && !isNalanda) {
     const waterGeo = new THREE.PlaneGeometry(78, 78, 56, 56);
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
@@ -1022,9 +1159,10 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   lotusGroup.add(lotusCore);
   root.add(lotusGroup);
 
-  // 5. 6 Harmonious Interactive Lotus Meditation Seats (semicircle around altar)
+  // 5. 10 Harmonious Interactive Lotus Meditation Seats (two-tier crescent supporting up to 10 practitioners!)
   const seatCoords = [
-    [-2.05, 0.35], [-1.25, 1.55], [0, 1.95], [1.25, 1.55], [2.05, 0.35], [1.65, -1.05],
+    [-2.55, 0.15], [-1.70, 1.25], [-0.55, 1.85], [0.55, 1.85], [1.70, 1.25],
+    [2.55, 0.15], [-2.20, 2.35], [-0.85, 2.85], [0.85, 2.85], [1.95, -0.95],
   ];
   const seatMeshes = [];
   seatCoords.forEach(([sx, sz], idx) => {

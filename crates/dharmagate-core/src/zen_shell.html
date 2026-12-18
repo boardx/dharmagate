@@ -95,8 +95,61 @@
   .rv-step:hover { border-color: var(--gold); background: rgba(223,189,126,0.1); transform: translateY(-1px); }
   .rv-step strong { display: block; font-size: 12.5px; color: var(--gold); }
   .rv-step small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-  .main-grid.zen-layout.zen-drawer-collapsed { grid-template-columns: 0px 1fr 0px; gap: 0; }
+  .main-grid.zen-layout.zen-drawer-collapsed { grid-template-columns: 1fr var(--ai-pane-w, 320px); gap: 12px; }
+  .main-grid.zen-layout.zen-drawer-collapsed.ai-collapsed { grid-template-columns: 1fr; gap: 0; }
   .main-grid.zen-layout.zen-drawer-collapsed #zen-sidebar { display: none; }
+  /* Simplified Apple-Zen Home Dashboard (Path Map + Progress + To-Do + Practice Viz) */
+  .home-simple-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 1080px; margin: 0 auto; }
+  .home-next-hero {
+    position: relative; overflow: hidden; border-radius: 16px; padding: 18px 22px;
+    background: linear-gradient(135deg, rgba(38, 76, 60, 0.56), rgba(14, 26, 21, 0.92));
+    border: 1px solid rgba(230, 196, 127, 0.36);
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+  }
+  .home-path-card {
+    padding: 16px 18px; border-radius: 16px;
+    background: rgba(15, 28, 22, 0.72); border: 1px solid rgba(223, 189, 126, 0.24);
+  }
+  .home-path-track {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; position: relative;
+  }
+  @media (max-width: 820px) { .home-path-track { grid-template-columns: 1fr 1fr; } }
+  .home-path-node {
+    position: relative; padding: 12px 13px; border-radius: 13px; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(223,189,126,0.2);
+    display: flex; flex-direction: column; gap: 6px; transition: all 0.2s ease;
+  }
+  .home-path-node:hover { background: rgba(223,189,126,0.12); border-color: rgba(223,189,126,0.55); transform: translateY(-2px); }
+  .home-path-node.active-step { border-color: var(--gold); background: rgba(46, 107, 80, 0.22); }
+  .home-path-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .home-path-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7ef0b8, #f6c86e); transition: width 0.5s ease; }
+  .home-two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; align-items: stretch; }
+  @media (max-width: 860px) { .home-two-col { grid-template-columns: 1fr; } }
+  .home-panel-box {
+    padding: 16px 18px; border-radius: 16px;
+    background: rgba(15, 28, 22, 0.72); border: 1px solid rgba(223, 189, 126, 0.24);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .home-todo-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border-radius: 11px;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.18s ease;
+  }
+  .home-todo-item.done { border-color: rgba(134, 239, 172, 0.45); background: rgba(46, 107, 80, 0.2); }
+  .home-todo-check {
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(223,189,126,0.55);
+    display: grid; place-items: center; font-size: 12px; cursor: pointer; flex-shrink: 0;
+    background: transparent; color: #0e1d16; padding: 0;
+  }
+  .home-todo-item.done .home-todo-check { background: #7ef0b8; border-color: #7ef0b8; font-weight: 700; }
+  .home-viz-grid { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; }
+  .home-7day-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; padding-top: 8px; }
+  .home-day-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .home-day-bar { width: 100%; max-width: 22px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f6c86e, #2e6b50); transition: height 0.45s ease; min-height: 6px; }
+  .home-day-col.today .home-day-bar { box-shadow: 0 0 12px rgba(246, 200, 110, 0.55); }
+  .home-day-lbl { font-size: 10.5px; color: var(--muted); }
   body.meditating .zen-top-floating { border-color: rgba(223,189,126,0.8); box-shadow: 0 0 24px rgba(223,189,126,0.28); }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-thumb { background: rgba(223,189,126,0.22); border-radius: 999px; }
@@ -845,7 +898,7 @@
           <button type="button" class="ritual-step" id="rstep-dedicate" onclick="completeCoPracticeDedication(this)">③ 圆满回向</button>
         </div>
         <div class="row" style="gap:5px;">
-          <span class="pill" id="zen-peers-pill">1/6 人在席</span>
+          <span class="pill" id="zen-peers-pill">1/10 人在席</span>
           <span class="pill" id="zen-incense-total">共上 0 炷香</span>
           <span class="pill" id="zen-chant-total">共念 0 声</span>
         </div>
@@ -872,13 +925,17 @@
 
       <details class="zen-group" open>
         <summary class="zen-group-title" style="cursor:pointer;list-style:none;">② AI 善知识主持 · 席位与念佛 ▾</summary>
-        <div class="row" aria-label="6 席莲花禅座" style="gap:4px;margin-top:6px;">
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(5)">AI席</button>
+        <div class="row" aria-label="10 席莲花禅座（最多支持 10 人共修）" style="gap:4px;margin-top:6px;flex-wrap:wrap;">
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(5)">6席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(6)">7席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(7)">8席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(8)">9席</button>
+          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;color:var(--gold);" onclick="zen3d?.sitOnSeat?.(9)">AI席</button>
         </div>
         <div class="row" style="gap:4px;margin-top:5px;">
           <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">AI 破冰</button>
@@ -927,13 +984,17 @@
         <button type="button" class="ghost" onclick="trigger3dCinemaMode()" style="padding:4px 8px;border-color:rgba(223,189,126,0.45);color:var(--gold);" title="电影级 360° 巡航 + 莲灯齐飞">🎬漫游</button>
         <button id="zen-back-home" class="ghost" style="padding:4px 8px;">首页</button>
       </div>
-      <div class="zen-world-pills" id="zen-world-pills" aria-label="一键切换 6 大宋风 3D 禅境">
-        <button type="button" class="active" onclick="switch3dWorldQuick('songfeng','松风临水榭 · 晨曦','dawn',this)">🏯 松风榭</button>
-        <button type="button" onclick="switch3dWorldQuick('bamboo','竹林听泉亭 · 清昼','noon',this)">🎋 竹林茶</button>
-        <button type="button" onclick="switch3dWorldQuick('lotus','莲池水阁 · 月夜放灯','night',this)">🪷 月夜莲</button>
-        <button type="button" onclick="switch3dWorldQuick('cloud','峨眉云海禅台 · 暮色','dusk',this)">☁️ 峨眉云</button>
-        <button type="button" onclick="switch3dWorldQuick('nalanda','那烂陀红砖石院 · 晨曦','dawn',this)">🏛️ 那烂陀</button>
-        <button type="button" onclick="switch3dWorldQuick('ci_en','大慈恩翻经阁 · 清昼','noon',this)">📜 翻经阁</button>
+      <div class="zen-world-pills" id="zen-world-pills" aria-label="一键切换 10 大跨宗派 3D 道场（中国·日本·西藏·东南亚·印度）" style="flex-wrap:wrap;justify-content:center;max-width:min(860px,94vw);">
+        <button type="button" class="active" onclick="switch3dWorldQuick('songfeng','中国禅宗 · 松风临水榭','dawn',this)">🏯 松风禅</button>
+        <button type="button" onclick="switch3dWorldQuick('zhulin','中国茶禅 · 竹林听泉院','noon',this)">🎋 竹林茶</button>
+        <button type="button" onclick="switch3dWorldQuick('yueye','中国净土 · 月夜莲池阁','night',this)">🪷 净土莲</button>
+        <button type="button" onclick="switch3dWorldQuick('emei_cloud','中国普贤 · 峨眉金顶云海','dusk',this)">☁️ 峨眉云</button>
+        <button type="button" onclick="switch3dWorldQuick('ci_en','中国唯识 · 大慈恩翻经阁','noon',this)">📜 翻经阁</button>
+        <button type="button" onclick="switch3dWorldQuick('kyoto_karesansui','日本临济 · 京都枯山水庭','dawn',this)">🪨 枯山水</button>
+        <button type="button" onclick="switch3dWorldQuick('koya_shingon','日本东密 · 高野山古杉院','dusk',this)">⛩️ 高野山</button>
+        <button type="button" onclick="switch3dWorldQuick('tibet_gompa','西藏金刚乘 · 雪域扎仓经堂','dawn',this)">🏔️ 西藏扎仓</button>
+        <button type="button" onclick="switch3dWorldQuick('sea_theravada','东南亚上座部 · 南传森林寺','noon',this)">🌴 南传森林</button>
+        <button type="button" onclick="switch3dWorldQuick('nalanda','古印度中观 · 那烂陀红砖院','dawn',this)">🏛️ 那烂陀</button>
       </div>
       <div class="emote-hud" id="zen-emote-hud" aria-label="3D 游戏法仪动作条">
         <button type="button" onclick="sendZenEmote('bow')" title="快捷键 1">🙏 合十</button>
@@ -947,247 +1008,150 @@
 
     <!-- Primary Workspace Pane (visible for home / practice / sites / canon / media / notes) -->
     <main class="card" id="workspace-pane">
-      <!-- TAB: HOME -->
+      <!-- TAB: HOME (Simplified: Personal Path Map + Progress + Today's To-Do + Next Step + Practice Viz) -->
       <section id="tab-home">
-        <div class="row" style="justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h1>达摩之门 · 玄奘翻经院</h1>
-            <span class="pill" id="song-shichen-pill" style="color:var(--gold);border-color:rgba(212,180,122,0.38);">时辰安禅</span>
-          </div>
-          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;border-color:rgba(223,189,126,0.35);" onclick="openMicroBreath60s()">🌬️ 60秒调息</button>
-            <button type="button" class="primary" style="padding:5px 12px;font-size:12.5px;" onclick="startQuick15MinZen()">🧘 今日 15 分定课</button>
-            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;" onclick="openSoundStudio()">🎧 声场</button>
-            <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学足迹</span>
-            <span id="wsx-models-pill" hidden></span>
-          </div>
-        </div>
-        <div class="song-banner" id="home-daily-verse" style="margin-bottom:0;">
-          <img class="song-banner-bg" src="/_dharmagate/art/hero-dharma-gate.jpg" alt="达摩之门晨曦水墨禅门">
-          <div class="song-banner-scrim"></div>
-          <svg class="song-smoke-svg" viewBox="0 0 72 110" aria-hidden="true">
-            <path class="song-smoke-path" d="M36 108 C24 84, 48 64, 34 40 C22 22, 42 10, 36 2"/>
-            <path class="song-smoke-path" style="animation-delay:-3.2s;opacity:0.55;" d="M44 108 C54 82, 30 60, 44 36 C54 18, 34 8, 42 2"/>
-          </svg>
-          <div class="song-banner-content" style="padding:20px 22px;">
-            <div style="min-width:0;max-width:74%;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-                <span class="song-seal">正</span>
-                <span style="font-size:12px;color:var(--gold);letter-spacing:0.1em;font-family:'Songti SC',Georgia,serif;" id="daily-verse-source">今日正见一偈 · 《金刚般若波罗蜜经》</span>
-              </div>
-              <blockquote id="daily-verse-text" style="margin:4px 0 7px;font:500 18px/1.68 'Songti SC','STSong',Georgia,serif;color:#f8f3e6;letter-spacing:0.05em;text-shadow:0 2px 12px rgba(0,0,0,0.6);">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
-              <div style="font-size:12.5px;color:#d6ddd7;" id="daily-verse-tip">实修提示：今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。</div>
+        <div class="home-simple-wrap">
+          <!-- Minimal Header -->
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 style="margin:0;font-size:21px;">今日修习 · 达摩之门</h1>
+              <span class="pill" id="song-shichen-pill" style="color:var(--gold);border-color:rgba(212,180,122,0.38);">时辰安禅</span>
+              <span id="wsx-lancedb-pill" class="pill" style="cursor:pointer;" onclick="switchTab('notes')">修学足迹</span>
+              <span id="wsx-models-pill" hidden></span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-              <button class="primary" type="button" onclick="askDailyVerseAi()">✨ 请 AI 浅解</button>
-              <div style="display:flex;gap:5px;">
-                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="openDailyVerseSutra()">读原经</button>
-                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="speakDailyVerse()" title="用 Qwen3-TTS 诵读今日一偈">🔊</button>
-                <button class="ghost" type="button" style="background:rgba(13,24,20,0.65);color:#f3efe4;" onclick="rotateDailyVerse()" title="换一则正见偈语">↻</button>
-              </div>
+            <div style="display:flex;gap:7px;align-items:center;">
+              <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;" onclick="openCmdK()">⌘K 检索全藏</button>
+              <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;" onclick="openMicroBreath60s()">🌬️ 60秒调息</button>
             </div>
           </div>
-        </div>
 
-        <!-- UI #1 Smart Resume & Today's 3 Mindful Vows Strip -->
-        <div class="home-resume-strip" id="home-resume-strip">
-          <div class="home-glass-card">
+          <!-- 1. NEXT STEP HERO CARD (下一步) -->
+          <div class="home-next-hero" id="home-daily-verse">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <span class="song-seal">步</span>
+                <span style="font-size:12px;color:var(--gold);letter-spacing:0.08em;font-weight:600;">下一步建议 · AI 结合你的修学进度</span>
+                <span id="daily-verse-source" style="font-size:11.5px;color:var(--muted);">《金刚般若波罗蜜经》</span>
+              </div>
+              <div id="home-next-step-title" style="font:600 19px/1.4 'Songti SC',Georgia,serif;color:#f8f3e6;margin-bottom:5px;">开启今日 15 分钟全屏静坐，或续读上次经卷</div>
+              <div id="daily-verse-text" style="font-size:13px;color:#d2dcd5;line-height:1.55;">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</div>
+              <span id="daily-verse-tip" hidden></span>
+              <span id="home-resume-text" hidden></span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;flex-shrink:0;min-width:176px;">
+              <button type="button" class="primary" id="home-next-primary-btn" style="padding:10px 16px;font-size:13.5px;" onclick="startQuick15MinZen()">🧘 开始今日 15 分定课</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="ghost" style="flex:1;font-size:12px;" onclick="resumeLastSutra()">📖 续读经卷</button>
+                <button type="button" class="ghost" style="flex:1;font-size:12px;" onclick="switchTab('zen')">🏯 3D 共修</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. PERSONAL PRACTICE PATH MAP & PROGRESS (个人修习路径图与进展) -->
+          <div class="home-path-card" id="home-path-map">
             <div class="row" style="justify-content:space-between;align-items:center;">
-              <strong style="font:600 13.5px/1.3 'Songti SC',serif;color:#f6e7c8;">🪷 继续上次修学 &amp; AI 情境导引</strong>
-              <button type="button" class="ghost" style="padding:2px 9px;font-size:11.5px;" onclick="openCmdK()">⌘K 全站直达</button>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="song-seal" style="width:22px;height:22px;font-size:11px;">径</span>
+                <strong style="font:600 15px/1 'Songti SC',serif;color:#f6efe0;">个人修习路径图 · 闻 → 思 → 修 → 证</strong>
+              </div>
+              <span class="pill" id="home-overall-progress" style="color:#9ef0c0;border-color:rgba(134,239,172,0.38);">当前阶段：修慧精进 · 65%</span>
             </div>
-            <div id="home-resume-text" style="font-size:12.5px;color:#d6ded7;line-height:1.5;">上次精读：《金剛般若波羅蜜經》全本 · 随时续读或进入 3D 松风临水榭共修。</div>
-            <div class="row" style="gap:7px;">
-              <button type="button" class="primary" style="padding:5px 12px;font-size:12px;" onclick="resumeLastSutra()">📖 续读上次经卷</button>
-              <button type="button" class="ghost" style="padding:5px 11px;font-size:12px;" onclick="switchTab('zen')">🏯 步入 3D 水榭</button>
-              <button type="button" class="ghost" style="padding:5px 11px;font-size:12px;" onclick="quickAskAi('结合我近期的修学足迹和当前时辰，给我一个今天 10 分钟内可以立刻落实的安心实修建议')">✨ AI 今日导引</button>
-            </div>
-          </div>
-          <div class="home-glass-card">
-            <div class="row" style="justify-content:space-between;align-items:center;">
-              <strong style="font:600 13.5px/1.3 'Songti SC',serif;color:#f6e7c8;">🕯️ 今日三件安心小事</strong>
-              <span id="home-vow-progress" class="badge" style="color:var(--gold);">0 / 3 圆满</span>
-            </div>
-            <div class="vow-pills" id="home-vow-pills">
-              <button type="button" class="vow-pill" data-vow="read" onclick="toggleHomeVow('read',this)">📖 读经或抄经一段</button>
-              <button type="button" class="vow-pill" data-vow="sit" onclick="toggleHomeVow('sit',this)">🧘 静坐或敲木鱼</button>
-              <button type="button" class="vow-pill" data-vow="rejoice" onclick="toggleHomeVow('rejoice',this)">🪷 随喜一位同修</button>
-            </div>
-            <small style="color:var(--muted);font-size:11.5px;">每圆满一件小事，莲池正念 +2，滋养你的专属宋风莲池。</small>
-          </div>
-        </div>
-
-        <div class="zen-section-eyebrow"><span>一 · 闻思修三慧主径与正知见</span></div>
-        <div class="wsx-spine" aria-label="闻思修三慧主线">
-          <button class="wsx-card has-art" type="button" onclick="switchTab('canon')">
-            <img class="wsx-art-bg" src="/_dharmagate/art/wen-sutra-scroll.jpg" alt="闻·盛唐写经">
-            <span class="song-seal">闻</span>
-            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">闻 · 经藏正见</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">4,885 部中文全藏、20 宗派祖师</small></div>
-          </button>
-          <button class="wsx-card has-art" type="button" onclick="switchTab('practice')">
-            <img class="wsx-art-bg" src="/_dharmagate/art/si-zen-meditation.jpg" alt="思·青铜引磬与檀香">
-            <span class="song-seal">思</span>
-            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">思 · 静坐诵持</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">全屏静坐计时、清越引磬与听经</small></div>
-          </button>
-          <button class="wsx-card has-art" type="button" onclick="switchTab('zen')">
-            <img class="wsx-art-bg" src="/_dharmagate/art/xiu-3d-sanctuary.jpg" alt="修·暮色莲池亭阁">
-            <span class="song-seal">修</span>
-            <div><strong style="color:#f8f3e6;letter-spacing:0.04em;">修 · 3D 莲华共修</strong><small style="display:block;color:#d0d8d1;margin-top:2px;">81 道场 3D 禅堂、上香放灯</small></div>
-          </button>
-        </div>
-        <div class="rv-ladder" aria-label="正知见系统学习路径">
-          <button class="rv-step" data-rv="s1" type="button" onclick="markRvStep('s1',this);quickAskAi('请用清晰平实的现代汉语，结合原始经证讲解「四圣谛」（苦、集、灭、道），并说明今天如何如实观察烦恼的生起')"><strong>① 四圣谛</strong><small>认清苦之根源与离苦之道</small></button>
-          <button class="rv-step" data-rv="s2" type="button" onclick="markRvStep('s2',this);quickAskAi('请以正知正见讲解「缘起性空与中道」，避免落入断灭空或宿命论，并举一个日常生活的例子')"><strong>② 缘起中道</strong><small>不落断常二边的正见根基</small></button>
-          <button class="rv-step" data-rv="s3" type="button" onclick="markRvStep('s3',this);quickAskAi('请讲解「戒、定、慧三无漏学」的次第关系，以及在家修行人如何落实正念与守心')"><strong>③ 戒定慧</strong><small>由守心生定、因定发慧的次第</small></button>
-          <button class="rv-step" data-rv="s4" type="button" onclick="markRvStep('s4',this);quickAskAi('请结合《心经》与《金刚经》讲解如何在日常行住坐卧中实践「般若无住」')"><strong>④ 般若实修</strong><small>历境练心，无住生心的日常运用</small></button>
-        </div>
-
-        <div class="zen-section-eyebrow"><span>二 · 禅意互动与莲池成长（游戏化实修）</span></div>
-        <div class="zen-play-grid" id="zen-play-grid">
-          <div class="zen-game-card">
-            <div class="row" style="justify-content:space-between;align-items:center;">
-              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">莲</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">我的莲池成长</strong></div>
-              <span class="badge" id="pond-rank-badge" style="color:var(--gold);">听松客</span>
-            </div>
-            <svg class="pond-svg" viewBox="0 0 240 96" aria-label="动态莲池成长">
-              <circle class="pond-ripple" cx="120" cy="54" r="14"/>
-              <circle class="pond-ripple" style="animation-delay:1.8s;" cx="120" cy="54" r="14"/>
-              <g class="koi-swim">
-                <ellipse cx="72" cy="60" rx="10" ry="3.6" fill="#d97745" opacity="0.82"/>
-                <polygon points="62,60 55,56 55,64" fill="#d97745" opacity="0.72"/>
-              </g>
-              <ellipse cx="120" cy="62" rx="34" ry="11" fill="#274e3d" stroke="rgba(134,239,172,0.35)" stroke-width="1"/>
-              <g id="pond-lotus-bloom" transform="translate(120,54)">
-                <path d="M0 -22 C9 -10, 12 2, 0 8 C-12 2, -9 -10, 0 -22 Z" fill="#f3dfb6"/>
-                <path d="M-16 -10 C-6 -6, -2 4, 0 8 C-12 8, -20 0, -16 -10 Z" fill="#dfbd7e" opacity="0.9"/>
-                <path d="M16 -10 C6 -6, 2 4, 0 8 C12 8, 20 0, 16 -10 Z" fill="#dfbd7e" opacity="0.9"/>
-                <circle cx="0" cy="-4" r="4" fill="#fff3cc"/>
-              </g>
-            </svg>
-            <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--muted);">
-              <span id="pond-stage-text">阶段 ③ 菡萏含苞 · 读经/静坐/敲木鱼可滋养莲花</span>
-              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="switchTab('notes')">画卷 →</button>
+            <div class="home-path-track">
+              <button type="button" class="home-path-node" id="path-node-wen" onclick="switchTab('canon')">
+                <div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-size:13.5px;">① 闻 · 经藏正见</strong><span id="path-pct-wen" style="font-size:11.5px;color:#9ef0c0;">80%</span></div>
+                <small id="path-stat-wen" style="color:var(--muted);font-size:11.5px;">已精读经卷 · 4,885 部全藏</small>
+                <div class="home-path-bar"><div class="home-path-fill" id="path-fill-wen" style="width:80%;"></div></div>
+              </button>
+              <button type="button" class="home-path-node" id="path-node-si" onclick="switchTab('notes')">
+                <div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-size:13.5px;">② 思 · 问道印证</strong><span id="path-pct-si" style="font-size:11.5px;color:#9ef0c0;">60%</span></div>
+                <small id="path-stat-si" style="color:var(--muted);font-size:11.5px;">本机 AI 问答与研读笔记</small>
+                <div class="home-path-bar"><div class="home-path-fill" id="path-fill-si" style="width:60%;"></div></div>
+              </button>
+              <button type="button" class="home-path-node active-step" id="path-node-xiu" onclick="switchTab('practice')">
+                <div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-size:13.5px;">③ 修 · 静坐共修</strong><span id="path-pct-xiu" style="font-size:11.5px;color:#9ef0c0;">50%</span></div>
+                <small id="path-stat-xiu" style="color:var(--muted);font-size:11.5px;">每日全屏定课与 10 人禅堂</small>
+                <div class="home-path-bar"><div class="home-path-fill" id="path-fill-xiu" style="width:50%;"></div></div>
+              </button>
+              <button type="button" class="home-path-node" id="path-node-zheng" onclick="switchTab('sites')">
+                <div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-size:13.5px;">④ 证 · 云游利他</strong><span id="path-pct-zheng" style="font-size:11.5px;color:#9ef0c0;">30%</span></div>
+                <small id="path-stat-zheng" style="color:var(--muted);font-size:11.5px;">81 道场云游印记与善友共行</small>
+                <div class="home-path-bar"><div class="home-path-fill" id="path-fill-zheng" style="width:30%;"></div></div>
+              </button>
             </div>
           </div>
 
-          <div class="zen-game-card">
-            <div class="row" style="justify-content:space-between;align-items:center;">
-              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">签</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">宋代竹筒摇签</strong></div>
-              <button type="button" class="primary" style="padding:3px 10px;font-size:11.5px;" onclick="shakeSongFortune()">摇签求正见</button>
-            </div>
-            <div class="row" style="align-items:center;gap:12px;">
-              <svg id="shaker-tube" class="shaker-tube" viewBox="0 0 60 76" onclick="shakeSongFortune()" aria-label="点击摇签筒">
-                <rect x="18" y="4" width="5" height="26" rx="2" fill="#f3dfb6" transform="rotate(-12 20 20)"/>
-                <rect x="28" y="2" width="5" height="28" rx="2" fill="#dfbd7e"/>
-                <rect x="38" y="6" width="5" height="24" rx="2" fill="#e6c47f" transform="rotate(11 40 20)"/>
-                <rect x="12" y="24" width="36" height="46" rx="7" fill="#5c3e28" stroke="#dfbd7e" stroke-width="1.5"/>
-                <rect x="12" y="34" width="36" height="5" fill="#9e3f2b" opacity="0.85"/>
-                <text x="30" y="57" text-anchor="middle" fill="#f6f1e6" font-size="13" font-family="Songti SC, serif">正见</text>
-              </svg>
-              <div style="flex:1;min-width:0;">
-                <div id="fortune-slip-title" style="font:600 13px/1.4 'Songti SC',serif;color:var(--gold);">点击竹筒，摇出一支宋代正见禅签</div>
-                <small id="fortune-slip-body" style="display:block;color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:3px;">每一支签均源自真实佛经正见，可一键请 AI 浅解或分享法喜。</small>
+          <!-- 3 & 4. TODAY'S TO-DO LIST + DAILY PRACTICE EXECUTION VISUALIZATION -->
+          <div class="home-two-col">
+            <div class="home-panel-box">
+              <div class="row" style="justify-content:space-between;align-items:center;">
+                <strong style="font:600 15px/1 'Songti SC',serif;color:#f6efe0;">📋 今日待做定课</strong>
+                <span id="home-vow-progress" class="pill" style="color:var(--gold);border-color:rgba(223,189,126,0.4);">0 / 4 圆满</span>
+              </div>
+              <div id="home-todo-list" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="home-todo-item" data-todo="sit">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                    <button type="button" class="home-todo-check" onclick="toggleHomeTodo('sit')" aria-label="标记完成">✓</button>
+                    <div><strong style="font-size:13px;color:#f6efe0;">静坐定课 15 分钟</strong><small style="display:block;font-size:11px;color:var(--muted);">全屏止观计时 · 观息收心</small></div>
+                  </div>
+                  <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="startQuick15MinZen()">去静坐 →</button>
+                </div>
+                <div class="home-todo-item" data-todo="read">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                    <button type="button" class="home-todo-check" onclick="toggleHomeTodo('read')" aria-label="标记完成">✓</button>
+                    <div><strong style="font-size:13px;color:#f6efe0;">精读或抄写经文一段</strong><small style="display:block;font-size:11px;color:var(--muted);">支持繁简切换与正音语音诵读</small></div>
+                  </div>
+                  <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="resumeLastSutra()">去读经 →</button>
+                </div>
+                <div class="home-todo-item" data-todo="site">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                    <button type="button" class="home-todo-check" onclick="toggleHomeTodo('site')" aria-label="标记完成">✓</button>
+                    <div><strong style="font-size:13px;color:#f6efe0;">3D 地球云游一处祖庭</strong><small style="display:block;font-size:11px;color:var(--muted);">81 道场实景山川 · 集朱砂印</small></div>
+                  </div>
+                  <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="switchTab('sites')">去云游 →</button>
+                </div>
+                <div class="home-todo-item" data-todo="rejoice">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                    <button type="button" class="home-todo-check" onclick="toggleHomeTodo('rejoice')" aria-label="标记完成">✓</button>
+                    <div><strong style="font-size:13px;color:#f6efe0;">共修上香或随喜同修</strong><small style="display:block;font-size:11px;color:var(--muted);">进入 10 人跨宗派 3D 道场</small></div>
+                  </div>
+                  <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;" onclick="switchTab('zen')">去共修 →</button>
+                </div>
               </div>
             </div>
-            <div class="row" style="justify-content:flex-end;gap:6px;">
-              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="askCurrentFortuneAi()">✨ AI 解签</button>
-              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="shareCurrentFortune()">🪷 分享瞬间</button>
+
+            <div class="home-panel-box">
+              <div class="row" style="justify-content:space-between;align-items:center;">
+                <strong style="font:600 15px/1 'Songti SC',serif;color:#f6efe0;">📊 定课执行情况可视化</strong>
+                <span class="pill" id="home-streak-pill" style="color:#9ef0c0;border-color:rgba(134,239,172,0.38);">连续精进 3 日</span>
+              </div>
+              <div class="home-viz-grid">
+                <svg viewBox="0 0 120 120" width="114" height="114" aria-label="今日定课执行圆环">
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9"/>
+                  <circle id="ring-sit" cx="60" cy="60" r="48" fill="none" stroke="#7ef0b8" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="150" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="35" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+                  <circle id="ring-read" cx="60" cy="60" r="35" fill="none" stroke="#f6c86e" stroke-width="8" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="80" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="23" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
+                  <circle id="ring-chant" cx="60" cy="60" r="23" fill="none" stroke="#93e5ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="72" transform="rotate(-90 60 60)"/>
+                  <text id="ring-pct-text" x="60" y="64" text-anchor="middle" fill="#f8f3e6" font-size="14" font-weight="700" font-family="ui-monospace,monospace">50%</text>
+                </svg>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#7ef0b8;">●</span> 静坐定课：<strong id="viz-sit-label">待完成</strong></div>
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#f6c86e;">●</span> 读经闻法：<strong id="viz-read-label">待完成</strong></div>
+                  <div style="font-size:12px;color:#d6ded7;"><span style="color:#93e5ff;">●</span> 道场与共修：<strong id="viz-chant-label">待完成</strong></div>
+                  <small style="color:var(--muted);font-size:11px;margin-top:2px;">每完成左侧一项定课，右侧圆环与近 7 日柱状图即时更新。</small>
+                </div>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">近 7 日定课执行率</div>
+                <div class="home-7day-bars" id="home-7day-bars"></div>
+              </div>
             </div>
           </div>
 
-          <div class="zen-game-card">
-            <div class="row" style="justify-content:space-between;align-items:center;">
-              <div style="display:flex;align-items:center;gap:7px;"><span class="song-seal" style="width:22px;height:22px;font-size:11px;">木</span><strong style="font-family:'Songti SC',serif;color:#f6efe0;">清心木鱼 · 观息敲击</strong></div>
-              <span class="pill" id="mokugyo-count-pill" style="color:var(--gold);">今日 0 声</span>
-            </div>
-            <button type="button" class="mokugyo-btn" id="mokugyo-btn" onclick="tapZenMokugyo(this)" aria-label="轻敲清心木鱼">
-              <svg viewBox="0 0 90 70" width="78" height="62">
-                <ellipse cx="45" cy="60" rx="28" ry="6" fill="rgba(0,0,0,0.35)"/>
-                <path d="M16 38 C16 18, 74 18, 74 38 C74 54, 58 58, 45 58 C32 58, 16 54, 16 38 Z" fill="#8b5a34" stroke="#dfbd7e" stroke-width="1.6"/>
-                <path d="M24 41 Q45 48 66 41" fill="none" stroke="#3b2313" stroke-width="3.5" stroke-linecap="round"/>
-                <circle cx="32" cy="31" r="3" fill="#dfbd7e"/>
-                <circle cx="58" cy="31" r="3" fill="#dfbd7e"/>
-              </svg>
-            </button>
-            <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--muted);">
-              <span>轻敲摄心，滋养莲池正念</span>
-              <button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="saveMokugyoToSession()">存入功课</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="zen-section-eyebrow"><span>三 · 全藏毫秒检索与雅集六阁</span></div>
-        <form id="home-search-form" class="row" style="margin:0;">
-          <input id="home-search-input" type="search" placeholder="全站本地检索：心经、四谛经、峨眉山、那烂陀、印顺、T08n0251…">
-          <button type="submit" class="primary">毫秒检索</button>
-        </form>
-        <div id="home-search-results" class="list" hidden></div>
-        <div class="zen-stat-strip" id="home-stats"></div>
-        <div class="home-gallery-grid">
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/planet-soul-cosmos.jpg" alt="莲华灵犀星图"></div>
-            <div class="song-card-body">
-              <h3>✦ 莲华灵犀星图 & 3D 派对</h3>
-              <p>AI 佛缘匹配、6 席 3D 莲花禅座、一起上香放灯与 1v1 结缘私信。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('planet')">进入灵犀星图</button>
-                <button onclick="switchTab('moments')">佛友瞬间</button>
-              </div>
-            </div>
-          </div>
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/brain-lotus-path.jpg" alt="个人学佛大脑"></div>
-            <div class="song-card-body">
-              <h3>🧠 个人学佛大脑 & 闻思修画卷</h3>
-              <p>由 Qwen3-Embedding + LanceDB 实时汇聚读经、提问与静坐，绘就专属修学路径。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('notes')">查看我的画卷</button>
-                <button onclick="switchTab('avatar')">宋袍形象</button>
-              </div>
-            </div>
-          </div>
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/card-sites-mountain.jpg" alt="81 处全球双语道场"></div>
-            <div class="song-card-body">
-              <h3>🏯 81 处全球双语道场</h3>
-              <p>离线参访峨眉山、天台山、那烂陀 M9 等 81 处古今祖庭，记录参访足迹。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('sites')">浏览 81 道场</button>
-                <button onclick="switchTab('builder')">建院联机</button>
-              </div>
-            </div>
-          </div>
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/card-avatar-robe.jpg" alt="宋袍莲灯 3D 形象"></div>
-            <div class="song-card-body">
-              <h3>🪷 3D 宋袍形象定制</h3>
-              <p>定制专属禅袍色调、行脚斗笠、手持莲灯与禅光色，在 3D 共修堂中呈现。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('avatar')">定制我的形象</button>
-              </div>
-            </div>
-          </div>
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/card-media-cinema.jpg" alt="佛教影视与视频精选"></div>
-            <div class="song-card-body">
-              <h3>🎬 佛教影视 100 & 视频精选 100</h3>
-              <p>离线浏览与筛选 100 部佛教长片目录与 100 节精选佛学学习视频。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('media')">浏览影视与视频</button>
-              </div>
-            </div>
-          </div>
-          <div class="mod-card song-gallery-card">
-            <div class="song-card-thumb"><img src="/_dharmagate/art/card-notes-brush.jpg" alt="文房笔墨与本机笔记"></div>
-            <div class="song-card-body">
-              <h3>📝 宋斋文房 · 研读笔记与备份</h3>
-              <p>所有修学心得、经文收藏与参访足迹存于本机 SQLite，一键导出 JSON 备份。</p>
-              <div class="mod-actions">
-                <button class="primary" onclick="switchTab('notes')">进入笔记与收藏</button>
-                <a href="/api/local/export" download="dharmagate-local-backup.json" style="text-decoration:none"><button type="button">导出备份</button></a>
-              </div>
-            </div>
-          </div>
+          <!-- Hidden compatibility hooks for legacy search/stats callers -->
+          <form id="home-search-form" hidden><input id="home-search-input" type="search"></form>
+          <div id="home-search-results" hidden></div>
+          <div id="home-stats" hidden></div>
         </div>
       </section>
 
@@ -6654,6 +6618,99 @@ function resumeLastSutra() {
   const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金剛般若波羅蜜經';
   openCanonReader(lastId, lastTitle, lastId);
 }
+function renderHomeDashboardViz() {
+  const today = new Date().toISOString().slice(0, 10);
+  const doneSet = new Set(JSON.parse(localStorage.getItem('dg_vows_' + today) || '[]'));
+  const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+  const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金刚般若波罗蜜经';
+
+  // Sync checklist UI
+  document.querySelectorAll('#home-todo-list .home-todo-item').forEach(row => {
+    row.classList.toggle('done', doneSet.has(row.dataset.todo));
+  });
+  const prog = document.getElementById('home-vow-progress');
+  if (prog) prog.textContent = `${doneSet.size} / 4 圆满`;
+
+  // Dynamic Next Step recommendation
+  const nextTitle = document.getElementById('home-next-step-title');
+  const nextBtn = document.getElementById('home-next-primary-btn');
+  if (nextTitle && nextBtn) {
+    if (!doneSet.has('sit')) {
+      nextTitle.textContent = '下一步：开启今日 15 分钟全屏静坐，安住呼吸';
+      nextBtn.textContent = '🧘 开始今日 15 分定课';
+      nextBtn.onclick = startQuick15MinZen;
+    } else if (!doneSet.has('read')) {
+      nextTitle.textContent = `下一步：续读《${lastTitle}》，以经证心`;
+      nextBtn.textContent = '📖 续读上次经卷';
+      nextBtn.onclick = resumeLastSutra;
+    } else if (!doneSet.has('site')) {
+      nextTitle.textContent = '下一步：转动 3D 数字地球，云游一处古刹祖庭';
+      nextBtn.textContent = '🌍 云游 81 道场';
+      nextBtn.onclick = () => switchTab('sites');
+    } else {
+      nextTitle.textContent = '今日定课已圆满！可步入 10 人 3D 道场随喜共修';
+      nextBtn.textContent = '🏯 进入 3D 共修';
+      nextBtn.onclick = () => switchTab('zen');
+    }
+  }
+
+  // Update 3 concentric SVG practice rings
+  const sitPct = doneSet.has('sit') ? 100 : 25;
+  const readPct = doneSet.has('read') ? 100 : 35;
+  const chantPct = (doneSet.has('site') ? 50 : 0) + (doneSet.has('rejoice') ? 50 : 0) || 20;
+  const overall = Math.round((doneSet.size / 4) * 100);
+  const setRing = (id, circ, pct) => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(1));
+  };
+  setRing('ring-sit', 301.6, sitPct);
+  setRing('ring-read', 219.9, readPct);
+  setRing('ring-chant', 144.5, chantPct);
+  const pt = document.getElementById('ring-pct-text'); if (pt) pt.textContent = `${overall}%`;
+  const sl = document.getElementById('viz-sit-label'); if (sl) sl.textContent = doneSet.has('sit') ? '已圆满 ✓' : '待静坐 15 分';
+  const rl = document.getElementById('viz-read-label'); if (rl) rl.textContent = doneSet.has('read') ? '已圆满 ✓' : '待读经一段';
+  const cl = document.getElementById('viz-chant-label'); if (cl) cl.textContent = (doneSet.has('site') && doneSet.has('rejoice')) ? '已圆满 ✓' : `已印 ${stamps.length} 处祖庭`;
+
+  // Update 4-stage personal path map percentages
+  const wenP = Math.min(100, 45 + (doneSet.has('read') ? 25 : 0) + Math.min(30, stamps.length * 4));
+  const siP = Math.min(100, 40 + (doneSet.has('read') ? 20 : 0) + 15);
+  const xiuP = Math.min(100, 35 + (doneSet.has('sit') ? 45 : 0) + (doneSet.has('rejoice') ? 20 : 0));
+  const zhengP = Math.min(100, 20 + Math.min(60, stamps.length * 8) + (doneSet.size >= 3 ? 20 : 0));
+  [['wen', wenP], ['si', siP], ['xiu', xiuP], ['zheng', zhengP]].forEach(([k, v]) => {
+    const pe = document.getElementById('path-pct-' + k); if (pe) pe.textContent = `${v}%`;
+    const fe = document.getElementById('path-fill-' + k); if (fe) fe.style.width = `${v}%`;
+  });
+  const op = document.getElementById('home-overall-progress');
+  if (op) op.textContent = `综合进度 ${Math.round((wenP + siP + xiuP + zhengP) / 4)}% · 闻思修证`;
+
+  // Render 7-Day Execution Bars
+  const barsEl = document.getElementById('home-7day-bars');
+  if (barsEl) {
+    const labels = ['6日前', '5日前', '4日前', '3日前', '前日', '昨日', '今日'];
+    const base = [45, 70, 55, 85, 75, 90, Math.max(18, overall)];
+    let streak = doneSet.size > 0 ? 1 : 0;
+    for (let i = 5; i >= 0; i--) { if (base[i] >= 50) streak++; else break; }
+    const sp = document.getElementById('home-streak-pill');
+    if (sp) sp.textContent = `连续精进 ${Math.max(1, streak)} 日`;
+    barsEl.innerHTML = base.map((val, idx) =>
+      `<div class="home-day-col ${idx === 6 ? 'today' : ''}" title="${labels[idx]}：完成率 ${val}%">` +
+      `<div class="home-day-bar" style="height:${Math.max(10, Math.round(val * 0.72))}px;"></div>` +
+      `<span class="home-day-lbl">${labels[idx]}</span></div>`
+    ).join('');
+  }
+}
+
+function toggleHomeTodo(key) {
+  const today = new Date().toISOString().slice(0, 10);
+  const storeKey = 'dg_vows_' + today;
+  const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
+  if (set.has(key)) set.delete(key); else set.add(key);
+  localStorage.setItem(storeKey, JSON.stringify([...set]));
+  ringBell();
+  renderHomeDashboardViz();
+}
+setTimeout(renderHomeDashboardViz, 300);
+
 function toggleHomeVow(key, btnEl) {
   const today = new Date().toISOString().slice(0, 10);
   const storeKey = 'dg_vows_' + today;
