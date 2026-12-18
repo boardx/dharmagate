@@ -106,6 +106,153 @@
     font-style: normal;
     font-display: swap;
   }
+  /* Apple VisionOS / macOS HIG Redesign for 3D Co-Practice Sidebar (Rounds 1-10) */
+  #zen-sidebar {
+    background: rgba(12, 22, 18, 0.58) !important;
+    backdrop-filter: blur(28px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+    border: 1px solid rgba(255, 245, 224, 0.14) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    padding: 13px !important;
+    gap: 11px !important;
+  }
+  .apple-seg-bar {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .apple-seg-control {
+    flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    padding: 3px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .apple-seg-control button {
+    border: 0 !important; background: transparent !important; color: rgba(236, 242, 236, 0.68) !important;
+    font-size: 12px; font-weight: 500; padding: 5px 4px; border-radius: 9px; cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .apple-seg-control button.active {
+    background: rgba(255, 255, 255, 0.14) !important; color: #fff8ea !important; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .apple-icon-close {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(236, 242, 236, 0.78); font-size: 14px; cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .apple-icon-close:hover { background: rgba(255, 255, 255, 0.15); transform: scale(1.06); }
+  .apple-presence-card {
+    padding: 11px 12px; border-radius: 15px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .apple-live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.85); flex-shrink: 0;
+  }
+  .apple-avatar-stack { display: flex; align-items: center; }
+  .apple-avatar-chip {
+    width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2e6b50, #1b3d2e); color: #f6efe0;
+    border: 1.5px solid rgba(12, 22, 18, 0.9); margin-left: -6px;
+  }
+  .apple-avatar-chip:first-child { margin-left: 0; }
+  .apple-primary-sit-btn {
+    width: 100%; padding: 10px 14px; border-radius: 13px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #357c5d, #255a43); color: #fdf8ec;
+    font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
+    box-shadow: 0 8px 20px rgba(34, 92, 67, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  }
+  .apple-primary-sit-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(42, 114, 83, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .apple-dur-pills {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  }
+  .apple-dur-pills button {
+    padding: 4px 0; border-radius: 8px; font-size: 11px; font-weight: 500;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(230, 238, 232, 0.72); cursor: pointer; transition: all 0.18s ease;
+  }
+  .apple-dur-pills button.active {
+    background: rgba(223, 189, 126, 0.2); border-color: rgba(223, 189, 126, 0.55); color: #ffe9b8; font-weight: 600;
+  }
+  .apple-cc-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  }
+  .apple-cc-tile {
+    padding: 9px 10px; border-radius: 13px; cursor: pointer; text-align: left;
+    background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex; align-items: center; gap: 8px; color: #eef2ea;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .apple-cc-tile:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(223, 189, 126, 0.36); transform: translateY(-1px); }
+  .apple-cc-tile.active { background: rgba(46, 107, 80, 0.38); border-color: rgba(134, 239, 172, 0.45); }
+  .apple-cc-icon {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(223, 189, 126, 0.14); font-size: 13px;
+  }
+  .apple-cc-tile strong { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; color: #f6efe0; }
+  .apple-cc-tile small { display: block; font-size: 10px; color: rgba(185, 202, 192, 0.78); margin-top: 1px; }
+  /* Rounds 7-10: Apple iMessage Sanctuary Chat + Visual 10-Seat Mandala + VisionOS Top HUD Harmony */
+  .apple-chat-card {
+    padding: 10px 11px; border-radius: 15px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 120px;
+  }
+  .apple-chat-composer {
+    display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .apple-chat-composer input {
+    border: 0 !important; background: transparent !important; padding: 4px 2px !important;
+    font-size: 12px !important; color: #f6efe0 !important; flex: 1; min-width: 0; outline: none;
+  }
+  .apple-send-circle {
+    width: 26px; height: 26px; border-radius: 50%; border: 0; flex-shrink: 0; cursor: pointer;
+    background: linear-gradient(135deg, #dfbd7e, #b8914b); color: #12211b;
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .apple-send-circle:hover { transform: scale(1.08); }
+  .apple-mandala-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px;
+  }
+  .apple-seat-dot {
+    aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(223, 189, 126, 0.28);
+    background: radial-gradient(circle at 35% 30%, rgba(46, 107, 80, 0.45), rgba(14, 26, 21, 0.85));
+    color: #e6dfd0; font-size: 10px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .apple-seat-dot:hover, .apple-seat-dot.active {
+    border-color: #ffe29a; background: radial-gradient(circle at 35% 30%, rgba(223, 189, 126, 0.42), rgba(46, 107, 80, 0.72));
+    color: #fff; transform: scale(1.08); box-shadow: 0 0 12px rgba(223, 189, 126, 0.35);
+  }
+  .apple-seat-dot.ai-seat { border-color: rgba(223, 189, 126, 0.65); color: #ffe29a; }
+  .zen-top-floating {
+    background: rgba(12, 22, 18, 0.62) !important;
+    backdrop-filter: blur(26px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+    border: 1px solid rgba(255, 245, 224, 0.15) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+  .zen-world-pills button {
+    background: rgba(12, 22, 18, 0.54) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    border: 1px solid rgba(255, 245, 224, 0.12) !important;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .zen-world-pills button.active {
+    background: rgba(223, 189, 126, 0.24) !important;
+    border-color: rgba(223, 189, 126, 0.62) !important;
+    color: #fff6df !important;
+  }
   .zen-group { padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 6px; }
   .zen-group-title { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; opacity: 0.88; font-weight: 600; }
   .rv-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -917,14 +1064,14 @@
 
   <div class="main-grid" id="main-grid">
     <!-- Left Zen Space picker (only visible in 3D Zen mode) -->
-    <aside class="card" id="zen-sidebar" hidden style="padding:10px 12px;gap:7px;">
-      <div class="row" style="gap:4px;justify-content:space-between;">
-        <div style="display:flex;gap:3px;">
-          <button class="tab-btn active" id="zsub-party" type="button" onclick="switchZenSub('party')">🪷 共修</button>
-          <button class="tab-btn" id="zsub-spaces" type="button" onclick="switchZenSub('spaces')">🏯 禅境</button>
-          <button class="tab-btn" id="zsub-build" type="button" onclick="switchZenSub('build')">🪵 摆放</button>
+    <aside class="card" id="zen-sidebar" hidden>
+      <div class="apple-seg-bar">
+        <div class="apple-seg-control" role="tablist" aria-label="3D 共修功能切换">
+          <button class="active" id="zsub-party" type="button" onclick="switchZenSub('party')">共修</button>
+          <button id="zsub-spaces" type="button" onclick="switchZenSub('spaces')">禅境</button>
+          <button id="zsub-build" type="button" onclick="switchZenSub('build')">摆放</button>
         </div>
-        <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="toggleZenDrawer()" title="收起左侧面板进入全景">收起</button>
+        <button class="apple-icon-close" type="button" onclick="toggleZenDrawer()" title="收起左侧面板进入全景">‹</button>
       </div>
       <div id="zen-sub-spaces" hidden style="display:flex;flex-direction:column;gap:6px;">
         <div id="space-list" style="display:flex;flex-direction:column;gap:5px;"></div>
@@ -967,85 +1114,120 @@
           <button class="ghost" onclick="saveSanctuaryLayout()">保存布局</button>
         </div>
       </div>
-      <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:8px;">
-      <div class="zen-group" style="padding:10px 11px;gap:8px;">
-        <div class="row" style="justify-content:space-between;align-items:center;">
-          <span class="zen-group-title" style="font-size:12px;">🪷 共修道场</span>
-          <div style="display:flex;gap:4px;align-items:center;">
-            <span class="pill" id="zen-peers-pill" style="font-size:10.5px;">1/10 在席</span>
-            <span class="pill" id="zen-room-pill" style="font-size:10.5px;">未联机</span>
+      <div id="zen-sub-party" style="display:flex;flex-direction:column;gap:10px;">
+      <!-- Round 3 & 4: VisionOS Presence Header + Singular Primary CTA + Segmented Duration + Control Center Tiles -->
+      <div class="apple-presence-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span class="apple-live-dot"></span>
+            <strong style="font-size:13px;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="zen-room-pill">静修道场</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="apple-avatar-stack" aria-hidden="true">
+              <span class="apple-avatar-chip">玄</span>
+              <span class="apple-avatar-chip" style="background:linear-gradient(135deg,#b5783a,#7a4a1d);">橘</span>
+              <span class="apple-avatar-chip" style="background:linear-gradient(135deg,#4c7c89,#294852);">莲</span>
+            </div>
+            <span id="zen-peers-pill" style="font-size:11px;color:var(--gold);font-weight:600;">1/10</span>
           </div>
         </div>
-        <div class="row" style="gap:6px;">
-          <button class="primary" type="button" onclick="quickStartCoPractice()" style="flex:1;padding:6px 10px;font-size:12.5px;">🔗 邀好友共修</button>
-          <button class="ghost" type="button" onclick="copyInviteLink()" style="padding:6px 9px;font-size:12px;">复制链接</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:rgba(194,209,199,0.78);">
+          <span id="zen-incense-total">🕯️ 共上 0 炷香</span>
+          <span id="zen-chant-total">📿 共念 0 声</span>
         </div>
-        <div class="row" style="gap:6px;">
-          <input id="zen-incense-wish" placeholder="发愿祈福（如：愿身心安乐）" style="font-size:12px;padding:5px 8px;">
-          <button id="zen-incense-btn" class="primary" type="button" onclick="offerRoomIncense()" style="padding:5px 10px;font-size:12px;white-space:nowrap;">🕯️ 上香</button>
+        <input type="hidden" id="zen-co-minutes" value="20">
+        <div class="apple-dur-pills" aria-label="共修静坐时长">
+          <button type="button" onclick="selectCoPracticeMinutes(10,this)">10分</button>
+          <button type="button" onclick="selectCoPracticeMinutes(15,this)">15分</button>
+          <button type="button" class="active" onclick="selectCoPracticeMinutes(20,this)">20分</button>
+          <button type="button" onclick="selectCoPracticeMinutes(30,this)">30分</button>
         </div>
-        <div class="row" style="gap:6px;">
-          <select id="zen-co-minutes" aria-label="共修打坐时长" style="font-size:12px;padding:5px 6px;max-width:80px;">
-            <option value="10">10 分</option>
-            <option value="15">15 分</option>
-            <option value="20" selected>20 分</option>
-            <option value="30">30 分</option>
-            <option value="45">45 分</option>
-          </select>
-          <button class="primary" type="button" onclick="startSyncedMeditation()" style="flex:1;padding:5px 10px;font-size:12px;white-space:nowrap;">🔔 一起打坐</button>
-          <button id="zen-voice-btn" class="ghost" type="button" onclick="toggleVoiceChat()" style="padding:5px 8px;font-size:12px;">语音</button>
+        <button class="apple-primary-sit-btn" type="button" onclick="startSyncedMeditation()">🔔 一起静坐 · 同步入定</button>
+      </div>
+
+      <div class="apple-cc-grid">
+        <button class="apple-cc-tile" type="button" onclick="quickStartCoPractice()">
+          <span class="apple-cc-icon">🔗</span>
+          <div><strong>邀好友</strong><small>建房共修</small></div>
+        </button>
+        <button class="apple-cc-tile" id="zen-incense-btn" type="button" onclick="toggleIncenseWishDrawer()">
+          <span class="apple-cc-icon">🕯️</span>
+          <div><strong>敬香发愿</strong><small>供香祈福</small></div>
+        </button>
+        <button class="apple-cc-tile" id="zen-voice-btn" type="button" onclick="toggleVoiceChat()">
+          <span class="apple-cc-icon">🎙️</span>
+          <div><strong>语音连麦</strong><small>轻声共语</small></div>
+        </button>
+        <button class="apple-cc-tile" type="button" onclick="copyInviteLink()">
+          <span class="apple-cc-icon">📋</span>
+          <div><strong>复制邀请</strong><small>分享链接</small></div>
+        </button>
+      </div>
+
+      <!-- Round 5: On-demand inline frosted Incense Wish Drawer (hidden by default for calm canvas!) -->
+      <div id="zen-incense-drawer" hidden style="padding:10px 11px;border-radius:14px;background:rgba(223,189,126,0.08);border:1px solid rgba(223,189,126,0.28);display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--gold);">
+          <span>🕯️ 敬香发愿</span>
+          <button type="button" class="ghost" style="padding:1px 6px;font-size:10.5px;" onclick="toggleIncenseWishDrawer(false)">收起</button>
         </div>
-        <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted);padding-top:2px;">
-          <span id="zen-incense-total">共上 0 炷香</span>
-          <span id="zen-chant-total">共念 0 声</span>
+        <div class="row" style="gap:4px;flex-wrap:wrap;">
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px;" onclick="document.getElementById('zen-incense-wish').value='愿身心安乐';offerRoomIncense();">愿身心安乐</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px;" onclick="document.getElementById('zen-incense-wish').value='愿阖家平安';offerRoomIncense();">愿阖家平安</button>
+          <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px;" onclick="document.getElementById('zen-incense-wish').value='愿正念明晰';offerRoomIncense();">愿正念明晰</button>
+        </div>
+        <div class="row" style="gap:5px;">
+          <input id="zen-incense-wish" placeholder="输入心愿（可选）…" style="font-size:12px;padding:5px 8px;">
+          <button class="primary" type="button" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="offerRoomIncense()">上香</button>
         </div>
       </div>
 
-      <div class="zen-group" style="padding:10px 11px;gap:7px;">
-        <div class="zen-group-title" style="font-size:12px;">💬 轻声共语（@AI 召唤导师）</div>
-        <div class="row" style="gap:4px;flex-wrap:wrap;" aria-label="快捷禅室礼仪短语">
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜赞叹</button>
-          <button class="ghost" type="button" style="padding:2px 7px;font-size:11px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶去</button>
+      <div class="apple-chat-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11.5px;font-weight:600;color:var(--gold);letter-spacing:0.04em;">💬 轻声共语</span>
+          <div style="display:flex;gap:3px;">
+            <button class="ghost" type="button" style="padding:1px 6px;font-size:10px;border-radius:999px;" onclick="sendRoomChatText('阿弥陀佛 🙏')">阿弥陀佛</button>
+            <button class="ghost" type="button" style="padding:1px 6px;font-size:10px;border-radius:999px;" onclick="sendRoomChatText('随喜赞叹 🪷')">随喜</button>
+            <button class="ghost" type="button" style="padding:1px 6px;font-size:10px;border-radius:999px;" onclick="sendRoomChatText('吃茶去 🍵')">吃茶</button>
+          </div>
         </div>
-        <div id="zen-inline-chat" class="list" style="max-height:140px;overflow:auto;font-size:12.5px;"></div>
-        <form id="zen-inline-chat-form" class="row" style="gap:5px;">
-          <input id="zen-inline-chat-input" placeholder="轻声交流（@AI 提问）…" style="font-size:12px;padding:5px 8px;">
-          <button type="submit" class="primary" style="padding:5px 10px;font-size:12px;">发送</button>
+        <div id="zen-inline-chat" class="list" style="max-height:132px;overflow:auto;font-size:12px;gap:5px;"></div>
+        <form id="zen-inline-chat-form" class="apple-chat-composer">
+          <input id="zen-inline-chat-input" placeholder="轻声交流，@AI 提问…">
+          <button type="submit" class="apple-send-circle" aria-label="发送消息">↑</button>
         </form>
       </div>
 
-      <details class="zen-group" style="padding:8px 11px;">
-        <summary class="zen-group-title" style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span>⚙️ 席位 · AI 主持 · 法仪</span><span style="opacity:0.65;font-size:10.5px;">展开 ▾</span></summary>
+      <details class="zen-group" style="padding:9px 11px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+        <summary class="zen-group-title" style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;"><span>🪷 禅座圆阵 · AI 主持 · 法仪</span><span style="opacity:0.65;font-size:10.5px;">展开 ▾</span></summary>
+        <div class="apple-mandala-grid" aria-label="10 席可视化莲花禅座">
+          <button class="apple-seat-dot active" type="button" onclick="selectMandalaSeat(0,this)">1席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(1,this)">2席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(2,this)">3席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(3,this)">4席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(4,this)">5席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(5,this)">6席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(6,this)">7席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(7,this)">8席</button>
+          <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(8,this)">9席</button>
+          <button class="apple-seat-dot ai-seat" type="button" onclick="selectMandalaSeat(9,this)">AI</button>
+        </div>
+        <div class="row" style="gap:4px;margin-top:8px;flex-wrap:wrap;">
+          <button class="ghost" type="button" style="flex:1;font-size:11px;padding:4px 6px;" onclick="summonAiHost('icebreaker')">✨ 破冰</button>
+          <button class="ghost" type="button" style="flex:1;font-size:11px;padding:4px 6px;" onclick="summonAiHost('meditate')">🧘 引导</button>
+          <button class="ghost" type="button" style="flex:1;font-size:11px;padding:4px 6px;" onclick="summonAiHost('sutra')">📖 领诵</button>
+          <button class="ghost" type="button" style="flex:1;font-size:11px;padding:4px 6px;" onclick="generateAiCoPracticeSummary()">📝 纪要</button>
+        </div>
+        <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap;">
+          <button class="ghost" type="button" style="padding:3px 7px;font-size:11px;" onclick="sendRoomChant(1)">+1</button>
+          <button class="ghost" type="button" style="padding:3px 7px;font-size:11px;" onclick="sendRoomChant(7)">+7</button>
+          <button class="ghost" type="button" style="padding:3px 7px;font-size:11px;" onclick="sendRoomChant(108)">+108</button>
+          <button class="ghost" type="button" style="padding:3px 7px;font-size:11px;" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()">🔊AI语音</button>
+          <button class="ghost" type="button" style="padding:3px 7px;font-size:11px;" id="zen-dnd-btn" onclick="toggleZenDnd()">🔕专注</button>
+        </div>
         <div class="ritual-steps" aria-label="三步共修法仪" style="margin-top:7px;">
           <button type="button" class="ritual-step" id="rstep-incense" onclick="offerRoomIncense();this.classList.add('done')">① 敬香</button>
           <button type="button" class="ritual-step" id="rstep-sit" onclick="startSyncedMeditation();this.classList.add('done')">② 静坐</button>
           <button type="button" class="ritual-step" id="rstep-dedicate" onclick="completeCoPracticeDedication(this)">③ 回向</button>
-        </div>
-        <div class="row" aria-label="10 席莲花禅座（最多支持 10 人共修）" style="gap:4px;margin-top:6px;flex-wrap:wrap;">
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(0)">1席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(1)">2席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(2)">3席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(3)">4席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(4)">5席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(5)">6席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(6)">7席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(7)">8席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;" onclick="zen3d?.sitOnSeat?.(8)">9席</button>
-          <button class="ghost" type="button" style="padding:2px 6px;font-size:11px;color:var(--gold);" onclick="zen3d?.sitOnSeat?.(9)">AI席</button>
-        </div>
-        <div class="row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
-          <button class="ghost" type="button" onclick="summonAiHost('icebreaker')">AI 破冰</button>
-          <button class="ghost" type="button" onclick="summonAiHost('meditate')">AI 引导</button>
-          <button class="ghost" type="button" onclick="summonAiHost('sutra')">AI 领诵</button>
-          <button class="ghost" type="button" onclick="generateAiCoPracticeSummary()">纪要</button>
-        </div>
-        <div class="row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(1)">+1</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(7)">+7</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" onclick="sendRoomChant(108)">+108</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" id="zen-ai-voice-btn" onclick="toggleAiHostVoice()" title="开启后 AI 主持人自动用 Qwen3-TTS 语音开示">🔊语音</button>
-          <button class="ghost" type="button" style="padding:3px 6px;font-size:11.5px;" id="zen-dnd-btn" onclick="toggleZenDnd()" title="静默专注：屏蔽聊天弹幕">🔕专注</button>
         </div>
       </details>
       </div>
@@ -6953,6 +7135,24 @@ function updateSongShichenGreeting() {
   const label = h < 5 ? '子丑夜静 · 万籁寂然' : h < 7 ? '卯时晨钟 · 清心早课' : h < 11 ? '辰巳清茶 · 闻思精进' : h < 14 ? '午时安禅 · 调息小憩' : h < 18 ? '未申行禅 · 历境练心' : h < 21 ? '酉戌暮鼓 · 晚课共修' : '亥时止观 · 回向安眠';
   const el = document.getElementById('song-shichen-pill');
   if (el) el.textContent = label;
+}
+function selectCoPracticeMinutes(mins, btn) {
+  const inp = document.getElementById('zen-co-minutes');
+  if (inp) inp.value = String(mins);
+  document.querySelectorAll('.apple-dur-pills button').forEach(b => b.classList.toggle('active', b === btn));
+  setTimerMinutes(mins);
+}
+function toggleIncenseWishDrawer(forceState) {
+  const dr = document.getElementById('zen-incense-drawer');
+  const tile = document.getElementById('zen-incense-btn');
+  if (!dr) return;
+  const show = typeof forceState === 'boolean' ? forceState : dr.hidden;
+  dr.hidden = !show;
+  tile?.classList.toggle('active', show);
+}
+function selectMandalaSeat(idx, btn) {
+  document.querySelectorAll('.apple-mandala-grid .apple-seat-dot').forEach(b => b.classList.toggle('active', b === btn));
+  zen3d?.sitOnSeat?.(idx);
 }
 function startQuick15MinZen() {
   switchTab('practice');
