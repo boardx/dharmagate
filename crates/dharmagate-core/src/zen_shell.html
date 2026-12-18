@@ -374,6 +374,21 @@
     border: 1px solid rgba(223, 189, 126, 0.42);
     display: flex; flex-direction: column; gap: 8px;
   }
+  .sutra-para.find-hit {
+    background: rgba(223, 189, 126, 0.24) !important;
+    border-left: 4px solid #c9922e !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 6px 22px rgba(201, 146, 46, 0.18);
+  }
+  .sutra-phrase-mark {
+    background: linear-gradient(120deg, rgba(245, 198, 92, 0.58), rgba(223, 172, 68, 0.45));
+    color: #1c1306;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 700;
+    box-shadow: 0 0 0 1px rgba(185, 130, 32, 0.35);
+  }
   .masters-bio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 13px; }
   .master-bio-card {
     padding: 14px 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 7px;
@@ -4211,7 +4226,7 @@ async function runEvidenceSentenceSearch() {
       `<span class="badge">全藏原句核验</span><strong style="color:var(--gold)">${esc(prov)}</strong> <small style="display:inline;margin-left:6px;">${esc(s.author)}</small>` +
       `<div style="margin:6px 0 8px;font-family:'Songti SC',serif;line-height:1.85;font-size:15px;">${snippetHtml}</div></div>` +
       `<div class="row" style="flex-wrap:wrap;gap:6px;">` +
-      `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}',${paraIdx})">📖 精读定位本段</button>` +
+      `<button class="primary" onclick="openSutraById('${esc(s.id)}','${esc(s.title)}',${paraIdx},'${esc(q)}')">📖 精读定位本段</button>` +
       `<button class="ghost" onclick="quickAskAi('请以正知正见逐句讲解《${esc(s.title)}》${esc(s.locator)}中与「${esc(q)}」相关的这段经文：${esc(String(s.snippet || '').slice(0, 120))}')">✨ AI 讲解此句</button>` +
       `<button class="ghost" onclick="startChantForSutra('${esc(s.title)}')">去诵持</button>` +
       (dl.explore ? `<button class="ghost" onclick="openExploreById('${esc(dl.explore)}')">关联宗派/祖师</button>` : '') +
@@ -4236,15 +4251,73 @@ async function openExploreById(id) {
   else { switchTab('canon'); loadExploreTab(); }
 }
 
-async function openSutraById(id, title, targetParaIdx = -1) {
+function normForParaMatch(str) {
+  const s = typeof window.DG_T2S_CONVERT === 'function' ? window.DG_T2S_CONVERT(String(str || '')) : String(str || '');
+  return s.replace(/[\s，。、；：！？「」『』（）《》【】—…·,.;:!?()[\]{}"'-]+/g, '').toLowerCase();
+}
+
+async function openSutraById(id, title, targetParaIdx = -1, highlightQuery = '') {
   const key = 'canon:' + id;
   if (!itemCache.has(key)) itemCache.set(key, {id: key, kind: 'canon', title, subtitle: id, url: `/canon/zh?unit=${id}`});
   await openItemReader(key);
-  if (targetParaIdx >= 0) {
-    const el = document.getElementById(`sutra-para-${targetParaIdx}`);
+
+  let resolvedIdx = Number.isInteger(targetParaIdx) ? targetParaIdx : -1;
+  const qNorm = normForParaMatch(highlightQuery);
+  const clauses = String(highlightQuery || '').split(/[\s，。、；：！？「」『』（）《》【】—…·,.;:!?]+/).map(normForParaMatch).filter(Boolean);
+
+  // Verify the target index actually contains the searched phrase (handles blank-line index offsets or excerpt differences)
+  if (qNorm && readerRawParagraphs.length > 0) {
+    const paraMatches = (idx) => {
+      if (idx < 0 || idx >= readerRawParagraphs.length) return false;
+      const pn = normForParaMatch(readerRawParagraphs[idx]);
+      return pn.includes(qNorm) || (clauses.length >= 2 && clauses.every(c => pn.includes(c)));
+    };
+    if (!paraMatches(resolvedIdx)) {
+      // Search near targetParaIdx first, then entire sutra
+      let found = -1;
+      for (let d = 1; d <= 15 && found === -1; d++) {
+        if (paraMatches(resolvedIdx - d)) found = resolvedIdx - d;
+        else if (paraMatches(resolvedIdx + d)) found = resolvedIdx + d;
+      }
+      if (found === -1) {
+        for (let i = 0; i < readerRawParagraphs.length; i++) {
+          if (paraMatches(i)) { found = i; break; }
+        }
+      }
+      if (found !== -1) resolvedIdx = found;
+    }
+  }
+
+  if (resolvedIdx >= 0 && resolvedIdx < readerParagraphs.length) {
+    // Ensure chunked reader has rendered up to and past resolvedIdx!
+    while (readerRenderedCount <= resolvedIdx && readerRenderedCount < readerParagraphs.length) {
+      appendNextReaderChunk(120);
+    }
+    const el = document.getElementById(`sutra-para-${resolvedIdx}`);
     if (el) {
+      document.querySelectorAll('#reader-body .find-hit').forEach(n => n.classList.remove('find-hit'));
       el.classList.add('find-hit');
-      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+      // Highlight exact matching phrase inside <p> without removing the ▶ 读本段 button
+      if (highlightQuery) {
+        const textNode = el.querySelector('p');
+        if (textNode) {
+          const rawTxt = readerParagraphs[resolvedIdx] || textNode.textContent || '';
+          textNode.innerHTML = highlightSutraSnippet(rawTxt, highlightQuery)
+            .replace(/<mark [^>]*>/g, '<mark class="sutra-phrase-mark">');
+        }
+      }
+      // Instant, deterministic scroll inside #reader-body (never blank or half-animated!)
+      const bodyEl = document.getElementById('reader-body');
+      const jumpToCenter = () => {
+        if (!bodyEl || !el) return;
+        const bodyRect = bodyEl.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const delta = (elRect.top - bodyRect.top) - Math.max(40, (bodyEl.clientHeight - Math.min(elRect.height, bodyEl.clientHeight * 0.6)) / 2);
+        bodyEl.scrollTop = Math.max(0, bodyEl.scrollTop + delta);
+      };
+      jumpToCenter();
+      requestAnimationFrame(jumpToCenter);
+      setStatus(`✓ 已精准定位至《${title}》第 ${resolvedIdx + 1} 段并高亮命中经句`);
     }
   }
 }

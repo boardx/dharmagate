@@ -1290,7 +1290,8 @@ async fn evidence_search(
     if q.is_empty() {
         return (StatusCode::BAD_REQUEST, Json(json!({"ok": false, "error": "query is required"})));
     }
-    let mut raw_sentences = search_offline_canon_sentences(q, 20);
+    // Search SQLite cached full sutras FIRST so paragraph indices match the full reader 1:1
+    let mut raw_sentences = st.store.search_cached_canon_sentences(q, 20);
     let mut seen_keys: std::collections::HashSet<(String, String)> = raw_sentences
         .iter()
         .map(|h| {
@@ -1301,13 +1302,17 @@ async fn evidence_search(
         })
         .collect();
     if raw_sentences.len() < 20 {
-        let cached_hits = st.store.search_cached_canon_sentences(q, 20);
-        for hit in cached_hits {
+        let offline_hits = search_offline_canon_sentences(q, 20);
+        for hit in offline_hits {
             let key = (
                 hit.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
                 hit.get("locator").and_then(Value::as_str).unwrap_or("").to_string(),
             );
-            if seen_keys.insert(key) {
+            // Skip abridged offline hits if this sutra already matched in full SQLite cache
+            let id_already_in_full = raw_sentences
+                .iter()
+                .any(|h| h.get("id").and_then(Value::as_str) == Some(key.0.as_str()));
+            if !id_already_in_full && seen_keys.insert(key) {
                 raw_sentences.push(hit);
                 if raw_sentences.len() >= 20 {
                     break;
