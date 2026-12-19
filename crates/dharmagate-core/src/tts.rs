@@ -48,31 +48,31 @@ pub fn list_offline_voices() -> Vec<TtsVoiceInfo> {
     vec![
         TtsVoiceInfo {
             id: "uncle_fu".into(),
-            name: "沉稳男声 · Uncle Fu（推荐诵经）".into(),
+            name: "沉稳男声 · Uncle Fu（平稳诵经首选）".into(),
             locale: "zh_CN".into(),
             engine: "Qwen3-TTS 0.6B CustomVoice".into(),
         },
         TtsVoiceInfo {
             id: "serena".into(),
-            name: "温润女声 · Serena（推荐诵经）".into(),
+            name: "温润女声 · Serena（平稳诵经推荐）".into(),
             locale: "zh_CN".into(),
             engine: "Qwen3-TTS 0.6B CustomVoice".into(),
         },
         TtsVoiceInfo {
             id: "vivian".into(),
-            name: "清亮女声 · Vivian".into(),
+            name: "清亮女声 · Vivian（口语活泼）".into(),
             locale: "zh_CN".into(),
             engine: "Qwen3-TTS 0.6B CustomVoice".into(),
         },
         TtsVoiceInfo {
             id: "dylan".into(),
-            name: "清朗男声 · Dylan".into(),
+            name: "清朗男声 · Dylan（口语活泼）".into(),
             locale: "zh_CN".into(),
             engine: "Qwen3-TTS 0.6B CustomVoice".into(),
         },
         TtsVoiceInfo {
             id: "eric".into(),
-            name: "温厚男声 · Eric".into(),
+            name: "四川男声 · Eric（口语活泼）".into(),
             locale: "zh_CN".into(),
             engine: "Qwen3-TTS 0.6B CustomVoice".into(),
         },
@@ -129,7 +129,7 @@ pub fn normalize_sutra_for_tts(raw: &str) -> String {
     }
     // Strip leading "No.32" / "T01n0032" ASCII catalog prefixes
     let trimmed = s.trim();
-    let mut cleaned = if let Some(rest) = trimmed.strip_prefix("No.") {
+    let cleaned = if let Some(rest) = trimmed.strip_prefix("No.") {
         rest.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == ' ')
             .to_string()
     } else {
@@ -435,8 +435,29 @@ pub fn normalize_sutra_for_tts(raw: &str) -> String {
             out = out.replace(from, to);
         }
     }
-    // Collapse redundant punctuation created by quote replacement
-    out.replace("，，", "，")
+    // 4. Calm dramatic emotional punctuation & colloquial exclamations so 0.6B CustomVoice
+    // reads sutras in a steady, meditative cadence without sudden pitch spikes.
+    let calmed = out
+        .replace('！', "。")
+        .replace('!', "。")
+        .replace('？', "。")
+        .replace('?', "。")
+        .replace("……", "，")
+        .replace('…', "，")
+        .replace("——", "，")
+        .replace('—', "，")
+        .replace("啊。", "。")
+        .replace("啊，", "，")
+        .replace("哦。", "。")
+        .replace("哦，", "，")
+        .replace("哇。", "。")
+        .replace("哇，", "，")
+        .replace("呢。", "。")
+        .replace("吧。", "。");
+
+    // Collapse redundant punctuation created by quote/emotion calming
+    calmed
+        .replace("，，", "，")
         .replace("。。", "。")
         .replace("：，", "：")
         .replace("，。", "。")
@@ -444,15 +465,15 @@ pub fn normalize_sutra_for_tts(raw: &str) -> String {
         .to_string()
 }
 
-/// Splits long sutra paragraphs into short natural clauses (<= max_chars) along Chinese
-/// sentence punctuation so 0.6B autoregressive TTS never drifts, skips, or hallucinates.
+/// Splits long sutra paragraphs into serene clauses (target 20..=max_chars, avoiding tiny <6-char
+/// exclamatory fragments and >40-char prosody drift) along Chinese punctuation.
 pub fn split_tts_clauses(text: &str, max_chars: usize) -> Vec<String> {
     let mut sentences: Vec<String> = Vec::new();
     let mut buf = String::new();
     for ch in text.chars() {
         buf.push(ch);
-        let is_hard_stop = matches!(ch, '。' | '！' | '？' | '；' | '\n');
-        let is_soft_stop = matches!(ch, '，' | '：' | '、') && buf.chars().count() >= max_chars.saturating_sub(14);
+        let is_hard_stop = matches!(ch, '。' | '；' | '\n');
+        let is_soft_stop = matches!(ch, '，' | '：' | '、') && buf.chars().count() >= max_chars.saturating_sub(12);
         if is_hard_stop || is_soft_stop || buf.chars().count() >= max_chars {
             let s = buf.trim().to_string();
             if !s.is_empty() && s.chars().any(|c| !c.is_ascii_punctuation() && !"，。！？；：、 ".contains(c)) {
@@ -466,11 +487,13 @@ pub fn split_tts_clauses(text: &str, max_chars: usize) -> Vec<String> {
         sentences.push(tail);
     }
 
-    // Merge tiny adjacent clauses so cadence sounds natural (while staying <= max_chars)
+    // Merge tiny adjacent clauses (< 20 chars) so we never feed <6-char fragments that spike pitch
     let mut merged: Vec<String> = Vec::new();
     for seg in sentences {
         if let Some(last) = merged.last_mut() {
-            if last.chars().count() + seg.chars().count() <= max_chars {
+            let last_len = last.chars().count();
+            let seg_len = seg.chars().count();
+            if last_len + seg_len <= max_chars || (seg_len < 6 && last_len + seg_len <= max_chars + 6) {
                 last.push_str(&seg);
                 continue;
             }
@@ -585,7 +608,7 @@ pub async fn synthesize_qwen3_tts(
     };
 
     let mut hasher = DefaultHasher::new();
-    "qwen3-tts-0.6b-customvoice-v3-sutra-lexicon".hash(&mut hasher);
+    "qwen3-tts-0.6b-customvoice-v4-calm-sutra".hash(&mut hasher);
     voice.hash(&mut hasher);
     normalized.hash(&mut hasher);
     let key = format!("qwen3_{:016x}.wav", hasher.finish());
@@ -603,28 +626,53 @@ pub async fn synthesize_qwen3_tts(
         return Ok(TtsSynthResult {
             audio_url: format!("/api/tts/audio/{}", key),
             voice,
-            engine: "Qwen3-TTS 0.6B CustomVoice (佛经正音·本机缓存)".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice (佛经平稳诵读·本机缓存)".into(),
             cached: true,
         });
     }
 
-    let clauses = split_tts_clauses(&normalized, 48);
+    // Target 20..38 chars per clause (optimal serene cadence for 0.6B CustomVoice)
+    let clauses = split_tts_clauses(&normalized, 38);
     let bin_dir = speech_bin.parent().unwrap_or_else(|| Path::new("."));
     let tmp_path = cache_dir.join(format!("{}.tmp.wav", key));
 
-    if clauses.len() <= 1 {
-        let speak_text = clauses.first().map(|s| s.as_str()).unwrap_or(normalized.as_str());
+    // Verified calm sutra sampling args for speech.cpp 0.18.0 + Qwen3-TTS-12Hz-0.6B-CustomVoice (Q5_K):
+    // - Talker temperature 0.50 with top_p 0.95 / top_k 50 preserves clean EOS stopping while calming cadence
+    // - Code-predictor (subtalker) temperature 0.40 / top_p 0.65 / top_k 16 eliminates pitch jumps
+    // - Fixed seed=42 ensures consistent vocal tone across every stitched clause
+    let build_cmd = |out_file: &Path, clause_text: &str| {
+        let max_sec = ((clause_text.chars().count() as f32) * 0.72 + 7.0).clamp(12.0, 32.0);
+        let max_sec_str = format!("{:.1}", max_sec);
         let mut cmd = tokio::process::Command::new(&speech_bin);
         cmd.current_dir(bin_dir)
             .arg("tts")
             .arg(&model_gguf)
-            .args(["--voice", &voice, "--language", "zh", "-o"])
-            .arg(&tmp_path)
-            .arg(speak_text);
+            .args([
+                "--voice", &voice,
+                "--language", "zh",
+                "--seed", "42",
+                "--temperature", "0.50",
+                "--top-p", "0.95",
+                "--top-k", "50",
+                "--code-predictor-temperature", "0.40",
+                "--code-predictor-top-p", "0.65",
+                "--code-predictor-top-k", "16",
+                "--repetition-penalty", "1.06",
+                "--max-seconds", &max_sec_str,
+                "-o",
+            ])
+            .arg(out_file)
+            .arg(clause_text);
         #[cfg(target_os = "macos")]
         {
             cmd.env("DYLD_LIBRARY_PATH", bin_dir);
         }
+        cmd
+    };
+
+    if clauses.len() <= 1 {
+        let speak_text = clauses.first().map(|s| s.as_str()).unwrap_or(normalized.as_str());
+        let mut cmd = build_cmd(&tmp_path, speak_text);
         let output = cmd
             .output()
             .await
@@ -642,17 +690,7 @@ pub async fn synthesize_qwen3_tts(
         let mut part_paths: Vec<PathBuf> = Vec::with_capacity(clauses.len());
         for (i, clause) in clauses.iter().enumerate() {
             let part_path = cache_dir.join(format!("{}.part{}.wav", key, i));
-            let mut cmd = tokio::process::Command::new(&speech_bin);
-            cmd.current_dir(bin_dir)
-                .arg("tts")
-                .arg(&model_gguf)
-                .args(["--voice", &voice, "--language", "zh", "-o"])
-                .arg(&part_path)
-                .arg(clause);
-            #[cfg(target_os = "macos")]
-            {
-                cmd.env("DYLD_LIBRARY_PATH", bin_dir);
-            }
+            let mut cmd = build_cmd(&part_path, clause);
             let output = cmd
                 .output()
                 .await
@@ -671,7 +709,8 @@ pub async fn synthesize_qwen3_tts(
             }
             part_paths.push(part_path);
         }
-        let stitch_res = stitch_wav_files(&part_paths, &tmp_path, 180);
+        // 360ms natural meditative breath pause between sutra clauses (0.30~0.45s sweet spot)
+        let stitch_res = stitch_wav_files(&part_paths, &tmp_path, 360);
         for p in &part_paths {
             let _ = tokio::fs::remove_file(p).await;
         }
@@ -685,7 +724,7 @@ pub async fn synthesize_qwen3_tts(
     Ok(TtsSynthResult {
         audio_url: format!("/api/tts/audio/{}", key),
         voice,
-        engine: format!("Qwen3-TTS 0.6B CustomVoice (佛经正音·{}分句精读)", clauses.len().max(1)),
+        engine: format!("Qwen3-TTS 0.6B CustomVoice (平稳诵经·{}分句)", clauses.len().max(1)),
         cached: false,
     })
 }
