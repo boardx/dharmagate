@@ -15044,13 +15044,15 @@ window.submitStructuredFeedback = submitStructuredFeedback;
         const { cur } = getRealm(st.points);
         let pill = document.getElementById('dg-merit-pill');
         if (!pill) {
-          const topActs = document.querySelector('.top-actions, header .row');
+          const anchor = document.getElementById('ai-toggle-btn') || document.getElementById('auth-btn');
+          const topActs = anchor?.parentElement || document.querySelector('.top-actions, header .row');
           if (!topActs) return;
           pill = document.createElement('button');
           pill.id = 'dg-merit-pill';
           pill.type = 'button';
           pill.onclick = () => window.openJourneyHub();
-          topActs.prepend(pill);
+          if (anchor) topActs.insertBefore(pill, anchor);
+          else topActs.prepend(pill);
         }
         pill.innerHTML = `🪷 福慧 <strong>${st.points}</strong> · ${cur.name}`;
         pill.title = `当前境界：${cur.name}（${cur.sub}）· 点击查看修学旅程与福慧资粮`;
