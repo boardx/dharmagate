@@ -1,5 +1,5 @@
 /**
- * DharmaGate Unified 3D Temple Sanctuary & Host-Relayed WebRTC Co-Practice v1.5.3 (/social, /zh/social)
+ * DharmaGate Unified 3D Temple Sanctuary & Host-Relayed WebRTC Co-Practice v1.5.4 (/social, /zh/social)
  * 10-Round Multi-User Hardened (2..10+ concurrent users):
  * - Deterministic collision-free 3D seating (0..999)
  * - Host-Relayed WebRTC DataChannel + WebAudio MCU Pure-Voice Mixer (zero Cloudflare media cost)
@@ -89,7 +89,7 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <button type="button" onclick="setCamera('cushion')">🪷 禅席</button>
     <button type="button" onclick="togglePanel()">面板</button>
     <button type="button" onclick="copyInvite()">🔗 邀请同修</button>
-    <a href="/downloads/DharmaGate-v1.5.3-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+    <a href="/downloads/DharmaGate-v1.5.4-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
   </div>
 </div>
 
@@ -104,12 +104,29 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
       <span>📿 共念 <strong id="chant-num" style="color:#9ef0c0;">0</strong> 声</span>
     </div>
     <div class="row" style="justify-content:space-between;">
-      <button type="button" class="seg" onclick="pickMinutes(10,this)">10分</button>
-      <button type="button" class="seg" onclick="pickMinutes(15,this)">15分</button>
-      <button type="button" class="seg active" onclick="pickMinutes(20,this)">20分</button>
-      <button type="button" class="seg" onclick="pickMinutes(30,this)">30分</button>
+      <button type="button" class="seg host-only-ctrl" onclick="pickMinutes(10,this)">10分</button>
+      <button type="button" class="seg host-only-ctrl" onclick="pickMinutes(15,this)">15分</button>
+      <button type="button" class="seg host-only-ctrl active" onclick="pickMinutes(20,this)">20分</button>
+      <button type="button" class="seg host-only-ctrl" onclick="pickMinutes(30,this)">30分</button>
     </div>
-    <button type="button" class="primary" id="start-sit-btn" onclick="toggleSyncedMeditation()">🔔 全房同步静坐 · 入定</button>
+    <button type="button" class="primary host-only-ctrl" id="start-sit-btn" onclick="toggleSyncedMeditation()">🔔 全房同步静坐 · 入定</button>
+    <div id="host-space-row" style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap;">🏛️ 道场样式</span>
+      <select id="space-style-select" class="host-only-ctrl" onchange="hostChangeSpace(this.value)" style="flex:1;background:rgba(0,0,0,0.34);border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--ink);font-size:11.5px;">
+        <option value="songfeng">松风禅院</option>
+        <option value="zhulin">竹林茶禅</option>
+        <option value="yueye">净土莲池</option>
+        <option value="emei_cloud">峨眉云海金顶</option>
+        <option value="ci_en">慈恩翻经阁</option>
+        <option value="kyoto_karesansui">京都枯山水</option>
+        <option value="koya_shingon">高野山真言</option>
+        <option value="tibet_gompa">西藏雪域扎仓</option>
+        <option value="sea_theravada">南传森林戒堂</option>
+        <option value="nalanda">那烂陀古塔</option>
+        <option value="water_moon_minimal">当代水月极简</option>
+      </select>
+    </div>
+    <div id="guest-lock-note" style="display:none;font-size:11px;color:#e8c783;padding:4px 8px;border-radius:8px;background:rgba(232,199,131,0.1);border:1px solid rgba(232,199,131,0.28);">🔒 空间样式与共修计时由房主统一控制并实时同步全堂</div>
     <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;">
       <input type="checkbox" id="auto-mute-chk" checked> 入定自动闭麦 · 按住空格轻声发言
     </label>
@@ -264,16 +281,60 @@ function appendChat(author, text) {
   log.scrollTop = log.scrollHeight;
 }
 
+let currentSpaceId = 'zhulin';
+let currentLighting = 'dawn';
+
+function applySpaceAndLighting(spaceId, lighting, announce) {
+  const nextSpace = spaceId || currentSpaceId;
+  const nextLight = lighting || currentLighting;
+  const changed = nextSpace !== currentSpaceId || nextLight !== currentLighting;
+  currentSpaceId = nextSpace;
+  currentLighting = nextLight;
+  const sel = document.getElementById('space-style-select');
+  if (sel && [...sel.options].some(o => o.value === nextSpace)) sel.value = nextSpace;
+  if (engine && changed) {
+    engine.setSpace(nextSpace);
+    engine.setLighting(nextLight);
+    if (announce) showToast('🏛️ 房主已同步切换道场空间样式');
+  }
+}
+
+function syncHostControlLocks() {
+  document.querySelectorAll('.host-only-ctrl').forEach(el => {
+    el.disabled = !isHost;
+    el.style.opacity = isHost ? '1' : '0.52';
+    el.style.cursor = isHost ? 'pointer' : 'not-allowed';
+  });
+  const note = document.getElementById('guest-lock-note');
+  if (note) note.style.display = isHost ? 'none' : 'block';
+  const btn = document.getElementById('start-sit-btn');
+  if (btn && !isHost) {
+    btn.textContent = meditationRunning ? '🧘 跟随房主静坐入定中…' : '⏳ 等待房主发起同步静坐';
+  } else if (btn && isHost) {
+    btn.textContent = meditationRunning ? '⏹ 结束同步静坐 · 出定' : '🔔 全房同步静坐 · 入定';
+  }
+}
+
+function hostChangeSpace(nextSpace) {
+  if (!isHost) { showToast('🔒 仅房主可切换道场空间样式'); return; }
+  applySpaceAndLighting(nextSpace, currentLighting, false);
+  sendSignal({ type: 'space_change', spaceId: currentSpaceId, lighting: currentLighting });
+  broadcastEvent({ type: 'space_change', spaceId: currentSpaceId, lighting: currentLighting });
+  showToast('🏛️ 已向全堂同步切换空间样式');
+}
+
 function init3D() {
   const geo = (window.DG_SITES_GEO_81 || {})[SITE_CODE] || { spaceId: 'zhulin', spaceName: '曹溪竹林祖庭堂', lighting: 'dawn' };
-  const spaceId = REQ_SPACE || geo.spaceId || 'zhulin';
-  const lighting = geo.lighting || 'dawn';
+  currentSpaceId = REQ_SPACE || geo.spaceId || 'zhulin';
+  currentLighting = geo.lighting || 'dawn';
+  const sel = document.getElementById('space-style-select');
+  if (sel && [...sel.options].some(o => o.value === currentSpaceId)) sel.value = currentSpaceId;
   document.getElementById('site-title').textContent = SITE_CODE + ' · ' + (geo.spaceName || ROOM_CODE);
   const canvas = document.getElementById('zen-canvas');
   if (typeof window.createZen3DEngine === 'function') {
     engine = window.createZen3DEngine(canvas, {});
-    engine.setSpace(spaceId);
-    engine.setLighting(lighting);
+    engine.setSpace(currentSpaceId);
+    engine.setLighting(currentLighting);
     engine.setViewMode('aerial');
     setTimeout(() => engine?.setViewMode?.('courtyard'), 350);
   }
@@ -366,6 +427,8 @@ function checkpointHostState() {
   if (!isHost) return;
   sendSignal({
     type: 'state_checkpoint',
+    spaceId: currentSpaceId,
+    lighting: currentLighting,
     incense_count: incenseCount,
     chant_count: chantCount,
     timer: meditationRunning ? { minutes: selectedMinutes, endsAt: timerEndsAt, by: myName } : null,
@@ -386,7 +449,9 @@ function handleRoomEvent(msg, fromRemotePeer) {
   }
   const actor = msg.name || '同修';
   const t = msg.type === 'emote' ? (msg.emote || 'bow') : msg.type;
-  if (t === 'chat') {
+  if (t === 'space_change') {
+    if (msg.spaceId || msg.lighting) applySpaceAndLighting(msg.spaceId, msg.lighting, true);
+  } else if (t === 'chat') {
     appendChat(actor, msg.text || '');
   } else if (t === 'incense') {
     incenseCount = Math.max(incenseCount + 1, Number(msg.incense_count || 0));
@@ -419,6 +484,7 @@ function handleRoomEvent(msg, fromRemotePeer) {
     showToast('🔔 ' + actor + ' 结束了同步静坐');
     checkpointHostState();
   } else if (t === 'state_sync' && !isHost) {
+    if (msg.spaceId || msg.lighting) applySpaceAndLighting(msg.spaceId, msg.lighting, false);
     incenseCount = Math.max(incenseCount, Number(msg.incense_count || 0));
     chantCount = Math.max(chantCount, Number(msg.chant_count || 0));
     document.getElementById('incense-num').textContent = incenseCount;
@@ -524,7 +590,7 @@ function createPeerConnection(remoteId, initiator) {
 
 function connectRelay() {
   clearInterval(heartbeatTimer);
-  const qs = 'room=' + encodeURIComponent(ROOM_CODE) + '&peer=' + encodeURIComponent(MY_PEER_ID) + '&name=' + encodeURIComponent(myName);
+  const qs = 'room=' + encodeURIComponent(ROOM_CODE) + '&peer=' + encodeURIComponent(MY_PEER_ID) + '&name=' + encodeURIComponent(myName) + '&space=' + encodeURIComponent(currentSpaceId) + '&lighting=' + encodeURIComponent(currentLighting);
   ws = new WebSocket(RELAY_WS + '/ws/zen-room?' + qs);
   ws.onopen = () => {
     sendSignal({ type: 'hello', name: myName, meditating: meditationRunning, speaking: voiceOn && !voiceMutedByMeditation, avatar: { display_name: myName } });
@@ -539,6 +605,7 @@ function connectRelay() {
         isHost = !!msg.isHost;
         peers = msg.peers || [];
         if (typeof msg.seat === 'number' && msg.seat < 10) engine?.sitOnSeat?.(msg.seat);
+        if (msg.spaceId || msg.lighting) applySpaceAndLighting(msg.spaceId, msg.lighting, false);
         incenseCount = Math.max(incenseCount, Number(msg.incense_count || 0));
         chantCount = Math.max(chantCount, Number(msg.chant_count || 0));
         document.getElementById('incense-num').textContent = incenseCount;
@@ -550,16 +617,22 @@ function connectRelay() {
           msg.recent_chats.forEach(c => appendChat(c.name, c.text));
         }
         scheduleRosterRender();
+        syncHostControlLocks();
         updateRelayBadge();
         if (!isHost && hostPeerId && hostPeerId !== MY_PEER_ID) {
           createPeerConnection(hostPeerId, true);
         }
+      } else if (msg.type === 'space_change') {
+        if (msg.spaceId || msg.lighting) applySpaceAndLighting(msg.spaceId, msg.lighting, true);
+      } else if (msg.type === 'timer_start' || msg.type === 'timer_stop' || msg.type === 'meditation') {
+        handleRoomEvent(msg, null);
       } else if (msg.type === 'peer_join' || msg.type === 'peer_leave' || msg.type === 'roster') {
         const prevHost = hostPeerId;
         hostPeerId = msg.hostPeer || hostPeerId;
         isHost = (hostPeerId === MY_PEER_ID);
         peers = msg.peers || peers;
         scheduleRosterRender();
+        syncHostControlLocks();
         if (msg.type === 'peer_join' && msg.peer !== MY_PEER_ID) {
           showToast('🪷 ' + (msg.name || '同修') + ' 入席共修');
         }
@@ -607,6 +680,7 @@ function connectRelay() {
 }
 
 function pickMinutes(m, btn) {
+  if (!isHost) { showToast('🔒 仅房主可设置共修时长'); return; }
   selectedMinutes = m;
   document.querySelectorAll('.seg').forEach(b => { if (b.textContent.endsWith('分')) b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
@@ -662,16 +736,19 @@ function stopLocalCountdown() {
 }
 
 function toggleSyncedMeditation() {
+  if (!isHost) { showToast('🔒 共修计时由房主统一控制，请跟随房主入定'); return; }
   if (!meditationRunning) {
     startLocalCountdown(selectedMinutes * 60, selectedMinutes);
     playZenBell();
     engine?.triggerEmote?.('sit');
+    sendSignal({ type: 'timer_start', minutes: selectedMinutes, remainingSec: selectedMinutes * 60 });
     broadcastEvent({ type: 'timer_start', minutes: selectedMinutes, remainingSec: selectedMinutes * 60 });
     checkpointHostState();
-    showToast('🔔 已发起全房 ' + selectedMinutes + ' 分钟同步静坐');
+    showToast('🔔 已向全堂发起 ' + selectedMinutes + ' 分钟同步静坐');
   } else {
     stopLocalCountdown();
     playZenBell();
+    sendSignal({ type: 'timer_stop' });
     broadcastEvent({ type: 'timer_stop' });
     checkpointHostState();
     showToast('🔔 已同步全房出定');

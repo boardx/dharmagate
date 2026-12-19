@@ -19,6 +19,8 @@ export class ZenRoomDO {
       r = {
         hostPeer: null,
         peers: new Map(),
+        spaceId: null,
+        lighting: 'dawn',
         incense: 0,
         chant: 0,
         timer: null, // { minutes, startedAt, endsAt, by }
@@ -105,6 +107,8 @@ export class ZenRoomDO {
 
     const peerId = (url.searchParams.get('peer') || `peer_${Math.random().toString(36).slice(2, 8)}`).slice(0, 64);
     const name = (url.searchParams.get('name') || '同修行者').slice(0, 40);
+    const reqSpace = (url.searchParams.get('space') || '').trim().replace(/[^a-z0-9_]/gi, '').slice(0, 32) || null;
+    const reqLighting = (url.searchParams.get('lighting') || '').trim().replace(/[^a-z0-9_]/gi, '').slice(0, 24) || null;
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -137,9 +141,11 @@ export class ZenRoomDO {
 
     if (!roomObj.hostPeer || !roomObj.peers.has(roomObj.hostPeer)) {
       roomObj.hostPeer = peerId;
+      if (reqSpace) roomObj.spaceId = reqSpace;
+      if (reqLighting) roomObj.lighting = reqLighting;
     }
 
-    // Send full late-joiner state snapshot!
+    // Send full late-joiner state snapshot (including Host's authoritative spaceId, lighting & timer)!
     this.sendSafe(server, {
       type: 'snapshot',
       room: roomCode,
@@ -147,6 +153,8 @@ export class ZenRoomDO {
       seat,
       hostPeer: roomObj.hostPeer,
       isHost: roomObj.hostPeer === peerId,
+      spaceId: roomObj.spaceId,
+      lighting: roomObj.lighting,
       incense_count: roomObj.incense,
       chant_count: roomObj.chant,
       timer: this.activeTimerSnapshot(roomObj),
@@ -194,8 +202,29 @@ export class ZenRoomDO {
           return;
         }
 
+        // Host-only authoritative space style & lighting change (broadcast immediately to ALL peers!)
+        if (t === 'space_change') {
+          if (peerId !== roomObj.hostPeer) return;
+          if (msg.spaceId) roomObj.spaceId = String(msg.spaceId).replace(/[^a-z0-9_]/gi, '').slice(0, 32);
+          if (msg.lighting) roomObj.lighting = String(msg.lighting).replace(/[^a-z0-9_]/gi, '').slice(0, 24);
+          this.broadcastRoom(roomObj, {
+            type: 'space_change',
+            room: roomCode,
+            from: peerId,
+            peer: peerId,
+            name: session.name,
+            spaceId: roomObj.spaceId,
+            lighting: roomObj.lighting,
+            hostPeer: roomObj.hostPeer,
+            ts: Date.now(),
+          }, peerId);
+          return;
+        }
+
         // Lightweight Host checkpoint so late joiners & failover stay 100% synced
         if (t === 'state_checkpoint' && peerId === roomObj.hostPeer) {
+          if (msg.spaceId) roomObj.spaceId = String(msg.spaceId).replace(/[^a-z0-9_]/gi, '').slice(0, 32);
+          if (msg.lighting) roomObj.lighting = String(msg.lighting).replace(/[^a-z0-9_]/gi, '').slice(0, 24);
           if (typeof msg.incense_count === 'number') roomObj.incense = Math.max(roomObj.incense, msg.incense_count);
           if (typeof msg.chant_count === 'number') roomObj.chant = Math.max(roomObj.chant, msg.chant_count);
           if (msg.timer !== undefined) roomObj.timer = msg.timer;
@@ -211,21 +240,39 @@ export class ZenRoomDO {
           return;
         }
 
+        // Host-only authoritative timer control (non-host timer mutations are strictly ignored!)
+        if (t === 'timer_start' || t === 'timer_stop' || t === 'meditation') {
+          if (peerId !== roomObj.hostPeer) return;
+          if (t === 'timer_start' || (t === 'meditation' && msg.action === 'start')) {
+            const mins = Math.max(1, Math.min(180, Number(msg.minutes || 20)));
+            const remSec = Math.max(1, Number(msg.remainingSec || mins * 60));
+            roomObj.timer = { minutes: mins, startedAt: Date.now(), endsAt: Date.now() + remSec * 1000, by: session.name };
+            for (const s of roomObj.peers.values()) s.meditating = true;
+          } else if (t === 'timer_stop' || (t === 'meditation' && msg.action === 'stop')) {
+            roomObj.timer = null;
+            for (const s of roomObj.peers.values()) s.meditating = false;
+          }
+          this.broadcastRoom(roomObj, {
+            ...msg,
+            room: roomCode,
+            peer: peerId,
+            from: peerId,
+            name: msg.name || session.name,
+            hostPeer: roomObj.hostPeer,
+            timer: this.activeTimerSnapshot(roomObj),
+            remainingSec: this.activeTimerSnapshot(roomObj)?.remainingSec || 0,
+            peers: this.rosterList(roomObj),
+            ts: Date.now(),
+          }, peerId);
+          return;
+        }
+
         // Track room counters & recent chats even on fallback path
         if (t === 'incense') roomObj.incense++;
         if (t === 'chant') roomObj.chant += Math.max(1, Number(msg.delta || 1));
         if (t === 'chat' && msg.text) {
           roomObj.recentChats.push({ name: msg.name || session.name, text: String(msg.text).slice(0, 200), ts: Date.now() });
           if (roomObj.recentChats.length > 12) roomObj.recentChats.shift();
-        }
-        if (t === 'timer_start' || (t === 'meditation' && msg.action === 'start')) {
-          const mins = Math.max(1, Math.min(180, Number(msg.minutes || 20)));
-          roomObj.timer = { minutes: mins, startedAt: Date.now(), endsAt: Date.now() + mins * 60000, by: session.name };
-          for (const s of roomObj.peers.values()) s.meditating = true;
-        }
-        if (t === 'timer_stop' || (t === 'meditation' && msg.action === 'stop')) {
-          roomObj.timer = null;
-          for (const s of roomObj.peers.values()) s.meditating = false;
         }
 
         // Fallback relay ONLY if WebRTC P2P DataChannel isn't open (strict NAT/firewall)

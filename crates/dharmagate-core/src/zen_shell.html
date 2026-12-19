@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.5.3</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.4</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -11370,7 +11370,11 @@
       state.timerInitialSec = mins * 60; state.timerSec = mins * 60; renderTimer();
     }
     let zenSitStartedAt = 0;
-    function toggleTimer() {
+    function toggleTimer(fromRemote = false) {
+      if (!fromRemote && typeof isGuestLocked === 'function' && isGuestLocked()) {
+        setStatus('🔒 共修计时由房主统一控制，请跟随房主同步静坐');
+        return;
+      }
       if (state.timerRunning) {
         clearInterval(state.timerHandle);
         state.timerRunning = false;
@@ -11383,12 +11387,22 @@
           }
         }
         renderTimer();
+        if (!fromRemote && roomIsHost && roomWs?.readyState === 1) {
+          roomWs._rawSend?.(JSON.stringify({ type: 'timer_stop', from: peerId, name: myAvatar?.display_name || '房主' }));
+          roomWs.send(JSON.stringify({ type: 'timer_stop', from: peerId, name: myAvatar?.display_name || '房主' }));
+        }
         return;
       }
       ringBell();
       state.timerRunning = true;
       zenSitStartedAt = Date.now();
       document.body.classList.add('meditating');
+      if (!fromRemote && roomIsHost && roomWs?.readyState === 1) {
+        const mins = Math.max(1, Math.round((state.timerInitialSec || 1200) / 60));
+        const payload = JSON.stringify({ type: 'timer_start', from: peerId, name: myAvatar?.display_name || '房主', minutes: mins, remainingSec: state.timerSec || mins * 60 });
+        roomWs._rawSend?.(payload);
+        roomWs.send(payload);
+      }
       state.timerHandle = setInterval(() => {
         if (state.timerSec > 0) { state.timerSec--; renderTimer(); }
         else {
@@ -11839,22 +11853,6 @@
       scholar: { display_name: '松风茶客', tradition: '曹洞 · 吃茶去', bio: '案头一卷心经，灯下一杯清茶。', robe_color: '#2e4e42', skin_tone: '#f0d0b4', aura_color: '#86efac', hat_style: 'scholar_tea', accessory: 'scroll', posture: 'sit' },
       cat: { display_name: '禅猫小橘', tradition: '灵宠 · 欢喜禅', bio: '呼噜呼噜观呼吸，晒着月光一起打坐喵~', robe_color: '#b85a3a', skin_tone: '#f7d8b5', aura_color: '#ffd088', hat_style: 'zen_cat', accessory: 'beads', posture: 'sit' },
       deer: { display_name: '九色灵鹿', tradition: '敦煌 · 慈悲林', bio: '踏云而来，与十方善友同听清越引磬。', robe_color: '#3d7478', skin_tone: '#f4dfc4', aura_color: '#7ee6dc', hat_style: 'cloud_deer', accessory: 'lantern', posture: 'sit' },
-      rabbit: { display_name: '月宫玉兔', tradition: '净土 · 莲池月', bio: '每晚放飞一盏莲灯，愿诸众生身心安乐。', robe_color: '#5f8780', skin_tone: '#fbf6ee', aura_color: '#b8f2e6', hat_style: 'jade_rabbit', accessory: 'lantern', posture: 'sit' },
-    };
-
-    function syncLiveAvatarPreview() {
-      const cur = {
-        display_name: document.getElementById('av-name')?.value.trim() || '行者',
-        robe_color: document.getElementById('av-robe')?.value || '#3a5443',
-        skin_tone: document.getElementById('av-skin')?.value || '#e8c4a2',
-        aura_color: document.getElementById('av-aura')?.value || '#dfbd7e',
-        hat_style: document.getElementById('av-hat')?.value || 'none',
-        accessory: document.getElementById('av-acc')?.value || 'beads',
-        posture: document.getElementById('av-posture')?.value || 'sit',
-      };
-      const sw = document.getElementById('avatar-swatch');
-      if (sw) { sw.style.background = cur.robe_color; sw.style.borderColor = cur.aura_color; }
-      const nm = document.getElementById('avatar-preview-name'); if (nm) nm.textContent = cur.display_name;
       const tr = document.getElementById('avatar-preview-tradition'); if (tr) tr.textContent = document.getElementById('av-tradition')?.value || '禅宗 · 止观';
       const bi = document.getElementById('avatar-preview-bio'); if (bi) bi.textContent = document.getElementById('av-bio')?.value || '';
       // Live update SVG Song-Zen dress-up stage
@@ -12966,10 +12964,14 @@ window.addEventListener('keyup', e => {
 });
 
 function startSyncedMeditation() {
+  if (typeof isGuestLocked === 'function' && isGuestLocked()) {
+    setStatus('🔒 共修计时由房主统一控制，请跟随房主同步静坐');
+    return;
+  }
   const selMins = Number(document.getElementById('zen-co-minutes')?.value || 0);
   const mins = selMins > 0 ? selMins : Math.max(1, Math.round(state.timerInitialSec / 60));
   setTimerMinutes(mins);
-  if (!state.timerRunning) toggleTimer();
+  if (!state.timerRunning) toggleTimer(true);
   const autoMute = document.getElementById('zen-auto-mute-sit')?.checked;
   if (autoMute && voiceActive) {
     voiceMutedForSit = true;
@@ -12979,11 +12981,13 @@ function startSyncedMeditation() {
   if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
   setTimeout(() => {
     if (roomWs?.readyState === 1) {
-      roomWs.send(JSON.stringify({type: 'meditation', from: peerId, action: 'start', minutes: mins, title: currentSanctuary?.name || '共修静坐'}));
+      const p = JSON.stringify({ type: 'timer_start', from: peerId, name: myAvatar?.display_name || '房主', action: 'start', minutes: mins, remainingSec: mins * 60, title: currentSanctuary?.name || '共修静坐' });
+      roomWs._rawSend?.(p);
+      roomWs.send(p);
     }
   }, roomWs?.readyState === 1 ? 0 : 250);
   appendRoomChat('共修', `🔔 发起了 ${mins} 分钟全房同步静坐${autoMute && voiceActive ? '（已自动闭麦）' : ''}`);
-  setStatus(`🔔 已发起 ${mins} 分钟全房同步静坐 · 结束后自动记入静坐记录`);
+  setStatus(`🔔 已向全堂同步发起 ${mins} 分钟静坐 · 结束后自动记入静坐记录`);
 }
 
 let activeRoomCode = null;
@@ -13181,14 +13185,57 @@ function applyCloudRoster(list) {
   });
 }
 
+let deskActiveSpaceId = 'songfeng';
+let deskActiveLighting = 'dawn';
+
+function isGuestLocked() {
+  return Boolean(activeRoomCode && roomWs?.readyState === 1 && !roomIsHost);
+}
+
+function syncDesktopHostLocks() {
+  const locked = isGuestLocked();
+  document.querySelectorAll('#zen-world-pills button').forEach(b => {
+    b.style.opacity = locked ? '0.5' : '1';
+    b.title = locked ? '仅房主可切换道场空间样式' : '';
+  });
+  const sitBtn = document.querySelector('button[onclick="startSyncedMeditation()"]');
+  if (sitBtn) {
+    sitBtn.style.opacity = locked ? '0.55' : '1';
+    sitBtn.textContent = locked ? '🔒 跟随房主同步静坐' : '🔔 全房同步静坐 · 入定';
+  }
+}
+
+function applyAuthoritativeSpaceFromHost(spaceId, lighting, announce) {
+  if (!spaceId && !lighting) return;
+  if (spaceId) deskActiveSpaceId = spaceId;
+  if (lighting) deskActiveLighting = lighting;
+  zen3d?.setSpace?.(deskActiveSpaceId);
+  if (deskActiveLighting) {
+    zen3d?.setLighting?.(deskActiveLighting);
+    const ls = document.getElementById('lighting-select');
+    if (ls) ls.value = deskActiveLighting;
+  }
+  if (announce) {
+    appendRoomChat('共修', `🏛️ 房主已将全堂空间同步切换为「${deskActiveSpaceId}」`);
+    setStatus(`🏛️ 已跟随房主切换道场样式：${deskActiveSpaceId}`);
+  }
+}
+
 async function handleIncomingRoomMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'pong') return;
   if (msg.msgId && markRoomMsgSeen(msg.msgId)) return;
+  if (msg.type === 'space_change') {
+    applyAuthoritativeSpaceFromHost(msg.spaceId, msg.lighting, true);
+    return;
+  }
   if (msg.type === 'snapshot') {
     roomHostPeerId = msg.hostPeer || null;
     roomIsHost = Boolean(msg.isHost || roomHostPeerId === peerId);
     if (typeof msg.seat === 'number' && msg.seat < 10) zen3d?.sitOnSeat?.(msg.seat);
+    if (!roomIsHost && (msg.spaceId || msg.lighting)) {
+      applyAuthoritativeSpaceFromHost(msg.spaceId, msg.lighting, false);
+    }
     if (typeof msg.incense_count === 'number' && msg.incense_count > roomIncenseCount) {
       roomIncenseCount = msg.incense_count;
       const pill = document.getElementById('zen-incense-total');
@@ -13199,13 +13246,16 @@ async function handleIncomingRoomMessage(msg) {
       if (cp) cp.textContent = `📿 共念 ${msg.chant_count} 声`;
     }
     if (msg.timer && msg.timer.remainingSec > 0 && !state.timerRunning) {
-      setTimerMinutes(Math.max(1, Math.ceil(msg.timer.remainingSec / 60)));
-      toggleTimer();
+      state.timerInitialSec = (msg.timer.minutes || 20) * 60;
+      state.timerSec = msg.timer.remainingSec;
+      renderTimer();
+      toggleTimer(true);
     }
     if (Array.isArray(msg.recent_chats)) {
       msg.recent_chats.forEach(c => appendRoomChat(c.name || '同修', c.text || ''));
     }
     applyCloudRoster(msg.peers || []);
+    syncDesktopHostLocks();
     const pill = document.getElementById('zen-room-pill');
     if (pill) pill.textContent = roomIsHost ? `房间 ${activeRoomCode} · 👑房主主机` : `房间 ${activeRoomCode}`;
     if (!roomIsHost && roomHostPeerId && roomHostPeerId !== peerId) {
@@ -13218,6 +13268,7 @@ async function handleIncomingRoomMessage(msg) {
     roomHostPeerId = msg.hostPeer || roomHostPeerId;
     roomIsHost = (roomHostPeerId === peerId);
     applyCloudRoster(msg.peers || []);
+    syncDesktopHostLocks();
     if (msg.type === 'peer_join' && msg.peer && msg.peer !== peerId) {
       appendRoomChat('共修', `🪷 ${msg.name || '同修'} 进入道场入席（席位 #${(msg.seat || 0) + 1}）`);
     }
@@ -13277,12 +13328,15 @@ async function handleIncomingRoomMessage(msg) {
   }
   if ((msg.type === 'meditation' || msg.type === 'timer_start' || msg.type === 'timer_stop') && msg.from !== peerId && msg.peer !== peerId) {
     if (msg.type === 'timer_start' || msg.action === 'start') {
-      setTimerMinutes(msg.minutes || 20);
-      if (!state.timerRunning) toggleTimer();
-      appendRoomChat('共修', `🔔 ${msg.name || '同修'}发起了 ${msg.minutes || 20} 分钟同步静坐`);
+      const mins = msg.minutes || 20;
+      state.timerInitialSec = mins * 60;
+      state.timerSec = msg.remainingSec || mins * 60;
+      renderTimer();
+      if (!state.timerRunning) toggleTimer(true);
+      appendRoomChat('共修', `🔔 房主 ${msg.name || ''} 发起了 ${mins} 分钟同步静坐`);
     } else if (msg.type === 'timer_stop' || msg.action === 'stop') {
-      if (state.timerRunning) toggleTimer();
-      appendRoomChat('共修', `🔔 ${msg.name || '同修'}结束了同步静坐`);
+      if (state.timerRunning) toggleTimer(true);
+      appendRoomChat('共修', `🔔 房主 ${msg.name || ''} 结束了同步静坐`);
     }
     return;
   }
@@ -13347,9 +13401,13 @@ function connectZenRoom(roomCode, useLocalFallback = false) {
   if (roomWs) { try { roomWs.onclose = null; roomWs.onerror = null; roomWs.close(); } catch {} }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const nick = myAvatar?.display_name || '清衫居士';
+  const initSp = currentSanctuary?.theme || deskActiveSpaceId || 'songfeng';
+  const initLt = document.getElementById('lighting-select')?.value || deskActiveLighting || 'dawn';
+  deskActiveSpaceId = initSp;
+  deskActiveLighting = initLt;
   const wsUrl = useLocalFallback
     ? `${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`
-    : `${GLOBAL_SIGNAL_RELAY_WS}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}&name=${encodeURIComponent(nick)}&role=host`;
+    : `${GLOBAL_SIGNAL_RELAY_WS}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}&name=${encodeURIComponent(nick)}&space=${encodeURIComponent(initSp)}&lighting=${encodeURIComponent(initLt)}&role=host`;
   const ws = new WebSocket(wsUrl);
   const rawSend = ws.send.bind(ws);
   ws._rawSend = rawSend;
@@ -14288,7 +14346,13 @@ window.appendDedicationVerse = appendDedicationVerse;
 window.filterMomentsLocal = filterMomentsLocal;
 
 // --- UI #4 & UI #5 (v0.5.5) 3D World Quick Switcher & Reader Progress Silk ---
-function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn) {
+function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn, fromRemote = false) {
+  if (!fromRemote && typeof isGuestLocked === 'function' && isGuestLocked()) {
+    setStatus('🔒 仅房主可切换道场空间样式，您已自动跟随房主空间');
+    return;
+  }
+  deskActiveSpaceId = spaceId;
+  if (lightMode) deskActiveLighting = lightMode;
   document.querySelectorAll('#zen-world-pills button').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const bn = document.getElementById('zen-stage-hall-banner');
@@ -14300,7 +14364,14 @@ function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn) {
     if (ls) ls.value = lightMode;
   }
   ringBell(spaceId === 'lotus' ? 'bowl' : 'yinqing');
-  setStatus(`已切换 3D 宋风禅境：${bannerLabel}`);
+  if (!fromRemote && roomIsHost && roomWs?.readyState === 1) {
+    const p = JSON.stringify({ type: 'space_change', from: peerId, name: myAvatar?.display_name || '房主', spaceId: deskActiveSpaceId, lighting: deskActiveLighting });
+    roomWs._rawSend?.(p);
+    roomWs.send(p);
+    setStatus(`🏛️ 已向全堂同步切换 3D 禅境：${bannerLabel}`);
+  } else {
+    setStatus(`已切换 3D 宋风禅境：${bannerLabel}`);
+  }
 }
 window.switch3dWorldQuick = switch3dWorldQuick;
 function pilgrimRandomSite() {
