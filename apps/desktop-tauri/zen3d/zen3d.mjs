@@ -56,7 +56,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(SKY_THEMES.dawn.fog, SKY_THEMES.dawn.fogDensity);
+  scene.fog = new THREE.FogExp2(SKY_THEMES.dawn.fog, (SKY_THEMES.dawn.fogDensity || 0.015) * 0.42);
 
   // Real IBL PBR Environment Reflections (bronze, gold, celadon & lacquer look authentic!)
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -406,7 +406,7 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     }
   });
   canvas.addEventListener('wheel', (e) => {
-    camState.targetDist = Math.max(3.4, Math.min(14.5, camState.targetDist + e.deltaY * 0.004));
+    camState.targetDist = Math.max(3.4, Math.min(68.0, camState.targetDist + e.deltaY * 0.012));
   }, { passive: true });
 
   // Resize observer
@@ -688,8 +688,14 @@ export function createZen3DEngine(canvas, callbacks = {}) {
         camState.targetYaw = 0; camState.targetPitch = 0.14; camState.targetDist = 4.6;
         camState.targetLookAt.set(0, 1.05, -1.2);
       } else if (mode === 'courtyard') {
-        camState.targetYaw = 0.42; camState.targetPitch = 0.34; camState.targetDist = 11.2;
-        camState.targetLookAt.set(0, 0.9, 0.0);
+        camState.targetYaw = 0.48; camState.targetPitch = 0.36; camState.targetDist = 22.0;
+        camState.targetLookAt.set(0, 1.8, 2.0);
+      } else if (mode === 'aerial') {
+        camState.targetYaw = 0.62; camState.targetPitch = 0.56; camState.targetDist = 44.0;
+        camState.targetLookAt.set(0, 1.2, 2.5);
+      } else if (mode === 'free') {
+        camState.targetYaw = 0.25; camState.targetPitch = 0.28; camState.targetDist = 28.0;
+        camState.targetLookAt.set(0, 2.2, 4.0);
       } else {
         camState.targetYaw = 0; camState.targetPitch = 0.22; camState.targetDist = 6.8;
         camState.targetLookAt.set(0, 1.05, -0.45);

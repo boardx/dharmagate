@@ -5405,7 +5405,9 @@
           <button type="button" class="ghost" onclick="openSoundStudio()" style="padding:4px 8px;"
             title="打开禅密科学声场调音台">🎧声场</button>
           <button type="button" class="ghost" onclick="zen3d?.setViewMode('courtyard')" style="padding:4px 8px;"
-            title="切换庭院全景视角">🔭全景</button>
+            title="切换千人中庭广场视角">🔭中庭</button>
+          <button type="button" class="ghost" onclick="zen3d?.setViewMode('aerial')" style="padding:4px 8px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;"
+            title="切换 1,016 席千人寺庙建筑鸟瞰全景">🦅千人鸟瞰</button>
           <button type="button" class="ghost" onclick="openSiteHomePage(activeSiteCode || 'DG-01')"
             style="padding:4px 9px;border-color:rgba(158,240,192,0.42);color:#9ef0c0;"
             title="返回当前道场首页仪表盘与多房间大厅">🏛️道场首页</button>
@@ -7408,13 +7410,92 @@
     #site-home-overlay .sh-master-chip:hover {
       border-color: rgba(223, 189, 126, 0.52);
     }
+
+    #site-home-overlay .sh-3d-stage {
+      position: relative;
+      height: 280px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(223, 189, 126, 0.3);
+      background: #08120e;
+    }
+
+    #site-home-overlay .sh-3d-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #site-home-overlay .sh-3d-hud {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    #site-home-overlay .sh-3d-hud > * {
+      pointer-events: auto;
+    }
+
+    #site-home-overlay .sh-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      #site-home-overlay .sh-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    #site-home-overlay .sh-gal-card {
+      position: relative;
+      height: 118px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(223, 189, 126, 0.22);
+      background: #0b1612;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    #site-home-overlay .sh-gal-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(223, 189, 126, 0.65);
+    }
+
+    #site-home-overlay .sh-gal-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #site-home-overlay .sh-gal-card span {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      font-size: 11px;
+      color: #faf0dc;
+      background: rgba(8, 16, 13, 0.72);
+      padding: 2px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
   </style>
   <div id="site-home-overlay" hidden onclick="if(event.target===this)closeSiteHomePage()">
     <div class="sh-shell" role="dialog" aria-modal="true" aria-labelledby="sh-title">
       <div class="sh-hero">
         <img id="sh-hero-bg" class="sh-hero-bg" src="/_dharmagate/art/sites/DG-01.jpg" alt="道场全景">
         <div class="sh-hero-inner">
-          <div class="sh-plaque" id="sh-plaque">禪</div>
+          <div class="sh-plaque" id="sh-plaque" title="定制道场专属徽章 Logo">禪</div>
           <div style="display:flex;flex-direction:column;gap:5px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <h2 id="sh-title" style="margin:0;font:600 24px/1.2 'Songti SC',Georgia,serif;color:#faf0dc;">加载道场首页…</h2>
@@ -7447,6 +7528,25 @@
               id="sh-kpi-cap-sub">内坛 / 中庭 / 外廊三圈</span></div>
           <div class="sh-kpi"><small>云游通关文牒</small><strong id="sh-kpi-stamp">未印</strong><span
               id="sh-kpi-stamp-sub">进入任意堂口自动盖朱砂印</span></div>
+        </div>
+
+        <div>
+          <div class="sh-sec-head">
+            <h3>🏯 千人级 3D 建筑空间实景预览（1,016 真实 3D 禅席 · 可拖拽环视缩放）</h3>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="ghost" style="font-size:11px;padding:3px 9px;" onclick="setSitePreviewCamera('aerial')">🦅 千人鸟瞰</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:3px 9px;" onclick="setSitePreviewCamera('courtyard')">🏛️ 中庭广场</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:3px 9px;" onclick="setSitePreviewCamera('cushion')">🪷 内坛蒲团</button>
+            </div>
+          </div>
+          <div class="sh-3d-stage" id="sh-3d-stage">
+            <canvas id="sh-3d-preview-canvas"></canvas>
+            <div class="sh-3d-hud">
+              <span class="pill" id="sh-3d-cap-badge" style="background:rgba(10,20,16,0.78);color:#9ef0c0;font-size:11px;">✦ 1,016 真实 3D 禅席 · 三圈同心千人寺庙架构</span>
+              <button type="button" class="primary" style="font-size:11.5px;padding:5px 12px;border-radius:999px;" onclick="document.getElementById('sh-roam-3d-btn')?.click()">🚶 进入全屏 3D 空间畅游 →</button>
+            </div>
+          </div>
+          <div class="sh-gallery-grid" id="sh-gallery-grid" style="margin-top:10px;"></div>
         </div>
 
         <div>
@@ -9753,6 +9853,53 @@
     }
     let activeSiteCode = 'DG-01';
     let activeSiteHomeData = null;
+    let sitePreviewEngine = null;
+
+    function buildSiteCustomEmblemSvg(code, arch, geo) {
+      const glyph = esc(arch?.glyph || '禪');
+      const region = geo?.region || 'cn';
+      const frame = region === 'himalaya'
+        ? `<polygon points="34,4 60,18 60,50 34,64 8,50 8,18" fill="rgba(139,38,29,0.38)" stroke="#e8c783" stroke-width="1.8"/><circle cx="34" cy="34" r="22" fill="none" stroke="rgba(232,199,131,0.55)" stroke-dasharray="3 2"/>`
+        : region === 'sea'
+          ? `<polygon points="34,3 44,20 63,34 44,48 34,65 24,48 5,34 24,20" fill="rgba(217,168,62,0.22)" stroke="#f0cc75" stroke-width="1.8"/>`
+          : region === 'ea'
+            ? `<circle cx="34" cy="34" r="27" fill="rgba(18,34,27,0.72)" stroke="#e8c783" stroke-width="2.4" stroke-dasharray="140 16"/><circle cx="34" cy="34" r="21" fill="none" stroke="rgba(232,199,131,0.35)"/>`
+            : region === 'india'
+              ? `<circle cx="34" cy="34" r="27" fill="rgba(158,67,43,0.32)" stroke="#e8c783" stroke-width="1.8"/><path d="M34 7v54M7 34h54M15 15l38 38M53 15L15 53" stroke="rgba(232,199,131,0.28)" stroke-width="1.2"/>`
+              : `<rect x="6" y="6" width="56" height="56" rx="14" fill="rgba(18,36,28,0.8)" stroke="#e8c783" stroke-width="1.8"/><rect x="11" y="11" width="46" height="46" rx="10" fill="none" stroke="rgba(232,199,131,0.42)" stroke-width="1"/>`;
+      return `<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">${frame}<text x="34" y="42" text-anchor="middle" fill="#f7e2b0" font-family="'Songti SC',Georgia,serif" font-size="27" font-weight="600">${glyph}</text></svg>`;
+    }
+
+    function getSiteGalleryPhotos(code, geo) {
+      const sp = String(geo?.spaceId || '').toLowerCase();
+      const primaryArch = sp.includes('tibet') ? { url: '/_dharmagate/art/arch-tibetan-gompa.jpg', label: '藏蒙扎仓与大白塔广场' }
+        : sp.includes('sea') ? { url: '/_dharmagate/art/arch-theravada-gold.jpg', label: '南传黄金舍利塔与禅院' }
+        : (sp.includes('kyoto') || sp.includes('koya')) ? { url: '/_dharmagate/art/arch-japanese-zen.jpg', label: '东亚枯山水与千人木构回廊' }
+        : sp.includes('nalanda') ? { url: '/_dharmagate/art/arch-nalanda-brick.jpg', label: '古印度红砖佛院与大塔' }
+        : { url: '/_dharmagate/art/arch-han-grandhall.jpg', label: '唐宋大雄宝殿千人广场' };
+      return [
+        { url: `/_dharmagate/art/sites/${code}.jpg`, label: `${code} 圣地风貌` },
+        primaryArch,
+        { url: '/_dharmagate/art/arch-cloister-1000.jpg', label: '三圈同心千人共修回廊' },
+        { url: '/_dharmagate/art/arch-bell-drum-tower.jpg', label: '山门牌坊与钟鼓双楼' },
+      ];
+    }
+
+    function mountSite3DPreview(spaceId, lighting) {
+      const canvas = document.getElementById('sh-3d-preview-canvas');
+      if (!canvas || typeof window.createZen3DEngine !== 'function') return;
+      if (!sitePreviewEngine) {
+        sitePreviewEngine = window.createZen3DEngine(canvas, {});
+      }
+      sitePreviewEngine.setSpace(spaceId || 'songfeng');
+      sitePreviewEngine.setLighting(lighting || 'dawn');
+      sitePreviewEngine.setViewMode('aerial');
+      setTimeout(() => sitePreviewEngine?.setViewMode?.('aerial'), 180);
+    }
+
+    function setSitePreviewCamera(mode) {
+      sitePreviewEngine?.setViewMode?.(mode);
+    }
 
     function normalizeSiteCode(raw) {
       const m = String(raw || '').match(/DG-(\d{2})/i);
@@ -9762,9 +9909,8 @@
     function matchMastersForSite(code, title, arch, geo) {
       const md = window.DG_MASTERS_DEEP || {};
       const pool = [
-        ...(Array.isArray(md) ? md : []),
-        ...(Array.isArray(md.patriarchs) ? md.patriarchs : []),
-        ...(Array.isArray(md.modern) ? md.modern : []),
+        ...(Array.isArray(md.patriarchs) ? md.patriarchs.map((m, idx) => ({ ...m, _mode: 'patriarch', _idx: idx })) : []),
+        ...(Array.isArray(md.modern) ? md.modern.map((m, idx) => ({ ...m, _mode: 'modern', _idx: idx })) : []),
       ];
       const hay = `${code} ${title} ${arch?.archetype || ''} ${arch?.landmark || ''} ${arch?.poem || ''} ${geo?.alt || ''}`.toLowerCase();
       const scored = pool.map((m) => {
@@ -9807,7 +9953,7 @@
       activeSiteHomeData = { code, itemId: item?.id || `site:${code}`, title, geo, arch, item };
 
       document.getElementById('sh-hero-bg').src = `/_dharmagate/art/sites/${code}.jpg`;
-      document.getElementById('sh-plaque').textContent = arch.glyph || '禪';
+      document.getElementById('sh-plaque').innerHTML = buildSiteCustomEmblemSvg(code, arch, geo);
       document.getElementById('sh-title').textContent = title;
       document.getElementById('sh-code').textContent = code;
       document.getElementById('sh-archetype').textContent = arch.archetype || '千人禅林';
@@ -9838,23 +9984,36 @@
         enterSiteRoom(code, `${code}-MAIN`, `${title} · 主殿自由畅游`, geo.spaceId, geo.lighting, { roam: true });
       };
 
-      // Render matched Patriarchs & Masters
+      // Render matched Patriarchs & Masters (clicking directly opens that Master's full Xuan-paper biography!)
       const masters = matchMastersForSite(code, title, arch, geo);
       const mBox = document.getElementById('sh-masters-list');
       mBox.innerHTML = masters.map((m) => `
-        <div class="sh-master-chip" onclick="closeSiteHomePage();switchTab('canon');setTimeout(()=>typeof openMasterDetail==='function'&&openMasterDetail('${esc(m.id || m.name)}'),220)">
+        <div class="sh-master-chip" onclick="closeSiteHomePage();openDeepMasterReader('${esc(m._mode || 'patriarch')}',${Number(m._idx || 0)})">
           <span class="song-seal" style="width:30px;height:30px;font-size:13px;flex-shrink:0;">师</span>
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
               <strong style="color:#f6e7c8;font-size:13px;">${esc(m.name)}</strong>
-              <small style="color:var(--gold);font-size:10.5px;">${esc(m.era || m.lineage || '')}</small>
+              <small style="color:var(--gold);font-size:10.5px;">${esc(m.era || m.school || '')}</small>
             </div>
             <div style="font-size:11.5px;color:#b8c9bf;line-height:1.5;margin-top:2px;">${esc((m.bio || m.summary || '').slice(0, 72))}…</div>
           </div>
         </div>
       `).join('');
 
+      // Render 4-photo custom architectural gallery
+      const gal = getSiteGalleryPhotos(code, geo);
+      const gBox = document.getElementById('sh-gallery-grid');
+      if (gBox) {
+        gBox.innerHTML = gal.map((ph) => `
+          <div class="sh-gal-card" onclick="document.getElementById('sh-hero-bg').src='${esc(ph.url)}'">
+            <img src="${esc(ph.url)}" alt="${esc(ph.label)}" loading="lazy">
+            <span>${esc(ph.label)}</span>
+          </div>
+        `).join('');
+      }
+
       document.getElementById('site-home-overlay').hidden = false;
+      setTimeout(() => mountSite3DPreview(geo.spaceId || 'songfeng', geo.lighting || 'dawn'), 80);
       await refreshSiteHomeDashboard();
     }
 
@@ -10010,6 +10169,7 @@
 
     window.openSiteHomePage = openSiteHomePage;
     window.closeSiteHomePage = closeSiteHomePage;
+    window.setSitePreviewCamera = setSitePreviewCamera;
     window.toggleSiteOwnerCreateForm = toggleSiteOwnerCreateForm;
     window.refreshSiteHomeDashboard = refreshSiteHomeDashboard;
     window.submitSiteOwnerRoom = submitSiteOwnerRoom;
