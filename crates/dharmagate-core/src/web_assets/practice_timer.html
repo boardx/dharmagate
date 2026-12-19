@@ -227,6 +227,19 @@ header[data-dg-unified-nav][data-dg-nav-variant="compact"] .dg-mobile-menu{displ
   body[data-theme=night] .dg-m-chip.active{background:rgba(223,189,126,0.2);border-color:#e4c078;color:#f8e8c2;}
   html[data-dg-timer-fullscreen="true"] .dg-m-mode-bar,
   html[data-dg-timer-fullscreen="true"] .dg-m-card{display:none!important;}
+  /* Responsive non-fullscreen layout & completion-state zero-overlap fix */
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-panel{justify-content:flex-start!important;gap:clamp(8px,1.5dvh,14px)!important;padding-bottom:28px!important;overflow-y:auto!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-face{flex:0 0 auto!important;min-height:auto!important;padding:4px 0!important;gap:6px!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-disc{width:clamp(180px,min(38dvh,64vw),340px)!important;height:auto!important;aspect-ratio:1/1!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-center .clock{font-size:clamp(38px,8.5vmin,72px)!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .buttons.main-actions{position:relative!important;z-index:2!important;flex:0 0 auto!important;margin:2px 0!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] #session-summary.completion-card{position:relative!important;z-index:2!important;flex:0 0 auto!important;width:min(520px,94%)!important;margin:4px auto 12px!important;padding:14px 18px!important;border-radius:12px!important;box-sizing:border-box!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-panel:has(#session-summary:not([hidden])) .timer-disc{width:clamp(146px,min(25dvh,46vw),204px)!important;}
+  html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-panel:has(#session-summary:not([hidden])) .timer-center .clock{font-size:clamp(32px,6vmin,48px)!important;}
+  @media(max-height:740px),(max-width:860px){
+    html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .timer-disc{width:clamp(164px,min(32dvh,56vw),260px)!important;}
+    html:not([data-dg-timer-fullscreen="true"]) body[data-view=timer] .focus-title{font-size:clamp(18px,3vmin,24px)!important;margin:0!important;}
+  }
   #dg-fs-mantra-box{display:none;flex-direction:column;align-items:center;gap:6px;margin-top:14px;pointer-events:auto;}
   html[data-dg-timer-fullscreen="true"] #dg-fs-mantra-box.enabled{display:flex!important;}
   #dg-fs-mantra-syls{font:600 clamp(22px,3.2vmin,34px)/1.35 "Songti SC",Georgia,serif;letter-spacing:0.22em;color:#234436;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;}
