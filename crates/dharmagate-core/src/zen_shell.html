@@ -5423,8 +5423,8 @@
             title="电影级 360° 巡航 + 莲灯齐飞">🎬漫游</button>
           <button id="zen-back-home" class="ghost" style="padding:4px 8px;">首页</button>
         </div>
-        <div class="zen-world-pills" id="zen-world-pills" aria-label="一键切换 10 大跨宗派 3D 道场（中国·日本·西藏·东南亚·印度）"
-          style="flex-wrap:wrap;justify-content:center;max-width:min(860px,94vw);">
+        <!-- Fixed per-site architecture: style pills hidden in 3D hall (styles are chosen when creating a new custom room) -->
+        <div class="zen-world-pills" id="zen-world-pills" hidden style="display:none!important;" aria-hidden="true">
           <button type="button" class="active" onclick="switch3dWorldQuick('songfeng','中国禅宗 · 松风临水榭','dawn',this)">🏯
             松风禅</button>
           <button type="button" onclick="switch3dWorldQuick('zhulin','中国茶禅 · 竹林听泉院','noon',this)">🎋 竹林茶</button>
@@ -7515,7 +7515,7 @@
           <button type="button" class="ghost" onclick="toggleSiteOwnerCreateForm()"
             style="padding:8px 14px;font-size:12.5px;border-radius:999px;border-color:rgba(223,189,126,0.55);color:var(--gold);">👑
             新建我的专属房间</button>
-          <button type="button" class="ghost" onclick="closeSiteHomePage()"
+          <button type="button" class="ghost" id="sh-back-earth-btn" onclick="closeSiteHomePage();switchTab('sites');"
             style="padding:8px 12px;font-size:12.5px;border-radius:999px;">← 返回地球</button>
         </div>
       </div>
@@ -11854,14 +11854,6 @@
 
     async function loadAvatarData() {
       try {
-        const { avatar } = await (await fetch('/api/zen/avatar')).json();
-        if (!avatar) return;
-        myAvatar = avatar;
-        document.getElementById('av-name').value = avatar.display_name || '行者';
-        document.getElementById('av-robe').value = avatar.robe_color || '#3a5443';
-        document.getElementById('av-skin').value = avatar.skin_tone || '#e8c4a2';
-        document.getElementById('av-aura').value = avatar.aura_color || '#dfbd7e';
-        document.getElementById('av-hat').value = avatar.hat_style || 'none';
         document.getElementById('av-acc').value = avatar.accessory || 'beads';
         document.getElementById('av-posture').value = avatar.posture || 'sit';
         zen3d?.setLocalAvatar(myAvatar);
@@ -14090,7 +14082,7 @@ async function fetchRealPracticeHistory(force = false) {
   });
   const visits = visitsRes.items || [];
   visits.forEach(v => {
-    const b = ensure(parseTsToLocalDayKey(v.last_visited_at || v.visited_at || v.created_at));
+    const b = ensure(parseTsToLocalDayKey(v.visited_at || v.created_at));
     if (b) b.visitCount++;
   });
   const notes = notesRes.items || [];
@@ -14998,7 +14990,7 @@ window.submitStructuredFeedback = submitStructuredFeedback;
       ];
 
       function ensureZenPanelVisible() {
-        if (typeof switchTab === 'function' && (typeof state === 'undefined' || state.tab !== 'zen')) switchTab('zen');
+        if (typeof switchTab === 'function') switchTab('zen');
         const sb = document.getElementById('zen-sidebar');
         if (sb && sb.hidden && typeof toggleZenDrawer === 'function') toggleZenDrawer(true);
         if (typeof switchZenSub === 'function') switchZenSub('party');
@@ -15068,10 +15060,10 @@ window.submitStructuredFeedback = submitStructuredFeedback;
             },
             {
               title: '第 2 步 · 朝圣五台山文殊菩萨道场（DG-04）',
-              desc: '点击「帮我执行并推进」或搜索/点选地球道场，打开「DG-04 五台山」道场首页查看千年建筑考据与祖师法脉。',
-              target: '#sites-filter',
+              desc: '点击「帮我执行并推进」或点击数字地球，打开「DG-04 五台山」道场首页查看千年建筑考据与祖师法脉。',
+              target: '#sites-globe-stage',
               reward: 40,
-              prepare: () => { if (typeof state === 'undefined' || state.tab !== 'sites') switchTab('sites'); },
+              prepare: () => { switchTab('sites'); },
               run: () => { if (typeof openSiteHomePage === 'function') openSiteHomePage('DG-04'); }
             },
             {
@@ -15273,7 +15265,7 @@ window.submitStructuredFeedback = submitStructuredFeedback;
             <div class="jh-item ${done ? 'done' : (inProg ? 'in-progress' : '')}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <strong style="font-size:13.5px;color:#f6e7c8;">${j.title}</strong>
-                <span class="pill" style="font-size:10.5px;white-space:nowrap;flex-shrink:0;color:${done ? '#9ef0c0' : '#e8c783'};">${done ? '✅ 已圆满' : (inProg ? '⏳ 进行中' : '+' + j.reward + ' 福慧')}</span>
+                <span class="pill" style="font-size:10.5px;color:${done ? '#9ef0c0' : '#e8c783'};">${done ? '✅ 已圆满' : (inProg ? '⏳ 进行中' : '+' + j.reward + ' 福慧')}</span>
               </div>
               <div style="font-size:12px;color:#c2d4ca;line-height:1.55;">${j.desc}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">

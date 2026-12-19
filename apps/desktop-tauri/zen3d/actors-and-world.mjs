@@ -689,40 +689,40 @@ function buildSacredDeityStatue(siteDNA, mats) {
   const g = new THREE.Group();
   g.position.set(0, 0.18, -2.45);
 
-  // Carved 3-Tier Sumeru Lotus Pedestal (须弥莲花宝座)
+  // Carved 3-Tier Grand Han-Chinese Sumeru Lotus Pedestal (须弥莲花宝座)
   const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
-  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.92, 0.48, 8), baseCol);
+  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.88, 2.18, 0.48, 8), baseCol);
   sumeruBase.position.y = 0.24;
-  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.48, 0.38, 8), accentGold);
-  sumeruMid.position.y = 0.66;
-  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.15, 0.30, 20), accentGold);
-  lotusSeat.position.y = 1.00;
+  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.68, 0.36, 8), accentGold);
+  sumeruMid.position.y = 0.64;
+  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.32, 0.28, 24), accentGold);
+  lotusSeat.position.y = 0.94;
   g.add(sumeruBase, sumeruMid, lotusSeat);
 
-  // Radiant Golden Mandorla Halo behind the museum sculpture
-  const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.44, 40), accentGold);
-  outerHalo.position.set(0, 2.25, -0.58);
-  const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.18, 36), haloGlowMat);
-  innerHalo.position.set(0, 2.25, -0.62);
+  // Monumental Radiant Golden Mandorla Halo framing the 2.75m Han-Chinese Gilded Buddha
+  const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.98, 48), accentGold);
+  outerHalo.position.set(0, 2.55, -0.72);
+  const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.62, 44), haloGlowMat);
+  innerHalo.position.set(0, 2.55, -0.76);
   g.add(outerHalo, innerHalo);
 
-  // Flanking Golden Temple Lamps + Warm Museum Spotlights illuminating the real laser-scanned sculpture
-  [-2.65, 2.65].forEach((lx) => {
-    const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.35, 12), accentGold);
-    lampStand.position.set(lx, 1.18, 0.42);
-    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), mats.lanternGlow);
-    lampFlame.position.set(lx, 2.48, 0.42);
+  // Flanking Golden Temple Lamps (widened to ±3.45m so the grand Buddha dominates center altar)
+  [-3.45, 3.45].forEach((lx) => {
+    const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.65, 12), accentGold);
+    lampStand.position.set(lx, 1.32, 0.45);
+    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), mats.lanternGlow);
+    lampFlame.position.set(lx, 2.78, 0.45);
     g.add(lampStand, lampFlame);
   });
-  const spotL = new THREE.PointLight(0xffe1a6, 2.6, 12);
-  spotL.position.set(-1.8, 4.2, 2.2);
-  const spotR = new THREE.PointLight(0xffcf82, 2.2, 12);
-  spotR.position.set(1.8, 3.8, 2.2);
+  const spotL = new THREE.PointLight(0xffe1a6, 3.2, 14);
+  spotL.position.set(-2.2, 4.6, 2.5);
+  const spotR = new THREE.PointLight(0xffcf82, 2.8, 14);
+  spotR.position.set(2.2, 4.2, 2.5);
   g.add(spotL, spotR);
 
-  // Async mount of real CC0 Smithsonian Museum 3D Laser Scan (.glb)
+  // Async mount of Intact Complete Museum 3D Seated Buddha (.glb)
   const mountNode = new THREE.Group();
-  mountNode.position.set(0, 1.08, 0.08);
+  mountNode.position.set(0, 1.04, 0.06);
   g.add(mountNode);
 
   loadMuseumGlb(glbFile).then((template) => {
@@ -734,26 +734,26 @@ function buildSacredDeityStatue(siteDNA, mats) {
     box.getSize(size);
     box.getCenter(center);
 
-    // Fit cleanly beneath the pavilion eaves (1.08m base + 1.85m seated Buddha = 2.93m total) so full head-to-lotus is framed!
+    // Monumental 2.75m Seated Buddha (grand Han-Chinese temple presence on the Sumeru Lotus Pedestal!)
     const isRelief = glbFile === 'amitabha-paradise.glb' || glbFile === 'buddhas-gathering.glb';
     const scale = isRelief
-      ? (2.65 / (Math.max(size.x, size.y) || 1))
-      : (1.85 / (size.y || 1));
+      ? (3.15 / (Math.max(size.x, size.y) || 1))
+      : (2.75 / (size.y || 1));
 
     const wrapper = new THREE.Group();
     clone.scale.setScalar(scale);
     clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
     wrapper.add(clone);
 
-    // Preserve Smithsonian laser-scanned texture/normal maps while applying warm illuminated museum patina
+    // Rich Han-Chinese Tang/Song gilded bronze & regional sacred patina while preserving fine carved mesh detail
     const tintMap = {
-      gold:         { color: 0xf7d88b, emissive: 0x3b2706, metalness: 0.34, roughness: 0.34 },
-      tibetan_gold: { color: 0xf9cd5c, emissive: 0x422a04, metalness: 0.38, roughness: 0.30 },
-      emerald:      { color: 0x52d6a0, emissive: 0x0b3624, metalness: 0.20, roughness: 0.26 },
-      jade:         { color: 0xf0faf5, emissive: 0x1e2c26, metalness: 0.12, roughness: 0.28 },
-      dark_wood:    { color: 0x9c7658, emissive: 0x24160c, metalness: 0.14, roughness: 0.52 },
-      sandstone:    { color: 0xe6c8a2, emissive: 0x2c2012, metalness: 0.08, roughness: 0.68 },
-      stone:        { color: 0xe2dfd4, emissive: 0x26241e, metalness: 0.08, roughness: 0.72 },
+      gold:         { color: 0xf7cf66, emissive: 0x452b05, metalness: 0.46, roughness: 0.28 },
+      tibetan_gold: { color: 0xf9c84a, emissive: 0x4a2e04, metalness: 0.52, roughness: 0.24 },
+      emerald:      { color: 0x52d6a0, emissive: 0x0b3624, metalness: 0.22, roughness: 0.24 },
+      jade:         { color: 0xf2faf6, emissive: 0x202e28, metalness: 0.14, roughness: 0.26 },
+      dark_wood:    { color: 0xa47c58, emissive: 0x28180c, metalness: 0.16, roughness: 0.48 },
+      sandstone:    { color: 0xe8caa4, emissive: 0x2e2112, metalness: 0.08, roughness: 0.64 },
+      stone:        { color: 0xe4e0d5, emissive: 0x28251e, metalness: 0.08, roughness: 0.68 },
     };
     const finish = tintMap[dmat] || tintMap.gold;
     let meshCount = 0;
@@ -1089,9 +1089,9 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
 
   // 3. Distinct Architectural Superstructure per World!
   if (isCloud) {
-    // 3-Tier Shimmering Golden Summit Pagoda (峨眉金顶宝塔) behind altar — open sky above!
+    // 3-Tier Shimmering Golden Summit Pagoda (峨眉金顶宝塔) placed cleanly in rear courtyard (z=-10.2) — ZERO overlap with central Buddha!
     const pagoda = new THREE.Group();
-    pagoda.position.set(0, 0.18, -3.7);
+    pagoda.position.set(0, 0.18, -10.2);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.8, 0.7, 8), mats.stone);
     base.position.y = 0.35;
     pagoda.add(base);
@@ -1109,9 +1109,9 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     pagoda.add(spire);
     root.add(pagoda);
   } else if (isNalanda) {
-    // Authentic Ancient Indian Terracotta Brick Mahastupa (那烂陀大佛塔) + Arched Sandstone Colonnade!
+    // Authentic Ancient Indian Terracotta Brick Mahastupa (那烂陀大佛塔) placed cleanly in rear courtyard (z=-10.0) — ZERO overlap with central Buddha!
     const stupa = new THREE.Group();
-    stupa.position.set(0, 0.18, -3.85);
+    stupa.position.set(0, 0.18, -10.0);
     const sBase1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 2.8), mats.terracotta);
     sBase1.position.y = 0.42;
     const sBase2 = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.7, 2.2), mats.terracotta);

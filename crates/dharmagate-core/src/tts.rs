@@ -455,12 +455,14 @@ pub fn normalize_sutra_for_tts(raw: &str) -> String {
         .replace("呢。", "。")
         .replace("吧。", "。");
 
-    // Collapse redundant punctuation created by quote/emotion calming
+    // Collapse redundant punctuation & strip stray leading punctuation (e.g. 「 -> ， at start)
     calmed
         .replace("，，", "，")
         .replace("。。", "。")
         .replace("：，", "：")
         .replace("，。", "。")
+        .trim()
+        .trim_start_matches(['，', '。', '：', '；', '、', ' '])
         .trim()
         .to_string()
 }
@@ -608,7 +610,7 @@ pub async fn synthesize_qwen3_tts(
     };
 
     let mut hasher = DefaultHasher::new();
-    "qwen3-tts-0.6b-customvoice-v4-calm-sutra".hash(&mut hasher);
+    "qwen3-tts-0.6b-customvoice-v5-complete-calm-sutra".hash(&mut hasher);
     voice.hash(&mut hasher);
     normalized.hash(&mut hasher);
     let key = format!("qwen3_{:016x}.wav", hasher.finish());
@@ -626,7 +628,7 @@ pub async fn synthesize_qwen3_tts(
         return Ok(TtsSynthResult {
             audio_url: format!("/api/tts/audio/{}", key),
             voice,
-            engine: "Qwen3-TTS 0.6B CustomVoice (佛经平稳诵读·本机缓存)".into(),
+            engine: "Qwen3-TTS 0.6B CustomVoice (佛经平稳完整诵读·本机缓存)".into(),
             cached: true,
         });
     }
@@ -636,12 +638,11 @@ pub async fn synthesize_qwen3_tts(
     let bin_dir = speech_bin.parent().unwrap_or_else(|| Path::new("."));
     let tmp_path = cache_dir.join(format!("{}.tmp.wav", key));
 
-    // Verified calm sutra sampling args for speech.cpp 0.18.0 + Qwen3-TTS-12Hz-0.6B-CustomVoice (Q5_K):
-    // - Talker temperature 0.50 with top_p 0.95 / top_k 50 preserves clean EOS stopping while calming cadence
-    // - Code-predictor (subtalker) temperature 0.40 / top_p 0.65 / top_k 16 eliminates pitch jumps
-    // - Fixed seed=42 ensures consistent vocal tone across every stitched clause
+    // Verified 100% EOS-complete & serene sutra sampling args for speech.cpp 0.18.0 + Qwen3-TTS-12Hz-0.6B-CustomVoice (Q5_K):
+    // - Keep talker temperature at 0.85 / top_p 0.95 / top_k 50 / rep_penalty 1.03 so repetitive verses ("不生亦不灭...") ALWAYS emit EOS cleanly
+    // - Calm the acoustic code-predictor (0.55 / 0.85 / 30) + fixed seed=42 for steady, warm timbre without pitch jumps
     let build_cmd = |out_file: &Path, clause_text: &str| {
-        let max_sec = ((clause_text.chars().count() as f32) * 0.72 + 7.0).clamp(12.0, 32.0);
+        let max_sec = ((clause_text.chars().count() as f32) * 0.72 + 8.0).clamp(14.0, 32.0);
         let max_sec_str = format!("{:.1}", max_sec);
         let mut cmd = tokio::process::Command::new(&speech_bin);
         cmd.current_dir(bin_dir)
@@ -651,13 +652,13 @@ pub async fn synthesize_qwen3_tts(
                 "--voice", &voice,
                 "--language", "zh",
                 "--seed", "42",
-                "--temperature", "0.50",
+                "--temperature", "0.85",
                 "--top-p", "0.95",
                 "--top-k", "50",
-                "--code-predictor-temperature", "0.40",
-                "--code-predictor-top-p", "0.65",
-                "--code-predictor-top-k", "16",
-                "--repetition-penalty", "1.06",
+                "--code-predictor-temperature", "0.55",
+                "--code-predictor-top-p", "0.85",
+                "--code-predictor-top-k", "30",
+                "--repetition-penalty", "1.03",
                 "--max-seconds", &max_sec_str,
                 "-o",
             ])

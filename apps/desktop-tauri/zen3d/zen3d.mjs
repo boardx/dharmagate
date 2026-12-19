@@ -690,8 +690,8 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     setViewMode(mode) {
       camState.viewMode = mode;
       if (mode === 'cushion') {
-        camState.targetYaw = 0; camState.targetPitch = 0.08; camState.targetDist = 5.4;
-        camState.targetLookAt.set(0, 1.85, -2.4);
+        camState.targetYaw = 0; camState.targetPitch = 0.06; camState.targetDist = 6.2;
+        camState.targetLookAt.set(0, 2.05, -2.35);
       } else if (mode === 'courtyard') {
         camState.targetYaw = 0.48; camState.targetPitch = 0.36; camState.targetDist = 22.0;
         camState.targetLookAt.set(0, 1.8, 2.0);
