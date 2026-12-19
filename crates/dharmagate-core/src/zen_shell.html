@@ -5390,6 +5390,9 @@
       <!-- Center 3D Stage (only visible in 3D Zen mode — moved cleanly to top pill so center 3D scene & Avatars are 100% unobstructed!) -->
       <section class="center-stage" id="zen-stage" hidden style="justify-content:flex-start;padding-top:8px;">
         <div class="zen-top-floating" id="zen-top-bar">
+          <button type="button" id="zen-back-site-btn" class="ghost" onclick="openSiteHomePage(activeSiteCode || 'DG-01')"
+            style="padding:4px 10px;border-color:rgba(158,240,192,0.58);background:rgba(20,52,39,0.78);color:#9ef0c0;font-weight:600;border-radius:999px;font-size:12px;"
+            title="退回到当前道场首页 Dashboard">← 返回道场首页</button>
           <button id="zen-drawer-restore" class="ghost" type="button" hidden onclick="toggleZenDrawer()"
             style="padding:3px 8px;font-size:11.5px;">展开面板</button>
           <span id="zen-stage-hall-banner" style="color:var(--gold);font-size:12.5px;font-weight:600;">松风茅蓬 ·
@@ -7668,6 +7671,7 @@
           </div>
         </div>
         <div class="mh-hero-acts">
+          <button type="button" class="ghost" id="mh-back-site-btn" hidden onclick="returnToSiteHomeFromMaster()" style="padding:7px 14px;font-size:12.5px;border-radius:999px;border-color:rgba(232,199,131,0.68);background:rgba(223,189,126,0.14);color:#f9e6bc;font-weight:600;">← 返回道场首页</button>
           <button type="button" class="primary" id="mh-read-sutra-btn" style="padding:7px 14px;font-size:12.5px;border-radius:999px;">📖 精读代表经典</button>
           <button type="button" class="ghost" id="mh-visit-site-btn" style="padding:7px 13px;font-size:12.5px;border-radius:999px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;">🏛️ 参访驻锡道场</button>
           <button type="button" class="ghost" id="mh-tts-reader-btn" style="padding:7px 12px;font-size:12px;border-radius:999px;">🔊 宣纸诵读</button>
@@ -8688,7 +8692,29 @@
       loadOfflineTtsVoices();
     }
 
-    function openDeepMasterReader(mode, idx) {
+    let masterReturnSiteCode = null;
+
+    function openMasterFromSiteHome(siteCode, mode, idx) {
+      masterReturnSiteCode = normalizeSiteCode(siteCode);
+      closeSiteHomePage();
+      openDeepMasterReader(mode, idx, { returnSiteCode: masterReturnSiteCode });
+    }
+
+    function returnToSiteHomeFromMaster() {
+      const code = masterReturnSiteCode;
+      masterReturnSiteCode = null;
+      const ov = document.getElementById('master-home-overlay');
+      if (ov) ov.hidden = true;
+      if (code) openSiteHomePage(code);
+    }
+
+    function openDeepMasterReader(mode, idx, opts = {}) {
+      if (opts && opts.returnSiteCode) masterReturnSiteCode = normalizeSiteCode(opts.returnSiteCode);
+      const backBtn = document.getElementById('mh-back-site-btn');
+      if (backBtn) {
+        backBtn.hidden = !masterReturnSiteCode;
+        if (masterReturnSiteCode) backBtn.textContent = `← 返回 ${masterReturnSiteCode} 道场首页`;
+      }
       const list = mode === 'patriarch'
         ? (window.DG_MASTERS_DEEP?.patriarchs || [])
         : (window.DG_MASTERS_DEEP?.modern || []);
@@ -8788,6 +8814,11 @@
     function closeMasterHomePage() {
       const ov = document.getElementById('master-home-overlay');
       if (ov) ov.hidden = true;
+      if (masterReturnSiteCode) {
+        const backCode = masterReturnSiteCode;
+        masterReturnSiteCode = null;
+        openSiteHomePage(backCode);
+      }
     }
 
     function openSchoolHomePage(schoolId) {
@@ -10317,7 +10348,7 @@
       const masters = matchMastersForSite(code, title, arch, geo);
       const mBox = document.getElementById('sh-masters-list');
       mBox.innerHTML = masters.map((m) => `
-        <div class="sh-master-chip" onclick="closeSiteHomePage();openDeepMasterReader('${esc(m._mode || 'patriarch')}',${Number(m._idx || 0)})">
+        <div class="sh-master-chip" onclick="openMasterFromSiteHome('${esc(code)}','${esc(m._mode || 'patriarch')}',${Number(m._idx || 0)})">
           <span class="song-seal" style="width:30px;height:30px;font-size:13px;flex-shrink:0;">师</span>
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -10480,6 +10511,8 @@
 
     async function enterSiteRoom(code, roomCode, roomTitle, theme, lighting = 'dawn', opts = {}) {
       activeSiteCode = normalizeSiteCode(code);
+      const backSiteBtn = document.getElementById('zen-back-site-btn');
+      if (backSiteBtn) backSiteBtn.textContent = `← 返回 ${activeSiteCode} 道场首页`;
       closeSiteHomePage();
       try {
         const stamped = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
@@ -10510,6 +10543,8 @@
       enterSiteRoom(code, roomCode, roomTitle, theme, lighting, { roam: viewMode === 'free' });
       setTimeout(() => zen3d?.setViewMode?.(viewMode || 'aerial'), 320);
     }
+    window.openMasterFromSiteHome = openMasterFromSiteHome;
+    window.returnToSiteHomeFromMaster = returnToSiteHomeFromMaster;
     window.enterSiteGalleryZone = enterSiteGalleryZone;
     window.openSiteHomePage = openSiteHomePage;
     window.closeSiteHomePage = closeSiteHomePage;
