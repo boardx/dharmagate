@@ -662,8 +662,18 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   const isTibet = id.includes('tibet') || id.includes('gompa') || id.includes('vajra');
   const isSea = id.includes('sea_') || id.includes('theravada') || id.includes('thai') || id.includes('forest');
   const isMinimal = id.includes('water_moon') || id.includes('minimal') || id.includes('contemporary');
+  const isGrandHall = id.includes('grand_buddha') || id.includes('daxiong') || id.includes('main_hall');
+  const isChanHall = id.includes('chan_meditation') || id.includes('chantang') || id.includes('sodo');
+  const isDharmaHall = id.includes('dharma_lecture') || id.includes('fatang') || id.includes('debate');
+  const isMountainGate = id.includes('mountain_gate') || id.includes('shanmen') || id.includes('kora');
+  const isRefectory = id.includes('refectory') || id.includes('wuguan') || id.includes('tea_hall');
 
-  const scrollMeta = isMinimal ? ['月', '空中花 · 水中月 · 当代境教']
+  const scrollMeta = isGrandHall ? ['佛', '大雄宝殿 · 世尊垂慈']
+    : isChanHall ? ['靜', '禅堂三默 · 东西广单 · 跑香止观']
+    : isDharmaHall ? ['法', '法堂升座 · 正法久住']
+    : isMountainGate ? ['門', '三解脱门 · 空无相无作']
+    : isRefectory ? ['齋', '食存五观 · 吃茶去']
+    : isMinimal ? ['月', '空中花 · 水中月 · 当代境教']
     : isBamboo ? ['茶', '吃茶去 · 翠竹听泉']
     : isLotus ? ['蓮', '池中莲花 · 微妙香洁']
     : isCloud ? ['空', '云海观心 · 澄明寂静']
@@ -1073,8 +1083,8 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     }
   }
 
-  // Back Focal Screen & Hand-Brushed Calligraphy Hanging Scroll (skip opaque wall on open-air Cloud/Nalanda/Lotus so pagoda/stupa/moon shine!)
-  if (!isCloud && !isNalanda && !isLotus) {
+  // Back Focal Screen & Hand-Brushed Calligraphy Hanging Scroll (skip opaque wall on open-air Cloud/Nalanda/Lotus/GrandHall/MountainGate so Buddha statue/pagoda/stupa/gate shine!)
+  if (!isCloud && !isNalanda && !isLotus && !isGrandHall && !isMountainGate) {
     const backFrame = new THREE.Mesh(new THREE.BoxGeometry(4.3, 3.4, 0.14), isLibrary ? mats.lacquerRed : mats.darkTimber);
     backFrame.position.set(0, 1.9, -3.38);
     const backShoji = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.1), mats.shoji);
@@ -1089,6 +1099,158 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     const scrollRodBot = scrollRodTop.clone();
     scrollRodBot.position.set(0, 0.92, -3.20);
     root.add(scrollMesh, scrollRodTop, scrollRodBot);
+  }
+
+  // Distinct Purpose-Built 3D Hall Interiors/Exteriors per Functional Space!
+  if (isGrandHall) {
+    // 1. GRAND BUDDHA HALL (大雄宝殿) — 3.8m Sculpted Golden Seated Shakyamuni Buddha Statue on Sumeru Lotus Throne!
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xefc25b, emissive: 0x4d3408, emissiveIntensity: 0.35, roughness: 0.24, metalness: 0.84 });
+    const darkGoldMat = new THREE.MeshStandardMaterial({ color: 0xb8862b, roughness: 0.36, metalness: 0.72 });
+    const haloGlowMat = new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.52, side: THREE.DoubleSide });
+    const buddhaGroup = new THREE.Group();
+    buddhaGroup.position.set(0, 0.20, -3.55);
+
+    // 3-Tier Sumeru Lotus Pedestal (须弥莲花宝座)
+    const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.92, 0.55, 8), mats.lacquerRed);
+    sumeruBase.position.y = 0.28;
+    const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.48, 0.45, 8), darkGoldMat);
+    sumeruMid.position.y = 0.76;
+    const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.15, 0.36, 18), goldMat);
+    lotusSeat.position.y = 1.15;
+    buddhaGroup.add(sumeruBase, sumeruMid, lotusSeat);
+    // 16 Sculpted Golden Lotus Petals encircling the seat
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.44, 5), goldMat);
+      petal.position.set(Math.cos(a) * 1.32, 1.24, Math.sin(a) * 1.32);
+      petal.rotation.z = -Math.cos(a) * 0.42;
+      petal.rotation.x = Math.sin(a) * 0.42;
+      buddhaGroup.add(petal);
+    }
+
+    // Crossed Lotus Legs (结跏趺坐)
+    const lapBase = new THREE.Mesh(new THREE.SphereGeometry(0.95, 22, 14), goldMat);
+    lapBase.scale.set(1.22, 0.42, 0.85);
+    lapBase.position.set(0, 1.52, 0.08);
+    buddhaGroup.add(lapBase);
+
+    // Draped Golden Torso & Sanghati Robe (僧伽梨袈裟)
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.64, 1.12, 22), goldMat);
+    torso.position.set(0, 2.18, -0.02);
+    const sash = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.085, 10, 24), darkGoldMat);
+    sash.rotation.set(0.75, 0.35, 0.55);
+    sash.position.set(0, 2.24, 0.02);
+    // Broad serene shoulders + folded arms in Dhyana Mudra (禅定印)
+    [-0.54, 0.54].forEach((sx) => {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), goldMat);
+      sh.position.set(sx, 2.64, -0.02);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.72, 12), goldMat);
+      arm.position.set(sx * 0.94, 2.20, 0.14);
+      arm.rotation.z = sx > 0 ? 0.22 : -0.22;
+      buddhaGroup.add(sh, arm);
+    });
+    const hands = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 10), goldMat);
+    hands.scale.set(1.4, 0.55, 0.9);
+    hands.position.set(0, 1.82, 0.44);
+    buddhaGroup.add(torso, sash, hands);
+
+    // Serene Buddha Head + Ushnisha (肉髻) + Elongated Earlobes + Glowing Urna (白毫)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.22, 14), goldMat);
+    neck.position.set(0, 2.82, 0);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 18), goldMat);
+    head.scale.set(0.95, 1.08, 0.95);
+    head.position.set(0, 3.16, 0.02);
+    const ushnisha = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), darkGoldMat);
+    ushnisha.position.set(0, 3.55, -0.02);
+    const urna = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), mats.lanternGlow);
+    urna.position.set(0, 3.22, 0.34);
+    [-0.34, 0.34].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 0.30, 8), goldMat);
+      ear.position.set(ex, 3.12, 0.02);
+      buddhaGroup.add(ear);
+    });
+    buddhaGroup.add(neck, head, ushnisha, urna);
+
+    // Radiant Golden Mandorla Halo (金色背光曼荼罗)
+    const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.48, 36), goldMat);
+    outerHalo.position.set(0, 2.75, -0.45);
+    const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.12, 32), haloGlowMat);
+    innerHalo.position.set(0, 2.75, -0.48);
+    const headHalo = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.04, 10, 32), goldMat);
+    headHalo.position.set(0, 3.20, -0.35);
+    buddhaGroup.add(outerHalo, innerHalo, headHalo);
+
+    // Twin Tall Golden Temple Lamps (长明琉璃灯) & Vermilion Pillars flanking the Buddha
+    [-2.55, 2.55].forEach((lx) => {
+      const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.4, 12), darkGoldMat);
+      lampStand.position.set(lx, 1.2, 0.4);
+      const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), mats.lanternGlow);
+      lampFlame.position.set(lx, 2.55, 0.4);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 5.2, 16), mats.lacquerRed);
+      pillar.position.set(lx * 1.45, 2.6, -0.4);
+      buddhaGroup.add(lampStand, lampFlame, pillar);
+    });
+    root.add(buddhaGroup);
+  } else if (isChanHall) {
+    // 2. CHAN MEDITATION HALL (禅堂 · 东西广单 + 环形跑香道 + 圣僧文殊龛 + 钟板)
+    const benchMat = new THREE.MeshStandardMaterial({ color: 0x5c3e26, roughness: 0.72 });
+    const matTop = new THREE.MeshStandardMaterial({ color: 0xc2b28a, roughness: 0.88 });
+    // East & West Guangdan raised meditation benches (东西广单)
+    [-3.75, 3.75].forEach((bx) => {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.56, 5.6), benchMat);
+      bench.position.set(bx, 0.46, 0.35);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.06, 5.45), matTop);
+      pad.position.set(bx, 0.77, 0.35);
+      root.add(bench, pad);
+    });
+    // Central circular Walking-Meditation Track (环形跑香道)
+    const track = new THREE.Mesh(new THREE.RingGeometry(1.55, 2.45, 36), new THREE.MeshStandardMaterial({ color: 0x7b5a3c, roughness: 0.65, side: THREE.DoubleSide }));
+    track.rotation.x = -Math.PI / 2;
+    track.position.set(0, 0.215, 0.55);
+    // Hanging Wooden Zhongban & Xiangban board (钟板与香板)
+    const zhongban = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.85, 0.06), benchMat);
+    zhongban.position.set(-2.9, 2.15, -2.85);
+    root.add(track, zhongban);
+  } else if (isDharmaHall) {
+    // 3. DHARMA LECTURE HALL (法堂与照堂 · 住持升座狮子座 + 红木讲经案)
+    const dais = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.65, 2.1), mats.lacquerRed);
+    dais.position.set(0, 0.52, -2.55);
+    const throneBack = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 0.14), mats.antiqueGold);
+    throneBack.position.set(0, 1.75, -3.15);
+    const lectern = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.78, 0.65), mats.darkTimber);
+    lectern.position.set(0, 1.24, -1.92);
+    const sutraBook = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 0.36), mats.antiqueGold);
+    sutraBook.position.set(0, 1.66, -1.92);
+    root.add(dais, throneBack, lectern, sutraBook);
+  } else if (isMountainGate) {
+    // 4. MOUNTAIN GATE & CLOISTER (山门与回廊 · 三解脱门石牌坊)
+    const gate = new THREE.Group();
+    gate.position.set(0, 0.18, -3.6);
+    [-3.2, -1.1, 1.1, 3.2].forEach((gx) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.4, 12), mats.lacquerRed);
+      col.position.set(gx, 2.2, 0);
+      gate.add(col);
+    });
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.45, 0.55), mats.darkTimber);
+    lintel.position.set(0, 4.2, 0);
+    const eave = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.35, 1.45), mats.antiqueGold);
+    eave.position.set(0, 4.62, 0);
+    gate.add(lintel, eave);
+    root.add(gate);
+  } else if (isRefectory) {
+    // 5. FIVE-CONTEMPLATIONS REFECTORY & TEA HALL (五观斋堂与客堂 · 长条过堂斋桌 + 茶席)
+    const tblMat = new THREE.MeshStandardMaterial({ color: 0x6c4c30, roughness: 0.7 });
+    const bowlMat = new THREE.MeshStandardMaterial({ color: 0xdbe6de, roughness: 0.32, metalness: 0.1 });
+    [-2.4, 2.4].forEach((tx) => {
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 4.6), tblMat);
+      tbl.position.set(tx, 0.50, 0.45);
+      root.add(tbl);
+      [-1.4, -0.45, 0.45, 1.4].forEach((bz) => {
+        const bwl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.09, 12), bowlMat);
+        bwl.position.set(tx, 0.85, 0.45 + bz);
+        root.add(bwl);
+      });
+    });
   }
 
   // 4. Sculpted Bronze Altar Ensemble (Altar Table + Tripod Bronze Censer + Curling Smoke + Hanging Temple Bell + Tea Set)

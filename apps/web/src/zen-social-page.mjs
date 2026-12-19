@@ -113,6 +113,11 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <div id="host-space-row" style="display:flex;align-items:center;gap:6px;">
       <span style="font-size:11px;color:var(--muted);white-space:nowrap;">🏛️ 道场样式</span>
       <select id="space-style-select" class="host-only-ctrl" onchange="hostChangeSpace(this.value)" style="flex:1;background:rgba(0,0,0,0.34);border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--ink);font-size:11.5px;">
+        <option value="grand_buddha_hall">大雄宝殿（金色佛像）</option>
+        <option value="chan_meditation_hall">禅堂（东西广单·跑香道）</option>
+        <option value="dharma_lecture_hall">法堂（狮子法座·讲经案）</option>
+        <option value="mountain_gate_cloister">山门与回廊（三解脱门）</option>
+        <option value="refectory_tea_hall">五观斋堂与客堂</option>
         <option value="songfeng">松风禅院</option>
         <option value="zhulin">竹林茶禅</option>
         <option value="yueye">净土莲池</option>
@@ -177,8 +182,8 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 <div class="toast" id="toast"></div>
 <div id="remote-audios" style="display:none"></div>
 
-<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=154"></script>
-<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=154"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=155"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=155"></script>
 <script>
 const ROOM_CODE = ${JSON.stringify(room)};
 const SITE_CODE = ${JSON.stringify(siteCode)};
@@ -221,41 +226,56 @@ function markSeen(id) {
 }
 function newMsgId() { return MY_PEER_ID + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
 
-// Pure WebAudio Zen Bell (引磬) & Mokugyo (木鱼) synthesis for zero-latency ritual feedback
-function ensureAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  return audioCtx;
-}
+// Real studio-recorded Temple Bronze Yinqing (引磬/铜钵) & Mokugyo (木鱼) with warm bronze fallback
+const YINQING_URL = '${RELAY_ORIGIN}/assets/yinqing.mp3';
+const MOKUGYO_URL = '${RELAY_ORIGIN}/assets/mokugyo.mp3';
 function playZenBell() {
+  try {
+    const a = new Audio(YINQING_URL);
+    a.volume = 0.72;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => playZenBellFallback());
+  } catch (_) { playZenBellFallback(); }
+}
+function playZenBellFallback() {
   try {
     const ctx = ensureAudioCtx();
     const now = ctx.currentTime;
-    [528, 1056, 2093].forEach((freq, i) => {
+    // Warm struck bronze partials (inharmonic ratios 1 : 2.756 : 5.404 + gentle 2.2Hz shimmer)
+    [[396, 0.14, 4.2], [398.2, 0.08, 4.0], [1091, 0.055, 2.6], [2140, 0.025, 1.5]].forEach(([freq, amp, dur]) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.09 / (i + 1), now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4 - i * 0.4);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g).connect(ctx.destination);
-      osc.start(now); osc.stop(now + 2.5);
+      osc.start(now); osc.stop(now + dur + 0.05);
     });
   } catch (_) {}
 }
 function playMokugyo() {
+  try {
+    const a = new Audio(MOKUGYO_URL);
+    a.volume = 0.78;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => playMokugyoFallback());
+  } catch (_) { playMokugyoFallback(); }
+}
+function playMokugyoFallback() {
   try {
     const ctx = ensureAudioCtx();
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(420, now);
-    osc.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+    osc.frequency.setValueAtTime(360, now);
+    osc.frequency.exponentialRampToValueAtTime(195, now + 0.075);
     g.gain.setValueAtTime(0.18, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
     osc.connect(g).connect(ctx.destination);
-    osc.start(now); osc.stop(now + 0.15);
+    osc.start(now); osc.stop(now + 0.14);
   } catch (_) {}
 }
 

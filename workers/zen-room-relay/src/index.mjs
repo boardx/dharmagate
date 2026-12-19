@@ -341,14 +341,15 @@ export default {
     if (isZenSocialPath(url.pathname)) {
       return renderZenSocialPage(request);
     }
-    if (url.pathname === '/assets/zen3d.bundle.js' || url.pathname === '/assets/sites_geo_81.js') {
+    if (url.pathname === '/assets/zen3d.bundle.js' || url.pathname === '/assets/sites_geo_81.js' || url.pathname === '/assets/yinqing.mp3' || url.pathname === '/assets/mokugyo.mp3') {
       const file = url.pathname.split('/').pop();
-      const upstream = await fetch(`https://dharmagate.us/downloads/${file}`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+      const isAudio = file.endsWith('.mp3');
+      const upstream = await fetch(`https://dharmagate.us/downloads/${file}`, { cf: { cacheTtl: 86400, cacheEverything: true } });
       return new Response(upstream.body, {
         status: upstream.status,
         headers: {
-          'content-type': 'application/javascript; charset=utf-8',
-          'cache-control': 'public, max-age=3600',
+          'content-type': isAudio ? 'audio/mpeg' : 'application/javascript; charset=utf-8',
+          'cache-control': 'public, max-age=86400',
           'access-control-allow-origin': '*',
         },
       });

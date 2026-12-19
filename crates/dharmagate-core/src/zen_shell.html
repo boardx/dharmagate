@@ -5586,8 +5586,8 @@
                     <div style="display:flex;align-items:center;gap:9px;min-width:0;">
                       <button type="button" class="home-todo-check" onclick="toggleHomeTodo('site')"
                         aria-label="标记完成">✓</button>
-                      <div><strong style="font-size:13px;color:#f6efe0;">3D 地球云游一处祖庭</strong><small
-                          style="display:block;font-size:11px;color:var(--muted);">81 道场实景山川 · 集朱砂印</small></div>
+                      <div><strong style="font-size:13px;color:#f6efe0;">3D 地球云游一处祖庭（点任意道场 → 进 3D 畅游自动盖印）</strong><small
+                          style="display:block;font-size:11px;color:var(--muted);">步骤：点右侧「去云游」→ 在 3D 地球点任意道场图标 → 点「进入 3D 空间畅游」即自动盖朱砂印完成</small></div>
                     </div>
                     <button type="button" class="ghost" style="font-size:11.5px;padding:3px 9px;"
                       onclick="switchTab('sites')">去云游 →</button>
@@ -6655,7 +6655,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.5.4</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.5</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -8270,8 +8270,8 @@
       } else if (style === 'mokugyo') {
         strikeWoodblock();
       } else {
-        playAuthenticYinqingSynth();
-        playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.18);
+        // Pure studio-recorded temple bronze singing-bowl/yinqing (replaces piercing 2093Hz synth!)
+        playSampleAudio('/practice/audio/55f8b4c1884a-bowl-struck.mp3', 0.78);
       }
     }
 
@@ -10550,8 +10550,22 @@
           `).join('');
         }
 
+        const resolveRoomSpaceId = (roomCode, kind, fallbackSpace, paradigm) => {
+          const suf = String(roomCode || '').split('-').pop().toUpperCase();
+          if (suf === 'MAIN' || suf === 'NIANFO') {
+            if (!paradigm || paradigm === 'han_axial_chan' || paradigm === 'han_pureland') return 'grand_buddha_hall';
+            return fallbackSpace || 'grand_buddha_hall';
+          }
+          if (['CHANTANG', 'SIT', 'SODO', 'MEDITATE', 'VIHARA', 'AJIKAN', 'LIGHTWALL'].includes(suf)) return 'chan_meditation_hall';
+          if (['FATANG', 'SUTRA', 'DEBATE', 'STUDY', 'ARCHIVE', 'SHUKUBO', 'BODHI'].includes(suf)) return 'dharma_lecture_hall';
+          if (['SHANMEN', 'KORA', 'WALKPATH', 'OKUNOIN', 'CHEDI', 'CAVE'].includes(suf)) return 'mountain_gate_cloister';
+          if (['WUGUAN', 'TEA', 'ENGAWA', 'KUTI', 'SANMO', 'LOTUS'].includes(suf)) return 'refectory_tea_hall';
+          return fallbackSpace || 'grand_buddha_hall';
+        };
         const canonGrid = document.getElementById('sh-canonical-rooms-grid');
-        canonGrid.innerHTML = (res.canonical_rooms || []).map((r) => `
+        canonGrid.innerHTML = (res.canonical_rooms || []).map((r) => {
+          const roomSpace = resolveRoomSpaceId(r.code, r.kind, geo.spaceId, res.paradigm);
+          return `
           <div class="sh-room-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <strong style="color:#f3ead7;font-size:13.5px;">${esc(r.name)}</strong>
@@ -10560,10 +10574,10 @@
             <div style="font-size:11.5px;color:var(--muted);">${esc(r.desc)}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
               <small style="color:rgba(205,219,210,0.62);font-size:10.5px;">容量 ${r.capacity} 人</small>
-              <button type="button" class="primary" style="padding:4px 11px;font-size:11.5px;" onclick="enterSiteRoom('${esc(code)}','${esc(r.code)}','${esc(title)} · ${esc(r.name)}','${esc(geo.spaceId)}','${esc(geo.lighting || 'dawn')}',{roam:${r.kind === 'roam' ? 'true' : 'false'},mode:'${esc(r.kind)}'})">${r.kind === 'roam' ? '🚶 自由畅游' : '🪷 进入共修'}</button>
+              <button type="button" class="primary" style="padding:4px 11px;font-size:11.5px;" onclick="enterSiteRoom('${esc(code)}','${esc(r.code)}','${esc(title)} · ${esc(r.name)}','${esc(roomSpace)}','${esc(geo.lighting || 'dawn')}',{roam:${r.kind === 'roam' ? 'true' : 'false'},mode:'${esc(r.kind)}'})">${r.kind === 'roam' ? '🚶 自由畅游' : '🪷 进入共修'}</button>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       } catch (e) {
         setStatus('加载道场仪表盘失败：' + e.message);
       }
@@ -11851,6 +11865,17 @@
       scholar: { display_name: '松风茶客', tradition: '曹洞 · 吃茶去', bio: '案头一卷心经，灯下一杯清茶。', robe_color: '#2e4e42', skin_tone: '#f0d0b4', aura_color: '#86efac', hat_style: 'scholar_tea', accessory: 'scroll', posture: 'sit' },
       cat: { display_name: '禅猫小橘', tradition: '灵宠 · 欢喜禅', bio: '呼噜呼噜观呼吸，晒着月光一起打坐喵~', robe_color: '#b85a3a', skin_tone: '#f7d8b5', aura_color: '#ffd088', hat_style: 'zen_cat', accessory: 'beads', posture: 'sit' },
       deer: { display_name: '九色灵鹿', tradition: '敦煌 · 慈悲林', bio: '踏云而来，与十方善友同听清越引磬。', robe_color: '#3d7478', skin_tone: '#f4dfc4', aura_color: '#7ee6dc', hat_style: 'cloud_deer', accessory: 'lantern', posture: 'sit' },
+    };
+    function syncLiveAvatarPreview() {
+      const cur = {
+        display_name: document.getElementById('av-name')?.value || '行者',
+        robe_color: document.getElementById('av-robe')?.value || '#2e4e42',
+        skin_tone: document.getElementById('av-skin')?.value || '#f3d2b6',
+        aura_color: document.getElementById('av-aura')?.value || '#dfbd7e',
+        hat_style: document.getElementById('av-hat')?.value || 'none',
+        accessory: document.getElementById('av-acc')?.value || 'beads',
+        posture: document.getElementById('av-posture')?.value || 'sit',
+      };
       const tr = document.getElementById('avatar-preview-tradition'); if (tr) tr.textContent = document.getElementById('av-tradition')?.value || '禅宗 · 止观';
       const bi = document.getElementById('avatar-preview-bio'); if (bi) bi.textContent = document.getElementById('av-bio')?.value || '';
       // Live update SVG Song-Zen dress-up stage
@@ -14882,5 +14907,122 @@ window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
 window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
 window.submitStructuredFeedback = submitStructuredFeedback;
 </script>
+  <!-- Zero-Friction Animated Zen Onboarding Walkthrough (4 Interactive Steps) -->
+  <style>
+    #dg-onboard-overlay{position:fixed;inset:0;z-index:2200;background:rgba(4,11,8,0.86);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:18px;}
+    #dg-onboard-overlay[hidden]{display:none!important;}
+    .ob-card{width:min(640px,95vw);background:linear-gradient(160deg,#11261e,#081410);border:1px solid rgba(232,199,131,0.45);border-radius:24px;padding:26px 28px;box-shadow:0 30px 90px rgba(0,0,0,0.72);display:flex;flex-direction:column;gap:16px;text-align:center;position:relative;}
+    .ob-stage{height:168px;border-radius:16px;background:radial-gradient(circle at 50% 45%,rgba(232,199,131,0.16),rgba(10,26,20,0.85));border:1px solid rgba(223,189,126,0.22);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+    @keyframes obFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.04)}}
+    @keyframes obSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes obPulse{0%,100%{opacity:0.45;transform:scale(0.92)}50%{opacity:1;transform:scale(1.08)}}
+    .ob-anim-float{animation:obFloat 3.2s ease-in-out infinite;}
+    .ob-anim-spin{animation:obSpin 18s linear infinite;}
+    .ob-anim-pulse{animation:obPulse 2.6s ease-in-out infinite;}
+    .ob-dots{display:flex;justify-content:center;gap:8px;}
+    .ob-dot{width:8px;height:8px;border-radius:999px;background:rgba(232,199,131,0.28);transition:.25s;}
+    .ob-dot.active{width:24px;background:#e8c783;}
+  </style>
+  <div id="dg-onboard-overlay" hidden role="dialog" aria-modal="true" aria-label="达摩之门新手引导">
+    <div class="ob-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="pill" style="font-size:11px;color:#9ef0c0;border-color:rgba(158,240,192,0.4);">✨ 达摩之门 · 零门槛修学引导</span>
+        <button type="button" class="ghost" style="font-size:11.5px;padding:3px 10px;" onclick="closeOnboarding(true)">跳过引导</button>
+      </div>
+      <div class="ob-stage" id="ob-stage"></div>
+      <div>
+        <h2 id="ob-title" style="margin:0 0 6px;font:600 20px/1.3 'Songti SC',Georgia,serif;color:#f7e4bc;"></h2>
+        <p id="ob-desc" style="margin:0;font-size:13px;line-height:1.7;color:#d6e4dc;"></p>
+      </div>
+      <div class="ob-dots" id="ob-dots"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;">
+        <button type="button" class="ghost" id="ob-prev-btn" onclick="stepOnboarding(-1)">← 上一步</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="ghost" id="ob-try-btn" onclick="tryOnboardingAction()" style="border-color:rgba(158,240,192,0.45);color:#9ef0c0;">立即体验 ↗</button>
+          <button type="button" class="primary" id="ob-next-btn" onclick="stepOnboarding(1)" style="padding:7px 18px;">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      const OB_STEPS = [
+        {
+          title: '一 · 欢迎来到达摩之门（3 秒上手）',
+          desc: '集「正见经藏、全屏静坐持咒、81 座全球 3D 祖庭道场、10 人纯语音同堂共修与本机隐私 AI 伴修」于一体，随时开启清净日常。',
+          tryLabel: '去首页看今日定课',
+          action: () => { closeOnboarding(true); switchTab('home'); },
+          svg: '<svg width="132" height="132" viewBox="0 0 132 132" class="ob-anim-float"><circle cx="66" cy="66" r="54" fill="none" stroke="rgba(232,199,131,0.35)" stroke-width="1.5" stroke-dasharray="5 5" class="ob-anim-spin" style="transform-origin:66px 66px"/><path d="M66 26 C52 46 52 72 66 94 C80 72 80 46 66 26 Z" fill="rgba(232,199,131,0.85)"/><path d="M66 94 C42 82 32 58 40 38 C54 50 62 70 66 94 Z" fill="rgba(158,240,192,0.68)"/><path d="M66 94 C90 82 100 58 92 38 C78 50 70 70 66 94 Z" fill="rgba(158,240,192,0.68)"/><circle cx="66" cy="66" r="9" fill="#fff3d1" class="ob-anim-pulse" style="transform-origin:66px 66px"/></svg>'
+        },
+        {
+          title: '二 · 3D 数字地球云游 81 祖庭（如何完成云游任务）',
+          desc: '只需三步：① 点击顶部「81 道场」→ ② 在 3D 山川地球上点击任意圆形道场图标 → ③ 进入道场首页点「大雄宝殿 / 禅堂」进入 3D 空间，即自动盖上朱砂云游印！',
+          tryLabel: '立即去 3D 地球云游',
+          action: () => { closeOnboarding(true); switchTab('sites'); },
+          svg: '<svg width="150" height="132" viewBox="0 0 150 132"><circle cx="75" cy="66" r="46" fill="rgba(26,75,55,0.55)" stroke="#9ef0c0" stroke-width="1.8"/><ellipse cx="75" cy="66" rx="46" ry="18" fill="none" stroke="rgba(232,199,131,0.45)" stroke-width="1.2"/><ellipse cx="75" cy="66" rx="20" ry="46" fill="none" stroke="rgba(232,199,131,0.45)" stroke-width="1.2"/><circle cx="56" cy="52" r="6" fill="#e8c783" class="ob-anim-pulse" style="transform-origin:56px 52px"/><circle cx="96" cy="60" r="6" fill="#9ef0c0" class="ob-anim-pulse" style="transform-origin:96px 60px"/><circle cx="76" cy="82" r="5" fill="#f7a88a" class="ob-anim-pulse" style="transform-origin:76px 82px"/></svg>'
+        },
+        {
+          title: '三 · 10 人同堂 3D 共修 · 房主控时与纯语音',
+          desc: '进入大雄宝殿（供奉庄严金佛）、禅堂（东西广单）或法堂，点「邀好友」发链接，好友浏览器点开即同席入座！由房主统一控时入定与切换空间，支持纯语音连麦与敬香木鱼。',
+          tryLabel: '立即进入 3D 共修',
+          action: () => { closeOnboarding(true); switchTab('zen'); },
+          svg: '<svg width="160" height="132" viewBox="0 0 160 132"><circle cx="80" cy="70" r="44" fill="none" stroke="rgba(232,199,131,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="80" cy="40" r="14" fill="#e8c783" class="ob-anim-float"/><circle cx="44" cy="78" r="11" fill="#9ef0c0" class="ob-anim-pulse" style="transform-origin:44px 78px"/><circle cx="80" cy="96" r="11" fill="#9ef0c0" class="ob-anim-pulse" style="transform-origin:80px 96px"/><circle cx="116" cy="78" r="11" fill="#9ef0c0" class="ob-anim-pulse" style="transform-origin:116px 78px"/><text x="80" y="45" text-anchor="middle" font-size="11" fill="#181208" font-weight="700">佛</text></svg>'
+        },
+        {
+          title: '四 · 每日定课：静坐、木鱼持咒与正见经藏',
+          desc: '打开「静坐诵持」即可全屏打坐或开启真实木鱼持咒；打开「正见经藏」可畅读全部大藏经全文（支持繁简切换、朗读与本机 AI 释义）。一切准备就绪，愿身心安乐！',
+          tryLabel: '开启今日 15 分钟静坐',
+          action: () => { closeOnboarding(true); switchTab('practice'); loadPracticeView('/practice/timer', 'timer'); },
+          svg: '<svg width="140" height="132" viewBox="0 0 140 132"><circle cx="70" cy="66" r="44" fill="none" stroke="rgba(158,240,192,0.22)" stroke-width="8"/><circle cx="70" cy="66" r="44" fill="none" stroke="#9ef0c0" stroke-width="8" stroke-dasharray="210 280" stroke-linecap="round" class="ob-anim-spin" style="transform-origin:70px 66px"/><circle cx="70" cy="66" r="30" fill="none" stroke="#e8c783" stroke-width="6" stroke-dasharray="140 200" stroke-linecap="round"/><text x="70" y="71" text-anchor="middle" font-size="16" fill="#f7e4bc" font-weight="700">定课</text></svg>'
+        }
+      ];
+      let obIdx = 0;
+      function renderOb() {
+        const s = OB_STEPS[obIdx] || OB_STEPS[0];
+        document.getElementById('ob-stage').innerHTML = s.svg;
+        document.getElementById('ob-title').textContent = s.title;
+        document.getElementById('ob-desc').textContent = s.desc;
+        document.getElementById('ob-try-btn').textContent = s.tryLabel + ' ↗';
+        document.getElementById('ob-prev-btn').style.visibility = obIdx === 0 ? 'hidden' : 'visible';
+        document.getElementById('ob-next-btn').textContent = obIdx === OB_STEPS.length - 1 ? '开始修行 ✨' : '下一步 →';
+        document.getElementById('ob-dots').innerHTML = OB_STEPS.map((_, i) => `<span class="ob-dot ${i === obIdx ? 'active' : ''}"></span>`).join('');
+      }
+      window.openOnboarding = function() {
+        obIdx = 0;
+        renderOb();
+        document.getElementById('dg-onboard-overlay').hidden = false;
+      };
+      window.closeOnboarding = function(markSeen) {
+        document.getElementById('dg-onboard-overlay').hidden = true;
+        if (markSeen) localStorage.setItem('dg_onboarding_seen_v155', '1');
+      };
+      window.stepOnboarding = function(delta) {
+        if (obIdx + delta >= OB_STEPS.length) { closeOnboarding(true); return; }
+        obIdx = Math.max(0, obIdx + delta);
+        renderOb();
+      };
+      window.tryOnboardingAction = function() {
+        const s = OB_STEPS[obIdx];
+        if (s && s.action) s.action();
+      };
+      // Auto-launch once on first visit + add replay button to top header
+      window.addEventListener('DOMContentLoaded', () => {
+        const topActs = document.querySelector('.top-actions, header .row');
+        if (topActs && !document.getElementById('dg-ob-replay-btn')) {
+          const btn = document.createElement('button');
+          btn.id = 'dg-ob-replay-btn';
+          btn.type = 'button';
+          btn.className = 'ghost';
+          btn.style.cssText = 'font-size:11.5px;padding:3px 9px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;';
+          btn.textContent = '✨ 引导';
+          btn.onclick = () => window.openOnboarding();
+          topActs.prepend(btn);
+        }
+        if (!localStorage.getItem('dg_onboarding_seen_v155')) {
+          setTimeout(() => window.openOnboarding(), 650);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
