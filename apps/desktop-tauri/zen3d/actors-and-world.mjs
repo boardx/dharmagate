@@ -661,8 +661,10 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   const isKoya = id.includes('koya') || id.includes('shingon');
   const isTibet = id.includes('tibet') || id.includes('gompa') || id.includes('vajra');
   const isSea = id.includes('sea_') || id.includes('theravada') || id.includes('thai') || id.includes('forest');
+  const isMinimal = id.includes('water_moon') || id.includes('minimal') || id.includes('contemporary');
 
-  const scrollMeta = isBamboo ? ['茶', '吃茶去 · 翠竹听泉']
+  const scrollMeta = isMinimal ? ['月', '空中花 · 水中月 · 当代境教']
+    : isBamboo ? ['茶', '吃茶去 · 翠竹听泉']
     : isLotus ? ['蓮', '池中莲花 · 微妙香洁']
     : isCloud ? ['空', '云海观心 · 澄明寂静']
     : isNalanda ? ['法', '缘起中道 · 正知正见']
@@ -1386,23 +1388,58 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   // Tradition-Specific Monumental Mega-Landmark rising behind Inner Hall (z = -17)
   const landmarkGroup = new THREE.Group();
   landmarkGroup.position.set(0, -0.35, -17.5);
-  if (isTibet) {
-    // Monumental Tibetan Great White Stupa (草原白塔 / 藏传佛塔) + Tapered Potala Walls
+  if (isMinimal) {
+    // Contemporary Minimalist Water-Moon Concrete Hall (清水混凝土水镜倒影 + 镂空经文光影长廊)
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0xbcbab3, roughness: 0.88, metalness: 0.04 });
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0x7c5c3e, roughness: 0.72, metalness: 0.05 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xcfe8ee, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.42 });
+    const sunGlowMat = new THREE.MeshBasicMaterial({ color: 0xffe6b3, transparent: true, opacity: 0.78 });
+    // Mirror reflection pool
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(42, 22), waterMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, 0.08, 6.5);
+    landmarkGroup.add(pool);
+    // Transparent lower glass volume + cantilevered upper concrete/teak box ("悬浮于水池之上")
+    const lowerGlass = new THREE.Mesh(new THREE.BoxGeometry(22, 3.6, 10), glassMat);
+    lowerGlass.position.y = 1.9;
+    const upperBox = new THREE.Mesh(new THREE.BoxGeometry(26, 4.4, 11.4), concreteMat);
+    upperBox.position.y = 6.0;
+    const teakInset = new THREE.Mesh(new THREE.BoxGeometry(23.2, 3.6, 11.55), teakMat);
+    teakInset.position.y = 6.0;
+    landmarkGroup.add(lowerGlass, upperBox, teakInset);
+    // Cutout Sutra Light-Shadow Wall (预制板镂空《金刚经》《心经》光影投影条)
+    for (let sx = -10; sx <= 10; sx += 2.0) {
+      const ray = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 3.0), sunGlowMat);
+      ray.position.set(sx, 6.0, 5.82);
+      landmarkGroup.add(ray);
+    }
+  } else if (isTibet) {
+    // Monumental Tibetan Great White Stupa + Tapered Inward-Sloping Battered Walls (内倾厚墙 + 灰红白三色条纹)
     const whiteWall = new THREE.MeshStandardMaterial({ color: 0xebe5d9, roughness: 0.84 });
     const ochreBand = new THREE.MeshStandardMaterial({ color: 0x8b261d, roughness: 0.76 });
-    const base1 = new THREE.Mesh(new THREE.BoxGeometry(16, 4.5, 10), whiteWall);
-    base1.position.y = 2.25;
-    const band1 = new THREE.Mesh(new THREE.BoxGeometry(16.3, 0.9, 10.3), ochreBand);
-    band1.position.y = 4.6;
+    const greyBand = new THREE.MeshStandardMaterial({ color: 0x5c626a, roughness: 0.86 });
+    const base1 = new THREE.Mesh(new THREE.CylinderGeometry(9.6, 11.2, 5.2, 4), whiteWall);
+    base1.rotation.y = Math.PI / 4;
+    base1.scale.set(1.3, 1, 0.82);
+    base1.position.y = 2.6;
+    const band1 = new THREE.Mesh(new THREE.BoxGeometry(15.4, 0.9, 10.2), ochreBand);
+    band1.position.y = 5.35;
+    // Sakya/Tibetan vertical tri-color stripe accents (灰/红/白)
+    [-4.8, -3.2, -1.6, 1.6, 3.2, 4.8].forEach((bx, bi) => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.6, 0.25), bi % 3 === 0 ? greyBand : bi % 3 === 1 ? ochreBand : whiteWall);
+      stripe.position.set(bx, 2.5, 5.2);
+      landmarkGroup.add(stripe);
+    });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 18), whiteWall);
     dome.scale.set(1, 1.12, 1);
-    dome.position.y = 8.4;
+    dome.position.y = 9.0;
     const spire = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6.2, 16), mats.antiqueGold);
-    spire.position.y = 14.8;
+    spire.position.y = 15.4;
     landmarkGroup.add(base1, band1, dome, spire);
   } else if (isSea) {
-    // Towering Golden Theravada Chedi (黄金舍利宝塔)
+    // Towering Golden Theravada Chedi + 8 Leaf-Shaped Bai Sema Boundary Stones (八块叶形界石结界)
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b84c, roughness: 0.22, metalness: 0.85 });
+    const semaMat = new THREE.MeshStandardMaterial({ color: 0xd8d1be, roughness: 0.75 });
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 8.2, 3.2, 8), goldMat);
     plinth.position.y = 1.6;
     const bell = new THREE.Mesh(new THREE.ConeGeometry(5.2, 11.5, 24), goldMat);
@@ -1410,8 +1447,24 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     const finial = new THREE.Mesh(new THREE.ConeGeometry(0.9, 6.5, 12), goldMat);
     finial.position.y = 17.2;
     landmarkGroup.add(plinth, bell, finial);
+    // 8 Authentic Bai Sema (界石) encircling the sacred Ubosot Sima boundary
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const sema = new THREE.Group();
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), semaMat);
+      ped.position.y = 0.35;
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.8, 4), semaMat);
+      leaf.scale.set(1.0, 1.0, 0.35);
+      leaf.position.y = 1.5;
+      const trim = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), goldMat);
+      trim.position.y = 2.45;
+      sema.add(ped, leaf, trim);
+      sema.position.set(Math.cos(a) * 14.5, -0.3, Math.sin(a) * 14.5);
+      sema.lookAt(0, 0.8, 0);
+      grandCampus.add(sema);
+    }
   } else if (isKyoto || isKoya) {
-    // Five-Story Wooden Pagoda (五重塔)
+    // Five-Story Wooden Pagoda (五重塔) + Wide Engawa Veranda Grey-Space
     for (let tier = 0; tier < 5; tier++) {
       const w = 7.4 - tier * 1.05;
       const y = 1.8 + tier * 3.1;
@@ -1426,19 +1479,21 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     sorin.position.y = 19.2;
     landmarkGroup.add(sorin);
   } else if (isNalanda) {
-    // Ancient Indian Nalanda Stepped Red-Brick Mahastupa
+    // Ancient Indian Hemispherical Stupa Dome + Stepped Red-Brick Plinth
     const brickMat = new THREE.MeshStandardMaterial({ color: 0xa44930, roughness: 0.9 });
-    for (let t = 0; t < 4; t++) {
-      const sz = 14 - t * 2.6;
-      const step = new THREE.Mesh(new THREE.BoxGeometry(sz, 2.6, sz), brickMat);
-      step.position.y = 1.3 + t * 2.5;
+    for (let t = 0; t < 3; t++) {
+      const sz = 14 - t * 2.4;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(sz, 2.2, sz), brickMat);
+      step.position.y = 1.1 + t * 2.1;
       landmarkGroup.add(step);
     }
-    const stupaTop = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 14), brickMat);
-    stupaTop.position.y = 11.4;
-    landmarkGroup.add(stupaTop);
+    const stupaTop = new THREE.Mesh(new THREE.SphereGeometry(4.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), brickMat);
+    stupaTop.position.y = 6.4;
+    const harmika = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 2.2), mats.antiqueGold);
+    harmika.position.y = 11.2;
+    landmarkGroup.add(stupaTop, harmika);
   } else {
-    // Grand Three-Tiered Song Dynasty Timber Main Hall (重檐歇山大雄宝殿)
+    // Grand Three-Tiered Song Dynasty Timber Main Hall (重檐歇山大雄宝殿 · 减柱造)
     const platform = new THREE.Mesh(new THREE.BoxGeometry(24, 1.8, 12), stonePlazaMat);
     platform.position.y = 0.9;
     const hallBody = new THREE.Mesh(new THREE.BoxGeometry(20, 6.2, 9.2), new THREE.MeshStandardMaterial({ color: 0x3b2820, roughness: 0.78 }));
@@ -1462,35 +1517,102 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   }
   grandCampus.add(landmarkGroup);
 
-  // Twin Flanking Bell Tower & Drum Tower (钟楼 · 鼓楼) + Grand Mountain Gate (山门牌坊)
-  [[-26, 16], [26, 16]].forEach(([tx, tz]) => {
-    const tower = new THREE.Group();
-    const tb = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 5.6), stonePlazaMat);
-    tb.position.y = 2.6;
-    const tHall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.6, 4.4), pillarMat);
-    tHall.position.y = 7.0;
-    const tRoof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.8, 4), roofTileMat);
-    tRoof.rotation.y = Math.PI / 4;
-    tRoof.position.y = 10.1;
-    tower.add(tb, tHall, tRoof);
-    tower.position.set(tx, -0.5, tz);
-    grandCampus.add(tower);
-  });
+  // Culturally Authentic Flanking & Entrance Structures ("该有什么就该有，没有的就不要有")
+  if (isMinimal) {
+    // Low Minimalist Concrete Entrance Threshold (去装饰化迂回入场光影门廊)
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xbcbab3, roughness: 0.9 });
+    const wallL = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.4, 0.5), cMat);
+    wallL.position.set(-7.5, 1.4, 31.0);
+    const wallR = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.4, 0.5), cMat);
+    wallR.position.set(7.5, 1.4, 31.0);
+    grandCampus.add(wallL, wallR);
+  } else if (isSea) {
+    // Flanking Forest Kuti Monastic Huts (12x7 kheup 传统南传林间僧舍)
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.85 });
+    const thatchMat = new THREE.MeshStandardMaterial({ color: 0x8b6e3f, roughness: 0.92 });
+    [[-24, 14], [24, 14]].forEach(([kx, kz]) => {
+      const kuti = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.4, 2.35), teakMat);
+      body.position.y = 1.6;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.8, 4), thatchMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 3.6;
+      kuti.add(body, roof);
+      kuti.position.set(kx, -0.4, kz);
+      grandCampus.add(kuti);
+    });
+  } else if (isTibet) {
+    // Flanking Kora Prayer-Wheel Pavilions (转经筒亭) — NO Chinese Bell/Drum Towers
+    const whiteW = new THREE.MeshStandardMaterial({ color: 0xe8e2d5, roughness: 0.85 });
+    [[-24, 14], [24, 14]].forEach(([kx, kz]) => {
+      const pav = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.2, 5.0), whiteW);
+      base.position.y = 1.6;
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.6, 16), mats.antiqueGold);
+      wheel.position.y = 4.4;
+      pav.add(base, wheel);
+      pav.position.set(kx, -0.4, kz);
+      grandCampus.add(pav);
+    });
+  } else if (isNalanda) {
+    // Authentic Indian Stone Torana Gateway (桑奇风格印度石牌楼) — NO Chinese Bell/Drum Towers
+    const sandStone = new THREE.MeshStandardMaterial({ color: 0xc2986b, roughness: 0.88 });
+    const torana = new THREE.Group();
+    [-2.4, 2.4].forEach((gx) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.65, 6.8, 0.65), sandStone);
+      post.position.set(gx, 3.2, 0);
+      torana.add(post);
+    });
+    [4.6, 5.5, 6.4].forEach((gy) => {
+      const architrave = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 0.55), sandStone);
+      architrave.position.set(0, gy, 0);
+      torana.add(architrave);
+    });
+    torana.position.set(0, -0.5, 31.5);
+    grandCampus.add(torana);
+  } else if (isKyoto) {
+    // Japanese Stone Lanterns (石灯笼) framing the Karesansui entrance — NO Chinese Bell/Drum Towers
+    const stoneM = new THREE.MeshStandardMaterial({ color: 0x7a7d79, roughness: 0.9 });
+    [[-8.5, 28], [8.5, 28]].forEach(([lx, lz]) => {
+      const toro = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 3.4, 8), stoneM);
+      shaft.position.y = 1.7;
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.9, 6), stoneM);
+      cap.position.y = 3.85;
+      toro.add(shaft, cap);
+      toro.position.set(lx, -0.4, lz);
+      grandCampus.add(toro);
+    });
+  } else {
+    // Authentic Han Chinese Twin Flanking Bell Tower & Drum Tower (钟楼 · 鼓楼) + Mountain Gate (山门)
+    [[-26, 16], [26, 16]].forEach(([tx, tz]) => {
+      const tower = new THREE.Group();
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 5.6), stonePlazaMat);
+      tb.position.y = 2.6;
+      const tHall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.6, 4.4), pillarMat);
+      tHall.position.y = 7.0;
+      const tRoof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.8, 4), roofTileMat);
+      tRoof.rotation.y = Math.PI / 4;
+      tRoof.position.y = 10.1;
+      tower.add(tb, tHall, tRoof);
+      tower.position.set(tx, -0.5, tz);
+      grandCampus.add(tower);
+    });
 
-  // Grand Mountain Gate (山门牌坊) at South Entrance (z = 32)
-  const mGate = new THREE.Group();
-  [-5.2, -2.0, 2.0, 5.2].forEach((gx) => {
-    const gp = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 7.2, 10), pillarMat);
-    gp.position.set(gx, 3.4, 0);
-    mGate.add(gp);
-  });
-  const gBeam = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.75, 0.9), roofTileMat);
-  gBeam.position.set(0, 6.9, 0);
-  const gRoof = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.55, 2.4), mats.antiqueGold);
-  gRoof.position.set(0, 7.55, 0);
-  mGate.add(gBeam, gRoof);
-  mGate.position.set(0, -0.5, 32.5);
-  grandCampus.add(mGate);
+    const mGate = new THREE.Group();
+    [-5.2, -2.0, 2.0, 5.2].forEach((gx) => {
+      const gp = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 7.2, 10), pillarMat);
+      gp.position.set(gx, 3.4, 0);
+      mGate.add(gp);
+    });
+    const gBeam = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.75, 0.9), roofTileMat);
+    gBeam.position.set(0, 6.9, 0);
+    const gRoof = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.55, 2.4), mats.antiqueGold);
+    gRoof.position.set(0, 7.55, 0);
+    mGate.add(gBeam, gRoof);
+    mGate.position.set(0, -0.5, 32.5);
+    grandCampus.add(mGate);
+  }
 
   // 360° Encircling Sacred Mountain Valley Silhouettes (radius 76m–92m)
   const mtnMat = new THREE.MeshStandardMaterial({

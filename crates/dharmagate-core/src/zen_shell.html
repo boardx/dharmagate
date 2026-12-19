@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.4.0</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.0</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -7583,6 +7583,7 @@
                 <option value="tibet_gompa">西藏金刚乘 · 雪域扎仓经堂</option>
                 <option value="sea_theravada">东南亚上座部 · 南传森林寺</option>
                 <option value="nalanda">古印度中观 · 那烂陀红砖院</option>
+                <option value="water_moon_minimal">当代极简 · 清水混凝土水月道场</option>
               </select>
               <button type="submit" class="primary" style="padding:7px 14px;white-space:nowrap;">✨ 确认建院并成为
                 Owner</button>
@@ -7592,20 +7593,35 @@
           <div style="font-size:12px;color:var(--gold);margin:4px 0 8px;">👑 居士 / 同修自建专属院落（Owner 空间）</div>
           <div class="sh-room-grid" id="sh-owner-rooms-grid" style="margin-bottom:14px;"></div>
 
-          <div style="font-size:12px;color:#9ef0c0;margin:4px 0 8px;">🪷 本道场常设五大堂口（支持千人并发）</div>
+          <div id="sh-canonical-rooms-title" style="font-size:12px;color:#9ef0c0;margin:4px 0 8px;">🪷 本道场文化原生空间分区（支持千人并发）</div>
           <div class="sh-room-grid" id="sh-canonical-rooms-grid"></div>
+        </div>
+
+        <div class="sh-info-box" id="sh-ai-steward-box" style="background:linear-gradient(135deg,rgba(38,84,65,0.24),rgba(13,26,21,0.78));border-color:rgba(158,240,192,0.34);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;font:600 14.5px/1.3 'Songti SC',Georgia,serif;color:#9ef0c0;">🤖 AI 原生道场知客与建筑导览（本机/云端即时推理）</h3>
+              <div id="sh-paradigm-banner" style="font-size:12px;color:#e8c783;margin-top:3px;"></div>
+            </div>
+            <div id="sh-secondary-schools" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div id="sh-ai-steward-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
         </div>
 
         <div class="sh-two-col">
           <div class="sh-info-box">
-            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">📜 道场历史沿革与建筑考据（Deep Research）</h3>
+            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">📜 道场历史沿革、空间范式与建筑考据（10轮深度研究）</h3>
             <div id="sh-founded-line" style="font-size:12px;color:#e8c783;"></div>
             <p id="sh-history-text" style="margin:0;font-size:12.5px;line-height:1.72;color:#dbe6df;"></p>
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;">
               <div id="sh-site-radar" style="flex-shrink:0;"></div>
               <div id="sh-site-timeline" style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:8px;border-left:2px solid rgba(223,189,126,0.32);padding-left:12px;"></div>
             </div>
+            <div id="sh-checklist-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px;"></div>
+            <div id="sh-tectonic-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;"></div>
             <div id="sh-arch-features" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;"></div>
+            <div id="sh-scholarly-note" style="font-size:11.5px;line-height:1.6;color:#d6c69e;padding:8px 11px;border-radius:10px;background:rgba(223,189,126,0.08);border:1px solid rgba(223,189,126,0.22);margin-top:6px;"></div>
+            <div id="sh-digital-refs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;"></div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(45,98,76,0.22),rgba(14,28,22,0.7));border:1px solid rgba(158,240,192,0.26);">
               <div style="font-size:12px;color:#d6e6dd;"><strong style="color:#9ef0c0;">🧘 朝圣实修建议：</strong><span id="sh-practice-guide"></span></div>
               <button type="button" class="primary" style="font-size:11.5px;padding:5px 12px;border-radius:999px;white-space:nowrap;" onclick="closeSiteHomePage();switchTab('practice');loadPracticeView('/practice/timer','timer')">🧘 启动静坐/持咒定课</button>
@@ -7615,7 +7631,7 @@
           </div>
 
           <div class="sh-info-box">
-            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">🪷 驻锡与参访祖师大德（点击直达详传首页）</h3>
+            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">🪷 驻锡与参访祖师大德（严格考据 · 点击直达详传首页）</h3>
             <div id="sh-masters-list" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
@@ -10238,20 +10254,68 @@
       return `<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">${frame}<text x="34" y="42" text-anchor="middle" fill="#f7e2b0" font-family="'Songti SC',Georgia,serif" font-size="27" font-weight="600">${glyph}</text></svg>`;
     }
 
-    function getSiteGalleryPhotos(code, geo) {
+    function getSiteGalleryPhotos(code, geo, sr) {
+      const p = sr?.paradigm || '';
       const sp = String(geo?.spaceId || '').toLowerCase();
-      const primaryArch = sp.includes('tibet') ? { url: '/_dharmagate/art/arch-tibetan-gompa.jpg', label: '藏蒙扎仓与大白塔广场' }
-        : sp.includes('sea') ? { url: '/_dharmagate/art/arch-theravada-gold.jpg', label: '南传黄金舍利塔与禅院' }
-        : (sp.includes('kyoto') || sp.includes('koya')) ? { url: '/_dharmagate/art/arch-japanese-zen.jpg', label: '东亚枯山水与千人木构回廊' }
-        : sp.includes('nalanda') ? { url: '/_dharmagate/art/arch-nalanda-brick.jpg', label: '古印度红砖佛院与大塔' }
-        : { url: '/_dharmagate/art/arch-han-grandhall.jpg', label: '唐宋大雄宝殿千人广场' };
+      const siteThumb = { url: `/_dharmagate/art/sites/${code}.jpg`, label: `${code} 圣地全景风貌`, suffix: 'MAIN', view: 'aerial', badge: '进入千人鸟瞰 3D →' };
+      if (p === 'tibetan_mandala' || sp.includes('tibet')) {
+        return [
+          siteThumb,
+          { url: '/_dharmagate/art/arch-tibetan-gompa.jpg', label: '中层大经堂 · 高侧天窗与酥油灯', suffix: 'MAIN', view: 'courtyard', badge: '进入大经堂 3D →' },
+          { url: `/_dharmagate/art/sites/${code}.jpg`, label: '外围顺时针转经长廊（Kora）', suffix: 'KORA', view: 'cushion', badge: '进入转经道 3D →' },
+          { url: '/_dharmagate/art/arch-tibetan-gompa.jpg', label: '顶层金顶灵塔与露台辩经场', suffix: 'DEBATE', view: 'free', badge: '进入辩经台 3D →' },
+        ];
+      }
+      if (p === 'theravada_sima' || sp.includes('sea')) {
+        return [
+          siteThumb,
+          { url: '/_dharmagate/art/arch-theravada-gold.jpg', label: '戒堂 Ubosot · 八界石 Bai Sema', suffix: 'UBOSOT', view: 'courtyard', badge: '进入戒堂结界 3D →' },
+          { url: '/_dharmagate/art/arch-lotus-moat.jpg', label: '礼拜堂 Wihan · 居士听法大殿', suffix: 'MAIN', view: 'cushion', badge: '进入礼拜堂 3D →' },
+          { url: `/_dharmagate/art/sites/${code}.jpg`, label: '林间传统僧舍 Kuti（12×7 kheup）', suffix: 'KUTI', view: 'free', badge: '进入僧舍禅林 3D →' },
+        ];
+      }
+      if (p === 'japanese_zen' || p === 'japanese_shingon' || sp.includes('kyoto') || sp.includes('koya')) {
+        return [
+          siteThumb,
+          { url: '/_dharmagate/art/arch-japanese-zen.jpg', label: p === 'japanese_shingon' ? '根本大塔 · 两部曼荼罗总坛' : '枯山水庭与缘侧灰空间（Engawa）', suffix: p === 'japanese_shingon' ? 'MAIN' : 'ENGAWA', view: 'courtyard', badge: '进入枯山水/坛城 3D →' },
+          { url: '/_dharmagate/art/arch-cloister-1000.jpg', label: p === 'japanese_shingon' ? '阿字观禅修道场' : '僧堂 · 一叠「単」只管打坐', suffix: p === 'japanese_shingon' ? 'AJIKAN' : 'SODO', view: 'cushion', badge: '进入僧堂静坐 3D →' },
+          { url: `/_dharmagate/art/sites/${code}.jpg`, label: p === 'japanese_shingon' ? '奥之院千年古杉参道' : '法堂与三默清净区', suffix: p === 'japanese_shingon' ? 'OKUNOIN' : 'SANMO', view: 'free', badge: '进入清净漫游 3D →' },
+        ];
+      }
+      if (p === 'indian_stupa' || p === 'silk_road_grotto' || sp.includes('nalanda')) {
+        return [
+          siteThumb,
+          { url: '/_dharmagate/art/arch-nalanda-brick.jpg', label: p === 'silk_road_grotto' ? '中心塔柱礼拜窟（Chaitya）' : '覆钵佛塔顺时针右绕道（Pradakshina）', suffix: p === 'silk_road_grotto' ? 'CAVE' : 'MAIN', view: 'courtyard', badge: '进入绕塔礼拜 3D →' },
+          { url: '/_dharmagate/art/arch-nalanda-brick.jpg', label: p === 'silk_road_grotto' ? '洞窟止语观像龛' : '毗诃罗砖石精舍（Vihara）', suffix: p === 'silk_road_grotto' ? 'MEDITATE' : 'VIHARA', view: 'cushion', badge: '进入精舍静坐 3D →' },
+          { url: `/_dharmagate/art/sites/${code}.jpg`, label: p === 'silk_road_grotto' ? '数字石窟与藻井档案阁' : '菩提树下金刚禅座', suffix: p === 'silk_road_grotto' ? 'ARCHIVE' : 'BODHI', view: 'free', badge: '进入圣地畅游 3D →' },
+        ];
+      }
+      if (p === 'contemporary_minimal' || sp.includes('water_moon')) {
+        return [
+          siteThumb,
+          { url: '/_dharmagate/art/arch-lotus-moat.jpg', label: '水月极简主殿 · 清水混凝土与水镜', suffix: 'MAIN', view: 'courtyard', badge: '进入水月主殿 3D →' },
+          { url: '/_dharmagate/art/arch-japanese-zen.jpg', label: '镂空经文光影长廊（金刚经/心经）', suffix: 'LIGHTWALL', view: 'cushion', badge: '进入光影禅修 3D →' },
+          { url: `/_dharmagate/art/sites/${code}.jpg`, label: '迂回净心水庭与正念行禅道', suffix: 'WALKPATH', view: 'free', badge: '进入水庭行禅 3D →' },
+        ];
+      }
       return [
-        { url: `/_dharmagate/art/sites/${code}.jpg`, label: `${code} 圣地风貌` },
-        primaryArch,
-        { url: '/_dharmagate/art/arch-cloister-1000.jpg', label: '三圈同心千人共修回廊' },
-        { url: '/_dharmagate/art/arch-bell-drum-tower.jpg', label: '山门牌坊与钟鼓双楼' },
+        siteThumb,
+        { url: '/_dharmagate/art/arch-han-grandhall.jpg', label: '大雄宝殿 · 减柱造千人礼佛', suffix: 'MAIN', view: 'courtyard', badge: '进入大雄宝殿 3D →' },
+        { url: '/_dharmagate/art/arch-cloister-1000.jpg', label: '禅堂东西广单 · 三默道场', suffix: p === 'han_pureland' ? 'NIANFO' : 'CHANTANG', view: 'cushion', badge: '进入禅堂/念佛 3D →' },
+        { url: '/_dharmagate/art/arch-bell-drum-tower.jpg', label: '山门三解脱门与廊院声景', suffix: p === 'han_pureland' ? 'LOTUS' : 'SHANMEN', view: 'free', badge: '进入山门畅游 3D →' },
       ];
     }
+
+    function askAiFromSitePrompt(promptText) {
+      closeSiteHomePage();
+      const inp = document.getElementById('chat-input');
+      const form = document.getElementById('chat-form');
+      if (inp && form) {
+        inp.value = promptText;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+      }
+    }
+    window.askAiFromSitePrompt = askAiFromSitePrompt;
 
     function mountSite3DPreview(spaceId, lighting) {
       const canvas = document.getElementById('sh-3d-preview-canvas');
@@ -10280,33 +10344,14 @@
         ...(Array.isArray(md.patriarchs) ? md.patriarchs.map((m, idx) => ({ ...m, _mode: 'patriarch', _idx: idx })) : []),
         ...(Array.isArray(md.modern) ? md.modern.map((m, idx) => ({ ...m, _mode: 'modern', _idx: idx })) : []),
       ];
-      const hay = `${code} ${title} ${arch?.archetype || ''} ${arch?.landmark || ''} ${arch?.poem || ''} ${geo?.alt || ''}`.toLowerCase();
-      const scored = pool.map((m) => {
-        let score = 0;
-        const mText = `${m.name || ''} ${m.era || ''} ${m.school || ''} ${m.works || ''} ${m.bio || ''}`.toLowerCase();
-        const tokens = String(title || '').split(/[·・\s()（）\-]/).filter(t => t.length >= 2);
-        for (const t of tokens) {
-          if (mText.includes(t.toLowerCase())) score += 8;
-        }
-        if (hay.includes('法鼓') && mText.includes('圣严')) score += 20;
-        if (hay.includes('南华') && (mText.includes('惠能') || mText.includes('虚云'))) score += 20;
-        if (hay.includes('天台') && mText.includes('智顗')) score += 20;
-        if (hay.includes('那烂陀') && (mText.includes('玄奘') || mText.includes('龙树') || mText.includes('世亲'))) score += 20;
-        if (hay.includes('少林') && mText.includes('达摩')) score += 20;
-        if (hay.includes('普陀') && mText.includes('印光')) score += 16;
-        if (hay.includes('五台') && (mText.includes('虚云') || mText.includes('文殊'))) score += 16;
-        if (hay.includes('峨眉') && mText.includes('普贤')) score += 14;
-        if (hay.includes('高野') && mText.includes('空海')) score += 20;
-        if (hay.includes('拉卜楞') || hay.includes('拉萨') || geo?.region === 'himalaya') {
-          if (mText.includes('宗喀巴') || mText.includes('莲花生') || mText.includes('阿底峡') || mText.includes('藏')) score += 10;
-        }
-        if (geo?.region === 'india' && (mText.includes('印度') || mText.includes('龙树') || mText.includes('玄奘') || mText.includes('法显'))) score += 6;
-        if (geo?.region === 'sea' && (mText.includes('南传') || mText.includes('阿姜') || mText.includes('巴利'))) score += 8;
-        if (geo?.region === 'cn' && (mText.includes('禅') || mText.includes('净土') || mText.includes('汉传'))) score += 2;
-        return { m, score };
-      }).sort((a, b) => b.score - a.score);
-      const picked = scored.filter(x => x.score > 0).slice(0, 4).map(x => x.m);
-      return picked.length ? picked : pool.slice(0, 3);
+      const sr = (window.DG_SITES_RESEARCH_81 || {})[code] || null;
+      if (sr && Array.isArray(sr.exactMasters) && sr.exactMasters.length) {
+        const exactList = sr.exactMasters
+          .map(name => pool.find(m => m.name === name))
+          .filter(Boolean);
+        if (exactList.length) return exactList;
+      }
+      return pool.slice(0, 3);
     }
 
     async function openSiteHomePage(rawCode) {
@@ -10340,11 +10385,25 @@
       const sr = (window.DG_SITES_RESEARCH_81 || {})[code] || null;
       const schoolBtn = document.getElementById('sh-school-link');
       if (schoolBtn && sr) {
-        schoolBtn.textContent = `🏛️ 所属宗派：${sr.schoolName} ↗`;
+        schoolBtn.textContent = `🏛️ 所属主宗：${sr.schoolName} ↗`;
         schoolBtn.onclick = () => {
           closeSiteHomePage();
           openSchoolHomePage(sr.schoolId, { returnSiteCode: code });
         };
+      }
+      const pBanner = document.getElementById('sh-paradigm-banner');
+      if (pBanner && sr) pBanner.textContent = `${sr.paradigmName || ''} · ${sr.eraStage || ''}`;
+      const secBox = document.getElementById('sh-secondary-schools');
+      if (secBox && sr) {
+        secBox.innerHTML = (sr.secondarySchools || []).map(sc =>
+          `<button type="button" class="pill" style="cursor:pointer;font-size:11px;color:#e8c783;border-color:rgba(232,199,131,0.4);" onclick="closeSiteHomePage();openSchoolHomePage('${esc(sc.id)}',{returnSiteCode:'${esc(code)}'})">关联宗派：${esc(sc.name)} ↗</button>`
+        ).join('');
+      }
+      const aiBar = document.getElementById('sh-ai-steward-bar');
+      if (aiBar && sr) {
+        aiBar.innerHTML = (sr.aiGuidePrompts || []).map((p, idx) =>
+          `<button type="button" class="${idx === 0 ? 'primary' : 'ghost'}" style="font-size:11.5px;padding:6px 12px;border-radius:999px;" onclick="askAiFromSitePrompt(decodeURIComponent('${encodeURIComponent(p.prompt)}'))">✨ ${esc(p.label)}</button>`
+        ).join('');
       }
       const fl = document.getElementById('sh-founded-line');
       if (fl) fl.textContent = sr?.founded || '';
@@ -10352,7 +10411,7 @@
       document.getElementById('sh-acoustic').textContent = arch.acoustic || '山风松涛 + 青铜引磬';
       document.getElementById('sh-history-text').textContent =
         (item?.summary || item?.content || '').trim() ||
-        `${title}为佛教八十一圣地道场之一（编号 ${code}），地处${geo.alt || '清净灵山'}。数字化重建以「${arch.archetype}」为原型，构建「${arch.landmark}」，支持千人级三圈同心并发共修与 3D 自由漫游。`;
+        `${title}为佛教八十一圣地道场之一（编号 ${code}），地处${geo.alt || '清净灵山'}。数字化重建严格遵循「${sr?.paradigmName || arch.archetype}」，构建「${arch.landmark}」，支持千人级并发共修与 3D 自由漫游。`;
       const radarBox = document.getElementById('sh-site-radar');
       if (radarBox && sr) {
         const sLabels = ['历史古迹', '建筑格局', '禅修寂静', '法脉传承', '自然山川'];
@@ -10367,9 +10426,37 @@
       if (tlBox && sr) {
         tlBox.innerHTML = (sr.timeline || []).map(t => `<div style="font-size:12px;line-height:1.5;"><strong style="color:#f5dba1;">${esc(t.year)}</strong> · <span style="color:#d6e3dc;">${esc(t.event)}</span></div>`).join('');
       }
+      const ckBox = document.getElementById('sh-checklist-grid');
+      if (ckBox && sr?.authenticChecklist) {
+        const hasHtml = (sr.authenticChecklist.has || []).map(x => `<li style="margin:2px 0;">${esc(x)}</li>`).join('');
+        const omitHtml = (sr.authenticChecklist.omits || []).map(x => `<li style="margin:2px 0;">${esc(x)}</li>`).join('');
+        ckBox.innerHTML = `
+          <div style="padding:9px 11px;border-radius:10px;background:rgba(46,125,92,0.14);border:1px solid rgba(158,240,192,0.28);">
+            <small style="color:#9ef0c0;font-weight:600;display:block;margin-bottom:4px;">✅ 文化原生必备空间（该有的）</small>
+            <ul style="margin:0;padding-left:16px;font-size:11.5px;color:#e3ece7;line-height:1.45;">${hasHtml}</ul>
+          </div>
+          <div style="padding:9px 11px;border-radius:10px;background:rgba(180,120,40,0.12);border:1px solid rgba(232,199,131,0.28);">
+            <small style="color:#f5dba1;font-weight:600;display:block;margin-bottom:4px;">🚫 严格规避文化错配（不设的）</small>
+            <ul style="margin:0;padding-left:16px;font-size:11.5px;color:#e3d6be;line-height:1.45;">${omitHtml}</ul>
+          </div>`;
+      }
+      const tecBox = document.getElementById('sh-tectonic-grid');
+      if (tecBox && sr) {
+        tecBox.innerHTML = [
+          { t: '🏗️ 核心构造力学', d: sr.tectonicTech },
+          { t: '🔊 实测声学与声景', d: sr.acousticSpec },
+          { t: '☀️ 采光与光影叙事', d: sr.lightingStrategy }
+        ].map(x => `<div style="padding:9px 10px;border-radius:10px;background:rgba(255,255,255,0.035);border:1px solid rgba(223,189,126,0.18);"><small style="color:#f4d799;display:block;font-size:11px;margin-bottom:3px;">${x.t}</small><span style="font-size:11.5px;color:#dce7e1;line-height:1.48;">${esc(x.d || '')}</span></div>`).join('');
+      }
       const afBox = document.getElementById('sh-arch-features');
       if (afBox && sr) {
         afBox.innerHTML = (sr.archFeatures || []).map(f => `<div style="padding:9px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.14);"><small style="color:var(--gold);display:block;font-size:11px;margin-bottom:3px;">${esc(f.title)}</small><span style="font-size:11.5px;color:#e3ece7;line-height:1.45;">${esc(f.desc)}</span></div>`).join('');
+      }
+      const snEl = document.getElementById('sh-scholarly-note');
+      if (snEl && sr) snEl.textContent = `📚 建筑史学术校订：${sr.scholarlyNote || ''}`;
+      const refBox = document.getElementById('sh-digital-refs');
+      if (refBox && sr) {
+        refBox.innerHTML = (sr.digitalHeritageRefs || []).map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="pill" style="font-size:11px;color:#9ef0c0;border-color:rgba(158,240,192,0.3);text-decoration:none;">🌐 开源三维遗产：${esc(r.name)} ↗</a>`).join('');
       }
       const pgEl = document.getElementById('sh-practice-guide');
       if (pgEl && sr) pgEl.textContent = sr.practiceGuide || '';
@@ -10399,26 +10486,17 @@
         </div>
       `).join('');
 
-      // Render 4 clickable 3D spatial zone cards (clicking enters that exact 3D zone & camera immediately!)
-      const gal = getSiteGalleryPhotos(code, geo);
-      const zoneSpecs = [
-        { suffix: 'MAIN', view: 'aerial', badge: '进入千人鸟瞰 3D →' },
-        { suffix: 'MAIN', view: 'courtyard', badge: '进入中庭广场 3D →' },
-        { suffix: 'SIT', view: 'cushion', badge: '进入回廊静坐 3D →' },
-        { suffix: 'TEA', view: 'free', badge: '进入山门畅游 3D →' },
-      ];
+      // Render 4 clickable culturally-authentic 3D spatial zone cards (clicking enters that exact 3D zone & camera immediately!)
+      const gal = getSiteGalleryPhotos(code, geo, sr);
       const gBox = document.getElementById('sh-gallery-grid');
       if (gBox) {
-        gBox.innerHTML = gal.map((ph, idx) => {
-          const z = zoneSpecs[idx] || zoneSpecs[0];
-          return `
-            <div class="sh-gal-card" onclick="enterSiteGalleryZone('${esc(code)}','${esc(code)}-${z.suffix}','${esc(title)} · ${esc(ph.label)}','${esc(geo.spaceId || 'songfeng')}','${esc(geo.lighting || 'dawn')}','${z.view}')">
+        gBox.innerHTML = gal.map((ph) => `
+            <div class="sh-gal-card" onclick="enterSiteGalleryZone('${esc(code)}','${esc(code)}-${esc(ph.suffix || 'MAIN')}','${esc(title)} · ${esc(ph.label)}','${esc(geo.spaceId || 'songfeng')}','${esc(geo.lighting || 'dawn')}','${esc(ph.view || 'aerial')}')">
               <img src="${esc(ph.url)}" alt="${esc(ph.label)}" loading="lazy">
-              <span style="top:7px;right:7px;left:auto;bottom:auto;color:#9ef0c0;border:1px solid rgba(158,240,192,0.35);">${z.badge}</span>
+              <span style="top:7px;right:7px;left:auto;bottom:auto;color:#9ef0c0;border:1px solid rgba(158,240,192,0.35);">${esc(ph.badge || '进入 3D →')}</span>
               <span>${esc(ph.label)}</span>
             </div>
-          `;
-        }).join('');
+          `).join('');
       }
 
       document.getElementById('site-home-overlay').hidden = false;
@@ -10444,9 +10522,14 @@
       try {
         const res = await (await fetch(`/api/zen/sites/${encodeURIComponent(code)}/dashboard`)).json();
         if (!res.ok) return;
+        const canonCount = (res.canonical_rooms || []).length;
         document.getElementById('sh-kpi-online').textContent = `${res.total_online || 0} 人`;
-        document.getElementById('sh-kpi-rooms').textContent = `${res.total_rooms || 5} 间`;
-        document.getElementById('sh-kpi-rooms-sub').textContent = `5 座常设堂口 + ${res.owner_rooms_count || 0} 座居士自建院落`;
+        document.getElementById('sh-kpi-rooms').textContent = `${res.total_rooms || canonCount} 间`;
+        document.getElementById('sh-kpi-rooms-sub').textContent = `${canonCount} 座文化原生空间 + ${res.owner_rooms_count || 0} 座居士自建院落`;
+        const cTitle = document.getElementById('sh-canonical-rooms-title');
+        if (cTitle && res.paradigm_label) {
+          cTitle.textContent = `🪷 ${res.paradigm_label} · 文化原生空间分区（支持千人并发）`;
+        }
 
         const ownerGrid = document.getElementById('sh-owner-rooms-grid');
         const owners = res.owner_rooms || [];

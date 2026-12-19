@@ -1548,6 +1548,121 @@ async fn get_room_state(
     }
 }
 
+fn site_paradigm(code: &str) -> (&'static str, &'static str) {
+    match code {
+        // 印度中心放射式佛塔与精舍（Stupa / Chaitya / Vihara）
+        "DG-25" | "DG-26" | "DG-27" | "DG-28" | "DG-29" | "DG-32" | "DG-35" | "DG-36" | "DG-49" => (
+            "indian_stupa",
+            "印度中心放射式佛塔与精舍（Stupa · Chaitya · Vihara）",
+        ),
+        // 丝路与巴蜀石窟大乘传统
+        "DG-18" => (
+            "silk_road_grotto",
+            "石窟与摩崖大乘造像范式（岩体热惰性与立体经变境教）",
+        ),
+        // 汉地净土大殿与莲池念佛场域
+        "DG-02" | "DG-05" | "DG-07" | "DG-22" => (
+            "han_pureland",
+            "汉地净土大殿与莲池念佛场域（须弥坛声场耦合）",
+        ),
+        // 藏传萨迦/喜马拉雅立体坛城与依山叠建内倾厚墙
+        "DG-19" | "DG-20" | "DG-30" | "DG-31" | "DG-33" | "DG-34" | "DG-60" | "DG-64" | "DG-66"
+        | "DG-67" | "DG-68" | "DG-72" | "DG-74" | "DG-76" => (
+            "tibetan_mandala",
+            "藏传垂直立体坛城（依山叠建 · 内倾厚墙 · 高侧天窗与转经道）",
+        ),
+        // 南传上座部佛界/僧界二分（戒堂 Ubosot 八界石 Bai Sema vs 礼拜堂 Wihan）
+        "DG-21" | "DG-37" | "DG-38" | "DG-39" | "DG-40" | "DG-41" | "DG-42" | "DG-43" | "DG-44"
+        | "DG-45" | "DG-46" | "DG-63" | "DG-77" | "DG-79" | "DG-81" => (
+            "theravada_sima",
+            "南传上座部佛界/僧界二分（戒堂 Ubosot 八界石 · 礼拜堂 Wihan · 僧舍 Kuti）",
+        ),
+        // 日本禅宗僧堂一叠単 · 枯山水与缘侧灰空间
+        "DG-53" | "DG-54" | "DG-55" | "DG-56" | "DG-70" => (
+            "japanese_zen",
+            "日本禅宗僧堂与缘侧灰空间（一叠単 · 枯山水效用逻辑 · 三默道场）",
+        ),
+        // 日本真言宗东密两部曼荼罗
+        "DG-52" => (
+            "japanese_shingon",
+            "日本东密高野山两部曼荼罗与阿字观圣域",
+        ),
+        // 当代极简光影道场与全球人间佛教/正念生态道场
+        "DG-23" | "DG-24" | "DG-61" | "DG-62" | "DG-65" | "DG-71" | "DG-73" | "DG-75" | "DG-78"
+        | "DG-80" => (
+            "contemporary_minimal",
+            "当代极简光影与生态正念道场（清水混凝土 · 水镜光影 · 去装饰化境教）",
+        ),
+        // 汉地中轴纵深丛林（遵循《禅苑清规》与《营造法式》）
+        _ => (
+            "han_axial_chan",
+            "汉地中轴纵深丛林（《禅苑清规》与《营造法式》减柱造）",
+        ),
+    }
+}
+
+fn canonical_defs_for_paradigm(
+    paradigm: &str,
+) -> Vec<(&'static str, &'static str, &'static str, &'static str, usize)> {
+    match paradigm {
+        "indian_stupa" => vec![
+            ("MAIN", "覆钵佛塔右绕道（Pradakshina）", "roam", "围绕中心覆钵佛塔顺时针右绕 · 千人绕塔共修", 1000),
+            ("CHAITYA", "支提礼拜坛（Chaitya）", "chant", "面向尽头佛塔与法轮 · 低频诵经共鸣场（100–500Hz）", 320),
+            ("VIHARA", "毗诃罗精舍（Vihara）", "sit", "简朴石砌与砖构僧房 · 止语静坐与雨季安居", 240),
+            ("BODHI", "菩提树下金刚禅座", "sutra", "树荫石座直契佛陀初转法轮与原始经藏研习", 160),
+        ],
+        "silk_road_grotto" => vec![
+            ("MAIN", "摩崖大佛湾千人全景", "roam", "依山雕凿立体经变造像 · 岩体热惰性恒温圣域", 1000),
+            ("CAVE", "中心塔柱礼拜窟（Chaitya）", "chant", "绕中心塔柱右绕礼拜 · 石窟天然低频混响诵持", 280),
+            ("MEDITATE", "洞窟止语观像龛", "sit", "幽暗漫射光下观像入定 · 隔绝外界喧嚣", 200),
+            ("ARCHIVE", "数字石窟与藻井档案阁", "sutra", "对照数字敦煌与北魏前塔后殿考古形制研读", 160),
+        ],
+        "han_pureland" => vec![
+            ("MAIN", "大雄宝殿（减柱造千人礼佛）", "roam", "大跨度无柱视线通透 · 须弥坛声场耦合总坛", 1000),
+            ("NIANFO", "万人念佛堂（齐诵声场）", "chant", "低频适度混响承托齐声持名 · 同步木鱼念佛", 400),
+            ("LOTUS", "白莲池绕佛回廊", "sit", "经行绕佛与静坐观想极乐庄严 · 47–52 dBA 静谧庭院", 240),
+            ("SUTRA", "阅藏写经阁", "sutra", "净土三经一论共读 · 宋刻善本抄经", 160),
+        ],
+        "tibetan_mandala" => vec![
+            ("MAIN", "中层大经堂（高侧天窗与酥油灯）", "roam", "立体坛城核心 · 强紫外线外墙与幽暗酥油灯聚焦光束", 1000),
+            ("KORA", "外围转经长廊（Kora）", "chant", "顺时针转经筒与六字大明咒共修 · 牦牛毛帘御寒声景", 360),
+            ("DEBATE", "露台辩经场（五部大论）", "sutra", "因明逻辑与中观应成辩经 · 那烂陀理性学风", 200),
+            ("STUPA", "顶层金顶灵塔与静观室", "sit", "依山顶层止观闭关 · 藏钵 136.1Hz 深定共鸣", 200),
+        ],
+        "theravada_sima" => vec![
+            ("MAIN", "礼拜堂 Wihan（居士礼拜与听法）", "roam", "佛界开放大殿（无界石）· 深远叠檐阻隔热带烈日暴雨", 1000),
+            ("UBOSOT", "戒堂 Ubosot（八界石 Bai Sema 结界）", "chant", "四周立 8 块叶形界石与地埋圣石 · 依法诵持巴利三藏", 280),
+            ("CHEDI", "舍利塔右绕道（Chedi）", "sit", "热带林荫绕塔行禅与出入息念（Anapanasati）", 240),
+            ("KUTI", "林间传统僧舍 Kuti（12×7 kheup）", "sutra", "恪守《僧残法》第6条律制尺度 · 简朴独处内观研习", 120),
+        ],
+        "japanese_zen" => vec![
+            ("MAIN", "法堂与方丈全景", "roam", "宋元禅院中轴传承 · 白墙原木清寂千人共修", 1000),
+            ("SODO", "僧堂（一叠「単」规制）", "sit", "起きて半畳、寝て一畳 · 只管打坐与三默道场", 280),
+            ("ENGAWA", "枯山水庭与缘侧灰空间（Engawa）", "tea", "深檐漫射光下观白砂苔藓 · 效用逻辑心理缓冲带", 200),
+            ("SANMO", "三默清净区（东司与浴室规制）", "sutra", "日常皆修行 · 禅林清规与《正法眼藏》共学", 120),
+        ],
+        "japanese_shingon" => vec![
+            ("MAIN", "根本大塔（两部曼荼罗总坛）", "roam", "胎藏界与金刚界立体曼荼罗 · 盛唐密教仪轨千人共修", 1000),
+            ("AJIKAN", "阿字观禅修道场", "sit", "观满月阿字本不生 · 金刚铃与真言共振", 260),
+            ("OKUNOIN", "奥之院千年古杉参道", "chant", "古杉林间梵呗声明与三密相应持咒", 280),
+            ("SHUKUBO", "宿坊写经与密教典籍阁", "sutra", "《大日经》《金刚顶经》研习与精进抄经", 160),
+        ],
+        "contemporary_minimal" => vec![
+            ("MAIN", "水月极简主殿（清水混凝土与水镜）", "roam", "去装饰化当代境教 · 透明无柱体量悬浮于水池之上", 1000),
+            ("LIGHTWALL", "镂空经文光影长廊（金刚经/心经）", "sit", "阳光将镂空经文投影至地面与禅修者身上 · 默照止观", 280),
+            ("WALKPATH", "迂回净心水庭与正念行禅道", "chant", "以低窄入口与迂回路径剥离都市噪音 · 呼吸钟声行禅", 240),
+            ("STUDY", "当代人间佛教与 AI 共学堂", "sutra", "佛法与现代心理学、生态伦理、AI 正见深度对谈", 200),
+        ],
+        _ => vec![
+            ("MAIN", "大雄宝殿（减柱造千人礼佛）", "roam", "《营造法式》斗拱举折与减柱造无阻空间 · 千人总坛", 1000),
+            ("CHANTANG", "禅堂（东西广单 · 跑香道 · 三默道场）", "sit", "供圣僧文殊龛 · 坐禅跑香与钟板香板清规", 280),
+            ("FATANG", "法堂与照堂（住持升座说法）", "sutra", "大殿之后、方丈之前 · 祖师公案与经论共读", 220),
+            ("SHANMEN", "山门与回廊（三解脱门过渡）", "chant", "空/无相/无作三门阻隔尘嚣 · 47–52 dBA 静谧声景", 240),
+            ("WUGUAN", "五观斋堂与客堂", "tea", "依《禅苑清规》过堂食存五观 · 吃茶去轻声交流", 120),
+        ],
+    }
+}
+
 async fn get_site_dashboard(
     State(st): State<Arc<AppState>>,
     Path(site_id): Path<String>,
@@ -1566,13 +1681,8 @@ async fn get_site_dashboard(
             .unwrap_or(0)
     };
 
-    let canonical_defs = [
-        ("MAIN", "主殿千人总坛", "roam", "大殿全景漫游 · 千人共修总坛", 1000usize),
-        ("SIT", "止观静坐堂", "sit", "入定静坐 · 自动闭麦 · 同步引磬", 240usize),
-        ("CHANT", "念佛持咒堂", "chant", "同步木鱼 · 咒语领诵 · 净土共修", 320usize),
-        ("SUTRA", "阅藏抄经阁", "sutra", "经卷共读 · 宋刻善本 · 研经论法", 160usize),
-        ("TEA", "云水茶寮", "tea", "轻声共语 · 吃茶去 · 善友交流", 80usize),
-    ];
+    let (paradigm, paradigm_label) = site_paradigm(&norm_code);
+    let canonical_defs = canonical_defs_for_paradigm(paradigm);
 
     let mut total_online = 0usize;
     let mut canonical_rooms = Vec::with_capacity(canonical_defs.len());
@@ -1618,6 +1728,8 @@ async fn get_site_dashboard(
         Json(json!({
             "ok": true,
             "site_code": norm_code,
+            "paradigm": paradigm,
+            "paradigm_label": paradigm_label,
             "total_online": total_online,
             "total_rooms": total_rooms,
             "owner_rooms_count": owner_rooms.len(),
