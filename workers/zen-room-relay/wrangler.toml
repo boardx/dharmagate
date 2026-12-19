@@ -3,6 +3,11 @@ main = "src/index.mjs"
 compatibility_date = "2026-01-01"
 workers_dev = true
 
+routes = [
+  { pattern = "dharmagate.us/social*", zone_name = "dharmagate.us" },
+  { pattern = "dharmagate.us/zh/social*", zone_name = "dharmagate.us" }
+]
+
 [[durable_objects.bindings]]
 name = "ZEN_ROOM"
 class_name = "ZenRoomDO"

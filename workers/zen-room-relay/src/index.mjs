@@ -1,3 +1,5 @@
+import { isZenSocialPath, renderZenSocialPage } from '../../../apps/web/src/zen-social-page.mjs';
+
 // Single Global Cloudflare Durable Object (Signaling-Only Hub v1.5.2)
 // Cost-optimized: ONE DO handles room directory, collision-free seats (0..999),
 // late-joiner state snapshot (active timer, incense/chant totals, last 12 chats),
@@ -285,9 +287,12 @@ export default {
       return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
     }
     if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ ok: true, service: 'dharmagate-zen-relay', mode: 'single-global-do-webrtc-host-relay', version: '1.5.2' }), {
+      return new Response(JSON.stringify({ ok: true, service: 'dharmagate-zen-relay', mode: 'single-global-do-webrtc-host-relay', version: '1.5.3' }), {
         headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
       });
+    }
+    if (isZenSocialPath(url.pathname)) {
+      return renderZenSocialPage(request);
     }
     if (url.pathname === '/assets/zen3d.bundle.js' || url.pathname === '/assets/sites_geo_81.js') {
       const file = url.pathname.split('/').pop();
