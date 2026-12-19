@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.5.2</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.3</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -13057,18 +13057,21 @@ function markRoomMsgSeen(id) {
   return false;
 }
 
-// Collision-free deterministic 3D seat pose for 2..1000 concurrent peers (ZERO seat overlap!)
+const TATAMI_SEAT_COORDS = [
+  [-2.55, 0.15], [-1.70, 1.25], [-0.55, 1.85], [0.55, 1.85], [1.70, 1.25],
+  [2.55, 0.15], [-2.20, 2.35], [-0.85, 2.85], [0.85, 2.85], [2.20, 2.35],
+];
+// Collision-free deterministic 3D seat pose snapped directly onto the 10 real tatami cushions (and outer rings for 10..1000!)
 function poseForSeatIndex(seatIdx) {
   const s = Math.max(0, Number(seatIdx || 0));
-  if (s < 10) {
-    const angle = (s / 10) * Math.PI * 2 + 0.25;
-    const r = 2.15;
-    return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
+  if (s < TATAMI_SEAT_COORDS.length) {
+    const [x, z] = TATAMI_SEAT_COORDS[s];
+    return { x, z, yaw: Math.atan2(-x, -2.35 - z) };
   }
   const ring = Math.floor((s - 10) / 24) + 1;
   const posInRing = (s - 10) % 24;
   const angle = (posInRing / 24) * Math.PI * 2;
-  const r = 4.2 + ring * 1.45;
+  const r = 6.2 + ring * 1.45;
   return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
 }
 
@@ -13185,6 +13188,7 @@ async function handleIncomingRoomMessage(msg) {
   if (msg.type === 'snapshot') {
     roomHostPeerId = msg.hostPeer || null;
     roomIsHost = Boolean(msg.isHost || roomHostPeerId === peerId);
+    if (typeof msg.seat === 'number' && msg.seat < 10) zen3d?.sitOnSeat?.(msg.seat);
     if (typeof msg.incense_count === 'number' && msg.incense_count > roomIncenseCount) {
       roomIncenseCount = msg.incense_count;
       const pill = document.getElementById('zen-incense-total');

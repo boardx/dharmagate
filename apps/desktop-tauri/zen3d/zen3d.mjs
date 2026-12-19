@@ -592,9 +592,11 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     }
     if (aiGuideMesh) animateMonk(aiGuideMesh, 1.4);
     companionMeshes.forEach((cm, idx) => animateMonk(cm, 2.2 + idx * 1.1));
-    remotePeers.forEach((rec, idx) => {
-      if (rec.targetPos) rec.mesh.position.lerp(rec.targetPos, dt * 4.0);
-      animateMonk(rec.mesh, idx * 0.7);
+    let remoteIdx = 0;
+    remotePeers.forEach((rec) => {
+      if (rec.targetPos) rec.mesh.position.lerp(rec.targetPos, Math.min(1, dt * 4.5));
+      rec.mesh.lookAt(0, 0.25, -2.35);
+      animateMonk(rec.mesh, (remoteIdx++) * 0.7);
     });
 
     // 6. VFX Lifecycles (Shockwave Ripples, Rising Sky Lanterns, Chat Bubbles)
@@ -732,17 +734,31 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     },
     upsertRemotePeer(peerId, data) {
       let rec = remotePeers.get(peerId);
-      const key = JSON.stringify(data.avatar || {});
+      const palette = ['#3a5d4f', '#6b4c35', '#4c5f78', '#7b4e3a', '#486b5c', '#8a6238', '#525075', '#3d6e66', '#7c5348', '#4f6d4a'];
+      const styles = ['scholar_tea', 'lotus_maiden', 'zen_cat', 'cloud_deer', 'jade_rabbit', 'monk_classic'];
+      let h = 0; for (let i = 0; i < String(peerId).length; i++) h = (h * 31 + String(peerId).charCodeAt(i)) >>> 0;
+      const baseAv = data.avatar || {};
+      const enrichedAvatar = {
+        display_name: baseAv.display_name || data.name || '同修',
+        robe_color: baseAv.robe_color || palette[h % palette.length],
+        avatar_style: baseAv.avatar_style || styles[h % styles.length],
+        aura_color: baseAv.aura_color || '#96e4b8',
+        ...baseAv,
+      };
+      const key = JSON.stringify(enrichedAvatar);
       if (!rec || rec.profileKey !== key) {
         if (rec) avatarsGroup.remove(rec.mesh);
-        const mesh = buildSculptedMonk(data.avatar || { display_name: data.name || '同修', robe_color: '#6b4c35' }, mats, false);
+        const mesh = buildSculptedMonk(enrichedAvatar, mats, false);
         avatarsGroup.add(mesh);
         rec = { mesh, profileKey: key, targetPos: null };
         remotePeers.set(peerId, rec);
       }
       if (data.pose) {
-        rec.targetPos = new THREE.Vector3(data.pose.x || 1.6, 0.25, data.pose.z || 1.1);
+        const px = typeof data.pose.x === 'number' ? data.pose.x : 1.6;
+        const pz = typeof data.pose.z === 'number' ? data.pose.z : 1.1;
+        rec.targetPos = new THREE.Vector3(px, 0.25, pz);
         if (rec.mesh.position.lengthSq() < 0.01) rec.mesh.position.copy(rec.targetPos);
+        rec.mesh.lookAt(0, 0.25, -2.35);
       }
       if (rec.mesh.userData.halo) rec.mesh.userData.halo.scale.setScalar(data.speaking ? 1.25 : 1.0);
     },

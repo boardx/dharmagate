@@ -1,5 +1,5 @@
 /**
- * DharmaGate Unified 3D Temple Sanctuary & Host-Relayed WebRTC Co-Practice v1.5.2 (/social, /zh/social)
+ * DharmaGate Unified 3D Temple Sanctuary & Host-Relayed WebRTC Co-Practice v1.5.3 (/social, /zh/social)
  * 10-Round Multi-User Hardened (2..10+ concurrent users):
  * - Deterministic collision-free 3D seating (0..999)
  * - Host-Relayed WebRTC DataChannel + WebAudio MCU Pure-Voice Mixer (zero Cloudflare media cost)
@@ -89,7 +89,7 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <button type="button" onclick="setCamera('cushion')">🪷 禅席</button>
     <button type="button" onclick="togglePanel()">面板</button>
     <button type="button" onclick="copyInvite()">🔗 邀请同修</button>
-    <a href="/downloads/DharmaGate-v1.5.2-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+    <a href="/downloads/DharmaGate-v1.5.3-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
   </div>
 </div>
 
@@ -160,8 +160,8 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 <div class="toast" id="toast"></div>
 <div id="remote-audios" style="display:none"></div>
 
-<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js"></script>
-<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=153"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=153"></script>
 <script>
 const ROOM_CODE = ${JSON.stringify(room)};
 const SITE_CODE = ${JSON.stringify(siteCode)};
@@ -283,18 +283,21 @@ function setCamera(mode) { engine?.setViewMode?.(mode); }
 function togglePanel() { document.getElementById('left-panel').classList.toggle('collapsed'); }
 
 // Deterministic collision-free 3D seating for up to 1,000 concurrent peers (inner ring 10 seats + outer rings)
+const TATAMI_SEAT_COORDS = [
+  [-2.55, 0.15], [-1.70, 1.25], [-0.55, 1.85], [0.55, 1.85], [1.70, 1.25],
+  [2.55, 0.15], [-2.20, 2.35], [-0.85, 2.85], [0.85, 2.85], [2.20, 2.35],
+];
 const renderedRemoteIds = new Set();
 function seatPoseForIndex(seatIdx) {
   const s = Math.max(0, Number(seatIdx || 0));
-  if (s < 10) {
-    const angle = (s / 10) * Math.PI * 2 + 0.25;
-    const r = 2.15;
-    return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
+  if (s < TATAMI_SEAT_COORDS.length) {
+    const [x, z] = TATAMI_SEAT_COORDS[s];
+    return { x, z, yaw: Math.atan2(-x, -2.35 - z) };
   }
   const ring = Math.floor((s - 10) / 24) + 1;
   const posInRing = (s - 10) % 24;
   const angle = (posInRing / 24) * Math.PI * 2;
-  const r = 4.2 + ring * 1.45;
+  const r = 6.2 + ring * 1.45;
   return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
 }
 
@@ -535,6 +538,7 @@ function connectRelay() {
         hostPeerId = msg.hostPeer;
         isHost = !!msg.isHost;
         peers = msg.peers || [];
+        if (typeof msg.seat === 'number' && msg.seat < 10) engine?.sitOnSeat?.(msg.seat);
         incenseCount = Math.max(incenseCount, Number(msg.incense_count || 0));
         chantCount = Math.max(chantCount, Number(msg.chant_count || 0));
         document.getElementById('incense-num').textContent = incenseCount;

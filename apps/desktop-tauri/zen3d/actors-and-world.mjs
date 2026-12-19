@@ -1164,7 +1164,7 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
   // 5. 10 Harmonious Interactive Lotus Meditation Seats (two-tier crescent supporting up to 10 practitioners!)
   const seatCoords = [
     [-2.55, 0.15], [-1.70, 1.25], [-0.55, 1.85], [0.55, 1.85], [1.70, 1.25],
-    [2.55, 0.15], [-2.20, 2.35], [-0.85, 2.85], [0.85, 2.85], [1.95, -0.95],
+    [2.55, 0.15], [-2.20, 2.35], [-0.85, 2.85], [0.85, 2.85], [2.20, 2.35],
   ];
   const seatMeshes = [];
   seatCoords.forEach(([sx, sz], idx) => {
