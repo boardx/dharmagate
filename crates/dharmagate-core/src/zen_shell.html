@@ -5339,7 +5339,8 @@
             style="padding:9px 11px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
             <summary class="zen-group-title"
               style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
-              <span>🪷 禅座圆阵 · AI 主持 · 法仪</span><span style="opacity:0.65;font-size:10.5px;">展开 ▾</span></summary>
+              <span>🪷 禅座圆阵 · AI 主持 · 法仪</span><span style="opacity:0.65;font-size:10.5px;">展开 ▾</span>
+            </summary>
             <div class="apple-mandala-grid" aria-label="10 席可视化莲花禅座">
               <button class="apple-seat-dot active" type="button" onclick="selectMandalaSeat(0,this)">1席</button>
               <button class="apple-seat-dot" type="button" onclick="selectMandalaSeat(1,this)">2席</button>
@@ -5408,7 +5409,8 @@
           <button type="button" class="ghost" onclick="openSiteHomePage(activeSiteCode || 'DG-01')"
             style="padding:4px 9px;border-color:rgba(158,240,192,0.42);color:#9ef0c0;"
             title="返回当前道场首页仪表盘与多房间大厅">🏛️道场首页</button>
-          <button type="button" class="ghost" onclick="zen3d?.setViewMode('free');setStatus('🚶 已进入 3D 自由畅游模式（拖拽环视 / WASD 漫步），点击「👑建我的道场」可随时创建归属您的专属空间')"
+          <button type="button" class="ghost"
+            onclick="zen3d?.setViewMode('free');setStatus('🚶 已进入 3D 自由畅游模式（拖拽环视 / WASD 漫步），点击「👑建我的道场」可随时创建归属您的专属空间')"
             style="padding:4px 8px;" title="3D 空间自由漫步畅游">🚶畅游</button>
           <button type="button" class="ghost" onclick="promptCreateOwnerRoomIn3D()"
             style="padding:4px 9px;border-color:rgba(223,189,126,0.55);color:var(--gold);"
@@ -6172,7 +6174,8 @@
                 <small id="gtc-geo" style="color:var(--muted);font-size:11px;">29.52°N, 103.34°E · 3,077m 峨眉金顶云海</small>
                 <small id="gtc-hall" style="color:#9ef0c0;font-size:11.5px;">专属 3D 禅场：峨眉云海金顶禅台</small>
                 <div class="row" style="gap:5px;margin-top:2px;">
-                  <button type="button" class="primary" id="gtc-enter-btn" style="padding:4px 10px;font-size:11.5px;">🏛️
+                  <button type="button" class="primary" id="gtc-enter-btn"
+                    style="padding:4px 10px;font-size:11.5px;">🏛️
                     进入道场首页</button>
                   <button type="button" class="ghost" id="gtc-doc-btn"
                     style="padding:4px 8px;font-size:11.5px;">档案</button>
@@ -6649,7 +6652,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.0.0</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.1.0</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -7178,34 +7181,233 @@
 
   <!-- 81-Site Sanctuary Home Page Dashboard (History · Live Dashboard · Multi-Room · 3D Free-Roam · Owner Creation) -->
   <style>
-    #site-home-overlay{position:fixed;inset:0;z-index:1100;background:rgba(6,13,10,0.82);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:18px;}
-    #site-home-overlay[hidden]{display:none!important;}
-    #site-home-overlay .sh-shell{width:min(1080px,96vw);max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#0f1f18,#0a1510);border:1px solid rgba(223,189,126,0.36);border-radius:22px;box-shadow:0 32px 84px rgba(0,0,0,0.72);display:flex;flex-direction:column;}
-    #site-home-overlay .sh-hero{position:relative;min-height:220px;padding:24px 28px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;overflow:hidden;border-bottom:1px solid rgba(223,189,126,0.22);}
-    #site-home-overlay .sh-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;filter:saturate(1.08);}
-    #site-home-overlay .sh-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,18,14,0.35) 0%,rgba(8,18,14,0.88) 100%);}
-    #site-home-overlay .sh-hero-inner{position:relative;z-index:2;display:flex;align-items:center;gap:18px;max-width:660px;}
-    #site-home-overlay .sh-plaque{width:68px;height:68px;border-radius:16px;background:rgba(15,29,23,0.82);border:1.5px solid rgba(223,189,126,0.65);display:flex;align-items:center;justify-content:center;font:600 32px/1 'Songti SC',Georgia,serif;color:#f4d799;flex-shrink:0;box-shadow:0 8px 24px rgba(0,0,0,0.45);}
-    #site-home-overlay .sh-hero-actions{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    #site-home-overlay .sh-body{padding:20px 26px 26px;display:flex;flex-direction:column;gap:20px;}
-    #site-home-overlay .sh-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
-    @media(max-width:760px){#site-home-overlay .sh-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-    #site-home-overlay .sh-kpi{background:rgba(255,255,255,0.035);border:1px solid rgba(223,189,126,0.18);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;}
-    #site-home-overlay .sh-kpi small{font-size:11px;color:rgba(205,219,210,0.72);letter-spacing:0.04em;}
-    #site-home-overlay .sh-kpi strong{font:600 22px/1.2 'Songti SC',Georgia,serif;color:#f6e7c8;}
-    #site-home-overlay .sh-kpi span{font-size:11px;color:#9ef0c0;}
-    #site-home-overlay .sh-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
-    #site-home-overlay .sh-sec-head h3{margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;letter-spacing:0.06em;}
-    #site-home-overlay .sh-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
-    #site-home-overlay .sh-room-card{background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.18);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;transition:transform .18s ease,border-color .18s ease;}
-    #site-home-overlay .sh-room-card:hover{transform:translateY(-2px);border-color:rgba(223,189,126,0.55);}
-    #site-home-overlay .sh-room-card.owner{border-color:rgba(232,199,131,0.48);background:linear-gradient(155deg,rgba(223,189,126,0.08),rgba(18,34,27,0.75));}
-    #site-home-overlay .sh-owner-form{background:rgba(223,189,126,0.07);border:1px solid rgba(223,189,126,0.34);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
-    #site-home-overlay .sh-two-col{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;}
-    @media(max-width:780px){#site-home-overlay .sh-two-col{grid-template-columns:1fr;}}
-    #site-home-overlay .sh-info-box{background:rgba(255,255,255,0.025);border:1px solid rgba(223,189,126,0.16);border-radius:16px;padding:15px 17px;display:flex;flex-direction:column;gap:9px;}
-    #site-home-overlay .sh-master-chip{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.15);cursor:pointer;transition:border-color .16s ease;}
-    #site-home-overlay .sh-master-chip:hover{border-color:rgba(223,189,126,0.52);}
+    #site-home-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(6, 13, 10, 0.82);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #site-home-overlay[hidden] {
+      display: none !important;
+    }
+
+    #site-home-overlay .sh-shell {
+      width: min(1080px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #0f1f18, #0a1510);
+      border: 1px solid rgba(223, 189, 126, 0.36);
+      border-radius: 22px;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #site-home-overlay .sh-hero {
+      position: relative;
+      min-height: 220px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(223, 189, 126, 0.22);
+    }
+
+    #site-home-overlay .sh-hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: saturate(1.08);
+    }
+
+    #site-home-overlay .sh-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 18, 14, 0.35) 0%, rgba(8, 18, 14, 0.88) 100%);
+    }
+
+    #site-home-overlay .sh-hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      max-width: 660px;
+    }
+
+    #site-home-overlay .sh-plaque {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: rgba(15, 29, 23, 0.82);
+      border: 1.5px solid rgba(223, 189, 126, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 32px/1 'Songti SC', Georgia, serif;
+      color: #f4d799;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    #site-home-overlay .sh-hero-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #site-home-overlay .sh-body {
+      padding: 20px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #site-home-overlay .sh-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media(max-width:760px) {
+      #site-home-overlay .sh-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    #site-home-overlay .sh-kpi {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(223, 189, 126, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #site-home-overlay .sh-kpi small {
+      font-size: 11px;
+      color: rgba(205, 219, 210, 0.72);
+      letter-spacing: 0.04em;
+    }
+
+    #site-home-overlay .sh-kpi strong {
+      font: 600 22px/1.2 'Songti SC', Georgia, serif;
+      color: #f6e7c8;
+    }
+
+    #site-home-overlay .sh-kpi span {
+      font-size: 11px;
+      color: #9ef0c0;
+    }
+
+    #site-home-overlay .sh-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    #site-home-overlay .sh-sec-head h3 {
+      margin: 0;
+      font: 600 15px/1.3 'Songti SC', Georgia, serif;
+      color: #f4dfae;
+      letter-spacing: 0.06em;
+    }
+
+    #site-home-overlay .sh-room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    #site-home-overlay .sh-room-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(223, 189, 126, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    #site-home-overlay .sh-room-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(223, 189, 126, 0.55);
+    }
+
+    #site-home-overlay .sh-room-card.owner {
+      border-color: rgba(232, 199, 131, 0.48);
+      background: linear-gradient(155deg, rgba(223, 189, 126, 0.08), rgba(18, 34, 27, 0.75));
+    }
+
+    #site-home-overlay .sh-owner-form {
+      background: rgba(223, 189, 126, 0.07);
+      border: 1px solid rgba(223, 189, 126, 0.34);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    #site-home-overlay .sh-two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    @media(max-width:780px) {
+      #site-home-overlay .sh-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #site-home-overlay .sh-info-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(223, 189, 126, 0.16);
+      border-radius: 16px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    #site-home-overlay .sh-master-chip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(223, 189, 126, 0.15);
+      cursor: pointer;
+      transition: border-color .16s ease;
+    }
+
+    #site-home-overlay .sh-master-chip:hover {
+      border-color: rgba(223, 189, 126, 0.52);
+    }
   </style>
   <div id="site-home-overlay" hidden onclick="if(event.target===this)closeSiteHomePage()">
     <div class="sh-shell" role="dialog" aria-modal="true" aria-labelledby="sh-title">
@@ -7220,37 +7422,49 @@
               <span class="pill" id="sh-archetype" style="color:#9ef0c0;font-size:11px;">千人禅林</span>
             </div>
             <div id="sh-subtitle" style="font-size:12.5px;color:#d0ddd5;">坐标 · 海拔 · 宗派传承</div>
-            <div id="sh-poem" style="font:500 13px/1.3 'Songti SC',Georgia,serif;color:#e8c783;letter-spacing:0.12em;"></div>
+            <div id="sh-poem" style="font:500 13px/1.3 'Songti SC',Georgia,serif;color:#e8c783;letter-spacing:0.12em;">
+            </div>
           </div>
         </div>
         <div class="sh-hero-actions">
-          <button type="button" class="primary" id="sh-roam-3d-btn" style="padding:8px 15px;font-size:13px;border-radius:999px;">🚶 进入 3D 空间畅游</button>
-          <button type="button" class="ghost" onclick="toggleSiteOwnerCreateForm()" style="padding:8px 14px;font-size:12.5px;border-radius:999px;border-color:rgba(223,189,126,0.55);color:var(--gold);">👑 新建我的专属房间</button>
-          <button type="button" class="ghost" onclick="closeSiteHomePage()" style="padding:8px 12px;font-size:12.5px;border-radius:999px;">← 返回地球</button>
+          <button type="button" class="primary" id="sh-roam-3d-btn"
+            style="padding:8px 15px;font-size:13px;border-radius:999px;">🚶 进入 3D 空间畅游</button>
+          <button type="button" class="ghost" onclick="toggleSiteOwnerCreateForm()"
+            style="padding:8px 14px;font-size:12.5px;border-radius:999px;border-color:rgba(223,189,126,0.55);color:var(--gold);">👑
+            新建我的专属房间</button>
+          <button type="button" class="ghost" onclick="closeSiteHomePage()"
+            style="padding:8px 12px;font-size:12.5px;border-radius:999px;">← 返回地球</button>
         </div>
       </div>
 
       <div class="sh-body">
         <div class="sh-kpi-grid">
-          <div class="sh-kpi"><small>当前在场同修（实时）</small><strong id="sh-kpi-online">0 人</strong><span id="sh-kpi-online-sub">真实 WebSocket 在线统计</span></div>
-          <div class="sh-kpi"><small>当前开放房间</small><strong id="sh-kpi-rooms">5 间</strong><span id="sh-kpi-rooms-sub">常设堂口 + Owner 院落</span></div>
-          <div class="sh-kpi"><small>千人架构空间容量</small><strong id="sh-kpi-cap">1,200+ 人</strong><span id="sh-kpi-cap-sub">内坛 / 中庭 / 外廊三圈</span></div>
-          <div class="sh-kpi"><small>云游通关文牒</small><strong id="sh-kpi-stamp">未印</strong><span id="sh-kpi-stamp-sub">进入任意堂口自动盖朱砂印</span></div>
+          <div class="sh-kpi"><small>当前在场同修（实时）</small><strong id="sh-kpi-online">0 人</strong><span
+              id="sh-kpi-online-sub">真实 WebSocket 在线统计</span></div>
+          <div class="sh-kpi"><small>当前开放房间</small><strong id="sh-kpi-rooms">5 间</strong><span
+              id="sh-kpi-rooms-sub">常设堂口 + Owner 院落</span></div>
+          <div class="sh-kpi"><small>千人架构空间容量</small><strong id="sh-kpi-cap">1,200+ 人</strong><span
+              id="sh-kpi-cap-sub">内坛 / 中庭 / 外廊三圈</span></div>
+          <div class="sh-kpi"><small>云游通关文牒</small><strong id="sh-kpi-stamp">未印</strong><span
+              id="sh-kpi-stamp-sub">进入任意堂口自动盖朱砂印</span></div>
         </div>
 
         <div>
           <div class="sh-sec-head">
             <h3>🏛️ 道场空间大厅 · 选择房间入座或新建归属您的专属院落</h3>
             <div class="row" style="gap:6px;">
-              <button type="button" class="ghost" style="font-size:11.5px;padding:4px 10px;" onclick="refreshSiteHomeDashboard()">↻ 刷新实时人数</button>
-              <button type="button" class="primary" style="font-size:11.5px;padding:4px 12px;" onclick="toggleSiteOwnerCreateForm(true)">➕ 新建专属房间（成为 Owner）</button>
+              <button type="button" class="ghost" style="font-size:11.5px;padding:4px 10px;"
+                onclick="refreshSiteHomeDashboard()">↻ 刷新实时人数</button>
+              <button type="button" class="primary" style="font-size:11.5px;padding:4px 12px;"
+                onclick="toggleSiteOwnerCreateForm(true)">➕ 新建专属房间（成为 Owner）</button>
             </div>
           </div>
 
           <form id="sh-owner-form" class="sh-owner-form" hidden onsubmit="submitSiteOwnerRoom(event)">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong style="color:#f4d799;font-size:13.5px;">👑 在此圣地新建您的专属 3D 空间道场（创建后永久归属您为 Owner）</strong>
-              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="toggleSiteOwnerCreateForm(false)">收起</button>
+              <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;"
+                onclick="toggleSiteOwnerCreateForm(false)">收起</button>
             </div>
             <div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;">
               <input id="sh-new-room-name" placeholder="输入您的专属房间名称（如：青衫居士·清净禅院）" required>
@@ -7266,7 +7480,8 @@
                 <option value="sea_theravada">东南亚上座部 · 南传森林寺</option>
                 <option value="nalanda">古印度中观 · 那烂陀红砖院</option>
               </select>
-              <button type="submit" class="primary" style="padding:7px 14px;white-space:nowrap;">✨ 确认建院并成为 Owner</button>
+              <button type="submit" class="primary" style="padding:7px 14px;white-space:nowrap;">✨ 确认建院并成为
+                Owner</button>
             </div>
           </form>
 
@@ -7282,11 +7497,13 @@
             <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">📜 道场历史沿革与建筑考据</h3>
             <p id="sh-history-text" style="margin:0;font-size:13px;line-height:1.75;color:#dbe6df;"></p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-              <div style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
+              <div
+                style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
                 <small style="color:var(--gold);display:block;font-size:11px;">标志性建筑空间</small>
                 <span id="sh-landmark" style="font-size:12px;color:#edf3ef;"></span>
               </div>
-              <div style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
+              <div
+                style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
                 <small style="color:#9ef0c0;display:block;font-size:11px;">专属声场配方</small>
                 <span id="sh-acoustic" style="font-size:12px;color:#edf3ef;"></span>
               </div>
@@ -11809,4 +12026,4 @@
 
     document.getElementById('moment-form').onsubmit = async e => {
       e.preventDefault();
-... [truncated for diff preview]
+...[truncated for diff preview]
