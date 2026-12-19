@@ -8599,7 +8599,7 @@
         const el = document.getElementById('tab-' + name);
         if (el) el.hidden = (tab !== name);
       }
-      if (tab === 'home') loadSummary();
+      if (tab === 'home') { loadSummary(); if (typeof renderHomeDashboardViz === 'function') renderHomeDashboardViz(true); }
       if (tab === 'planet') { loadSoulPlanet(planetTopic); loadFriendsList(); }
       if (tab === 'moments') loadMoments(activeMomentTag);
       if (tab === 'builder') loadBuilderData();
@@ -10653,10 +10653,14 @@
       try {
         const stamped = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
         if (!stamped.includes(activeSiteCode)) { stamped.push(activeSiteCode); localStorage.setItem('dg_site_stamps', JSON.stringify(stamped)); }
+        const todayKey = typeof localDayKeyFromDate === 'function' ? localDayKeyFromDate(new Date()) : new Date().toISOString().slice(0, 10);
+        const vows = JSON.parse(localStorage.getItem('dg_vows_' + todayKey) || '[]');
+        if (Array.isArray(vows) && !vows.includes('site')) { vows.push('site'); localStorage.setItem('dg_vows_' + todayKey, JSON.stringify(vows)); }
         await fetch('/api/local/visits', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ site_id: `site:${activeSiteCode}`, site_name: roomTitle }),
         });
+        if (typeof renderHomeDashboardViz === 'function') renderHomeDashboardViz(true);
       } catch { }
       currentSanctuary = {
         id: opts.sanctuaryId || roomCode,
@@ -14086,7 +14090,7 @@ async function fetchRealPracticeHistory(force = false) {
   });
   const visits = visitsRes.items || [];
   visits.forEach(v => {
-    const b = ensure(parseTsToLocalDayKey(v.visited_at || v.created_at));
+    const b = ensure(parseTsToLocalDayKey(v.last_visited_at || v.visited_at || v.created_at));
     if (b) b.visitCount++;
   });
   const notes = notesRes.items || [];
