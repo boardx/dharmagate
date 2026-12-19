@@ -6654,7 +6654,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.2.0</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.3.0</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -7920,6 +7920,7 @@
   <script src="/_dharmagate/vendor/masters_deep.js"></script>
   <script src="/_dharmagate/vendor/masters_research_30.js"></script>
   <script src="/_dharmagate/vendor/schools_flow.js"></script>
+  <script src="/_dharmagate/vendor/schools_research_18.js"></script>
   <script src="/_dharmagate/vendor/sites_arch_81.js"></script>
   <script src="/zen3d.bundle.js"></script>
   <script>function completeCoPracticeDedication(btn) {
@@ -8788,6 +8789,101 @@
       const ov = document.getElementById('master-home-overlay');
       if (ov) ov.hidden = true;
     }
+
+    function openSchoolHomePage(schoolId) {
+      const nodes = window.DG_SCHOOLS_LINEAGE?.nodes || [];
+      const node = nodes.find(n => n.id === schoolId) || nodes[0];
+      if (!node) return;
+      const r = (window.DG_SCHOOLS_RESEARCH || {})[node.id] || {
+        siteCode: 'DG-01', siteName: '祖庭道场',
+        radar: [95, 95, 92, 94, 92],
+        timeline: [{ year: node.era, place: node.region, event: node.summary }],
+        tenets: [{ title: '核心教义', term: node.name, desc: node.teachings }],
+        masters: [],
+        practiceMethod: node.practice
+      };
+      document.getElementById('mh-hero-bg').src = `/_dharmagate/art/sites/${r.siteCode || 'DG-01'}.jpg`;
+      document.getElementById('mh-seal').textContent = '宗';
+      document.getElementById('mh-name').textContent = node.name;
+      document.getElementById('mh-badge').textContent = '十八宗派 · 深度研究首页';
+      document.getElementById('mh-school').textContent = node.region || '';
+      document.getElementById('mh-era').textContent = `${node.era} · 代表祖师：${node.founder}`;
+      document.getElementById('mh-site-line').textContent = `🏛️ 根本祖庭道场：${r.siteCode} · ${r.siteName}`;
+      document.getElementById('mh-quote-text').textContent = `「${node.teachings}」`;
+      document.getElementById('mh-radar-box').innerHTML = renderMasterRadarSvg(r.radar);
+      document.getElementById('mh-bio-text').textContent = node.summary || '';
+      document.getElementById('mh-timeline').innerHTML = (r.timeline || []).map((t) => `
+        <div class="mh-tl-item">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:#f5dba1;font-size:12.5px;">${esc(t.year)}</strong>
+            <span style="font-size:11px;color:#9ef0c0;">📍 ${esc(t.place)}</span>
+          </div>
+          <div style="font-size:12.5px;color:#dbe6df;line-height:1.55;">${esc(t.event)}</div>
+        </div>
+      `).join('');
+
+      const pats = window.DG_MASTERS_DEEP?.patriarchs || [];
+      const mods = window.DG_MASTERS_DEEP?.modern || [];
+      const renderMasterJump = (label) => {
+        const pIdx = pats.findIndex(x => label.includes(x.name.replace(/（.*）/, '')) || x.name.includes(label.replace(/（.*）/, '')));
+        if (pIdx >= 0) return `<button type="button" class="mh-lin-pill" style="cursor:pointer;border-color:rgba(158,240,192,0.5);color:#9ef0c0;" onclick="openDeepMasterReader('patriarch',${pIdx})">${esc(label)} ↗</button>`;
+        const mIdx = mods.findIndex(x => label.includes(x.name.replace(/（.*）/, '')) || x.name.includes(label.replace(/（.*）/, '')));
+        if (mIdx >= 0) return `<button type="button" class="mh-lin-pill" style="cursor:pointer;border-color:rgba(158,240,192,0.5);color:#9ef0c0;" onclick="openDeepMasterReader('modern',${mIdx})">${esc(label)} ↗</button>`;
+        return `<span class="mh-lin-pill">${esc(label)}</span>`;
+      };
+      document.getElementById('mh-lineage').innerHTML = `
+        <div class="mh-lin-col"><small style="color:var(--gold);font-size:11px;">本宗代表祖师与大德（点击直达）</small><div>${(r.masters || []).map(renderMasterJump).join('') || `<span class="mh-lin-pill">${esc(node.founder)}</span>`}</div></div>
+        <div style="text-align:center;color:var(--gold);font-size:18px;">↔</div>
+        <div class="mh-lin-col" style="border-color:rgba(232,199,131,0.58);background:rgba(223,189,126,0.1);text-align:center;"><small style="color:#9ef0c0;font-size:10.5px;">宗派源流</small><strong style="color:#faf0dc;font:600 16px/1.3 'Songti SC',serif;">${esc(node.name)}</strong><small style="color:var(--muted);font-size:11px;">${esc(node.era)}</small></div>
+        <div style="text-align:center;color:var(--gold);font-size:18px;">↔</div>
+        <div class="mh-lin-col"><small style="color:#9ef0c0;font-size:11px;">根本祖庭 3D 圣地</small><div><button type="button" class="mh-lin-pill" style="cursor:pointer;border-color:rgba(232,199,131,0.55);color:#f7dca0;" onclick="closeMasterHomePage();openSiteHomePage('${esc(r.siteCode)}')">🏛️ ${esc(r.siteCode)} · ${esc(r.siteName)} ↗</button></div></div>
+      `;
+      document.getElementById('mh-concepts').innerHTML = (r.tenets || []).map((c) => `
+        <div class="mh-concept">
+          <strong style="color:#f6e2b2;font-size:14px;">${esc(c.title)}</strong>
+          <small style="color:#9ef0c0;font-size:11px;">${esc(c.term)}</small>
+          <p style="margin:2px 0 0;font-size:12.5px;color:#d6e3dc;line-height:1.6;">${esc(c.desc)}</p>
+        </div>
+      `).join('');
+      document.getElementById('mh-steps').innerHTML = [
+        { step: '① 闻思根本经典', title: `精读《${node.sutraName}》`, action: node.teachings },
+        { step: '② 实修核心法门', title: `${node.name}日常修习`, action: r.practiceMethod || node.practice },
+        { step: '③ 祖庭 3D 共修', title: `参访 ${r.siteName}`, action: '在千人 3D 祖庭空间与同修共坐、持咒、论法。' },
+      ].map((st) => `
+        <div class="mh-step">
+          <small style="color:var(--gold);font-size:11px;font-weight:600;">${esc(st.step)}</small>
+          <strong style="color:#f5f0e2;font-size:13.5px;">${esc(st.title)}</strong>
+          <p style="margin:2px 0 0;font-size:12px;color:#c9d8cf;line-height:1.55;">${esc(st.action)}</p>
+        </div>
+      `).join('');
+      document.getElementById('mh-works-line').textContent = `📖 根本所依经典：《${node.sutraName}》（${node.sutraId}）`;
+      document.getElementById('mh-refs-line').textContent = `流布地域：${node.region}`;
+
+      document.getElementById('mh-read-sutra-btn').onclick = () => {
+        closeMasterHomePage();
+        openCanonReader(node.sutraId, node.sutraName, '');
+      };
+      document.getElementById('mh-visit-site-btn').onclick = () => {
+        closeMasterHomePage();
+        openSiteHomePage(r.siteCode || 'DG-01');
+      };
+      document.getElementById('mh-tts-reader-btn').onclick = () => {
+        closeMasterHomePage();
+        quickAskAi(`请以正知正见系统讲解「${node.name}」的源流历史、判教思想与实修法门`);
+      };
+      document.getElementById('mh-start-timer-btn').onclick = () => {
+        closeMasterHomePage();
+        switchTab('practice');
+        loadPracticeView('/practice/timer', 'timer');
+      };
+      document.getElementById('mh-ask-ai-btn').onclick = () => {
+        closeMasterHomePage();
+        quickAskAi(`请以正知正见系统讲解「${node.name}」的源流历史、核心教义与当代实修要点`);
+      };
+      document.getElementById('master-home-overlay').hidden = false;
+      recordLanceEvent('sutra_open', 'school:' + node.id, node.name, `深度浏览宗派首页：${node.name}`, 0);
+    }
+    window.openSchoolHomePage = openSchoolHomePage;
     window.closeMasterHomePage = closeMasterHomePage;
     window.openMasterLegacyTtsReader = openMasterLegacyTtsReader;
 
@@ -8803,7 +8899,8 @@
         `<span class="pill" style="color:var(--gold);font-size:11px;">${esc(node.era)}</span>` +
         `</div><div style="font-size:12px;color:#8fd3b6;margin-top:4px;">代表祖师：${esc(node.founder)} · 源流地域：${esc(node.region)}</div></div>` +
         `<div class="row" style="gap:6px;">` +
-        `<button class="primary" type="button" style="padding:5px 12px;font-size:12px;" onclick="openCanonReader('${esc(node.sutraId)}','${esc(node.sutraName)}','')">📖 精读代表经典《${esc(node.sutraName)}》</button>` +
+        `<button class="primary" type="button" style="padding:5px 12px;font-size:12px;" onclick="openSchoolHomePage('${esc(node.id)}')">🏛️ 进入本宗深度首页 →</button>` +
+        `<button class="ghost" type="button" style="padding:5px 11px;font-size:12px;" onclick="openCanonReader('${esc(node.sutraId)}','${esc(node.sutraName)}','')">📖 《${esc(node.sutraName)}》</button>` +
         `<button class="ghost" type="button" style="padding:5px 10px;font-size:12px;" onclick="quickAskAi('请以正知正见系统讲解「${esc(node.name)}」的历史传承、核心教义与日常实修方法')">✨ AI 讲解本宗</button>` +
         `</div></div>` +
         `<div style="font-size:13px;color:#dce5de;line-height:1.6;">${esc(node.summary)}</div>` +

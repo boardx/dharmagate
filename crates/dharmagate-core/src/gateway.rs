@@ -634,6 +634,15 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
             include_bytes!("../assets/vendor/masters_research_30.js").as_slice(),
         )
             .into_response(),
+        "schools_research_18.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/schools_research_18.js").as_slice(),
+        )
+            .into_response(),
         "schools_flow.js" => (
             StatusCode::OK,
             [
