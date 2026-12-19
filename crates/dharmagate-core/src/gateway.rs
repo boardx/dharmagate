@@ -670,6 +670,15 @@ async fn zen_vendor_asset(Path(file): Path<String>) -> impl IntoResponse {
             include_bytes!("../assets/vendor/sites_arch_81.js").as_slice(),
         )
             .into_response(),
+        "sites_3d_dna_81.js" => (
+            StatusCode::OK,
+            [
+                (axum::http::header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            include_bytes!("../assets/vendor/sites_3d_dna_81.js").as_slice(),
+        )
+            .into_response(),
         "ZhiMangXing-Regular.ttf" => (
             StatusCode::OK,
             [

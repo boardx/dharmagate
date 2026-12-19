@@ -182,8 +182,9 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 <div class="toast" id="toast"></div>
 <div id="remote-audios" style="display:none"></div>
 
-<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=155"></script>
-<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=155"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=156"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_3d_dna_81.js?v=156"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=156"></script>
 <script>
 const ROOM_CODE = ${JSON.stringify(room)};
 const SITE_CODE = ${JSON.stringify(siteCode)};
@@ -345,15 +346,16 @@ function hostChangeSpace(nextSpace) {
 
 function init3D() {
   const geo = (window.DG_SITES_GEO_81 || {})[SITE_CODE] || { spaceId: 'zhulin', spaceName: '曹溪竹林祖庭堂', lighting: 'dawn' };
+  const siteDna = (window.DG_SITES_3D_DNA_81 || {})[SITE_CODE] || null;
   currentSpaceId = REQ_SPACE || geo.spaceId || 'zhulin';
   currentLighting = geo.lighting || 'dawn';
   const sel = document.getElementById('space-style-select');
   if (sel && [...sel.options].some(o => o.value === currentSpaceId)) sel.value = currentSpaceId;
-  document.getElementById('site-title').textContent = SITE_CODE + ' · ' + (geo.spaceName || ROOM_CODE);
+  document.getElementById('site-title').textContent = SITE_CODE + ' · ' + (geo.spaceName || ROOM_CODE) + (siteDna ? ' · ' + siteDna.deityName.split('（')[0] : '');
   const canvas = document.getElementById('zen-canvas');
   if (typeof window.createZen3DEngine === 'function') {
     engine = window.createZen3DEngine(canvas, {});
-    engine.setSpace(currentSpaceId);
+    engine.setSpace(currentSpaceId, siteDna);
     engine.setLighting(currentLighting);
     engine.setViewMode('aerial');
     setTimeout(() => engine?.setViewMode?.('courtyard'), 350);

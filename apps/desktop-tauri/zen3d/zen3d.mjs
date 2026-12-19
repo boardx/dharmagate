@@ -219,10 +219,12 @@ export function createZen3DEngine(canvas, callbacks = {}) {
     lastY: 0,
   };
 
-  function buildSpace(spaceId) {
+  let currentSiteDNA = null;
+  function buildSpace(spaceId, siteDNA) {
     currentSpaceId = spaceId || 'songfeng';
+    if (siteDNA !== undefined) currentSiteDNA = siteDNA;
     if (world?.root) scene.remove(world.root);
-    world = buildSongZenWorld(currentSpaceId, mats, waterMat);
+    world = buildSongZenWorld(currentSpaceId, mats, waterMat, currentSiteDNA);
     scene.add(world.root);
     renderLocalAvatar();
     // No fake NPCs by default — only real connected peers (and opt-in AI guide if explicitly summoned)
@@ -648,7 +650,8 @@ export function createZen3DEngine(canvas, callbacks = {}) {
   animate();
 
   return {
-    setSpace(spaceId) { buildSpace(spaceId); },
+    setSpace(spaceId, siteDNA) { buildSpace(spaceId, siteDNA); },
+    setSiteDNA(dna) { currentSiteDNA = dna || null; buildSpace(currentSpaceId, currentSiteDNA); },
     setLighting(name) { if (SKY_THEMES[name]) targetTheme = SKY_THEMES[name]; },
     setRhythm(name) { if (BREATH_RHYTHMS[name]) currentRhythm = name; },
     setShowLotus(v) { showLotus = Boolean(v); },
