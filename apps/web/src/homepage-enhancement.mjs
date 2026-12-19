@@ -173,12 +173,12 @@ const CLIENT_CTA_HTML = `
 <div class="dg-hero-download-card" id="dg-client-download-cta" aria-label="下载达摩之门本地桌面客户端">
   <div class="dg-hero-download-top">
     <span class="dg-hero-download-badge">✦ 达摩之门桌面客户端 · macOS &amp; Windows</span>
-    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v1.1.0 · 正式版 · 100% 离线隐私</span>
+    <span style="font-size:11.5px;color:rgba(241,211,154,0.85);">v1.2.0 · 正式版 · 100% 离线隐私</span>
   </div>
   <h2 class="dg-hero-download-title">下载本地客户端，离线精读 4,885 部全藏与 3D 宋风共修</h2>
   <p class="dg-hero-download-sub">内置 3D 宋风临水禅堂、4,885 部全本经藏与米字格抄经、本机离线语音 AI（Qwen3.5 + TTS + sherpa-onnx ASR）与禅密科学双耳声场。</p>
   <div class="dg-hero-download-actions">
-    <a class="dg-hero-dl-primary" href="/downloads/DharmaGate-v1.1.0-macOS-arm64.zip" download>⬇ 立即高速下载 Mac 正式版 v1.1.0 (R2)</a>
+    <a class="dg-hero-dl-primary" href="/downloads/DharmaGate-v1.2.0-macOS-arm64.zip" download>⬇ 立即高速下载 Mac 正式版 v1.2.0 (R2)</a>
     <a class="dg-hero-dl-secondary" href="https://github.com/boardx/dharmagate/releases" target="_blank" rel="noopener noreferrer">Windows / 全部版本 ↗</a>
     <a class="dg-hero-dl-secondary" href="/zh/social">🪷 3D 莲华灵犀社交</a>
     <a class="dg-hero-dl-secondary" href="/zh/social#feedback">🎙️ 语音/文字反馈</a>
