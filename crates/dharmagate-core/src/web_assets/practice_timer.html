@@ -278,38 +278,56 @@ header[data-dg-unified-nav][data-dg-nav-variant="compact"] .dg-mobile-menu{displ
   function saveCfg(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); }catch{} }
 
   var audioCtx = null;
+  var mokugyoBuf = null;
+  var mokugyoLoading = false;
   function getCtx(){
     if(!audioCtx){
       var C = window.AudioContext || window.webkitAudioContext;
       if(C) audioCtx = new C();
     }
     if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
+    if(audioCtx && !mokugyoBuf && !mokugyoLoading){
+      mokugyoLoading = true;
+      fetch('/practice/audio/1d9ff7584363-mokugyo.mp3')
+        .then(function(r){ return r.ok ? r.arrayBuffer() : null; })
+        .then(function(ab){ if(ab && audioCtx) return audioCtx.decodeAudioData(ab); })
+        .then(function(buf){ if(buf) mokugyoBuf = buf; })
+        .catch(function(){})
+        .finally(function(){ mokugyoLoading = false; });
+    }
     return audioCtx;
+  }
+  function playMokugyoSynthFallback(ctx, isFirst){
+    var now = ctx.currentTime;
+    var base = isFirst ? 392 : 436;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(isFirst ? 0.24 : 0.18, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+    var bpf = ctx.createBiquadFilter();
+    bpf.type = 'bandpass'; bpf.frequency.setValueAtTime(base * 1.15, now); bpf.Q.setValueAtTime(4.2, now);
+    var o1 = ctx.createOscillator(); o1.type = 'sine';
+    o1.frequency.setValueAtTime(base * 1.08, now); o1.frequency.exponentialRampToValueAtTime(base, now + 0.035);
+    var o2 = ctx.createOscillator(); o2.type = 'triangle';
+    o2.frequency.setValueAtTime(base * 2.12, now); o2.frequency.exponentialRampToValueAtTime(base * 1.96, now + 0.03);
+    var g2 = ctx.createGain(); g2.gain.setValueAtTime(0.32, now);
+    o1.connect(bpf); o2.connect(g2); g2.connect(bpf); bpf.connect(g); g.connect(ctx.destination);
+    o1.start(now); o2.start(now); o1.stop(now + 0.22); o2.stop(now + 0.22);
   }
   function playGentleBeat(isFirst){
     if(!cfg.sound) return;
     var ctx = getCtx();
     if(!ctx) return;
-    var now = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    if(isFirst){
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(272.2, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.085, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 1.4);
+    if(mokugyoBuf){
+      var src = ctx.createBufferSource();
+      var gain = ctx.createGain();
+      src.buffer = mokugyoBuf;
+      src.playbackRate.value = isFirst ? 0.94 : 1.02;
+      gain.gain.value = isFirst ? 0.72 : 0.56;
+      src.connect(gain); gain.connect(ctx.destination);
+      src.start(0);
     } else {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(540, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.065, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.16);
+      playMokugyoSynthFallback(ctx, isFirst);
     }
   }
 
@@ -367,10 +385,10 @@ header[data-dg-unified-nav][data-dg-nav-variant="compact"] .dg-mobile-menu{displ
     card.querySelectorAll('[data-spd]').forEach(function(b){ b.classList.toggle('active', b.dataset.spd === cfg.speed); });
     document.getElementById('dg-m-preview').textContent = m.syls.join(' · ');
     var st = document.getElementById('dg-m-sound-toggle');
-    st.textContent = cfg.sound ? '🔔 轻叩声导引' : '🔇 默持静音';
+    st.textContent = cfg.sound ? '🪵 木鱼声导引' : '🔇 默持静音';
     st.classList.toggle('active', cfg.sound);
     var fm = document.getElementById('dg-fs-mantra-mute');
-    fm.textContent = cfg.sound ? '🔔 领诵声' : '🔇 默持';
+    fm.textContent = cfg.sound ? '🪵 木鱼声' : '🔇 默持';
     fsBox.classList.toggle('enabled', cfg.enabled);
     var startBtn = document.getElementById('start');
     if (startBtn && !startBtn.hidden) {
