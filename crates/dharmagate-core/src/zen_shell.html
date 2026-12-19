@@ -7717,7 +7717,8 @@
   <script src="/_dharmagate/vendor/masters_deep.js"></script>
   <script src="/_dharmagate/vendor/schools_flow.js"></script>
   <script src="/_dharmagate/vendor/sites_arch_81.js"></script>
-  <script src="/zen3d.bundle.js">function completeCoPracticeDedication(btn) {
+  <script src="/zen3d.bundle.js"></script>
+  <script>function completeCoPracticeDedication(btn) {
       if (btn) btn.classList.add('done');
       ringBell();
       sendZenEmote('lantern');
@@ -12025,5 +12026,1877 @@
     }
 
     document.getElementById('moment-form').onsubmit = async e => {
-      e.preventDefault();
-...[truncated for diff preview]
+  e.preventDefault();
+  const content = document.getElementById('moment-content').value.trim();
+  if (!content) return;
+  const tag = document.getElementById('moment-tag').value;
+  const sutra_quote = document.getElementById('moment-quote').value.trim();
+  const tradition = localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观';
+  const res = await (await fetch('/api/social/moments', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ author_name: myAvatar.display_name || '行者', tradition, tag, content, sutra_quote }),
+  })).json();
+  if (res.ok) {
+    document.getElementById('moment-content').value = '';
+    document.getElementById('moment-quote').value = '';
+    setStatus('已发布佛友瞬间并写入个人学佛大脑 (LanceDB)');
+    loadMoments(activeMomentTag);
+  }
+};
+
+async function rejoiceMoment(id, btn) {
+  const res = await (await fetch(`/api/social/moments/${id}/rejoice`, { method: 'POST' })).json();
+  if (res.ok && btn) {
+    btn.textContent = `🙏 随喜赞叹 (${res.rejoice_count})`;
+    strikeWoodblock();
+    const r = btn.getBoundingClientRect();
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = '🪷 随喜 +1';
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top - 6}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1150);
+  }
+}
+
+async function commentMoment(id) {
+  const inp = document.getElementById(`mc-in-${id}`);
+  const text = inp?.value.trim();
+  if (!text) return;
+  const res = await (await fetch(`/api/social/moments/${id}/comments`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ author_name: myAvatar.display_name || '行者', text }),
+  })).json();
+  if (res.ok) {
+    inp.value = '';
+    loadMoments(activeMomentTag);
+  }
+}
+
+let activeDmPeer = null;
+
+async function loadFriendsList() {
+  try {
+    const res = await (await fetch('/api/social/friends')).json();
+    const items = res.items || [];
+    const pill = document.getElementById('friends-count-pill');
+    if (pill) pill.textContent = `${items.length} 位结缘`;
+    const box = document.getElementById('friends-list');
+    if (!box) return;
+    box.innerHTML = items.length
+      ? items.map(f =>
+          `<div class="item"><div><strong>${esc(f.name)}</strong> <span class="badge">${esc(f.tradition)}</span><small>${esc(f.bio || '')}</small></div>` +
+          `<button type="button" class="ghost" onclick="openDm('${esc(f.peer_id)}','${esc(f.name)}')">私信</button></div>`
+        ).join('')
+      : '<div class="item">点击上方 3D 星图中的任意同修或 AI 善知识即可结缘私信</div>';
+  } catch {}
+}
+
+async function befriendSoul(peerIdVal, name, tradition, bio, roomCode) {
+  await fetch('/api/social/friends', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ peer_id: peerIdVal, name, tradition, bio, room_code: roomCode }),
+  });
+  playGuqinChime();
+  await loadFriendsList();
+  await openDm(peerIdVal, name);
+  setStatus(`已与「${name}」结缘，可随时轻声私信或邀进 3D 派对房`);
+}
+
+async function openDm(peerIdVal, name) {
+  activeDmPeer = { peer_id: peerIdVal, name };
+  const titleEl = document.getElementById('dm-peer-title');
+  if (titleEl) titleEl.textContent = `💬 与「${name}」轻声私信`;
+  const res = await (await fetch(`/api/social/dm/${encodeURIComponent(peerIdVal)}`)).json();
+  renderDmMessages(res.items || []);
+}
+
+function renderDmMessages(items) {
+  const box = document.getElementById('dm-log');
+  if (!box) return;
+  box.innerHTML = items.length
+    ? items.map(m => `<div class="item" style="${m.is_me ? 'border-color:rgba(212,180,122,0.45);' : ''}"><div><strong>${esc(m.sender_name)}</strong>：${esc(m.text)}</div></div>`).join('')
+    : '<div class="item">发一句阿弥陀佛打个招呼吧（给 AI 善知识发私信将即时回复）</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+document.getElementById('dm-form').onsubmit = async e => {
+  e.preventDefault();
+  if (!activeDmPeer) { setStatus('请先从星图或善友列表选择一位私信对象'); return; }
+  const inp = document.getElementById('dm-input');
+  const text = inp.value.trim(); if (!text) return;
+  inp.value = '';
+  const res = await (await fetch(`/api/social/dm/${encodeURIComponent(activeDmPeer.peer_id)}`, {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ sender_name: myAvatar.display_name || '行者', text }),
+  })).json();
+  if (res.ok) renderDmMessages(res.items || []);
+};
+
+function inviteDmPeerToRoom() {
+  if (!activeDmPeer) { setStatus('请先选择一位善友'); return; }
+  const code = currentSanctuary?.invite_code || 'DG-SOUL-CHAN';
+  const inp = document.getElementById('dm-input');
+  if (inp) {
+    inp.value = `诚邀你来我的 3D 禅室一起上香打坐！房间口令：${code} · 链接：${buildPublicInviteUrl(code)}`;
+    document.getElementById('dm-form').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+}
+
+async function generateAiCoPracticeSummary() {
+  const hall = currentSanctuary?.name || '松风共修禅室';
+  const mins = Number(document.getElementById('zen-co-minutes')?.value || 20);
+  setStatus('✨ 本机 AI 正在为你生成本次 3D 共修回向纪要并归档笔记…');
+  try {
+    const res = await (await fetch('/api/social/co-practice-summary', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ room_name: hall, incense_count: roomIncenseCount, meditation_minutes: mins }),
+    })).json();
+    if (res.ok && res.summary) {
+      appendRoomChat('AI 共修纪要', res.summary);
+      zen3d?.showChatBubble?.(res.summary.slice(0, 24), 'ai-host');
+      await fetch('/api/social/moments', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          author_name: myAvatar.display_name || '行者',
+          tradition: localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观',
+          tag: '#3D共修',
+          content: res.summary,
+          sutra_quote: '《华严经》：愿以此功德，普及于一切。',
+        }),
+      });
+      playGuqinChime();
+      setStatus('✨ 已由 AI 生成共修回向纪要，并自动同步至本机笔记与佛友瞬间！');
+    }
+  } catch (err) { setStatus('生成共修纪要失败：' + err.message); }
+}
+
+async function shareCoPracticeToMoments() {
+  const hall = currentSanctuary?.name || '松风共修禅室';
+  const content = `刚在「${hall}」3D 禅堂与同修共上 ${roomIncenseCount} 炷心香、共修静坐，法喜充满，愿以此功德回向十方众生！`;
+  const res = await (await fetch('/api/social/moments', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({
+      author_name: myAvatar.display_name || '行者',
+      tradition: localStorage.getItem('dg_avatar_tradition') || '禅宗 · 止观',
+      tag: '#3D共修',
+      content,
+      sutra_quote: '《华严经》：愿以此功德，普及于一切。',
+    }),
+  })).json();
+  if (res.ok) {
+    setStatus('已将本次 3D 共修回向发布到「佛友瞬间广场」');
+    switchTab('moments');
+  }
+}
+
+function sendRoomChant(delta = 1) {
+  strikeWoodblock();
+  zen3d?.triggerBell();
+  const mantra = document.getElementById('chant-title')?.value || '南无阿弥陀佛';
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({type: 'chant', from: peerId, name: myAvatar.display_name || '行者', mantra, delta}));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+}
+
+let coPracticeChantBpm = 72;
+let coPracticeChantTimer = null;
+let coPracticeChantSessionCount = 0;
+let voiceMutedForSit = false;
+
+function switchCoPracticeMode(mode) {
+  const isChant = mode === 'chant';
+  document.getElementById('zmode-btn-sit')?.classList.toggle('active', !isChant);
+  document.getElementById('zmode-btn-chant')?.classList.toggle('active', isChant);
+  const sitEl = document.getElementById('zen-mode-sit');
+  const chantEl = document.getElementById('zen-mode-chant');
+  if (sitEl) sitEl.hidden = isChant;
+  if (chantEl) chantEl.hidden = !isChant;
+}
+
+function setChantBpm(bpm, btn) {
+  coPracticeChantBpm = bpm;
+  btn?.parentElement?.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+  if (coPracticeChantTimer) {
+    clearInterval(coPracticeChantTimer);
+    coPracticeChantTimer = setInterval(() => {
+      coPracticeChantSessionCount++;
+      sendRoomChant(1);
+    }, Math.round(60000 / coPracticeChantBpm));
+  }
+}
+
+function toggleSyncedChantRhythm() {
+  const btn = document.getElementById('zen-chant-sync-btn');
+  const mantra = document.getElementById('zen-co-mantra')?.value || '南无阿弥陀佛';
+  if (coPracticeChantTimer) {
+    clearInterval(coPracticeChantTimer);
+    coPracticeChantTimer = null;
+    if (btn) btn.textContent = '🪘 开启同步木鱼共念';
+    if (coPracticeChantSessionCount > 0) {
+      fetch('/api/local/sessions', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'chant', title: `3D 共念 · ${mantra}`, duration_sec: 0, count: coPracticeChantSessionCount }),
+      }).catch(() => {});
+      appendRoomChat('共修', `🪷 本次同步共念「${mantra}」共 ${coPracticeChantSessionCount} 声，已记入功课`);
+      setStatus(`✓ 已记录 3D 共念「${mantra}」${coPracticeChantSessionCount} 声`);
+      coPracticeChantSessionCount = 0;
+    }
+    return;
+  }
+  coPracticeChantSessionCount = 1;
+  sendRoomChant(1);
+  coPracticeChantTimer = setInterval(() => {
+    coPracticeChantSessionCount++;
+    sendRoomChant(1);
+  }, Math.round(60000 / coPracticeChantBpm));
+  if (btn) btn.textContent = `⏸ 停止共念 (${coPracticeChantBpm} BPM)`;
+  appendRoomChat('共修', `🪘 开启同步木鱼共念「${mantra}」(${coPracticeChantBpm} BPM)`);
+  setStatus(`🪘 已开启「${mantra}」同步木鱼共念（纯语音可同时跟念）`);
+}
+
+function updateVoiceTileUi(stateMode) {
+  const tile = document.getElementById('zen-voice-btn');
+  const ic = document.getElementById('zen-voice-icon');
+  const tt = document.getElementById('zen-voice-title');
+  const sb = document.getElementById('zen-voice-sub');
+  if (!tile) return;
+  if (stateMode === 'live') {
+    tile.classList.add('active');
+    if (ic) ic.textContent = '🔊';
+    if (tt) tt.textContent = '语音已连麦';
+    if (sb) sb.textContent = '点击关闭';
+  } else if (stateMode === 'muted_sit') {
+    tile.classList.remove('active');
+    if (ic) ic.textContent = '🤫';
+    if (tt) tt.textContent = '入定静音中';
+    if (sb) sb.textContent = '按空格发言';
+  } else {
+    tile.classList.remove('active');
+    if (ic) ic.textContent = '🎙️';
+    if (tt) tt.textContent = '纯语音连麦';
+    if (sb) sb.textContent = '无需视频';
+  }
+}
+
+function setMicTracksEnabled(enabled) {
+  localVoiceStream?.getAudioTracks().forEach(t => { t.enabled = Boolean(enabled); });
+}
+
+// Push-to-Talk (hold Space while sitting to speak gently without leaving meditation)
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && voiceActive && voiceMutedForSit && !e.repeat && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    setMicTracksEnabled(true);
+    updateVoiceTileUi('live');
+    broadcastPresence();
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && voiceActive && voiceMutedForSit && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    setMicTracksEnabled(false);
+    updateVoiceTileUi('muted_sit');
+    broadcastPresence();
+  }
+});
+
+function startSyncedMeditation() {
+  const selMins = Number(document.getElementById('zen-co-minutes')?.value || 0);
+  const mins = selMins > 0 ? selMins : Math.max(1, Math.round(state.timerInitialSec / 60));
+  setTimerMinutes(mins);
+  if (!state.timerRunning) toggleTimer();
+  const autoMute = document.getElementById('zen-auto-mute-sit')?.checked;
+  if (autoMute && voiceActive) {
+    voiceMutedForSit = true;
+    setMicTracksEnabled(false);
+    updateVoiceTileUi('muted_sit');
+  }
+  if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+  setTimeout(() => {
+    if (roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({type: 'meditation', from: peerId, action: 'start', minutes: mins, title: currentSanctuary?.name || '共修静坐'}));
+    }
+  }, roomWs?.readyState === 1 ? 0 : 250);
+  appendRoomChat('共修', `🔔 发起了 ${mins} 分钟全房同步静坐${autoMute && voiceActive ? '（已自动闭麦）' : ''}`);
+  setStatus(`🔔 已发起 ${mins} 分钟全房同步静坐 · 结束后自动记入静坐记录`);
+}
+
+let activeRoomCode = null;
+let reconnectTimer = null;
+const knownRoomPeers = new Map();
+const pendingIceCandidates = new Map();
+
+function remoteSeatPoseFor(remoteId) {
+  let h = 0;
+  for (let i = 0; i < String(remoteId).length; i++) h = ((h << 5) - h + String(remoteId).charCodeAt(i)) | 0;
+  const seatOffsets = [
+    { x: -1.65, z: 1.55, yaw: 0.25 },
+    { x: 1.65, z: 1.55, yaw: -0.25 },
+    { x: -2.25, z: 0.45, yaw: 0.55 },
+    { x: 2.25, z: 0.45, yaw: -0.55 },
+    { x: -1.35, z: 0.55, yaw: 0.2 },
+    { x: 1.35, z: 0.55, yaw: -0.2 },
+    { x: -0.95, z: 2.35, yaw: 0.12 },
+    { x: 0.95, z: 2.35, yaw: -0.12 },
+    { x: 0.0, z: 2.55, yaw: 0 },
+  ];
+  return seatOffsets[Math.abs(h) % seatOffsets.length];
+}
+
+function renderRealPeerRoster(serverCount = null) {
+  const total = Math.max(1 + knownRoomPeers.size, Number(serverCount) || 1);
+  const pill = document.getElementById('zen-peers-pill');
+  if (pill) pill.textContent = `${total}/1000 在席`;
+  const stack = document.getElementById('zen-real-avatars');
+  if (!stack) return;
+  const palette = [
+    'linear-gradient(135deg,#2e6b50,#1b3d2e)',
+    'linear-gradient(135deg,#b5783a,#7a4a1d)',
+    'linear-gradient(135deg,#4c7c89,#294852)',
+    'linear-gradient(135deg,#7c5295,#4a2c5e)',
+    'linear-gradient(135deg,#9a4e4e,#5c2929)',
+  ];
+  const myInitial = (myAvatar?.display_name || '我').slice(0, 1);
+  const chips = [`<span class="apple-avatar-chip" title="${esc(myAvatar?.display_name || '我')}（我）">${esc(myInitial)}</span>`];
+  let idx = 1;
+  for (const [pid, info] of knownRoomPeers.entries()) {
+    if (idx > 4) {
+      chips.push(`<span class="apple-avatar-chip" title="更多同修">+${knownRoomPeers.size - 4}</span>`);
+      break;
+    }
+    const nm = info?.avatar?.display_name || '同修';
+    const speakingRing = info?.speaking ? 'box-shadow:0 0 0 2px #4ade80;' : '';
+    chips.push(`<span class="apple-avatar-chip" style="background:${palette[idx % palette.length]};${speakingRing}" title="${esc(nm)} (${esc(pid)})">${esc(nm.slice(0, 1))}</span>`);
+    idx++;
+  }
+  stack.innerHTML = chips.join('');
+}
+
+function connectZenRoom(roomCode) {
+  activeRoomCode = roomCode;
+  knownRoomPeers.clear();
+  pendingIceCandidates.clear();
+  renderRealPeerRoster(1);
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (roomWs) { try { roomWs.onclose = null; roomWs.close(); } catch {} }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  roomWs = new WebSocket(`${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`);
+  roomWs.onopen = () => {
+    broadcastPresence();
+    document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
+    const hb = document.getElementById('zen-stage-hall-banner');
+    if (hb) hb.textContent = `${currentSanctuary?.name || '共修禅室'} · ${roomCode}`;
+  };
+  roomWs.onclose = () => {
+    if (activeRoomCode === roomCode) {
+      reconnectTimer = setTimeout(() => connectZenRoom(roomCode), 2500);
+    }
+  };
+  roomWs.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg.type === 'welcome') {
+      renderRealPeerRoster(msg.peer_count || 1);
+      if (msg.room_state) document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_state.total_chants || 0} 声`;
+      return;
+    }
+    if (msg.type === 'peer-joined') {
+      if (msg.peer && msg.peer !== peerId) {
+        if (!knownRoomPeers.has(msg.peer)) {
+          knownRoomPeers.set(msg.peer, { avatar: { display_name: '新入席同修' }, speaking: false });
+        }
+        renderRealPeerRoster(msg.peer_count);
+        broadcastPresence();
+        if (voiceActive && !rtcPeers.has(msg.peer)) startWebRtcOffer(msg.peer);
+      } else {
+        renderRealPeerRoster(msg.peer_count);
+      }
+      return;
+    }
+    if (msg.type === 'peer-left') {
+      knownRoomPeers.delete(msg.peer);
+      pendingIceCandidates.delete(msg.peer);
+      renderRealPeerRoster(msg.peer_count);
+      zen3d?.removeRemotePeer(msg.peer);
+      rtcPeers.get(msg.peer)?.close();
+      rtcPeers.delete(msg.peer);
+      return;
+    }
+    if (msg.type === 'incense' && msg.from !== peerId) {
+      roomIncenseCount++;
+      const pill = document.getElementById('zen-incense-total');
+      if (pill) pill.textContent = `🕯️ 共上 ${roomIncenseCount} 炷香`;
+      ringBell();
+      zen3d?.triggerIncense?.();
+      zen3d?.triggerBell();
+      appendRoomChat(msg.name || '同修', `🕯️ 敬上心香一炷 · ${msg.wish || '愿身心安乐'}`);
+      return;
+    }
+    if (msg.type === 'chant') {
+      if (typeof msg.room_total === 'number') document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_total} 声`;
+      if (msg.from !== peerId) {
+        strikeWoodblock();
+        appendRoomChat(msg.name || '同修', `共念「${msg.mantra || '南无阿弥陀佛'}」+${msg.delta || 1}`);
+      }
+      return;
+    }
+    if (msg.type === 'meditation' && msg.from !== peerId) {
+      if (msg.action === 'start') {
+        setTimerMinutes(msg.minutes || 20);
+        if (!state.timerRunning) toggleTimer();
+        appendRoomChat('共修', `🔔 同修发起了 ${msg.minutes || 20} 分钟同步静坐`);
+      }
+      return;
+    }
+    if (msg.from === peerId) return;
+    if (msg.type === 'presence') {
+      const assignedPose = remoteSeatPoseFor(msg.from);
+      knownRoomPeers.set(msg.from, { avatar: msg.avatar || { display_name: '同修' }, pose: assignedPose, speaking: Boolean(msg.speaking) });
+      renderRealPeerRoster();
+      zen3d?.upsertRemotePeer(msg.from, { avatar: msg.avatar, pose: assignedPose, speaking: Boolean(msg.speaking) });
+      if (voiceActive && !rtcPeers.has(msg.from) && (peerId < msg.from || !msg.speaking)) {
+        startWebRtcOffer(msg.from);
+      }
+    } else if (msg.type === 'chat') {
+      appendRoomChat(msg.name || '同修', msg.text || '');
+      zen3d?.showChatBubble?.(msg.text || '', msg.from);
+    } else if (msg.type === 'emote') {
+      const labels = { bow: '🙏 合十礼佛', meditate: '🧘 盘腿入定', incense: '🕯️ 敬上心香', bell: '🔔 击磬回向', tea: '🍵 奉茶结缘', lantern: '🪷 放莲花灯' };
+      zen3d?.triggerEmote?.(msg.emote || 'bow', msg.from);
+      appendRoomChat(msg.name || '同修', labels[msg.emote] || '🙏 随喜');
+    } else if (msg.type === 'layout' && Array.isArray(msg.layout)) {
+      zen3d?.loadLayout(msg.layout);
+    } else if (msg.type === 'rtc-offer' && msg.to === peerId) {
+      await handleWebRtcOffer(msg.from, msg.sdp);
+    } else if (msg.type === 'rtc-answer' && msg.to === peerId) {
+      const pc = rtcPeers.get(msg.from);
+      if (pc && pc.signalingState !== 'stable') {
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(() => {});
+        const queued = pendingIceCandidates.get(msg.from) || [];
+        pendingIceCandidates.delete(msg.from);
+        for (const cand of queued) await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      }
+    } else if (msg.type === 'rtc-ice' && msg.to === peerId) {
+      const pc = rtcPeers.get(msg.from);
+      if (pc && pc.remoteDescription && msg.candidate) {
+        await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+      } else if (msg.candidate) {
+        if (!pendingIceCandidates.has(msg.from)) pendingIceCandidates.set(msg.from, []);
+        pendingIceCandidates.get(msg.from).push(msg.candidate);
+      }
+    }
+  };
+}
+
+function broadcastPresence() {
+  if (!roomWs || roomWs.readyState !== 1) return;
+  roomWs.send(JSON.stringify({
+    type: 'presence', from: peerId, avatar: myAvatar,
+    pose: zen3d?.getPose() || { x: 1.5, z: 1.2, yaw: 0 }, speaking: voiceActive,
+  }));
+}
+
+document.getElementById('room-chat-form').onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById('room-chat-input');
+  sendRoomChatText(inp.value);
+  inp.value = '';
+};
+document.getElementById('zen-inline-chat-form').onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById('zen-inline-chat-input');
+  sendRoomChatText(inp.value);
+  inp.value = '';
+};
+
+async function toggleVoiceChat() {
+  if (voiceActive) {
+    voiceActive = false;
+    voiceMutedForSit = false;
+    localVoiceStream?.getTracks().forEach(t => t.stop());
+    localVoiceStream = null;
+    rtcPeers.forEach(pc => pc.close()); rtcPeers.clear();
+    updateVoiceTileUi('off');
+    const bBtn = document.getElementById('builder-voice-btn');
+    if (bBtn) bBtn.textContent = '开启 3D 纯语音 (WebRTC)';
+    broadcastPresence();
+    setStatus('已关闭纯语音连麦麦克风');
+    return;
+  }
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    setStatus('当前桌面窗口暂未开放麦克风权限，可继续文字聊天、一起上香与同步打坐；如需语音请在浏览器打开共修链接。');
+    return;
+  }
+  try {
+    // Strictly Audio-Only (video: false) for serene distraction-free meditation & chanting
+    localVoiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+    voiceActive = true;
+    voiceMutedForSit = false;
+    updateVoiceTileUi('live');
+    const bBtn = document.getElementById('builder-voice-btn');
+    if (bBtn) bBtn.textContent = '关闭语音连麦';
+    if (bBtn) bBtn.textContent = '语音中（点击静音）';
+    if (!roomWs || roomWs.readyState !== 1) connectZenRoom(currentSanctuary?.invite_code || 'public-zen');
+    broadcastPresence();
+    // Immediately offer audio-only WebRTC to all already-present real peers in the room
+    for (const remoteId of knownRoomPeers.keys()) {
+      if (!rtcPeers.has(remoteId)) startWebRtcOffer(remoteId);
+    }
+    setStatus('🎙️ 3D 纯语音已开启（WebRTC 实时音频连接，无视频）');
+  } catch (err) {
+    setStatus('未获得麦克风权限（可继续使用文字交流、上香与同步打坐）：' + (err?.message || '用户已取消'));
+  }
+}
+
+function createRtcPeer(remotePeerId) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  if (localVoiceStream) localVoiceStream.getTracks().forEach(t => pc.addTrack(t, localVoiceStream));
+  pc.onicecandidate = e => {
+    if (e.candidate && roomWs?.readyState === 1) {
+      roomWs.send(JSON.stringify({ type: 'rtc-ice', from: peerId, to: remotePeerId, candidate: e.candidate }));
+    }
+  };
+  pc.ontrack = e => {
+    const audio = new Audio(); audio.srcObject = e.streams[0]; audio.autoplay = true; audio.play().catch(() => {});
+  };
+  rtcPeers.set(remotePeerId, pc);
+  return pc;
+}
+async function startWebRtcOffer(remotePeerId) {
+  const pc = createRtcPeer(remotePeerId);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  roomWs?.send(JSON.stringify({ type: 'rtc-offer', from: peerId, to: remotePeerId, sdp: offer }));
+}
+async function handleWebRtcOffer(remotePeerId, sdp) {
+  const pc = rtcPeers.get(remotePeerId) || createRtcPeer(remotePeerId);
+  await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+  const queued = pendingIceCandidates.get(remotePeerId) || [];
+  pendingIceCandidates.delete(remotePeerId);
+  for (const cand of queued) await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  roomWs?.send(JSON.stringify({ type: 'rtc-answer', from: peerId, to: remotePeerId, sdp: answer }));
+}
+
+// --- Cross-platform One-Click Version Updater (macOS & Windows) ---
+let updaterPollTimer = null;
+function openUpdaterModal() {
+  document.getElementById('updater-overlay').hidden = false;
+  checkAppUpdates(false);
+}
+function closeUpdaterModal() {
+  document.getElementById('updater-overlay').hidden = true;
+}
+function setUpdaterStatus(text, state = 'idle') {
+  const el = document.getElementById('upd-status');
+  if (!el) return;
+  el.textContent = text;
+  el.setAttribute('data-state', state);
+}
+async function checkAppUpdates(silent = false) {
+  const checkBtn = document.getElementById('upd-check-btn');
+  if (!silent && checkBtn) { checkBtn.disabled = true; checkBtn.textContent = '检查中…'; }
+  try {
+    const {result} = await (await fetch('/api/updater/check')).json();
+    if (!result) return;
+    document.getElementById('upd-cur-ver').textContent = 'v' + result.current_version;
+    document.getElementById('upd-lat-ver').textContent = 'v' + result.latest_version;
+    document.getElementById('upd-platform').textContent = result.platform;
+    const btn = document.getElementById('update-btn');
+    if (result.update_available) {
+      btn.textContent = `升级 v${result.latest_version}`;
+      btn.style.borderColor = '#dfbd7e';
+      btn.style.color = '#f4d89f';
+      document.getElementById('upd-install-btn').hidden = !result.asset;
+      setUpdaterStatus(result.message, 'ok');
+      if (silent) setStatus(`发现客户端新版本 v${result.latest_version}，点击右上角即可一键升级`);
+    } else {
+      btn.textContent = `v${result.current_version}`;
+      document.getElementById('upd-install-btn').hidden = true;
+      if (!silent) setUpdaterStatus(result.message, 'idle');
+    }
+    if (result.release_notes) {
+      document.getElementById('upd-notes').textContent = result.release_notes;
+    }
+  } catch {
+    if (!silent) setUpdaterStatus('暂无法连接更新服务，本机离线功能不受影响。', 'error');
+  } finally {
+    if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = '立即检查更新'; }
+  }
+}
+async function triggerOneClickUpgrade() {
+  const installBtn = document.getElementById('upd-install-btn');
+  installBtn.disabled = true;
+  document.getElementById('upd-progress-wrap').hidden = false;
+  setUpdaterStatus('正在启动一键下载与安装…', 'ok');
+  try {
+    const res = await (await fetch('/api/updater/install', {method: 'POST'})).json();
+    if (!res.ok) {
+      setUpdaterStatus(res.error || '启动升级失败', 'error');
+      installBtn.disabled = false;
+      return;
+    }
+    if (updaterPollTimer) clearInterval(updaterPollTimer);
+    updaterPollTimer = setInterval(async () => {
+      try {
+        const st = await (await fetch('/api/updater/status')).json();
+        const p = st.progress;
+        if (!p) return;
+        document.getElementById('upd-progress-bar').style.width = `${p.progress_pct || 0}%`;
+        setUpdaterStatus(p.message, p.state === 'error' ? 'error' : 'ok');
+        if (p.state === 'restarting' || p.state === 'error') {
+          clearInterval(updaterPollTimer);
+          updaterPollTimer = null;
+          if (p.state === 'error') installBtn.disabled = false;
+        }
+      } catch {
+        clearInterval(updaterPollTimer);
+        updaterPollTimer = null;
+        setUpdaterStatus('新版本正在替换安装并自动重启，请稍候…', 'ok');
+      }
+    }, 500);
+  } catch (err) {
+    setUpdaterStatus('一键升级启动失败：' + err.message, 'error');
+    installBtn.disabled = false;
+  }
+}
+
+(async () => {
+  await loadAvatarData();
+  await checkAuthSession();
+  loadLocalModels();
+  loadLanceDbHistory();
+  setTimeout(() => checkAppUpdates(true), 2500);
+  setTimeout(() => startBackgroundCanonCache(true), 4500);
+  const urlP = new URLSearchParams(window.location.search);
+  const autoRoom = (urlP.get('room') || urlP.get('invite') || '').trim();
+  if (autoRoom) setTimeout(() => enterSanctuary(autoRoom), 300);
+})();
+
+(async () => {
+  const [{spaces}, {status}] = await Promise.all([
+    fetch('/api/zen/spaces').then(r => r.json()),
+    fetch('/api/ai/status').then(r => r.json()),
+  ]);
+  state.spaces = spaces; state.currentSpace = spaces[0];
+  document.getElementById('ai-pill').textContent = status.ollama_reachable ? `Ollama: ${status.recommended_model}` : '离线 Rust 证据模式';
+  const list = document.getElementById('space-list');
+  const spaceThumbs = [
+    '/_dharmagate/art/xiu-3d-sanctuary.jpg',
+    '/_dharmagate/art/moments-tea-incense.jpg',
+    '/_dharmagate/art/hero-dharma-gate.jpg',
+    '/_dharmagate/art/si-zen-meditation.jpg',
+    '/_dharmagate/art/wen-sutra-scroll.jpg',
+    '/_dharmagate/art/card-sites-mountain.jpg',
+    '/_dharmagate/art/brain-lotus-path.jpg',
+    '/_dharmagate/art/planet-soul-cosmos.jpg',
+  ];
+  spaces.forEach((sp, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'space-btn' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `<img class="space-thumb" src="${spaceThumbs[i % spaceThumbs.length]}" alt="${esc(sp.name)}"><div style="min-width:0;"><strong>${esc(sp.name)}</strong><small style="display:block;color:var(--muted);font-size:11px;">${esc(sp.scenario_label)}</small></div>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.space-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); state.currentSpace = sp;
+      state.lighting = ['dawn','noon','dusk','night'].includes(sp.default_lighting) ? sp.default_lighting : 'dawn';
+      document.getElementById('lighting-select').value = state.lighting;
+      zen3d?.setSpace(sp.id);
+      zen3d?.setLighting(state.lighting);
+      setStatus(`${sp.name} · ${sp.description}`); updateSpatialAudio();
+    };
+    list.appendChild(btn);
+  });
+  loadSummary();
+  renderDailyVerse(new Date().getDate() % DAILY_VERSES.length);
+  updateSongShichenGreeting();
+  refreshZenLotusPond();
+})();
+// --- Round 23: Lotus Pond Cultivation, Bamboo Fortune Shaker & Tactile Wooden Fish ---
+let mokugyoToday = Number(localStorage.getItem('dg_mokugyo_today') || 0);
+const SONG_FORTUNES = [
+  { title: '上上禅签 · 松风明月', body: '「应无所住而生其心」—— 今日不必执着结果，专心做好眼前这一件事，心自清凉。' },
+  { title: '清净签 · 碧水照影', body: '「心净则国土净」—— 遇人起急躁时，先缓三秒微笑回应，逆缘即成增上缘。' },
+  { title: '般若签 · 浮云过空', body: '「凡所有相，皆是虚妄」—— 烦恼如云来去，觉察它而不随它起舞，即是自在。' },
+  { title: '慈悲签 · 莲池甘露', body: '「无缘大慈，同体大悲」—— 今天向一位亲友或同修发一句真诚问候，随喜善缘。' },
+  { title: '精进签 · 闻思修证', body: '「如实知苦、集、灭、道」—— 今晚抽 10 分钟静坐观息或听一段《心经》，安顿身心。' },
+];
+let currentFortune = SONG_FORTUNES[0];
+function shakeSongFortune() {
+  const tube = document.getElementById('shaker-tube');
+  if (tube) { tube.classList.remove('shaking'); void tube.offsetWidth; tube.classList.add('shaking'); }
+  ringBell();
+  currentFortune = SONG_FORTUNES[Math.floor(Math.random() * SONG_FORTUNES.length)];
+  setTimeout(() => {
+    const t = document.getElementById('fortune-slip-title');
+    const b = document.getElementById('fortune-slip-body');
+    if (t) t.textContent = currentFortune.title;
+    if (b) b.textContent = currentFortune.body;
+    setStatus('🏮 摇得「' + currentFortune.title + '」');
+  }, 420);
+}
+function askCurrentFortuneAi() {
+  quickAskAi(`我刚刚在达摩之门摇到一支正见禅签：${currentFortune.title}（${currentFortune.body}），请结合佛经正知见为我解签并给一个今日实修小步`);
+}
+function shareCurrentFortune() {
+  shareAiToMoment(`🏮 今日摇得【${currentFortune.title}】\n${currentFortune.body}`);
+}
+function tapZenMokugyo(btn) {
+  mokugyoToday++;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  strikeWoodblock();
+  if (btn) {
+    btn.classList.remove('bouncing'); void btn.offsetWidth; btn.classList.add('bouncing');
+    const r = btn.getBoundingClientRect();
+    const words = ['正念 +1', '轻安 +1', '慈悲 +1', '随喜 +1', '自在 +1'];
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = '🪷 ' + words[mokugyoToday % words.length];
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1100);
+  }
+  refreshZenLotusPond();
+}
+async function saveMokugyoToSession() {
+  if (mokugyoToday <= 0) { setStatus('请先轻敲木鱼摄心，再存入功课'); return; }
+  await fetch('/api/local/sessions', { method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ mode: 'chant', title: '清心木鱼观息', duration_sec: 0, count: mokugyoToday }) });
+  setStatus(`✓ 已将今日 ${mokugyoToday} 声清心木鱼记入功课与个人学佛大脑`);
+}
+function refreshZenLotusPond() {
+  const pill = document.getElementById('mokugyo-count-pill');
+  if (pill) pill.textContent = `今日 ${mokugyoToday} 声`;
+  const stages = [
+    [0, '初发心', '① 莲子初种 · 轻敲木鱼或读经即可滋养莲池', 0.72],
+    [5, '听松客', '② 青芽破水 · 正念初萌，清风徐来', 0.86],
+    [15, '汲泉僧', '③ 菡萏含苞 · 闻思渐深，心水澄明', 1.0],
+    [40, '翻经士', '④ 天青盛放 · 莲华满池，自利利他', 1.15],
+    [108, '莲池尊者', '⑤ 九品金莲 · 功课圆满，常行中道', 1.28],
+  ];
+  let cur = stages[0];
+  for (const s of stages) if (mokugyoToday >= s[0]) cur = s;
+  const rb = document.getElementById('pond-rank-badge'); if (rb) rb.textContent = cur[1];
+  const st = document.getElementById('pond-stage-text'); if (st) st.textContent = cur[2];
+  const bloom = document.getElementById('pond-lotus-bloom');
+  if (bloom) bloom.setAttribute('transform', `translate(120,54) scale(${cur[3]})`);
+}
+// --- Round 24: Song Tea-Gifting Social Ritual & Zen Koan Quiz Mini-Game ---
+function sendSongTeaGift(targetName, btn) {
+  ringBell();
+  mokugyoToday += 1;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  refreshZenLotusPond();
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    const fl = document.createElement('div');
+    fl.className = 'lotus-float';
+    fl.textContent = `🍵 敬茶予 ${targetName}`;
+    fl.style.left = `${r.left + r.width / 2}px`;
+    fl.style.top = `${r.top - 6}px`;
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 1200);
+  }
+  setStatus(`🍵 已以宋瓷青盏向「${targetName}」敬上一杯明前清茶 · 莲池正念 +1`);
+}
+const ZEN_KOANS = [
+  { q: '赵州禅师见来访僧人，无论去过没去过，都说同一句名言。请问是哪一句？', opts: ['吃茶去', '回去睡觉', '快去诵经'], ans: 0, tip: '「吃茶去」破除分别执着，提醒人在当下日常点茶中直见本心。' },
+  { q: '《六祖坛经》风吹幡动，两位僧人争论是风动还是幡动，惠能大师如何一语道破？', opts: ['风幡俱动', '仁者心动', '本来无风'], ans: 1, tip: '「不是风动，不是幡动，仁者心动」—— 直指烦恼与分别皆由自心妄动而生。' },
+  { q: '《金刚经》中「应无所住而生其心」的「无所住」是指什么？', opts: ['什么都不做', '心不执着于境相', '不住在寺庙里'], ans: 1, tip: '「无所住」并非逃避消极，而是在历缘对境中清清楚楚、却不黏着得失。' },
+];
+let koanIdx = 0;
+function toggleZenKoanGame() {
+  const box = document.getElementById('planet-koan-box');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (!box.hidden) renderZenKoan();
+}
+function renderZenKoan() {
+  const box = document.getElementById('planet-koan-box');
+  if (!box) return;
+  const k = ZEN_KOANS[koanIdx % ZEN_KOANS.length];
+  box.innerHTML =
+    `<div class="row" style="justify-content:space-between;"><strong style="color:var(--gold);font-family:'Songti SC',serif;">🎭 禅机一刻 · 公案趣味问答 (${(koanIdx % ZEN_KOANS.length) + 1}/${ZEN_KOANS.length})</strong>` +
+    `<button type="button" class="ghost" style="padding:2px 8px;font-size:11px;" onclick="koanIdx++;renderZenKoan()">换一题 ↻</button></div>` +
+    `<div style="font-size:13.5px;color:#f6efe0;">${esc(k.q)}</div>` +
+    `<div class="row" style="gap:8px;">${k.opts.map((o, i) => `<button type="button" class="koan-opt" onclick="answerZenKoan(${i})">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join('')}</div>` +
+    `<div id="koan-feedback" style="font-size:12px;color:#86efac;"></div>`;
+}
+function answerZenKoan(choice) {
+  const k = ZEN_KOANS[koanIdx % ZEN_KOANS.length];
+  const fb = document.getElementById('koan-feedback');
+  if (choice === k.ans) {
+    ringBell();
+    mokugyoToday += 3;
+    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+    refreshZenLotusPond();
+    if (fb) fb.textContent = `🪷 善哉！答对了（莲池正念 +3）· ${k.tip}`;
+  } else {
+    strikeWoodblock();
+    if (fb) fb.textContent = `🌿 再观照一下：${k.tip}`;
+  }
+}
+// --- Round 27: 4 AI Mentor Personas & Song Sutra Calligraphy Copy Mode ---
+const AI_PERSONAS = {
+  xuanzang: { title: '玄奘 · 正觉引导师', ring: 'linear-gradient(135deg,#dfbd7e,#9e3f2b)', hello: '阿弥陀佛。贫僧愿依经律论正知正见，与你共探缘起中道与日常实修。' },
+  linji: { title: '临济 · 直指禅师', ring: 'linear-gradient(135deg,#86efac,#2e6b50)', hello: '随处作主，立处皆真！当下这一念莫向外求，有甚困惑直道来。' },
+  zhaozhou: { title: '赵州 · 吃茶禅翁', ring: 'linear-gradient(135deg,#f6d48b,#7d6847)', hello: '来来来，先吃茶去 🍵。喝完这盏清茶，我们再慢慢聊你心里的事。' },
+  lianchi: { title: '莲池 · 净土导师', ring: 'linear-gradient(135deg,#f3dfb6,#b2813f)', hello: '南无阿弥陀佛 🪷。心净则佛土净，愿陪你以柔和安稳之心修习念佛与观照。' },
+};
+function switchAiPersona(key, btn) {
+  const p = AI_PERSONAS[key]; if (!p) return;
+  document.querySelectorAll('#ai-persona-bar .ai-persona-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const h2 = document.querySelector('#ai-aside h2'); if (h2) h2.textContent = p.title;
+  const ring = document.querySelector('#ai-aside .ai-avatar-ring'); if (ring) ring.style.background = p.ring;
+  const log = document.getElementById('chat-log');
+  if (log) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = p.hello; log.appendChild(m); log.scrollTop = log.scrollHeight; }
+  strikeWoodblock();
+  setStatus(`已切换 AI 善知识为「${p.title}」`);
+}
+let copyTargetVerse = '观自在菩萨行深般若波罗蜜多时照见五蕴皆空度一切苦厄';
+let copyParaIdx = 0, copySentences = [], copyLastMatched = 0;
+
+function extractSutraCopySentences() {
+  const paras = Array.from(document.querySelectorAll('#reader-body .sutra-para'))
+    .map(el => (el.textContent || '').replace(/▶\s*读本段/g, '').replace(/[^\u4e00-\u9fff]/g, ''))
+    .filter(s => s.length >= 6);
+  const out = [];
+  for (const p of paras) {
+    for (let i = 0; i < p.length; i += 20) {
+      const seg = p.slice(i, i + 20);
+      if (seg.length >= 6) out.push(seg);
+      if (out.length >= 40) break;
+    }
+    if (out.length >= 40) break;
+  }
+  return out.length ? out : ['如是我闻一时佛在舍卫国祇树给孤独园', '应无所住而生其心凡所有相皆是虚妄', '一切有为法如梦幻泡影如露亦如电应作如是观'];
+}
+function loadCopySentenceAt(idx) {
+  copySentences = extractSutraCopySentences();
+  copyParaIdx = ((idx % copySentences.length) + copySentences.length) % copySentences.length;
+  copyTargetVerse = copySentences[copyParaIdx];
+  copyLastMatched = 0;
+  const stamp = document.getElementById('copy-stamp-badge'); if (stamp) stamp.hidden = true;
+  const inp = document.getElementById('copy-sutra-input');
+  if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+  onCopySutraInput('');
+}
+function stepCopySentence(delta) {
+  loadCopySentenceAt(copyParaIdx + delta);
+  strikeWoodblock();
+}
+function toggleReaderCopyMode() {
+  const box = document.getElementById('reader-copy-box');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (!box.hidden) loadCopySentenceAt(0);
+}
+function onCopySutraInput(val) {
+  const line = document.getElementById('copy-target-line');
+  if (!line) return;
+  const clean = (val || '').replace(/[^\u4e00-\u9fff]/g, '');
+  const inkStyle = document.getElementById('copy-ink-select')?.value || 'gold';
+  const okClass = inkStyle === 'ink' ? 'ok-ink' : (inkStyle === 'cinnabar' ? 'ok-cinnabar' : 'ok-gold');
+  let matched = 0;
+  line.innerHTML = Array.from(copyTargetVerse).map((ch, i) => {
+    const typed = clean[i];
+    if (typed === ch) {
+      matched++;
+      return `<span class="mizi-cell ${okClass}">${esc(ch)}</span>`;
+    }
+    if (typed && typed !== ch) {
+      return `<span class="mizi-cell err" title="应为「${esc(ch)}」">${esc(typed)}</span>`;
+    }
+    const isCur = i === clean.length;
+    return `<span class="mizi-cell todo${isCur ? ' cur' : ''}">${esc(ch)}</span>`;
+  }).join('');
+
+  const combo = document.getElementById('copy-combo-pill');
+  if (combo) combo.textContent = `第 ${copyParaIdx + 1}/${Math.max(1, copySentences.length)} 句 · 连击 ${matched}/${copyTargetVerse.length} 字`;
+
+  if (matched > copyLastMatched) {
+    strikeWoodblock();
+    const curCell = line.querySelectorAll('.mizi-cell')[matched - 1];
+    if (curCell) {
+      const r = curCell.getBoundingClientRect();
+      window.spawnZenBurst?.(r.left + r.width / 2, r.top + r.height / 2, 'gold');
+    }
+  }
+  copyLastMatched = matched;
+
+  if (matched === copyTargetVerse.length && copyTargetVerse.length > 0) {
+    const stamp = document.getElementById('copy-stamp-badge');
+    if (stamp && stamp.hidden) {
+      stamp.hidden = false;
+      ringBell();
+      zen3d?.spawnCelebrationShower?.();
+      window.spawnZenBurst?.(window.innerWidth * 0.5, 220, 'gold');
+      mokugyoToday += 5;
+      localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+      refreshZenLotusPond();
+      setStatus('🪷 抄经圆满！泥金满卷，莲池正念 +5（可点击「下一句 →」继续临摹）');
+    }
+  }
+}
+window.stepCopySentence = stepCopySentence;
+function updateSongShichenGreeting() {
+  const h = new Date().getHours();
+  const label = h < 5 ? '子丑夜静 · 万籁寂然' : h < 7 ? '卯时晨钟 · 清心早课' : h < 11 ? '辰巳清茶 · 闻思精进' : h < 14 ? '午时安禅 · 调息小憩' : h < 18 ? '未申行禅 · 历境练心' : h < 21 ? '酉戌暮鼓 · 晚课共修' : '亥时止观 · 回向安眠';
+  const el = document.getElementById('song-shichen-pill');
+  if (el) el.textContent = label;
+}
+function selectCoPracticeMinutes(mins, btn) {
+  const inp = document.getElementById('zen-co-minutes');
+  if (inp) inp.value = String(mins);
+  document.querySelectorAll('.apple-dur-pills button').forEach(b => b.classList.toggle('active', b === btn));
+  setTimerMinutes(mins);
+}
+function toggleIncenseWishDrawer(forceState) {
+  const dr = document.getElementById('zen-incense-drawer');
+  const tile = document.getElementById('zen-incense-btn');
+  if (!dr) return;
+  const show = typeof forceState === 'boolean' ? forceState : dr.hidden;
+  dr.hidden = !show;
+  tile?.classList.toggle('active', show);
+}
+function selectMandalaSeat(idx, btn) {
+  document.querySelectorAll('.apple-mandala-grid .apple-seat-dot').forEach(b => b.classList.toggle('active', b === btn));
+  zen3d?.sitOnSeat?.(idx);
+}
+function startQuick15MinZen() {
+  switchTab('practice');
+  loadPracticeView('/practice/timer', 'timer');
+  setStatus('🧘 已进入静坐计时应用 · 点击「开始」即开启全屏静坐并自动记录时长');
+}
+
+// --- UI #1 (v0.5.0) Home 9/10 Interactive Helpers ---
+let mbTimer = null, mbRemain = 60;
+function openMicroBreath60s() {
+  const ov = document.getElementById('micro-breath-overlay');
+  if (!ov) return;
+  ov.hidden = false;
+  mbRemain = 60;
+  ringBell('bowl');
+  const update = () => {
+    const s = document.getElementById('mb-sec'), ph = document.getElementById('mb-phase');
+    if (s) s.textContent = `00:${String(mbRemain).padStart(2,'0')}`;
+    const cyc = (60 - mbRemain) % 14;
+    if (ph) ph.textContent = cyc < 4 ? '吸气 · 澄心安住 (4s)' : (cyc < 8 ? '止息 · 明净寂照 (4s)' : '长呼 · 放下万缘 (6s)');
+  };
+  update();
+  if (mbTimer) clearInterval(mbTimer);
+  mbTimer = setInterval(() => {
+    mbRemain--;
+    if (mbRemain <= 0) {
+      closeMicroBreath60s();
+      ringBell('yinqing');
+      toggleHomeVow('sit');
+      setStatus('🪷 60 秒调息圆满，当下身心轻安！');
+      return;
+    }
+    update();
+  }, 1000);
+}
+function closeMicroBreath60s() {
+  if (mbTimer) { clearInterval(mbTimer); mbTimer = null; }
+  const ov = document.getElementById('micro-breath-overlay');
+  if (ov) ov.hidden = true;
+}
+function speakDailyVerse() {
+  const txt = document.getElementById('daily-verse-text')?.textContent || '';
+  if (!txt) return;
+  ringBell('yinqing');
+  fetch('/api/tts/speak', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: txt, voice: 'uncle_fu', rate: 0.9 }),
+  }).then(r => r.json()).then(d => {
+    if (d.ok && d.audio_url) { new Audio(d.audio_url).play().catch(() => {}); setStatus('🔊 正在用 Qwen3-TTS 诵读今日一偈'); }
+    else setStatus('🔔 引磬清音已响 · 安装 Qwen3-TTS 后可语音诵读');
+  }).catch(() => {});
+}
+function resumeLastSutra() {
+  const lastId = localStorage.getItem('dg_last_sutra_id') || 'T08n0235';
+  const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金剛般若波羅蜜經';
+  openCanonReader(lastId, lastTitle, lastId);
+}
+let homeVizMode = 'daily';
+let realPracticeCache = null;
+let realPracticeCacheAt = 0;
+
+function localDayKeyFromDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseTsToLocalDayKey(raw) {
+  if (raw == null || raw === '') return null;
+  let d = null;
+  const num = Number(raw);
+  if (!Number.isNaN(num) && num > 1000000000) {
+    d = new Date(num > 1e12 ? num : num * 1000);
+  } else {
+    const s = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+      // SQLite datetime('now') stores UTC as 'YYYY-MM-DD HH:MM:SS' without timezone suffix
+      const hasTz = /[Zz]|[+-]\d{2}:?\d{2}$/.test(s);
+      const iso = s.includes('T') ? (hasTz ? s : s + 'Z') : (s.replace(' ', 'T') + (hasTz ? '' : 'Z'));
+      d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+    }
+  }
+  if (!d || Number.isNaN(d.getTime())) return null;
+  return localDayKeyFromDate(d);
+}
+
+async function fetchRealPracticeHistory(force = false) {
+  const now = Date.now();
+  if (!force && realPracticeCache && (now - realPracticeCacheAt) < 8000) return realPracticeCache;
+  const [sessRes, visitsRes, notesRes, lanceRes] = await Promise.all([
+    fetch('/api/local/sessions').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/local/visits').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/local/notes').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/lancedb/events?kind=all&limit=400').then(r => r.json()).catch(() => ({ items: [], stats: {} })),
+  ]);
+  const byDay = new Map();
+  const ensure = (k) => {
+    if (!k) return null;
+    if (!byDay.has(k)) byDay.set(k, { dayKey: k, sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, vowsDone: 0 });
+    return byDay.get(k);
+  };
+  const sessions = sessRes.items || [];
+  sessions.forEach(s => {
+    const b = ensure(parseTsToLocalDayKey(s.completed_at || s.created_at || s.started_at));
+    if (!b) return;
+    if (s.mode === 'timer') {
+      b.sitCount++;
+      b.sitMinutes += Math.max(1, Math.round((Number(s.duration_sec ?? s.duration_seconds) || 0) / 60));
+    } else {
+      b.askCount++;
+    }
+  });
+  const visits = visitsRes.items || [];
+  visits.forEach(v => {
+    const b = ensure(parseTsToLocalDayKey(v.visited_at || v.created_at));
+    if (b) b.visitCount++;
+  });
+  const notes = notesRes.items || [];
+  notes.forEach(n => {
+    const b = ensure(parseTsToLocalDayKey(n.updated_at || n.created_at));
+    if (b) b.askCount++;
+  });
+  const events = lanceRes.items || [];
+  events.forEach(ev => {
+    const b = ensure(parseTsToLocalDayKey(ev.created_at));
+    if (!b) return;
+    if (ev.event_type === 'ai_question') b.askCount++;
+    else b.readCount++;
+  });
+
+  // Build exact last 28 calendar days (for 7-day daily + 4-week weekly charts)
+  const days28 = [];
+  const baseDate = new Date();
+  baseDate.setHours(12, 0, 0, 0);
+  for (let offset = 27; offset >= 0; offset--) {
+    const dt = new Date(baseDate.getTime() - offset * 86400000);
+    const key = localDayKeyFromDate(dt);
+    const b = byDay.get(key) || { dayKey: key, sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, vowsDone: 0 };
+    const vows = JSON.parse(localStorage.getItem('dg_vows_' + key) || '[]');
+    b.vowsDone = Array.isArray(vows) ? vows.length : 0;
+    b.totalActions = b.sitCount + b.readCount + b.askCount + b.visitCount + b.vowsDone;
+    // Real daily completion score: 4 real pillars (sit, read, ask/note, visit/vow) -> 0..100%
+    const pillarScore =
+      (b.sitCount > 0 || vows.includes('sit') ? 25 : 0) +
+      (b.readCount > 0 || vows.includes('read') ? 25 : 0) +
+      (b.askCount > 0 || vows.includes('rejoice') ? 25 : 0) +
+      (b.visitCount > 0 || vows.includes('site') ? 25 : 0);
+    b.completionPct = b.totalActions === 0 ? 0 : Math.min(100, Math.max(pillarScore, Math.min(100, b.totalActions * 15)));
+    b.shortLabel = offset === 0 ? '今日' : offset === 1 ? '昨日' : `${dt.getMonth() + 1}/${dt.getDate()}`;
+    days28.push(b);
+  }
+  const daily7 = days28.slice(-7);
+  const weekly4 = [];
+  const weekLabels = ['3周前', '2周前', '上周', '本周'];
+  for (let w = 0; w < 4; w++) {
+    const slice = days28.slice(w * 7, w * 7 + 7);
+    const activeDays = slice.filter(d => d.totalActions > 0).length;
+    const sitMinutes = slice.reduce((a, d) => a + d.sitMinutes, 0);
+    const totalActions = slice.reduce((a, d) => a + d.totalActions, 0);
+    const pct = Math.round((activeDays / 7) * 100);
+    weekly4.push({ label: weekLabels[w], activeDays, sitMinutes, totalActions, pct, isCurrent: w === 3 });
+  }
+  // Consecutive real streak ending today (or yesterday if today has 0 so far)
+  let streak = 0;
+  for (let i = days28.length - 1; i >= 0; i--) {
+    if (days28[i].totalActions > 0) streak++;
+    else if (i === days28.length - 1) continue;
+    else break;
+  }
+  const stats = lanceRes.stats || {};
+  realPracticeCache = {
+    daily7, weekly4, streak,
+    totals: {
+      sessions: sessions.filter(s => s.mode === 'timer').length,
+      sitMinutes: sessions.filter(s => s.mode === 'timer').reduce((a, s) => a + Math.round((Number(s.duration_sec ?? s.duration_seconds) || 0) / 60), 0),
+      visits: visits.length,
+      notes: notes.length,
+      reads: (stats.sutra_open || 0) + (stats.sutra_read || 0),
+      asks: stats.ai_question || 0,
+    },
+  };
+  realPracticeCacheAt = now;
+  return realPracticeCache;
+}
+
+function setHomeVizMode(mode) {
+  homeVizMode = mode === 'weekly' ? 'weekly' : 'daily';
+  document.getElementById('viz-mode-daily')?.classList.toggle('active', homeVizMode === 'daily');
+  document.getElementById('viz-mode-weekly')?.classList.toggle('active', homeVizMode === 'weekly');
+  renderHomeDashboardViz(false);
+}
+
+async function renderHomeDashboardViz(force = false) {
+  const today = localDayKeyFromDate(new Date());
+  const doneSet = new Set(JSON.parse(localStorage.getItem('dg_vows_' + today) || '[]'));
+  const stamps = JSON.parse(localStorage.getItem('dg_site_stamps') || '[]');
+  const lastTitle = localStorage.getItem('dg_last_sutra_title') || '金刚般若波罗蜜经';
+  const hist = await fetchRealPracticeHistory(force);
+  const todayRec = hist.daily7[6] || { sitMinutes: 0, sitCount: 0, readCount: 0, askCount: 0, visitCount: 0, completionPct: 0 };
+
+  // Auto-mark completed today if real DB already recorded it
+  const hasSitToday = doneSet.has('sit') || todayRec.sitCount > 0;
+  const hasReadToday = doneSet.has('read') || todayRec.readCount > 0;
+  const hasSiteToday = doneSet.has('site') || todayRec.visitCount > 0;
+  const hasRejoiceToday = doneSet.has('rejoice') || todayRec.askCount > 0;
+  const realDoneCount = [hasSitToday, hasReadToday, hasSiteToday, hasRejoiceToday].filter(Boolean).length;
+
+  // Sync checklist UI
+  document.querySelectorAll('#home-todo-list .home-todo-item').forEach(row => {
+    const k = row.dataset.todo;
+    const isDone = (k === 'sit' && hasSitToday) || (k === 'read' && hasReadToday) || (k === 'site' && hasSiteToday) || (k === 'rejoice' && hasRejoiceToday);
+    row.classList.toggle('done', isDone);
+  });
+  const prog = document.getElementById('home-vow-progress');
+  if (prog) prog.textContent = `${realDoneCount} / 4 圆满`;
+
+  // Dynamic Next Step recommendation based on real completion
+  const nextTitle = document.getElementById('home-next-step-title');
+  const nextBtn = document.getElementById('home-next-primary-btn');
+  if (nextTitle && nextBtn) {
+    if (!hasSitToday) {
+      nextTitle.textContent = '下一步：开启今日 15 分钟全屏静坐，安住呼吸';
+      nextBtn.textContent = '🧘 开始今日 15 分定课';
+      nextBtn.onclick = startQuick15MinZen;
+    } else if (!hasReadToday) {
+      nextTitle.textContent = `下一步：续读《${lastTitle}》，以经证心`;
+      nextBtn.textContent = '📖 续读上次经卷';
+      nextBtn.onclick = resumeLastSutra;
+    } else if (!hasSiteToday) {
+      nextTitle.textContent = '下一步：转动 3D 数字地球，云游一处古刹祖庭';
+      nextBtn.textContent = '🌍 云游 81 道场';
+      nextBtn.onclick = () => switchTab('sites');
+    } else {
+      nextTitle.textContent = '今日定课已圆满！可步入 10 人 3D 道场随喜共修';
+      nextBtn.textContent = '🏯 进入 3D 共修';
+      nextBtn.onclick = () => switchTab('zen');
+    }
+  }
+
+  // Update 3 concentric SVG practice rings from 100% REAL today + DB data
+  const sitPct = hasSitToday ? 100 : Math.min(95, Math.round((todayRec.sitMinutes / 15) * 100));
+  const readPct = hasReadToday ? 100 : 0;
+  const chantPct = (hasSiteToday ? 50 : 0) + (hasRejoiceToday ? 50 : 0);
+  const overall = Math.round((realDoneCount / 4) * 100);
+  const setRing = (id, circ, pct) => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(1));
+  };
+  setRing('ring-sit', 301.6, sitPct);
+  setRing('ring-read', 219.9, readPct);
+  setRing('ring-chant', 144.5, chantPct);
+  const pt = document.getElementById('ring-pct-text'); if (pt) pt.textContent = `${overall}%`;
+  const sl = document.getElementById('viz-sit-label'); if (sl) sl.textContent = hasSitToday ? `已静坐 ${Math.max(1, todayRec.sitMinutes)} 分 ✓` : `今日 0 分 · 累计 ${hist.totals.sessions} 座`;
+  const rl = document.getElementById('viz-read-label'); if (rl) rl.textContent = hasReadToday ? `今日已读 ${Math.max(1, todayRec.readCount)} 次 ✓` : `累计已阅 ${hist.totals.reads} 卷次`;
+  const cl = document.getElementById('viz-chant-label'); if (cl) cl.textContent = `已云游 ${Math.max(stamps.length, hist.totals.visits)} 处 · 笔记 ${hist.totals.notes} 条`;
+
+  // Update 4-stage personal path map percentages from REAL DB totals
+  const wenP = Math.min(100, Math.round((hist.totals.reads / 30) * 100));
+  const siP = Math.min(100, Math.round(((hist.totals.notes + hist.totals.asks) / 15) * 100));
+  const xiuP = Math.min(100, Math.round((hist.totals.sessions / 10) * 100));
+  const zhengP = Math.min(100, Math.round((Math.max(stamps.length, hist.totals.visits) / 12) * 100));
+  [['wen', wenP], ['si', siP], ['xiu', xiuP], ['zheng', zhengP]].forEach(([k, v]) => {
+    const pe = document.getElementById('path-pct-' + k); if (pe) pe.textContent = `${v}%`;
+    const fe = document.getElementById('path-fill-' + k); if (fe) fe.style.width = `${v}%`;
+  });
+  const op = document.getElementById('home-overall-progress');
+  if (op) op.textContent = `综合实修 ${Math.round((wenP + siP + xiuP + zhengP) / 4)}% · 实时数据`;
+
+  // Render REAL 7-Day Daily or 4-Week Weekly Execution Bars (ZERO fake arrays!)
+  const sp = document.getElementById('home-streak-pill');
+  if (sp) sp.textContent = hist.streak > 0 ? `连续精进 ${hist.streak} 日` : '今日开启精进';
+  const cap = document.getElementById('home-viz-caption');
+  const barsEl = document.getElementById('home-7day-bars');
+  if (barsEl) {
+    if (homeVizMode === 'weekly') {
+      if (cap) cap.textContent = '近 4 周实修活跃率（实时统计本机静坐、读经、笔记与云游记录）';
+      barsEl.innerHTML = hist.weekly4.map(w =>
+        `<div class="home-day-col ${w.isCurrent ? 'today' : ''}" title="${w.label}：活跃 ${w.activeDays}/7 日 · 静坐 ${w.sitMinutes} 分 · 实修 ${w.totalActions} 次">` +
+        `<span style="font-size:10px;color:${w.activeDays > 0 ? '#dfbd7e' : 'var(--muted)'};">${w.activeDays}/7日</span>` +
+        `<div class="home-day-bar" style="height:${w.pct > 0 ? Math.max(12, Math.round(w.pct * 0.68)) : 4}px;opacity:${w.pct > 0 ? 1 : 0.25};"></div>` +
+        `<span class="home-day-lbl">${w.label}</span></div>`
+      ).join('');
+    } else {
+      if (cap) cap.textContent = '近 7 日实时定课执行（悬停查看每日真实读经、静坐与云游次数）';
+      barsEl.innerHTML = hist.daily7.map((d, idx) =>
+        `<div class="home-day-col ${idx === 6 ? 'today' : ''}" title="${d.dayKey}：执行率 ${d.completionPct}% · 静坐 ${d.sitMinutes}分 · 读经 ${d.readCount}次 · 笔记/问道 ${d.askCount}次 · 云游 ${d.visitCount}次">` +
+        `<span style="font-size:9.5px;color:${d.totalActions > 0 ? '#86efac' : 'var(--muted)'};">${d.totalActions > 0 ? d.totalActions : ''}</span>` +
+        `<div class="home-day-bar" style="height:${d.completionPct > 0 ? Math.max(12, Math.round(d.completionPct * 0.68)) : 4}px;opacity:${d.completionPct > 0 ? 1 : 0.25};"></div>` +
+        `<span class="home-day-lbl">${d.shortLabel}</span></div>`
+      ).join('');
+    }
+  }
+}
+
+function toggleHomeTodo(key) {
+  const today = localDayKeyFromDate(new Date());
+  const storeKey = 'dg_vows_' + today;
+  const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
+  if (set.has(key)) set.delete(key); else set.add(key);
+  localStorage.setItem(storeKey, JSON.stringify([...set]));
+  realPracticeCacheAt = 0;
+  ringBell();
+  renderHomeDashboardViz();
+}
+setTimeout(renderHomeDashboardViz, 300);
+
+function toggleHomeVow(key, btnEl) {
+  const today = new Date().toISOString().slice(0, 10);
+  const storeKey = 'dg_vows_' + today;
+  const set = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
+  const wasDone = set.has(key);
+  if (wasDone && btnEl) set.delete(key);
+  else set.add(key);
+  localStorage.setItem(storeKey, JSON.stringify([...set]));
+  if (!wasDone) {
+    strikeWoodblock();
+    mokugyoToday += 2;
+    localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+    refreshZenLotusPond();
+  }
+  syncHomeVowsUi();
+}
+function syncHomeVowsUi() {
+  const today = new Date().toISOString().slice(0, 10);
+  const set = new Set(JSON.parse(localStorage.getItem('dg_vows_' + today) || '[]'));
+  document.querySelectorAll('#home-vow-pills .vow-pill').forEach(b => b.classList.toggle('done', set.has(b.dataset.vow)));
+  const prog = document.getElementById('home-vow-progress');
+  if (prog) prog.textContent = `${set.size} / 3 圆满`;
+  const rvSet = new Set(JSON.parse(localStorage.getItem('dg_rv_visited') || '[]'));
+  document.querySelectorAll('.rv-ladder .rv-step').forEach(b => b.classList.toggle('visited', rvSet.has(b.dataset.rv)));
+}
+function markRvStep(key, btn) {
+  const set = new Set(JSON.parse(localStorage.getItem('dg_rv_visited') || '[]'));
+  set.add(key);
+  localStorage.setItem('dg_rv_visited', JSON.stringify([...set]));
+  if (btn) btn.classList.add('visited');
+}
+setTimeout(syncHomeVowsUi, 120);
+window.openMicroBreath60s = openMicroBreath60s;
+window.closeMicroBreath60s = closeMicroBreath60s;
+window.speakDailyVerse = speakDailyVerse;
+window.resumeLastSutra = resumeLastSutra;
+window.toggleHomeVow = toggleHomeVow;
+window.markRvStep = markRvStep;
+
+// --- UI #2 (v0.5.1) Soul Planet 9/10 Helpers ---
+function prefillDm(text) {
+  const inp = document.getElementById('dm-input');
+  if (inp) { inp.value = text; inp.focus(); }
+}
+function draftAiIcebreakerDm() {
+  const peer = document.getElementById('dm-peer-title')?.textContent || '同修';
+  const lines = [
+    `同修吉祥 🪷 见你星图法缘甚深，不知今日早晚课静坐可安稳？`,
+    `吃茶去 🍵 刚才在翻经院读到《金刚经》应无所住句，愿与同修共勉轻安。`,
+    `阿弥陀佛 🙏 晚风松静，若得空闲，诚邀一同去 3D 莲池水阁放一盏祈福莲灯。`,
+  ];
+  prefillDm(lines[Math.floor(Math.random() * lines.length)]);
+  setStatus(`已为「${peer.slice(0, 16)}」拟定宋风破冰问候`);
+}
+function giftRandomTeaBlessing(btn) {
+  ringBell('yinqing');
+  mokugyoToday += 2;
+  localStorage.setItem('dg_mokugyo_today', String(mokugyoToday));
+  refreshZenLotusPond();
+  toggleHomeVow('rejoice');
+  if (btn) { btn.textContent = '🍵 已敬清茶 +2'; setTimeout(() => { btn.textContent = '🍵 随缘奉茶结缘'; }, 2200); }
+  setStatus('🍵 已向灵犀星图中的有缘同修敬上一盏宋代点茶，莲池正念 +2！');
+}
+window.prefillDm = prefillDm;
+window.draftAiIcebreakerDm = draftAiIcebreakerDm;
+window.giftRandomTeaBlessing = giftRandomTeaBlessing;
+
+// --- UI #3 (v0.5.2) Song Moments 9/10 Helpers ---
+function updateMomentCharCount(v) {
+  const el = document.getElementById('moment-char-count');
+  if (el) el.textContent = `${(v || '').length} / 280`;
+}
+function prefillMomentDraft(text, tag) {
+  const ta = document.getElementById('moment-content');
+  const sel = document.getElementById('moment-tag');
+  if (ta) { ta.value = text; updateMomentCharCount(text); ta.focus(); }
+  if (sel && tag) sel.value = tag;
+  strikeWoodblock();
+}
+function appendDedicationVerse() {
+  const q = document.getElementById('moment-quote');
+  if (q) q.value = '愿以此功德，庄严佛净土，上报四重恩，下济三途苦。';
+  setStatus('🪷 已附上传统圆满回向偈');
+}
+function filterMomentsLocal(kw) {
+  const q = (kw || '').trim().toLowerCase();
+  document.querySelectorAll('#moments-feed > *').forEach(card => {
+    card.style.display = (!q || (card.textContent || '').toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+window.updateMomentCharCount = updateMomentCharCount;
+window.prefillMomentDraft = prefillMomentDraft;
+window.appendDedicationVerse = appendDedicationVerse;
+window.filterMomentsLocal = filterMomentsLocal;
+
+// --- UI #4 & UI #5 (v0.5.5) 3D World Quick Switcher & Reader Progress Silk ---
+function switch3dWorldQuick(spaceId, bannerLabel, lightMode, btn) {
+  document.querySelectorAll('#zen-world-pills button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const bn = document.getElementById('zen-stage-hall-banner');
+  if (bn) bn.textContent = bannerLabel;
+  zen3d?.setSpace?.(spaceId);
+  if (lightMode) {
+    zen3d?.setLighting?.(lightMode);
+    const ls = document.getElementById('lighting-select');
+    if (ls) ls.value = lightMode;
+  }
+  ringBell(spaceId === 'lotus' ? 'bowl' : 'yinqing');
+  setStatus(`已切换 3D 宋风禅境：${bannerLabel}`);
+}
+window.switch3dWorldQuick = switch3dWorldQuick;
+function pilgrimRandomSite() {
+  const cards = Array.from(document.querySelectorAll('#sites-list .site-card, #sites-list .item'));
+  if (!cards.length) { switchTab('zen'); setStatus('🏯 已随缘步入 3D 宋风道场'); return; }
+  const pick = cards[Math.floor(Math.random() * cards.length)];
+  const btn = pick.querySelector('button');
+  ringBell('yinqing');
+  if (btn) btn.click();
+  else setStatus('🏯 已为你随缘择定今日云游祖庭');
+}
+function prefillNoteDraft(title, content) {
+  const t = document.getElementById('note-title'), c = document.getElementById('note-content');
+  if (t) t.value = title;
+  if (c) { c.value = content; c.focus(); }
+  strikeWoodblock();
+}
+window.pilgrimRandomSite = pilgrimRandomSite;
+window.prefillNoteDraft = prefillNoteDraft;
+function trigger3dCinemaMode() {
+  const sb = document.getElementById('zen-sidebar');
+  if (sb && !sb.hidden) toggleZenDrawer();
+  zen3d?.setViewMode?.('courtyard');
+  zen3d?.setAutoWalk?.(true);
+  zen3d?.spawnCelebrationShower?.();
+  ringBell('bowl');
+  setStatus('🎬 已开启 360° 宋风电影巡航与莲灯祈福庆典');
+}
+function selectPracticePreset(key, btn) {
+  document.querySelectorAll('.practice-sound-strip button').forEach(b => b.classList.remove('active-preset'));
+  if (btn) {
+    btn.classList.add('active-preset');
+    const r = btn.getBoundingClientRect();
+    window.spawnZenBurst?.(r.left + r.width / 2, r.top + r.height / 2, 'jade');
+  }
+  applySacredPreset(key);
+}
+window.trigger3dCinemaMode = trigger3dCinemaMode;
+window.selectPracticePreset = selectPracticePreset;
+
+// --- Stage 1 (v0.7.0) 60fps Golden Lotus Particle Burst FX + Apple TV+ 3D Magnetic Tilt ---
+(function initZenGameJuice() {
+  const fxCanvas = document.getElementById('zen-fx-canvas');
+  const ctx = fxCanvas?.getContext?.('2d');
+  const particles = [];
+  let running = false;
+
+  const resizeFx = () => {
+    if (!fxCanvas) return;
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  };
+  resizeFx();
+  window.addEventListener('resize', resizeFx);
+
+  function tickFx() {
+    if (!ctx || !fxCanvas) return;
+    ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += 0.016;
+      if (p.age >= p.life) { particles.splice(i, 1); continue; }
+      const prog = p.age / p.life;
+      const alpha = Math.max(0, 1 - prog);
+      if (p.ring) {
+        ctx.strokeStyle = `rgba(${p.rgb}, ${(alpha * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 2.2 * (1 - prog * 0.6);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 12 + prog * 68, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(${p.rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.45, p.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (particles.length) requestAnimationFrame(tickFx);
+    else running = false;
+  }
+
+  window.spawnZenBurst = function spawnZenBurst(x, y, kind = 'gold') {
+    if (!ctx) return;
+    const cx = Number.isFinite(x) ? x : window.innerWidth * 0.5;
+    const cy = Number.isFinite(y) ? y : window.innerHeight * 0.5;
+    const palette = kind === 'jade' ? ['134,239,172', '243,223,182'] : ['246,214,132', '255,240,196', '224,148,118'];
+    particles.push({ x: cx, y: cy, ring: true, age: 0, life: 0.65, rgb: palette[0] });
+    for (let i = 0; i < 16; i++) {
+      const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+      const sp = 1.6 + Math.random() * 3.4;
+      particles.push({
+        x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, g: 0.08,
+        r: 2.6 + Math.random() * 2.8, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.18,
+        age: 0, life: 0.75 + Math.random() * 0.45, rgb: palette[i % palette.length],
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tickFx); }
+  };
+
+  // Trigger subtle golden burst on primary ritual clicks
+  document.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('.mokugyo-btn, .shaker-tube, .vow-pill, .ritual-step, .emote-hud button');
+    if (btn) window.spawnZenBurst(e.clientX, e.clientY, btn.classList.contains('vow-pill') ? 'jade' : 'gold');
+  }, { passive: true });
+
+  // Apple TV+ 3D Magnetic Perspective Tilt on Featured Cards
+  const tiltSelector = '.wsx-card.has-art, .zen-game-card, .song-gallery-card, .home-glass-card';
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target?.closest?.(tiltSelector);
+    if (!card) return;
+    card.classList.add('tilt-3d');
+    const r = card.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -7;
+    const ry = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 7;
+    card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+  }, { passive: true });
+  document.addEventListener('mouseout', (e) => {
+    const card = e.target?.closest?.(tiltSelector);
+    if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+  }, { passive: true });
+})();
+document.getElementById('reader-body')?.addEventListener('scroll', (e) => {
+  const el = e.target;
+  const fill = document.getElementById('reader-progress-fill');
+  if (!fill || !el) return;
+  const max = Math.max(1, el.scrollHeight - el.clientHeight);
+  fill.style.width = `${Math.min(100, Math.round((el.scrollTop / max) * 100))}%`;
+});
+
+// --- Council Round 3: 7-Verse Right-View Hero, Collapsible 3D Drawer, Apple Spotlight Cmd+K ---
+const DAILY_VERSES = [
+  { source: '《金刚般若波罗蜜经》', id: 'T08n0235', text: '「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」', tip: '今日遇境起烦恼时，先观三息，觉知念头如浮云来去而不随逐。' },
+  { source: '《般若波罗蜜多心经》', id: 'T08n0251', text: '「照见五蕴皆空，度一切苦厄。色不异空，空不异色。」', tip: '静坐五分钟，如实觉察身心感受的生灭变化，不抗拒、不攀缘。' },
+  { source: '《四谛经》', id: 'T01n0032', text: '「如实知苦、知苦集、知苦灭、知苦灭道，是为正见。」', tip: '今天觉察一次情绪起伏：看清触发它的念头（集），而不是责怪自己。' },
+  { source: '《中论·观四谛品》', id: 'T30n1564', text: '「众因缘生法，我说即是空，亦为是假名，亦是中道义。」', tip: '凡事看因缘条件而非贴固定标签，心量自然柔和宽广。' },
+  { source: '《佛说阿弥陀经》', id: 'T12n0366', text: '「执持名号，若一日……若七日，一心不乱。」', tip: '繁忙间隙，轻念十声佛号，把散乱的心稳稳带回当下这一口呼吸。' },
+  { source: '《四十二章经》', id: 'T17n0784', text: '「佛言：人怀爱欲，不见道者，譬如澄水，致手搅之，众人共临，无有睹其影者。」', tip: '做重要决定前，先停三十秒让心水澄清，再温和回应。' },
+  { source: '《大乘起信论》', id: 'T32n1666', text: '「心生则种种法生，心灭则种种法灭。」', tip: '临睡前复盘今日最宁静的一刻，带着感恩与回向安然入眠。' },
+];
+let dailyVerseIdx = 0;
+function renderDailyVerse(idx) {
+  dailyVerseIdx = ((idx % DAILY_VERSES.length) + DAILY_VERSES.length) % DAILY_VERSES.length;
+  const v = DAILY_VERSES[dailyVerseIdx];
+  const s = document.getElementById('daily-verse-source');
+  const t = document.getElementById('daily-verse-text');
+  const tip = document.getElementById('daily-verse-tip');
+  if (s) s.textContent = `今日正见一偈 · ${v.source}`;
+  if (t) t.textContent = v.text;
+  if (tip) tip.textContent = `实修提示：${v.tip}`;
+}
+function rotateDailyVerse() { renderDailyVerse(dailyVerseIdx + 1); }
+function askDailyVerseAi() {
+  const v = DAILY_VERSES[dailyVerseIdx];
+  quickAskAi(`请以正知正见白话浅解${v.source}${v.text}，并结合「${v.tip}」给出今天能落地的实修一步`);
+}
+function openDailyVerseSutra() {
+  const v = DAILY_VERSES[dailyVerseIdx];
+  openCanonReader(v.id);
+}
+function toggleZenDrawer() {
+  const grid = document.getElementById('main-grid');
+  const collapsed = grid.classList.toggle('zen-drawer-collapsed');
+  const btn = document.getElementById('zen-drawer-restore');
+  if (btn) btn.hidden = !collapsed;
+}
+const CMDK_ACTIONS = [
+  { label: '✦ 进入莲华灵犀星图', hint: 'AI 佛缘 3D 社交', run: () => switchTab('planet') },
+  { label: '🪷 进入 3D 共修派对', hint: '6 席莲座 · 上香打坐', run: () => switchTab('zen') },
+  { label: '🕯️ 立即去 3D 禅室上一炷香', hint: '发愿祈福', run: () => { switchTab('zen'); offerRoomIncense(); } },
+  { label: '📖 检索 4,885 部中文全藏', hint: '大正藏 · 离线阅读', run: () => switchTab('canon') },
+  { label: '📜 立即诵读《般若波罗蜜多心经》', hint: 'T08n0251 · TTS 朗读', run: () => openCanonReader('T08n0251') },
+  { label: '📜 立即诵读《金刚般若波罗蜜经》', hint: 'T08n0235 · TTS 朗读', run: () => openCanonReader('T08n0235') },
+  { label: '🧠 查看个人学佛大脑与修习路径', hint: 'Qwen3-Embedding + LanceDB', run: () => switchTab('notes') },
+  { label: '🪷 佛友瞬间广场', hint: '随喜赞叹 · AI 配经文', run: () => switchTab('moments') },
+  { label: '🔔 轻击清越引磬', hint: '快捷键 B', run: () => ringBell() },
+  { label: '🧘 全屏静坐计时器', hint: '闻思修 · 思慧', run: () => switchTab('practice') },
+];
+function openCmdK() {
+  const m = document.getElementById('cmdk-modal');
+  const inp = document.getElementById('cmdk-input');
+  if (!m || !inp) return;
+  m.hidden = false; inp.value = ''; renderCmdK('');
+  setTimeout(() => inp.focus(), 20);
+}
+function closeCmdK() {
+  const m = document.getElementById('cmdk-modal');
+  if (m) m.hidden = true;
+}
+function renderCmdK(query) {
+  const list = document.getElementById('cmdk-list');
+  if (!list) return;
+  const q = (query || '').trim().toLowerCase();
+  const matched = CMDK_ACTIONS.filter(a => !q || a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q));
+  list.innerHTML = '';
+  if (q) {
+    const aiBtn = document.createElement('button');
+    aiBtn.className = 'cmdk-item active';
+    aiBtn.innerHTML = `<span>✨ 请本机 AI 善知识回答「${esc(query.trim())}」</span><small>回车直达</small>`;
+    aiBtn.onclick = () => { closeCmdK(); quickAskAi(query.trim()); };
+    list.appendChild(aiBtn);
+  }
+  matched.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'cmdk-item' + (!q && i === 0 ? ' active' : '');
+    btn.innerHTML = `<span>${esc(a.label)}</span><small>${esc(a.hint)}</small>`;
+    btn.onclick = () => { closeCmdK(); a.run(); };
+    list.appendChild(btn);
+  });
+}
+document.getElementById('cmdk-input')?.addEventListener('input', e => renderCmdK(e.target.value));
+document.getElementById('cmdk-input')?.addEventListener('keydown', e => {
+  const items = Array.from(document.querySelectorAll('#cmdk-list .cmdk-item'));
+  if (!items.length) return;
+  const cur = items.findIndex(el => el.classList.contains('active'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = e.key === 'ArrowDown' ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+    items.forEach((el, idx) => el.classList.toggle('active', idx === next));
+    items[next]?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    (items[cur] || items[0])?.click();
+  }
+});
+let toastTimer = null;
+window.showZenToast = function(msg) {
+  let el = document.getElementById('zen-toast');
+  if (!el) { el = document.createElement('div'); el.id = 'zen-toast'; el.className = 'zen-toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+};
+async function saveAiAnswerToNote(title, content) {
+  try {
+    await fetch('/api/local/notes', { method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ title: 'AI 正见：' + (title || '问答'), content }) });
+    setStatus('✓ 已将此条 AI 正见开示存入个人学佛大脑与笔记');
+  } catch {}
+}
+function shareAiToMoment(txt) {
+  switchTab('moments');
+  const inp = document.getElementById('moment-content');
+  if (inp) { inp.value = txt; inp.focus(); }
+  setStatus('已带入佛友瞬间草稿，可修改后发布分享法喜');
+}
+window.addEventListener('keydown', e => {
+  if (e.altKey && !e.metaKey && !e.ctrlKey && ['1','2','3','4','5','6','7','8'].includes(e.key)) {
+    const map = ['home','planet','moments','zen','canon','practice','sites','notes'];
+    const target = map[Number(e.key) - 1];
+    if (target) { e.preventDefault(); switchTab(target); }
+  }
+});
+function completeCoPracticeDedication(btn) {
+  if (btn) btn.classList.add('done');
+  ringBell();
+  sendZenEmote('lantern');
+  sendRoomChatText('愿以此功德，庄严佛净土；上报四重恩，下济三途苦。十方同修共沾法喜 🪷');
+  setStatus('🔔 共修圆满回向 · 已放飞一盏金色回向莲灯');
+}
+function setSongRobe(robe, aura) {
+  const r = document.getElementById('av-robe'); if (r) r.value = robe;
+  const a = document.getElementById('av-aura'); if (a) a.value = aura;
+  syncLiveAvatarPreview();
+  setStatus('已换上宋瓷雅色禅袍，可点击「保存」同步至 3D 禅堂');
+}
+function clearAiChat() {
+  const log = document.getElementById('chat-log');
+  if (log) log.innerHTML = '<div class="msg">阿弥陀佛。对话已清净归零，请随时向我请教经文正见与当下实修。</div>';
+}
+
+// --- Round 30: Voice + Text AI Structured Feedback Studio ---
+let fbRecActive = false, fbRecognition = null, fbMediaRecorder = null, fbRecSec = 0, fbRecTimer = null;
+let fbLastStructured = null, fbSourceMode = 'text';
+
+function openFeedbackModal() {
+  const ov = document.getElementById('feedback-overlay');
+  if (!ov) return;
+  ov.hidden = false;
+  const ctx = document.getElementById('fb-context-hint');
+  if (ctx) ctx.textContent = `当前页面：${state?.tab || 'home'} · 版本 ${document.getElementById('upd-cur-ver')?.textContent || 'v0.2.3'}`;
+  loadFeedbackHistory();
+}
+function closeFeedbackModal() {
+  stopFeedbackVoiceRecord();
+  const ov = document.getElementById('feedback-overlay');
+  if (ov) ov.hidden = true;
+}
+function prefillFeedbackHint(prefix) {
+  const ta = document.getElementById('fb-raw-input');
+  if (!ta) return;
+  if (!ta.value.startsWith(prefix)) ta.value = prefix + ta.value;
+  ta.focus();
+}
+let fbAudioStream = null, fbAudioCtx = null, fbScriptNode = null, fbPcmChunks = [], fbSampleRate = 16000;
+
+function encodeMonoWav16k(chunks, inRate) {
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const merged = new Float32Array(total);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+  // Downsample to 16kHz mono for fast, accurate local AI ASR
+  const outRate = 16000;
+  const ratio = inRate / outRate;
+  const outLen = Math.max(1, Math.floor(merged.length / ratio));
+  const pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const s = Math.max(-1, Math.min(1, merged[Math.floor(i * ratio)] || 0));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const v = new DataView(buf);
+  const wStr = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  wStr(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); wStr(8, 'WAVE');
+  wStr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, outRate, true); v.setUint32(28, outRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wStr(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, pcm[i], true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function stopFeedbackVoiceRecord(triggerTranscribe = false) {
+  const wasActive = fbRecActive;
+  fbRecActive = false;
+  if (fbRecTimer) { clearInterval(fbRecTimer); fbRecTimer = null; }
+  try { fbScriptNode?.disconnect?.(); } catch {}
+  try { fbAudioCtx?.close?.(); } catch {}
+  try { fbAudioStream?.getTracks?.().forEach(t => t.stop()); } catch {}
+  fbScriptNode = null; fbAudioCtx = null; fbAudioStream = null;
+  const btn = document.getElementById('fb-rec-btn');
+  if (btn) { btn.classList.remove('recording'); btn.textContent = '🎙️ 开始语音口述'; }
+  if (wasActive && triggerTranscribe && fbPcmChunks.length) {
+    const wavBlob = encodeMonoWav16k(fbPcmChunks, fbSampleRate);
+    fbPcmChunks = [];
+    transcribeFeedbackWav(wavBlob);
+  } else {
+    fbPcmChunks = [];
+  }
+}
+
+async function transcribeFeedbackWav(wavBlob) {
+  const st = document.getElementById('fb-voice-status');
+  const ta = document.getElementById('fb-raw-input');
+  if (st) st.textContent = '✨ 正在使用本机离线 AI 语音模型转录文字…';
+  try {
+    const res = await fetch('/api/asr/transcribe', {
+      method: 'POST',
+      headers: { 'content-type': 'audio/wav' },
+      body: wavBlob,
+    });
+    const data = await res.json();
+    if (data.ok && data.text) {
+      const prev = (ta?.value || '').trim();
+      if (ta) ta.value = prev ? `${prev}\n${data.text}` : data.text;
+      if (st) st.textContent = `✓ 本机 AI 转录成功（${data.engine || '本机离线 ASR'}），可点击下方「AI 识别分类」`;
+      setStatus('✓ 语音已由本机 AI 转录为文字');
+    } else {
+      if (st) st.textContent = data.error || '本机离线 ASR 未识别到语音，请靠近麦克风重试或直接输入文字';
+    }
+  } catch (e) {
+    if (st) st.textContent = '本机 ASR 接口暂未响应：' + e.message;
+  }
+}
+
+async function toggleFeedbackVoiceRecord() {
+  if (fbRecActive) {
+    stopFeedbackVoiceRecord(true);
+    return;
+  }
+  const btn = document.getElementById('fb-rec-btn');
+  const st = document.getElementById('fb-voice-status');
+  const tm = document.getElementById('fb-voice-timer');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    fbAudioStream = stream;
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    fbAudioCtx = ac;
+    fbSampleRate = ac.sampleRate || 48000;
+    fbPcmChunks = [];
+    const src = ac.createMediaStreamSource(stream);
+    const proc = ac.createScriptProcessor(4096, 1, 1);
+    fbScriptNode = proc;
+    proc.onaudioprocess = (ev) => {
+      if (!fbRecActive) return;
+      fbPcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+    };
+    src.connect(proc);
+    proc.connect(ac.destination);
+
+    fbRecActive = true;
+    fbSourceMode = 'voice';
+    fbRecSec = 0;
+    if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止并本机 AI 转录'; }
+    if (tm) tm.textContent = '00:00';
+    if (st) st.textContent = '🎙️ 正在录制本机音频…说完请点击「停止并本机 AI 转录」';
+    fbRecTimer = setInterval(() => {
+      fbRecSec++;
+      if (tm) tm.textContent = `${String(Math.floor(fbRecSec/60)).padStart(2,'0')}:${String(fbRecSec%60).padStart(2,'0')}`;
+    }, 1000);
+  } catch {
+    stopFeedbackVoiceRecord(false);
+    if (st) st.textContent = '未获得麦克风权限，请在系统设置开启麦克风，或直接输入文字由 AI 归类';
+  }
+}
+async function analyzeFeedbackWithAi() {
+  const ta = document.getElementById('fb-raw-input');
+  const text = (ta?.value || '').trim();
+  if (!text) { setStatus('请先语音口述或输入您的反馈内容'); ta?.focus(); return; }
+  const btn = document.getElementById('fb-analyze-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '✨ AI 正在识别分类并结构化…'; }
+  try {
+    const resp = await (await fetch('/api/feedback/analyze', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, source_mode: fbSourceMode, current_tab: state?.tab || 'home' }),
+    })).json();
+    if (!resp.ok) throw new Error(resp.error || '分析失败');
+    fbLastStructured = resp;
+    const card = document.getElementById('fb-result-card');
+    if (card) card.hidden = false;
+    const cat = document.getElementById('fb-res-category'); if (cat) cat.textContent = resp.category || '功能需求';
+    const pri = document.getElementById('fb-res-priority');
+    if (pri) {
+      pri.textContent = resp.priority || 'P1 高';
+      pri.className = 'badge ' + ((resp.priority || '').includes('P0') ? 'fb-pri-p0' : 'fb-pri-p1');
+    }
+    const mod = document.getElementById('fb-res-module'); if (mod) mod.textContent = resp.suggested_module || '核心体验';
+    const eng = document.getElementById('fb-res-engine'); if (eng) eng.textContent = `引擎：${resp.ai_engine || '本机 AI'}`;
+    const ttl = document.getElementById('fb-res-title'); if (ttl) ttl.value = resp.title || '';
+    const req = document.getElementById('fb-res-req'); if (req) req.value = resp.structured_requirement || '';
+    const ac = document.getElementById('fb-res-ac');
+    if (ac) {
+      const list = Array.isArray(resp.acceptance_criteria) ? resp.acceptance_criteria : [];
+      ac.innerHTML = list.length ? `<strong>验收标准：</strong><ul style="margin:4px 0 0;padding-left:18px;">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    }
+    setStatus(`AI 已归类为「${resp.category}」并生成结构化需求`);
+  } catch (e) {
+    setStatus('AI 归类暂未响应：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 识别分类并生成结构化需求'; }
+  }
+}
+async function submitStructuredFeedback() {
+  const raw = (document.getElementById('fb-raw-input')?.value || '').trim();
+  const title = (document.getElementById('fb-res-title')?.value || '').trim();
+  const req = (document.getElementById('fb-res-req')?.value || '').trim();
+  if (!title && !raw) return;
+  const btn = document.getElementById('fb-submit-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '正在写入 Backlog…'; }
+  try {
+    const resp = await (await fetch('/api/feedback', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        raw_text: raw,
+        source_mode: fbSourceMode,
+        current_tab: state?.tab || 'home',
+        category: document.getElementById('fb-res-category')?.textContent || '功能需求',
+        priority: document.getElementById('fb-res-priority')?.textContent || 'P1 高',
+        title,
+        suggested_module: document.getElementById('fb-res-module')?.textContent || '核心体验',
+        structured_requirement: req,
+        acceptance_criteria: fbLastStructured?.acceptance_criteria || [],
+      }),
+    })).json();
+    if (!resp.ok) throw new Error(resp.error || '提交失败');
+    ringBell?.();
+    setStatus('✓ 结构化需求已提交并保存至本机产品 Backlog');
+    document.getElementById('fb-raw-input').value = '';
+    document.getElementById('fb-result-card').hidden = true;
+    fbSourceMode = 'text';
+    await loadFeedbackHistory();
+  } catch (e) {
+    setStatus('提交反馈失败：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✓ 确认提交至产品 Backlog'; }
+  }
+}
+async function loadFeedbackHistory() {
+  const box = document.getElementById('fb-history-list');
+  if (!box) return;
+  try {
+    const resp = await (await fetch('/api/feedback')).json();
+    const items = resp.items || [];
+    if (!items.length) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">暂无反馈记录，欢迎语音或文字提出您的第一条建议。</div>';
+      return;
+    }
+    box.innerHTML = items.slice(0, 8).map(it => {
+      const d = it.data || {};
+      return `<div class="item" style="flex-direction:column;gap:4px;">
+        <div class="row" style="justify-content:space-between;width:100%;">
+          <div><span class="badge">${esc(d.category || '反馈')}</span><span class="badge">${esc(d.priority || 'P1')}</span><strong style="font-size:12.5px;">${esc(d.title || '用户建议')}</strong></div>
+          <small>${esc((it.created_at || '').slice(0, 16))}</small>
+        </div>
+        <small style="white-space:pre-wrap;line-height:1.5;">${esc(d.structured_requirement || d.raw_text || '')}</small>
+      </div>`;
+    }).join('');
+  } catch {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">读取历史反馈中…</div>';
+  }
+}
+window.openFeedbackModal = openFeedbackModal;
+window.closeFeedbackModal = closeFeedbackModal;
+window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
+window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
+window.submitStructuredFeedback = submitStructuredFeedback;
+</script>
+</body>
+</html>
