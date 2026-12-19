@@ -7619,6 +7619,109 @@
     </div>
   </div>
 
+  <!-- Visual Master Home Page Dashboard (10-Round Deep Research Visualization · Radar · Timeline · Lineage · Concepts · Practice) -->
+  <style>
+    #master-home-overlay{position:fixed;inset:0;z-index:1120;background:rgba(6,13,10,0.84);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:18px;}
+    #master-home-overlay[hidden]{display:none!important;}
+    #master-home-overlay .mh-shell{width:min(1080px,96vw);max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#102019,#091410);border:1px solid rgba(223,189,126,0.38);border-radius:22px;box-shadow:0 32px 84px rgba(0,0,0,0.74);display:flex;flex-direction:column;}
+    #master-home-overlay .mh-hero{position:relative;min-height:208px;padding:24px 28px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;overflow:hidden;border-bottom:1px solid rgba(223,189,126,0.22);}
+    #master-home-overlay .mh-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.34;filter:saturate(1.05);}
+    #master-home-overlay .mh-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,18,14,0.38) 0%,rgba(8,18,14,0.92) 100%);}
+    #master-home-overlay .mh-hero-in{position:relative;z-index:2;display:flex;align-items:center;gap:18px;max-width:660px;}
+    #master-home-overlay .mh-seal{width:68px;height:68px;border-radius:16px;background:linear-gradient(145deg,rgba(154,53,36,0.92),rgba(105,31,20,0.95));border:1.5px solid #e8c783;display:flex;align-items:center;justify-content:center;font:600 30px/1 'Songti SC',Georgia,serif;color:#f8ebd0;flex-shrink:0;box-shadow:0 10px 26px rgba(0,0,0,0.48);}
+    #master-home-overlay .mh-hero-acts{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;}
+    #master-home-overlay .mh-body{padding:20px 26px 26px;display:flex;flex-direction:column;gap:18px;}
+    #master-home-overlay .mh-quote{padding:16px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(223,189,126,0.12),rgba(18,36,28,0.62));border:1px solid rgba(223,189,126,0.34);text-align:center;}
+    #master-home-overlay .mh-quote blockquote{margin:0;font:600 19px/1.6 'Songti SC',Georgia,serif;color:#f9e7be;letter-spacing:0.08em;}
+    #master-home-overlay .mh-grid-2{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;}
+    @media(max-width:780px){#master-home-overlay .mh-grid-2{grid-template-columns:1fr;}}
+    #master-home-overlay .mh-card{background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.18);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;}
+    #master-home-overlay .mh-card h3{margin:0;font:600 14.5px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;letter-spacing:0.06em;}
+    #master-home-overlay .mh-timeline{display:flex;flex-direction:column;gap:10px;border-left:2px solid rgba(223,189,126,0.34);padding-left:14px;margin-left:6px;}
+    #master-home-overlay .mh-tl-item{position:relative;display:flex;flex-direction:column;gap:2px;}
+    #master-home-overlay .mh-tl-item::before{content:"";position:absolute;left:-20px;top:5px;width:9px;height:9px;border-radius:50%;background:#e8c783;box-shadow:0 0 10px rgba(232,199,131,0.7);}
+    #master-home-overlay .mh-lineage{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;}
+    @media(max-width:720px){#master-home-overlay .mh-lineage{grid-template-columns:1fr;}}
+    #master-home-overlay .mh-lin-col{background:rgba(255,255,255,0.025);border:1px solid rgba(223,189,126,0.16);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px;}
+    #master-home-overlay .mh-lin-pill{font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(223,189,126,0.1);border:1px solid rgba(223,189,126,0.25);color:#f3e5c7;display:inline-block;margin:2px;}
+    #master-home-overlay .mh-concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+    @media(max-width:760px){#master-home-overlay .mh-concepts{grid-template-columns:1fr;}}
+    #master-home-overlay .mh-concept{background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.2);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:5px;}
+    #master-home-overlay .mh-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+    @media(max-width:760px){#master-home-overlay .mh-steps{grid-template-columns:1fr;}}
+    #master-home-overlay .mh-step{background:linear-gradient(155deg,rgba(45,98,76,0.22),rgba(14,28,22,0.7));border:1px solid rgba(158,240,192,0.25);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;}
+  </style>
+  <div id="master-home-overlay" hidden onclick="if(event.target===this)closeMasterHomePage()">
+    <div class="mh-shell" role="dialog" aria-modal="true" aria-labelledby="mh-name">
+      <div class="mh-hero">
+        <img id="mh-hero-bg" class="mh-hero-bg" src="/_dharmagate/art/sites/DG-54.jpg" alt="大德圣地">
+        <div class="mh-hero-in">
+          <div class="mh-seal" id="mh-seal">祖</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 id="mh-name" style="margin:0;font:600 26px/1.2 'Songti SC',Georgia,serif;color:#faf0dc;">龙树菩萨</h2>
+              <span class="pill" id="mh-badge" style="color:var(--gold);font-size:11px;">历代祖师</span>
+              <span class="pill" id="mh-school" style="color:#9ef0c0;font-size:11px;">中观宗</span>
+            </div>
+            <div id="mh-era" style="font-size:12.5px;color:#d0ddd5;"></div>
+            <div id="mh-site-line" style="font-size:12px;color:#e8c783;"></div>
+          </div>
+        </div>
+        <div class="mh-hero-acts">
+          <button type="button" class="primary" id="mh-read-sutra-btn" style="padding:7px 14px;font-size:12.5px;border-radius:999px;">📖 精读代表经典</button>
+          <button type="button" class="ghost" id="mh-visit-site-btn" style="padding:7px 13px;font-size:12.5px;border-radius:999px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;">🏛️ 参访驻锡道场</button>
+          <button type="button" class="ghost" id="mh-tts-reader-btn" style="padding:7px 12px;font-size:12px;border-radius:999px;">🔊 宣纸诵读</button>
+          <button type="button" class="ghost" onclick="closeMasterHomePage()" style="padding:7px 11px;font-size:12px;border-radius:999px;">× 关闭</button>
+        </div>
+      </div>
+      <div class="mh-body">
+        <div class="mh-quote">
+          <blockquote id="mh-quote-text"></blockquote>
+        </div>
+
+        <div class="mh-grid-2">
+          <div class="mh-card" style="align-items:center;">
+            <h3 style="align-self:flex-start;">✦ 五维法脉特质雷达（Deep Research）</h3>
+            <div id="mh-radar-box" style="width:100%;display:flex;justify-content:center;"></div>
+            <p id="mh-bio-text" style="margin:0;font-size:12.5px;line-height:1.72;color:#d6e3dc;"></p>
+          </div>
+          <div class="mh-card">
+            <h3>📜 生平弘法年谱时间轴</h3>
+            <div class="mh-timeline" id="mh-timeline"></div>
+          </div>
+        </div>
+
+        <div class="mh-card">
+          <h3>🌿 师承与法脉传承图谱</h3>
+          <div class="mh-lineage" id="mh-lineage"></div>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 9px;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">💎 核心佛学思想体系</h3>
+          <div class="mh-concepts" id="mh-concepts"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">🧘 当代实修三步法</h3>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="primary" id="mh-start-timer-btn" style="font-size:12px;padding:5px 13px;border-radius:999px;">🧘 立即启动静坐定课</button>
+              <button type="button" class="ghost" id="mh-ask-ai-btn" style="font-size:12px;padding:5px 12px;border-radius:999px;">✨ 请本机 AI 问法</button>
+            </div>
+          </div>
+          <div class="mh-steps" id="mh-steps"></div>
+        </div>
+
+        <div class="mh-card" style="padding:12px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="mh-works-line" style="font-size:12.5px;color:#f4e3be;"></span>
+            <span id="mh-refs-line" style="font-size:11.5px;color:var(--muted);"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Global 60fps 3D Particle Celebration Canvas (Golden Lotus Petals & Ink Ripples) -->
   <canvas id="zen-fx-canvas" aria-hidden="true"></canvas>
 
@@ -7815,6 +7918,7 @@
   <script src="/_dharmagate/vendor/sites_geo_81.js"></script>
   <script src="/_dharmagate/vendor/t2s_map.js"></script>
   <script src="/_dharmagate/vendor/masters_deep.js"></script>
+  <script src="/_dharmagate/vendor/masters_research_30.js"></script>
   <script src="/_dharmagate/vendor/schools_flow.js"></script>
   <script src="/_dharmagate/vendor/sites_arch_81.js"></script>
   <script src="/zen3d.bundle.js"></script>
@@ -8522,7 +8626,32 @@
         .trim();
     }
 
-    function openDeepMasterReader(mode, idx) {
+    function renderMasterRadarSvg(vals = [90, 90, 90, 90, 90]) {
+      const labels = ['般若义理', '止观实修', '戒律丛林', '译经著述', '人间悲愿'];
+      const cx = 135, cy = 112, R = 74;
+      const pt = (i, r) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+      };
+      const rings = [0.33, 0.66, 1.0].map((k) => {
+        const pts = labels.map((_, i) => pt(i, R * k).map(n => n.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(223,189,126,0.22)" stroke-width="1"/>`;
+      }).join('');
+      const axes = labels.map((lb, i) => {
+        const [x2, y2] = pt(i, R);
+        const [lx, ly] = pt(i, R + 22);
+        return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(223,189,126,0.2)"/>` +
+               `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="#e6d4ad" font-size="11">${lb}</text>`;
+      }).join('');
+      const dataPts = vals.map((v, i) => pt(i, R * Math.max(0.2, Math.min(1, Number(v || 80) / 100))).map(n => n.toFixed(1)).join(',')).join(' ');
+      const dots = vals.map((v, i) => {
+        const [dx, dy] = pt(i, R * Math.max(0.2, Math.min(1, Number(v || 80) / 100)));
+        return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.6" fill="#f7dca0" stroke="#102019" stroke-width="1.2"/>`;
+      }).join('');
+      return `<svg width="270" height="226" viewBox="0 0 270 226" aria-label="五维法脉雷达图">${rings}${axes}<polygon points="${dataPts}" fill="rgba(79,179,134,0.34)" stroke="#9ef0c0" stroke-width="2"/>${dots}</svg>`;
+    }
+
+    function openMasterLegacyTtsReader(mode, idx) {
       const list = mode === 'patriarch'
         ? (window.DG_MASTERS_DEEP?.patriarchs || [])
         : (window.DG_MASTERS_DEEP?.modern || []);
@@ -8556,8 +8685,102 @@
       currentReaderMeta = { id: 'master:' + m.name, title: m.name };
       lastViewLoggedKey = '';
       loadOfflineTtsVoices();
-      recordLanceEvent('sutra_open', currentReaderMeta.id, m.name, `精读${mode === 'patriarch' ? '历代祖师' : '近现代大德'}详传：${m.school}`, 0);
     }
+
+    function openDeepMasterReader(mode, idx) {
+      const list = mode === 'patriarch'
+        ? (window.DG_MASTERS_DEEP?.patriarchs || [])
+        : (window.DG_MASTERS_DEEP?.modern || []);
+      const m = list[idx];
+      if (!m) return;
+      const r = (window.DG_MASTERS_RESEARCH || {})[m.name] || {
+        siteCode: 'DG-01', siteName: '清净祖庭道场',
+        radar: [92, 92, 90, 90, 94],
+        timeline: [{ year: m.era, place: m.school, event: m.bio }],
+        lineage: { roots: [m.school], disciples: ['后世修学法脉'] },
+        concepts: [{ title: '核心法要', term: m.school, desc: m.quote }],
+        practiceSteps: [
+          { step: '① 闻思正见', title: `研读${m.works}`, action: '以经典原典建立清净正见。' },
+          { step: '② 日常观照', title: '日用中观心', action: '于起心动念处践行慈悲与觉照。' },
+          { step: '③ 静坐定课', title: '每日静坐 20 分钟', action: '在 Timer 中稳定修习止观。' },
+        ],
+        refs: [m.works]
+      };
+      document.getElementById('mh-hero-bg').src = `/_dharmagate/art/sites/${r.siteCode || 'DG-01'}.jpg`;
+      document.getElementById('mh-seal').textContent = mode === 'patriarch' ? '祖' : '师';
+      document.getElementById('mh-name').textContent = m.name;
+      document.getElementById('mh-badge').textContent = mode === 'patriarch' ? '历代祖师 · 深度研究首页' : '近现代大德 · 深度研究首页';
+      document.getElementById('mh-school').textContent = m.school || '';
+      document.getElementById('mh-era').textContent = m.era || '';
+      document.getElementById('mh-site-line').textContent = `🏔️ 驻锡/核心道场：${r.siteCode} · ${r.siteName}`;
+      document.getElementById('mh-quote-text').textContent = `「${m.quote}」`;
+      document.getElementById('mh-radar-box').innerHTML = renderMasterRadarSvg(r.radar);
+      document.getElementById('mh-bio-text').textContent = m.bio || '';
+      document.getElementById('mh-timeline').innerHTML = (r.timeline || []).map((t) => `
+        <div class="mh-tl-item">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:#f5dba1;font-size:12.5px;">${esc(t.year)}</strong>
+            <span style="font-size:11px;color:#9ef0c0;">📍 ${esc(t.place)}</span>
+          </div>
+          <div style="font-size:12.5px;color:#dbe6df;line-height:1.55;">${esc(t.event)}</div>
+        </div>
+      `).join('');
+      document.getElementById('mh-lineage').innerHTML = `
+        <div class="mh-lin-col"><small style="color:var(--gold);font-size:11px;">法脉渊源与师承</small><div>${(r.lineage?.roots || []).map(x => `<span class="mh-lin-pill">${esc(x)}</span>`).join('')}</div></div>
+        <div style="text-align:center;color:var(--gold);font-size:18px;">→</div>
+        <div class="mh-lin-col" style="border-color:rgba(232,199,131,0.58);background:rgba(223,189,126,0.1);text-align:center;"><small style="color:#9ef0c0;font-size:10.5px;">本尊大德</small><strong style="color:#faf0dc;font:600 16px/1.3 'Songti SC',serif;">${esc(m.name)}</strong><small style="color:var(--muted);font-size:11px;">${esc(m.school)}</small></div>
+        <div style="text-align:center;color:var(--gold);font-size:18px;">→</div>
+        <div class="mh-lin-col"><small style="color:#9ef0c0;font-size:11px;">传法弟子与历史影响</small><div>${(r.lineage?.disciples || []).map(x => `<span class="mh-lin-pill">${esc(x)}</span>`).join('')}</div></div>
+      `;
+      document.getElementById('mh-concepts').innerHTML = (r.concepts || []).map((c) => `
+        <div class="mh-concept">
+          <strong style="color:#f6e2b2;font-size:14px;">${esc(c.title)}</strong>
+          <small style="color:#9ef0c0;font-size:11px;">${esc(c.term)}</small>
+          <p style="margin:2px 0 0;font-size:12.5px;color:#d6e3dc;line-height:1.6;">${esc(c.desc)}</p>
+        </div>
+      `).join('');
+      document.getElementById('mh-steps').innerHTML = (r.practiceSteps || []).map((st) => `
+        <div class="mh-step">
+          <small style="color:var(--gold);font-size:11px;font-weight:600;">${esc(st.step)}</small>
+          <strong style="color:#f5f0e2;font-size:13.5px;">${esc(st.title)}</strong>
+          <p style="margin:2px 0 0;font-size:12px;color:#c9d8cf;line-height:1.55;">${esc(st.action)}</p>
+        </div>
+      `).join('');
+      document.getElementById('mh-works-line').textContent = `📚 代表著述：${m.works || ''}`;
+      document.getElementById('mh-refs-line').textContent = `参考出处：${(r.refs || []).join(' · ')}`;
+
+      document.getElementById('mh-read-sutra-btn').onclick = () => {
+        closeMasterHomePage();
+        if (m.sutraId) openCanonReader(m.sutraId, `${m.name}关联经典`, '');
+        else switchTab('canon');
+      };
+      document.getElementById('mh-visit-site-btn').onclick = () => {
+        closeMasterHomePage();
+        openSiteHomePage(r.siteCode || 'DG-01');
+      };
+      document.getElementById('mh-tts-reader-btn').onclick = () => {
+        closeMasterHomePage();
+        openMasterLegacyTtsReader(mode, idx);
+      };
+      document.getElementById('mh-start-timer-btn').onclick = () => {
+        closeMasterHomePage();
+        switchTab('practice');
+        loadPracticeView('/practice/timer', 'timer');
+      };
+      document.getElementById('mh-ask-ai-btn').onclick = () => {
+        closeMasterHomePage();
+        quickAskAi(`请以正知正见系统讲解「${m.name}」的生平公案、核心思想与当代实修要点`);
+      };
+      document.getElementById('master-home-overlay').hidden = false;
+      recordLanceEvent('sutra_open', 'master:' + m.name, m.name, `深度浏览大德首页：${m.school}`, 0);
+    }
+
+    function closeMasterHomePage() {
+      const ov = document.getElementById('master-home-overlay');
+      if (ov) ov.hidden = true;
+    }
+    window.closeMasterHomePage = closeMasterHomePage;
+    window.openMasterLegacyTtsReader = openMasterLegacyTtsReader;
 
     let activeSchoolsFlowCtrl = null;
     function renderSchoolSelectedBanner(node) {
@@ -10000,16 +10223,26 @@
         </div>
       `).join('');
 
-      // Render 4-photo custom architectural gallery
+      // Render 4 clickable 3D spatial zone cards (clicking enters that exact 3D zone & camera immediately!)
       const gal = getSiteGalleryPhotos(code, geo);
+      const zoneSpecs = [
+        { suffix: 'MAIN', view: 'aerial', badge: '进入千人鸟瞰 3D →' },
+        { suffix: 'MAIN', view: 'courtyard', badge: '进入中庭广场 3D →' },
+        { suffix: 'SIT', view: 'cushion', badge: '进入回廊静坐 3D →' },
+        { suffix: 'TEA', view: 'free', badge: '进入山门畅游 3D →' },
+      ];
       const gBox = document.getElementById('sh-gallery-grid');
       if (gBox) {
-        gBox.innerHTML = gal.map((ph) => `
-          <div class="sh-gal-card" onclick="document.getElementById('sh-hero-bg').src='${esc(ph.url)}'">
-            <img src="${esc(ph.url)}" alt="${esc(ph.label)}" loading="lazy">
-            <span>${esc(ph.label)}</span>
-          </div>
-        `).join('');
+        gBox.innerHTML = gal.map((ph, idx) => {
+          const z = zoneSpecs[idx] || zoneSpecs[0];
+          return `
+            <div class="sh-gal-card" onclick="enterSiteGalleryZone('${esc(code)}','${esc(code)}-${z.suffix}','${esc(title)} · ${esc(ph.label)}','${esc(geo.spaceId || 'songfeng')}','${esc(geo.lighting || 'dawn')}','${z.view}')">
+              <img src="${esc(ph.url)}" alt="${esc(ph.label)}" loading="lazy">
+              <span style="top:7px;right:7px;left:auto;bottom:auto;color:#9ef0c0;border:1px solid rgba(158,240,192,0.35);">${z.badge}</span>
+              <span>${esc(ph.label)}</span>
+            </div>
+          `;
+        }).join('');
       }
 
       document.getElementById('site-home-overlay').hidden = false;
@@ -10167,6 +10400,11 @@
       }
     }
 
+    function enterSiteGalleryZone(code, roomCode, roomTitle, theme, lighting, viewMode) {
+      enterSiteRoom(code, roomCode, roomTitle, theme, lighting, { roam: viewMode === 'free' });
+      setTimeout(() => zen3d?.setViewMode?.(viewMode || 'aerial'), 320);
+    }
+    window.enterSiteGalleryZone = enterSiteGalleryZone;
     window.openSiteHomePage = openSiteHomePage;
     window.closeSiteHomePage = closeSiteHomePage;
     window.setSitePreviewCamera = setSitePreviewCamera;
