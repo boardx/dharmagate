@@ -11840,8 +11840,28 @@
           const sel = document.getElementById('lighting-select'); if (sel) sel.value = next;
           setStatus(`已切换 3D 天光：${next}`);
         } else if (e.key === 'v' || e.key === 'V') {
-    async function loadAvatarData() {
-      try {
+          const views = ['cushion', 'courtyard', 'walk'];
+          state.viewIdx = ((state.viewIdx || 0) + 1) % views.length;
+          zen3d?.setViewMode?.(views[state.viewIdx]);
+          setStatus(`已切换 3D 视角：${views[state.viewIdx]}`);
+        }
+      }
+    });
+
+    // --- 7. Sanctuary Builder (81 Monasteries), Avatar Designer & WebRTC 3D Spatial Voice ---
+    const peerId = 'peer-' + Math.random().toString(36).slice(2, 8);
+    let currentSanctuary = null;
+    let roomWs = null;
+    let localVoiceStream = null;
+    let voiceActive = false;
+    const rtcPeers = new Map();
+    let myAvatar = { display_name: '行者', robe_color: '#3a5443', skin_tone: '#e8c4a2', hat_style: 'none', accessory: 'beads', aura_color: '#dfbd7e', posture: 'sit' };
+
+    document.getElementById('zen-build-prop').onchange = e => {
+      zen3d?.setBuildProp(e.target.value || null);
+      setStatus(e.target.value ? `建造模式：点击 3D 地面摆放「${e.target.options[e.target.selectedIndex].text}」` : '已切回浏览模式');
+    };
+
         document.getElementById('av-acc').value = avatar.accessory || 'beads';
         document.getElementById('av-posture').value = avatar.posture || 'sit';
         zen3d?.setLocalAvatar(myAvatar);
