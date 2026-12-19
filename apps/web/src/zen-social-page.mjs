@@ -69,6 +69,13 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 .dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,0.55);z-index:20;max-width:calc(100vw - 24px);overflow-x:auto}
 .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(16,42,31,0.94);border:1px solid var(--jade);color:#e9faf0;font-size:12.5px;z-index:40;opacity:0;pointer-events:none;transition:.22s}
 .toast.show{opacity:1}
+.handoff-overlay{position:fixed;inset:0;z-index:60;background:rgba(4,12,9,0.72);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:18px;transition:.25s}
+.handoff-overlay.hidden{display:none!important}
+.handoff-card{width:min(480px,94vw);background:linear-gradient(165deg,#10261d,#081510);border:1.5px solid rgba(223,189,126,0.52);border-radius:22px;padding:24px 26px;box-shadow:0 32px 90px rgba(0,0,0,0.78);display:flex;flex-direction:column;gap:14px}
+.handoff-nick-row{display:flex;gap:8px;align-items:center}
+.handoff-nick-row input{flex:1;background:rgba(0,0,0,0.36);border:1px solid rgba(223,189,126,0.42);border-radius:12px;padding:10px 13px;color:#f6efe0;font-size:14px;outline:none}
+.handoff-nick-row input:focus{border-color:#9ef0c0}
+.handoff-status{font-size:12px;color:#9ef0c0;background:rgba(158,240,192,0.09);border:1px solid rgba(158,240,192,0.24);border-radius:10px;padding:8px 12px;line-height:1.55}
 @media(max-width:720px){.left-panel{width:calc(100vw - 28px);bottom:76px;max-height:50vh;top:auto}}
 </style>
 </head>
@@ -89,7 +96,38 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <button type="button" onclick="setCamera('cushion')">🪷 禅席</button>
     <button type="button" onclick="togglePanel()">面板</button>
     <button type="button" onclick="copyInvite()">🔗 邀请同修</button>
-    <a href="/downloads/DharmaGate-v1.5.4-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+    <button type="button" class="primary" onclick="openInDesktopClient(true)" title="如已安装达摩之门客户端，立即唤起并进入本房间">🚀 用客户端打开</button>
+    <a href="/downloads/DharmaGate-v1.5.7-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+  </div>
+</div>
+
+<!-- Smart Client Auto-Launch & 1-Click Guest Onboarding Card -->
+<div class="handoff-overlay" id="invite-handoff-overlay" role="dialog" aria-modal="true" aria-label="同修邀约入座引导">
+  <div class="handoff-card">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="seal" style="width:40px;height:40px;font-size:20px;">门</span>
+      <div>
+        <div style="font:600 18px/1.3 'Songti SC',serif;color:#f7e4bc;">诚邀同修 · 进入 3D 禅堂共修</div>
+        <div style="font-size:12px;color:#b8cabf;margin-top:2px;">房间口令：<strong style="color:#dfbd7e;">${esc(room)}</strong> · 实时同堂敬香 · 纯语音连麦 · 同步静坐</div>
+      </div>
+    </div>
+    <div class="handoff-status" id="handoff-status">
+      🚀 正在尝试唤起您电脑上的「达摩之门」客户端直达本房间…<br/>
+      <span style="color:#c8d9cf;">如未安装客户端，下方 1 秒填法名即可直接在网页免费入座！</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <label for="handoff-nick-input" style="font-size:12px;color:#dfbd7e;font-weight:600;">您的共修法名（免注册 · 自动记住）</label>
+      <div class="handoff-nick-row">
+        <input id="handoff-nick-input" maxlength="20" placeholder="输入您的法名，如 清风居士…" />
+        <button type="button" onclick="rollZenNick()" title="随机换一个雅致法名">🎲 换一个</button>
+      </div>
+    </div>
+    <button type="button" class="primary" style="padding:11px 16px;font-size:14px;font-weight:600;" onclick="confirmWebEntry()">🙏 1 秒网页直接入座共修（免登录）</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" style="padding:8px 10px;border-color:rgba(158,240,192,0.45);color:#b7f5d2;" onclick="openInDesktopClient(true)">🚀 唤起桌面客户端</button>
+      <a href="/downloads/DharmaGate-v1.5.7-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold" style="width:100%;padding:8px 10px;">⬇ 下载 Mac 客户端</button></a>
+    </div>
+    <div style="font-size:11px;color:#9bb3a6;text-align:center;">💡 客户端支持 5ms 离线 3D 佛像、4,885 部离线大藏经与本机隐私 AI 善知识</div>
   </div>
 </div>
 
@@ -191,8 +229,66 @@ const SITE_CODE = ${JSON.stringify(siteCode)};
 const REQ_SPACE = ${JSON.stringify(requestedSpace)};
 const RELAY_WS = ${JSON.stringify(RELAY_WS)};
 const MY_PEER_ID = 'web_' + Math.random().toString(36).slice(2, 9);
-let myName = localStorage.getItem('dg_web_nick') || ('清风居士-' + MY_PEER_ID.slice(-3).toUpperCase());
+const ZEN_NICKS = ['清风居士', '明月行者', '松风行者', '莲心同修', '妙音居士', '云水行者', '静心居士', '青莲同修', '竹影行者', '慈航居士'];
+let myName = localStorage.getItem('dg_web_nick') || (ZEN_NICKS[Math.floor(Math.random() * ZEN_NICKS.length)] + '-' + MY_PEER_ID.slice(-2).toUpperCase());
 document.getElementById('nick-input').value = myName;
+const handoffNickEl = document.getElementById('handoff-nick-input');
+if (handoffNickEl) handoffNickEl.value = myName;
+
+function buildDesktopDeepLink() {
+  const spaceParam = REQ_SPACE ? ('&space=' + encodeURIComponent(REQ_SPACE)) : '';
+  return 'dharmagate://join?room=' + encodeURIComponent(ROOM_CODE) + spaceParam;
+}
+
+function openInDesktopClient(manual) {
+  const url = buildDesktopDeepLink();
+  const statusEl = document.getElementById('handoff-status');
+  if (manual && statusEl) {
+    statusEl.innerHTML = '🚀 已发送唤起指令（<code>' + url + '</code>）！若浏览器弹出确认框，请点击「打开 DharmaGate Zen」。';
+  }
+  try {
+    let iframe = document.getElementById('dg-deeplink-frame');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'dg-deeplink-frame';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+    iframe.src = url;
+  } catch (_) {
+    if (manual) window.location.href = url;
+  }
+  if (manual) showToast('🚀 正在唤起达摩之门桌面客户端…');
+}
+
+function rollZenNick() {
+  const base = ZEN_NICKS[Math.floor(Math.random() * ZEN_NICKS.length)];
+  const next = base + '-' + Math.random().toString(36).slice(2, 4).toUpperCase();
+  if (handoffNickEl) handoffNickEl.value = next;
+}
+
+function confirmWebEntry() {
+  const chosen = (handoffNickEl?.value || '').trim() || myName;
+  myName = chosen;
+  localStorage.setItem('dg_web_nick', myName);
+  const nickInput = document.getElementById('nick-input');
+  if (nickInput) nickInput.value = myName;
+  document.getElementById('invite-handoff-overlay')?.classList.add('hidden');
+  if (typeof saveNick === 'function') saveNick();
+  playZenBell();
+  showToast('🙏 欢迎「' + myName + '」入席！点下方可敬香发愿，点左侧可纯语音连麦');
+}
+
+// Auto-attempt native DharmaGate desktop app handoff on invite arrival (unless ?web=1)
+(function initInviteHandoff() {
+  const sp = new URLSearchParams(window.location.search);
+  if (sp.get('web') === '1') {
+    document.getElementById('invite-handoff-overlay')?.classList.add('hidden');
+    return;
+  }
+  // Automatically probe dharmagate:// deep link 350ms after render; if user has Desktop App, macOS wakes it cleanly!
+  setTimeout(() => openInDesktopClient(false), 350);
+})();
 
 let engine = null;
 let ws = null;

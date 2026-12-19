@@ -7885,7 +7885,17 @@
           </div>
           <button class="ghost" type="button" onclick="closeAuthModal()" aria-label="关闭登录窗口">关闭</button>
         </div>
-        <p style="margin:0;font-size:12.5px;color:var(--muted)">无需设置密码。填写邮箱获取一次性 6 位验证码即可登录本机与共修身份（新邮箱自动创建）。</p>
+        <p style="margin:0;font-size:12.5px;color:var(--muted)">可 1 秒设定本地法名免注册直接修习；如需多端同步，也可填写邮箱获取一次性 6 位无密码验证码。</p>
+        <div id="auth-quick-local" style="padding:11px 13px;border-radius:14px;background:rgba(158,240,192,0.08);border:1px solid rgba(158,240,192,0.28);display:flex;flex-direction:column;gap:8px;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;color:#9ef0c0;">✨ 零门槛快速开始（免邮箱 · 纯本地隐私）</strong>
+            <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="rollLocalDharmaName()">🎲 随机法名</button>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <input id="quick-dharma-name" placeholder="输入您的法名，如 清风居士…" maxlength="20" style="flex:1;font-size:13px;padding:7px 10px;">
+            <button type="button" class="primary" style="font-size:12.5px;padding:7px 13px;white-space:nowrap;" onclick="applyQuickLocalIdentity()">🙏 立即开始</button>
+          </div>
+        </div>
         <ol class="auth-steps" id="auth-steps" aria-label="登录步骤">
           <li data-step="1" data-active="true">1. 填写邮箱</li>
           <li data-step="2">2. 获取 6 位码</li>
@@ -11830,28 +11840,6 @@
           const sel = document.getElementById('lighting-select'); if (sel) sel.value = next;
           setStatus(`已切换 3D 天光：${next}`);
         } else if (e.key === 'v' || e.key === 'V') {
-          const views = ['cushion', 'courtyard', 'walk'];
-          state.viewIdx = ((state.viewIdx || 0) + 1) % views.length;
-          zen3d?.setViewMode?.(views[state.viewIdx]);
-          setStatus(`已切换 3D 视角：${views[state.viewIdx]}`);
-        }
-      }
-    });
-
-    // --- 7. Sanctuary Builder (81 Monasteries), Avatar Designer & WebRTC 3D Spatial Voice ---
-    const peerId = 'peer-' + Math.random().toString(36).slice(2, 8);
-    let currentSanctuary = null;
-    let roomWs = null;
-    let localVoiceStream = null;
-    let voiceActive = false;
-    const rtcPeers = new Map();
-    let myAvatar = { display_name: '行者', robe_color: '#3a5443', skin_tone: '#e8c4a2', hat_style: 'none', accessory: 'beads', aura_color: '#dfbd7e', posture: 'sit' };
-
-    document.getElementById('zen-build-prop').onchange = e => {
-      zen3d?.setBuildProp(e.target.value || null);
-      setStatus(e.target.value ? `建造模式：点击 3D 地面摆放「${e.target.options[e.target.selectedIndex].text}」` : '已切回浏览模式');
-    };
-
     async function loadAvatarData() {
       try {
         document.getElementById('av-acc').value = avatar.accessory || 'beads';
@@ -12126,18 +12114,113 @@
       setStatus(`已敬上心香一炷：${wish}`);
     }
 
-    function copyInviteLink() {
+    function copyInviteLink(silent = false) {
       const code = currentSanctuary?.invite_code || document.getElementById('join-invite-code')?.value.trim();
       if (!code) {
         quickStartCoPractice();
         return;
       }
       const url = buildPublicInviteUrl(code);
+      const deepUrl = `dharmagate://join?room=${encodeURIComponent(code)}`;
       const hallName = currentSanctuary?.name || `共修道场 ${code}`;
-      const shareText = `诚邀同修进入达摩之门「${hallName}」一起上香、打坐共修 · 房间口令：${code} · 点击链接或打开达摩之门客户端输入口令即可加入：${url}`;
+      const shareText = `诚邀同修进入达摩之门「${hallName}」一起上香、打坐共修 · 房间口令：${code} · 点击链接即可自动唤起达摩之门客户端或浏览器直接入座：${url}`;
       navigator.clipboard?.writeText(shareText).catch(() => { });
-      setStatus(`已复制微信邀请文案（房间口令 ${code} · 线上链接 ${url}）`);
+      setStatus(`已复制邀请文案（房间口令 ${code} · 智能链接 ${url}）`);
+      if (!silent) openInviteShareModal({ code, hallName, url, deepUrl, shareText });
     }
+
+    function openInviteShareModal(info) {
+      let ov = document.getElementById('dg-invite-modal');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'dg-invite-modal';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:3150;background:rgba(4,11,8,0.82);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:18px;';
+        ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; };
+        document.body.appendChild(ov);
+      }
+      ov.innerHTML = `
+        <div style="width:min(520px,95vw);background:linear-gradient(165deg,#10251c,#081410);border:1.5px solid rgba(223,189,126,0.52);border-radius:20px;padding:22px 24px;box-shadow:0 28px 80px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h3 style="margin:0;font:600 18px/1.3 'Songti SC',serif;color:#f7e4bc;">🔗 邀请同修 · 进入同一 3D 禅堂</h3>
+              <div style="font-size:12px;color:#9ef0c0;margin-top:2px;">已自动复制完整邀约文案到剪贴板，可直接粘贴发给微信/好友</div>
+            </div>
+            <button type="button" class="ghost" onclick="document.getElementById('dg-invite-modal').hidden=true">关闭</button>
+          </div>
+          <div style="padding:11px 13px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(223,189,126,0.24);font-size:12.5px;line-height:1.65;color:#dbe7e0;">
+            <div><strong>道场房间：</strong>${esc(info.hallName)} · 口令 <code style="color:#f5dba1;">${esc(info.code)}</code></div>
+            <div style="margin-top:4px;font-size:11.5px;color:#9ef0c0;">✨ 智能路由：已安装客户端的好友点开链接将<strong>自动唤起达摩之门客户端直达本房间</strong>；未安装的好友在浏览器 1 秒填法名即可免费同堂共修！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:11.5px;color:var(--gold);">通用智能邀约链接（推荐发微信/好友）</label>
+            <input readonly value="${esc(info.url)}" onclick="this.select()" style="font-size:12.5px;padding:8px 10px;">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:11.5px;color:var(--muted);">客户端直达深链（dharmagate://）</label>
+            <input readonly value="${esc(info.deepUrl)}" onclick="this.select()" style="font-size:12px;padding:7px 10px;opacity:0.9;">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px;">
+            <button type="button" class="ghost" onclick="navigator.clipboard?.writeText(${JSON.stringify(info.deepUrl)});setStatus('已复制客户端深链：'+${JSON.stringify(info.deepUrl)})">🚀 复制深链</button>
+            <button type="button" class="ghost" onclick="navigator.clipboard?.writeText(${JSON.stringify(info.url)});setStatus('已复制智能链接：'+${JSON.stringify(info.url)})">🔗 仅复制链接</button>
+            <button type="button" class="primary" onclick="navigator.clipboard?.writeText(${JSON.stringify(info.shareText)});setStatus('已复制完整微信邀约文案！')">📋 复制完整邀约文案</button>
+          </div>
+        </div>`;
+      ov.hidden = false;
+    }
+
+    const LOCAL_DHARMA_NICKS = ['清风居士', '明月行者', '松风行者', '莲心同修', '妙音居士', '云水行者', '静心居士', '青莲同修'];
+    function rollLocalDharmaName() {
+      const el = document.getElementById('quick-dharma-name');
+      if (el) el.value = LOCAL_DHARMA_NICKS[Math.floor(Math.random() * LOCAL_DHARMA_NICKS.length)];
+    }
+    function applyQuickLocalIdentity() {
+      const inp = document.getElementById('quick-dharma-name');
+      const name = (inp?.value || '').trim() || LOCAL_DHARMA_NICKS[0];
+      myAvatar.display_name = name;
+      localStorage.setItem('dg_local_nick', name);
+      zen3d?.setLocalAvatar?.(myAvatar);
+      const authBtn = document.getElementById('auth-btn');
+      if (authBtn && !authUser) authBtn.textContent = `法名：${name}`;
+      closeAuthModal();
+      if (typeof ringBell === 'function') ringBell('yinqing');
+      setStatus(`🙏 欢迎「${name}」入道！已为您开启纯本地隐私修习身份`);
+    }
+
+    window.handleDharmaGateDeepLink = async function(roomCode) {
+      const code = String(roomCode || '').trim();
+      if (!code) return;
+      try {
+        if (typeof closeSiteHomePage === 'function') closeSiteHomePage();
+        if (typeof closeAuthModal === 'function') closeAuthModal();
+        switchTab('zen');
+        await enterSanctuary(code);
+        if (typeof ringBell === 'function') ringBell('yinqing');
+        setStatus(`🚀 已通过邀约深链自动打开客户端并进入「${code}」共修房间！`);
+      } catch (err) {
+        setStatus('深链进入房间失败：' + (err?.message || err));
+      }
+    };
+
+    // Hydrate saved local Dharma name & check pending Tauri cold-launch deep-link
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedLocal = localStorage.getItem('dg_local_nick');
+      const quickInp = document.getElementById('quick-dharma-name');
+      if (quickInp && !quickInp.value) quickInp.value = savedLocal || myAvatar.display_name || '清风居士';
+      if (savedLocal && !authUser) {
+        myAvatar.display_name = savedLocal;
+        const authBtn = document.getElementById('auth-btn');
+        if (authBtn) authBtn.textContent = `法名：${savedLocal}`;
+      }
+      setTimeout(async () => {
+        try {
+          const invoke = window.__TAURI__?.core?.invoke || window.__TAURI__?.tauri?.invoke;
+          if (typeof invoke === 'function') {
+            const pending = await invoke('take_pending_deep_link');
+            if (pending) window.handleDharmaGateDeepLink(pending);
+          }
+        } catch (_) {}
+      }, 450);
+    });
 
     function appendRoomChat(who, text) {
       for (const id of ['room-chat-log', 'zen-inline-chat']) {
