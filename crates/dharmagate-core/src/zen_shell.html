@@ -14912,24 +14912,29 @@ window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
 window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
 window.submitStructuredFeedback = submitStructuredFeedback;
 </script>
-  <!-- 9.5/10 Hands-On Interactive Guided Journeys (4 Distinct Live Scripts) + 「福慧资粮」Zen Merit & 7-Realm System -->
+  <!-- 9.8/10 Hands-On Interactive Guided Journeys (v1.5.7: Real-Click Auto-Advance + Unfinished Auto-Resume + Force-Close + Permanent Top-Bar Re-Open) -->
   <style>
+    #dg-guide-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(28,74,56,0.72);border:1px solid rgba(158,240,192,0.48);color:#c7f7db;font-size:12px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap;}
+    #dg-guide-btn:hover{transform:translateY(-1px);background:rgba(36,96,72,0.88);box-shadow:0 6px 18px rgba(158,240,192,0.22);}
+    #dg-guide-btn.all-done{border-color:rgba(232,199,131,0.52);color:#fae7bd;background:rgba(38,68,52,0.55);}
     #dg-merit-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:linear-gradient(135deg,rgba(232,199,131,0.22),rgba(32,78,59,0.55));border:1px solid rgba(232,199,131,0.55);color:#fae7bd;font-size:12px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap;}
     #dg-merit-pill:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,199,131,0.25);}
-    #dg-merit-toast{position:fixed;top:64px;right:24px;z-index:2600;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#25684d,#163e2e);border:1px solid #e8c783;color:#fff4d6;font-size:13px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,0.5);opacity:0;transform:translateY(-10px);pointer-events:none;transition:.3s;}
+    #dg-merit-toast{position:fixed;top:64px;right:24px;z-index:3300;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#25684d,#163e2e);border:1px solid #e8c783;color:#fff4d6;font-size:13px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,0.55);opacity:0;transform:translateY(-10px);pointer-events:none;transition:.3s;}
     #dg-merit-toast.show{opacity:1;transform:translateY(0);}
-    #dg-journey-hub{position:fixed;inset:0;z-index:2250;background:rgba(4,11,8,0.82);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:18px;}
+    #dg-journey-hub{position:fixed;inset:0;z-index:3100;background:rgba(4,11,8,0.84);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:18px;}
     #dg-journey-hub[hidden]{display:none!important;}
-    .jh-shell{width:min(780px,95vw);max-height:88vh;overflow-y:auto;background:linear-gradient(165deg,#10231b,#081410);border:1px solid rgba(232,199,131,0.45);border-radius:22px;padding:24px 26px;box-shadow:0 32px 90px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:16px;}
+    .jh-shell{width:min(800px,95vw);max-height:88vh;overflow-y:auto;background:linear-gradient(165deg,#10231b,#081410);border:1px solid rgba(232,199,131,0.48);border-radius:22px;padding:24px 26px;box-shadow:0 32px 90px rgba(0,0,0,0.78);display:flex;flex-direction:column;gap:15px;}
     .jh-realm-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(232,199,131,0.14),rgba(20,50,38,0.65));border:1px solid rgba(232,199,131,0.34);flex-wrap:wrap;}
     .jh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
     @media(max-width:680px){.jh-grid{grid-template-columns:1fr;}}
-    .jh-item{padding:14px 16px;border-radius:15px;background:rgba(255,255,255,0.035);border:1px solid rgba(223,189,126,0.2);display:flex;flex-direction:column;gap:8px;transition:.16s;}
-    .jh-item:hover{border-color:rgba(232,199,131,0.55);background:rgba(255,255,255,0.055);}
-    .jh-item.done{border-color:rgba(158,240,192,0.48);background:rgba(36,92,68,0.18);}
-    #dg-coachmark{position:fixed;bottom:22px;right:22px;z-index:2400;width:min(380px,calc(100vw - 32px));background:linear-gradient(160deg,#132b21,#0a1913);border:1.5px solid #e8c783;border-radius:18px;padding:16px 18px;box-shadow:0 24px 64px rgba(0,0,0,0.72);display:flex;flex-direction:column;gap:10px;}
+    .jh-item{padding:14px 16px;border-radius:15px;background:rgba(255,255,255,0.035);border:1px solid rgba(223,189,126,0.22);display:flex;flex-direction:column;gap:8px;transition:.16s;}
+    .jh-item:hover{border-color:rgba(232,199,131,0.58);background:rgba(255,255,255,0.06);}
+    .jh-item.done{border-color:rgba(158,240,192,0.52);background:rgba(36,92,68,0.2);}
+    .jh-item.in-progress{border-color:#e8c783;background:rgba(232,199,131,0.1);}
+    #dg-coachmark{position:fixed;bottom:22px;right:22px;z-index:3200;width:min(400px,calc(100vw - 32px));background:linear-gradient(160deg,#132b21,#0a1913);border:1.5px solid #e8c783;border-radius:18px;padding:16px 18px;box-shadow:0 24px 64px rgba(0,0,0,0.78);display:flex;flex-direction:column;gap:10px;}
     #dg-coachmark[hidden]{display:none!important;}
-    .dg-spotlight-ring{outline:3px solid #e8c783!important;outline-offset:4px!important;box-shadow:0 0 0 8px rgba(232,199,131,0.24),0 0 28px rgba(232,199,131,0.6)!important;position:relative;z-index:2350!important;transition:.25s;}
+    .dg-spotlight-ring{outline:3px solid #e8c783!important;outline-offset:4px!important;box-shadow:0 0 0 8px rgba(232,199,131,0.28),0 0 28px rgba(232,199,131,0.68)!important;position:relative;z-index:3150!important;transition:.25s;animation:dgPulseRing 1.5s infinite ease-in-out;}
+    @keyframes dgPulseRing{0%,100%{box-shadow:0 0 0 6px rgba(232,199,131,0.24),0 0 22px rgba(232,199,131,0.55);}50%{box-shadow:0 0 0 11px rgba(232,199,131,0.38),0 0 34px rgba(232,199,131,0.82);}}
   </style>
 
   <div id="dg-merit-toast" role="status" aria-live="polite"></div>
@@ -14937,30 +14942,40 @@ window.submitStructuredFeedback = submitStructuredFeedback;
   <!-- Journey Hub & 「福慧资粮」Merit Dashboard -->
   <div id="dg-journey-hub" hidden role="dialog" aria-modal="true" aria-label="福慧资粮与手把手修学旅程">
     <div class="jh-shell">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
         <div>
-          <h2 style="margin:0;font:600 19px/1.3 'Songti SC',Georgia,serif;color:#f7e4bc;">🪷 福慧资粮 · 手把手修学旅程</h2>
-          <div style="font-size:12px;color:#b8cabf;margin-top:2px;">完成每一条实操脚本旅程，亲手体验核心功能并累积您的禅修经验「福慧资粮」</div>
+          <h2 style="margin:0;font:600 19px/1.3 'Songti SC',Georgia,serif;color:#f7e4bc;">🧭 手把手修学引导 · 🪷 福慧资粮</h2>
+          <div id="jh-sub-banner" style="font-size:12px;color:#b8cabf;margin-top:3px;">亲手点击高亮按钮完成每一条实操旅程，累积禅修经验「福慧资粮」。未完成的教程下次打开会自动继续。</div>
         </div>
-        <button type="button" class="ghost" onclick="closeJourneyHub()">关闭</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="jh-force-close-btn" class="ghost" style="font-size:12px;border-color:rgba(255,180,150,0.35);color:#f3c4b2;" onclick="forceCloseJourneyUI()">✕ 暂不继续（强行关闭）</button>
+        </div>
       </div>
       <div class="jh-realm-card" id="jh-realm-card"></div>
       <div class="jh-grid" id="jh-journey-grid"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#9bb3a6;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+        <span>💡 随时可点击顶部栏「🧭 修学引导」按钮重新打开或重温任意教程</span>
+        <button type="button" class="ghost" style="font-size:11px;padding:3px 9px;" onclick="resetAllJourneyProgress()">重置引导进度</button>
+      </div>
     </div>
   </div>
 
   <!-- Live Floating Hands-On Spotlight Coachmark -->
   <div id="dg-coachmark" hidden role="dialog" aria-label="实时手把手脚本引导">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
       <span id="cm-badge" class="pill" style="font-size:11px;color:#9ef0c0;border-color:rgba(158,240,192,0.45);"></span>
-      <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="stopGuidedJourney()">退出旅程</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="ghost" style="font-size:11px;padding:2px 8px;" onclick="openJourneyHub()">📋 旅程总览</button>
+        <button type="button" id="cm-force-close-btn" class="ghost" style="font-size:11px;padding:2px 8px;color:#f3c4b2;" onclick="forceCloseJourneyUI()">✕ 暂不继续</button>
+      </div>
     </div>
     <strong id="cm-title" style="font-size:15px;color:#fae6bd;"></strong>
     <p id="cm-desc" style="margin:0;font-size:12.5px;line-height:1.65;color:#dbe7e0;"></p>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+    <div id="cm-hint" style="font-size:11px;color:#9ef0c0;background:rgba(158,240,192,0.09);border:1px solid rgba(158,240,192,0.22);border-radius:8px;padding:5px 9px;">👆 直接点击屏幕上金色高亮的真实按钮即可自动推进本步</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap;">
       <span id="cm-reward" style="font-size:11.5px;color:#e8c783;font-weight:600;"></span>
       <div style="display:flex;gap:7px;">
-        <button type="button" class="ghost" id="cm-do-btn" style="font-size:11.5px;padding:5px 10px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;" onclick="executeCurrentJourneyStep()">✨ 帮我执行这一步</button>
+        <button type="button" class="ghost" id="cm-do-btn" style="font-size:11.5px;padding:5px 10px;border-color:rgba(158,240,192,0.45);color:#9ef0c0;" onclick="executeCurrentJourneyStep()">✨ 帮我执行并推进</button>
         <button type="button" class="primary" id="cm-next-btn" style="font-size:11.5px;padding:5px 12px;" onclick="advanceGuidedJourney()">已完成 · 下一步 →</button>
       </div>
     </div>
@@ -14978,17 +14993,60 @@ window.submitStructuredFeedback = submitStructuredFeedback;
         { min: 3000, name: '觉海圆融', sub: 'Awakened Ocean · 悲智双运无碍' }
       ];
 
+      function ensureZenPanelVisible() {
+        if (typeof switchTab === 'function' && (typeof state === 'undefined' || state.tab !== 'zen')) switchTab('zen');
+        const sb = document.getElementById('zen-sidebar');
+        if (sb && sb.hidden && typeof toggleZenDrawer === 'function') toggleZenDrawer(true);
+        if (typeof switchZenSub === 'function') switchZenSub('party');
+      }
+
       const JOURNEYS = [
         {
           id: 'j_zen_first',
           title: '旅程一 · 初入禅门：3D 敬香、击磬与入定',
           reward: 100,
-          desc: '手把手带您进入大雄宝殿瞻礼金色佛像、敬上第一炷心香、聆听真实铜钵引罄并开启同步静坐。',
+          desc: '手把手带您进入大雄宝殿瞻礼博物馆级 3D 佛像、敬上第一炷心香、聆听真实铜钵引罄并开启同步静坐。',
           steps: [
-            { title: '第 1 步 · 进入 3D 大雄宝殿', desc: '先切换到「3D 共修」并进入南华禅寺大雄宝殿，瞻礼中央供奉的金色坐佛像。', target: 'button[onclick*="switchTab(\'zen\')"]', reward: 20, run: () => { switchTab('zen'); enterSiteRoom('DG-10', 'DG-10-MAIN', '南华禅寺 · 大雄宝殿（金色佛像）', 'grand_buddha_hall', 'dawn', { roam: true }); } },
-            { title: '第 2 步 · 敬上第一炷心香', desc: '点击下方高亮的「🕯️ 上香」按钮，观察香烟袅袅升起与全场祈福同步。', target: 'button[onclick*="incense"]', reward: 25, run: () => { document.querySelector('button[onclick*="incense"]')?.click(); } },
-            { title: '第 3 步 · 聆听真实寺庙铜钵引罄', desc: '点击「🔔 击磬」，感受清越悠长的真实录棚引罄声景。', target: 'button[onclick*="bell"]', reward: 25, run: () => { ringBell('yinqing'); } },
-            { title: '第 4 步 · 启动全房同步静坐', desc: '点击左侧绿色「🔔 全房同步静坐 · 入定」，体验房主统一控时与呼吸导引！', target: 'button[onclick="startSyncedMeditation()"]', reward: 30, run: () => { startSyncedMeditation(); } }
+            {
+              title: '第 1 步 · 进入 3D 大雄宝殿',
+              desc: '点击顶部高亮的「3D 共修」标签，进入南华禅寺大雄宝殿瞻礼主尊佛像。',
+              target: '.tab-btn[data-tab="zen"]',
+              reward: 20,
+              run: () => {
+                switchTab('zen');
+                if (typeof enterSiteRoom === 'function') enterSiteRoom('DG-10', 'DG-10-MAIN', '南华禅寺 · 大雄宝殿', 'grand_buddha_hall', 'dawn', { roam: true });
+              }
+            },
+            {
+              title: '第 2 步 · 敬上第一炷心香',
+              desc: '点击左侧高亮的「🕯️ 敬香发愿」按钮，开启发愿供香祈福。',
+              target: '#zen-incense-btn',
+              reward: 25,
+              prepare: () => { ensureZenPanelVisible(); },
+              run: () => {
+                ensureZenPanelVisible();
+                document.getElementById('zen-incense-btn')?.click();
+                if (typeof offerRoomIncense === 'function') offerRoomIncense();
+              }
+            },
+            {
+              title: '第 3 步 · 聆听真实寺庙铜钵引罄',
+              desc: '点击顶部高亮的「🔔」击磬按钮，聆听清越悠长的真实录棚铜钵引罄声景。',
+              target: '#bell-btn',
+              reward: 25,
+              run: () => { if (typeof ringBell === 'function') ringBell('yinqing'); }
+            },
+            {
+              title: '第 4 步 · 启动全房同步静坐',
+              desc: '点击左侧绿色高亮的「🔔 全房同步静坐 · 入定」，体验房主统一控时与呼吸导引！',
+              target: 'button[onclick="startSyncedMeditation()"]',
+              reward: 30,
+              prepare: () => { ensureZenPanelVisible(); if (typeof switchCoPracticeMode === 'function') switchCoPracticeMode('sit'); },
+              run: () => {
+                ensureZenPanelVisible();
+                if (typeof startSyncedMeditation === 'function') startSyncedMeditation();
+              }
+            }
           ]
         },
         {
@@ -14997,9 +15055,34 @@ window.submitStructuredFeedback = submitStructuredFeedback;
           reward: 120,
           desc: '学会在 3D 山川数字地球上云游全球 81 座真实佛教祖庭，查看专属主尊佛像并盖下朱砂云游印。',
           steps: [
-            { title: '第 1 步 · 打开 3D 山川数字地球', desc: '切换到「81 道场」页面，俯瞰全球 81 座真实坐标祖庭。', target: 'button[onclick*="switchTab(\'sites\')"]', reward: 30, run: () => { switchTab('sites'); } },
-            { title: '第 2 步 · 朝圣五台山文殊菩萨道场（DG-04）', desc: '打开「DG-04 五台山」道场首页，浏览千年建筑考据、声学实测与专属祖师大德。', target: '#sites-globe-stage', reward: 40, run: () => { openSiteHomePage('DG-04'); } },
-            { title: '第 3 步 · 进入 3D 空间自动盖朱砂印', desc: '点击进入五台山大雄宝殿瞻礼「文殊菩萨骑青毛狮子」圣像，系统将自动为您盖下朱砂云游印！', target: '#sh-roam-3d-btn', reward: 50, run: () => { enterSiteRoom('DG-04', 'DG-04-MAIN', '五台山 · 大雄宝殿（文殊菩萨）', 'grand_buddha_hall', 'dawn', { roam: true }); } }
+            {
+              title: '第 1 步 · 打开 3D 山川数字地球',
+              desc: '点击顶部高亮的「81 道场」标签，俯瞰全球 81 座真实坐标佛教祖庭。',
+              target: '.tab-btn[data-tab="sites"]',
+              reward: 30,
+              run: () => { switchTab('sites'); }
+            },
+            {
+              title: '第 2 步 · 朝圣五台山文殊菩萨道场（DG-04）',
+              desc: '点击「帮我执行并推进」或搜索/点选地球道场，打开「DG-04 五台山」道场首页查看千年建筑考据与祖师法脉。',
+              target: '#sites-filter',
+              reward: 40,
+              prepare: () => { if (typeof state === 'undefined' || state.tab !== 'sites') switchTab('sites'); },
+              run: () => { if (typeof openSiteHomePage === 'function') openSiteHomePage('DG-04'); }
+            },
+            {
+              title: '第 3 步 · 进入 3D 空间自动盖朱砂印',
+              desc: '点击高亮的「进入 3D 空间畅游」按钮，步入五台山大雄宝殿瞻礼圣像，系统自动盖下朱砂云游印！',
+              target: '#sh-roam-3d-btn',
+              reward: 50,
+              prepare: () => {
+                const ov = document.getElementById('site-home-overlay');
+                if ((!ov || ov.hidden) && typeof openSiteHomePage === 'function') openSiteHomePage('DG-04');
+              },
+              run: () => {
+                if (typeof enterSiteRoom === 'function') enterSiteRoom('DG-04', 'DG-04-MAIN', '五台山 · 大雄宝殿', 'grand_buddha_hall', 'dawn', { roam: true });
+              }
+            }
           ]
         },
         {
@@ -15008,8 +15091,32 @@ window.submitStructuredFeedback = submitStructuredFeedback;
           reward: 100,
           desc: '体验唐宋古籍风格大藏经全文阅读、繁简自由切换，并向右侧本机隐私 AI 禅修引导师请益。',
           steps: [
-            { title: '第 1 步 · 打开正见经藏书架', desc: '切换到「正见经藏」，这里收录了全部大藏经全文古籍卡片。', target: 'button[onclick*="switchTab(\'canon\')"]', reward: 30, run: () => { switchTab('canon'); } },
-            { title: '第 2 步 · 向右侧 AI 引导师提问', desc: '在右侧禅修引导师输入框提问「如何理解应无所住而生其心」，体验 100% 本地隐私 AI 开示。', target: '#chat-input', reward: 70, run: () => { const inp = document.getElementById('chat-input'); if (inp) { inp.value = '请简明开示《金刚经》「应无所住而生其心」在日常工作中的实修方法'; document.getElementById('chat-form')?.dispatchEvent(new Event('submit', { cancelable: true })); } } }
+            {
+              title: '第 1 步 · 打开正见经藏书架',
+              desc: '点击顶部高亮的「正见经藏」标签，浏览全部大藏经古籍卡片与繁简切换。',
+              target: '.tab-btn[data-tab="canon"]',
+              reward: 30,
+              run: () => { switchTab('canon'); }
+            },
+            {
+              title: '第 2 步 · 向右侧 AI 引导师提问',
+              desc: '点击右侧高亮的 AI 提问框（或点「帮我执行并推进」），提问「如何理解应无所住而生其心」。',
+              target: '#chat-input',
+              reward: 70,
+              prepare: () => {
+                const aiPanel = document.getElementById('ai-sidebar') || document.querySelector('.ai-panel');
+                if (aiPanel && aiPanel.hidden && typeof toggleAiSidebar === 'function') toggleAiSidebar();
+              },
+              run: () => {
+                const aiPanel = document.getElementById('ai-sidebar') || document.querySelector('.ai-panel');
+                if (aiPanel && aiPanel.hidden && typeof toggleAiSidebar === 'function') toggleAiSidebar();
+                const inp = document.getElementById('chat-input');
+                if (inp) {
+                  inp.value = '请简明开示《金刚经》「应无所住而生其心」在日常工作中的实修方法';
+                  document.getElementById('chat-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+              }
+            }
           ]
         },
         {
@@ -15018,8 +15125,24 @@ window.submitStructuredFeedback = submitStructuredFeedback;
           reward: 120,
           desc: '体验一键生成远程邀请链接邀请好友同入 3D 寺庙，并在静坐定课中开启真实木鱼持咒模式。',
           steps: [
-            { title: '第 1 步 · 邀好友进入同一 3D 道场', desc: '在 3D 共修页点击「邀好友」复制远程链接，好友浏览器点开即与您同席共修（房主电脑 WebRTC 直连中继）。', target: 'button[onclick*="copyRoomInvite"]', reward: 60, run: () => { switchTab('zen'); if (typeof copyRoomInvite === 'function') copyRoomInvite(); } },
-            { title: '第 2 步 · 体验全屏静坐与真实木鱼持咒', desc: '切换到「静坐诵持」，随时开启全屏计时与真实寺庙木鱼持咒定课。', target: 'button[onclick*="switchTab(\'practice\')"]', reward: 60, run: () => { switchTab('practice'); loadPracticeView('/practice/timer', 'timer'); } }
+            {
+              title: '第 1 步 · 复制远程邀请链接邀好友同席',
+              desc: '点击左侧高亮的「📋 复制邀请」按钮，好友浏览器打开即可进入同一 3D 道场语音共修。',
+              target: 'button[onclick="copyInviteLink()"]',
+              reward: 60,
+              prepare: () => { ensureZenPanelVisible(); },
+              run: () => {
+                ensureZenPanelVisible();
+                if (typeof copyInviteLink === 'function') copyInviteLink();
+              }
+            },
+            {
+              title: '第 2 步 · 体验全屏静坐与真实木鱼持咒',
+              desc: '点击顶部高亮的「静坐诵持」标签，开启全屏静坐计时与真实寺庙木鱼持咒定课。',
+              target: '.tab-btn[data-tab="practice"]',
+              reward: 60,
+              run: () => { switchTab('practice'); if (typeof loadPracticeView === 'function') loadPracticeView('/practice/timer', 'timer'); }
+            }
           ]
         }
       ];
@@ -15027,8 +15150,16 @@ window.submitStructuredFeedback = submitStructuredFeedback;
       function getMeritState() {
         try {
           const raw = JSON.parse(localStorage.getItem('dg_merit_state_v1') || '{}');
-          return { points: Number(raw.points || 0), doneJourneys: Array.isArray(raw.doneJourneys) ? raw.doneJourneys : [], log: Array.isArray(raw.log) ? raw.log : [] };
-        } catch { return { points: 0, doneJourneys: [], log: [] }; }
+          return {
+            points: Number(raw.points || 0),
+            doneJourneys: Array.isArray(raw.doneJourneys) ? [...new Set(raw.doneJourneys)] : [],
+            activeJourneyId: typeof raw.activeJourneyId === 'string' ? raw.activeJourneyId : null,
+            activeStepIdx: Number.isFinite(Number(raw.activeStepIdx)) ? Number(raw.activeStepIdx) : 0,
+            log: Array.isArray(raw.log) ? raw.log : []
+          };
+        } catch {
+          return { points: 0, doneJourneys: [], activeJourneyId: null, activeStepIdx: 0, log: [] };
+        }
       }
       function saveMeritState(st) { localStorage.setItem('dg_merit_state_v1', JSON.stringify(st)); }
       function getRealm(pts) {
@@ -15039,18 +15170,49 @@ window.submitStructuredFeedback = submitStructuredFeedback;
         return { cur, next };
       }
 
-      function renderMeritBadge() {
+      function showMeritToast(msg) {
+        const toast = document.getElementById('dg-merit-toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('show'), 3000);
+      }
+
+      function renderTopControls() {
         const st = getMeritState();
         const { cur } = getRealm(st.points);
+        const anchor = document.getElementById('ai-toggle-btn') || document.getElementById('auth-btn');
+        const topActs = anchor?.parentElement || document.querySelector('.controls, .top-actions, header .row');
+        if (!topActs) return;
+
+        let guideBtn = document.getElementById('dg-guide-btn');
+        if (!guideBtn) {
+          guideBtn = document.createElement('button');
+          guideBtn.id = 'dg-guide-btn';
+          guideBtn.type = 'button';
+          guideBtn.onclick = () => {
+            sessionStorage.removeItem('dg_journey_force_closed');
+            window.openJourneyHub();
+          };
+          if (anchor) topActs.insertBefore(guideBtn, anchor);
+          else topActs.prepend(guideBtn);
+        }
+        const doneCnt = st.doneJourneys.length;
+        const allDone = doneCnt >= JOURNEYS.length;
+        guideBtn.className = allDone ? 'all-done' : '';
+        guideBtn.innerHTML = allDone ? `🧭 修学引导 (${doneCnt}/${JOURNEYS.length} ✓)` : `🧭 修学引导 (${doneCnt}/${JOURNEYS.length})`;
+        guideBtn.title = allDone ? '已完成全部 4 条新手引导，点击可随时重温任意旅程' : `还有 ${JOURNEYS.length - doneCnt} 条手把手引导未完成，点击立即继续`;
+
         let pill = document.getElementById('dg-merit-pill');
         if (!pill) {
-          const anchor = document.getElementById('ai-toggle-btn') || document.getElementById('auth-btn');
-          const topActs = anchor?.parentElement || document.querySelector('.top-actions, header .row');
-          if (!topActs) return;
           pill = document.createElement('button');
           pill.id = 'dg-merit-pill';
           pill.type = 'button';
-          pill.onclick = () => window.openJourneyHub();
+          pill.onclick = () => {
+            sessionStorage.removeItem('dg_journey_force_closed');
+            window.openJourneyHub();
+          };
           if (anchor) topActs.insertBefore(pill, anchor);
           else topActs.prepend(pill);
         }
@@ -15066,23 +15228,24 @@ window.submitStructuredFeedback = submitStructuredFeedback;
         st.log.unshift({ pts, reason: reason || '清净修习', ts: Date.now() });
         if (st.log.length > 40) st.log.length = 40;
         saveMeritState(st);
-        renderMeritBadge();
+        renderTopControls();
         const afterRealm = getRealm(st.points).cur.name;
-        const toast = document.getElementById('dg-merit-toast');
-        if (toast) {
-          toast.textContent = afterRealm !== beforeRealm
-            ? `🎉 境界晋升「${afterRealm}」！+${pts} 福慧资粮（${reason || '修学精进'}）`
-            : `🪷 +${pts} 福慧资粮 · ${reason || '清净修习'}`;
-          toast.classList.add('show');
-          clearTimeout(toast._t);
-          toast._t = setTimeout(() => toast.classList.remove('show'), 2800);
-        }
+        showMeritToast(afterRealm !== beforeRealm
+          ? `🎉 境界晋升「${afterRealm}」！+${pts} 福慧资粮（${reason || '修学精进'}）`
+          : `🪷 +${pts} 福慧资粮 · ${reason || '清净修习'}`);
       };
 
       window.openJourneyHub = function() {
         const st = getMeritState();
         const { cur, next } = getRealm(st.points);
         const pct = next ? Math.min(100, Math.round(((st.points - cur.min) / (next.min - cur.min)) * 100)) : 100;
+        const remain = Math.max(0, JOURNEYS.length - st.doneJourneys.length);
+        const subEl = document.getElementById('jh-sub-banner');
+        if (subEl) {
+          subEl.textContent = remain > 0
+            ? `您还有 ${remain} 条实操旅程尚未完成。点击任意旅程手把手体验，未完成的教程下次打开会自动为您续接。`
+            : '🎉 恭喜您已完成全部 4 条核心修学旅程！随时可点击任意旅程重温体验。';
+        }
         document.getElementById('jh-realm-card').innerHTML = `
           <div>
             <div style="font-size:11.5px;color:#9ef0c0;">当前禅修境界 · ${st.doneJourneys.length}/${JOURNEYS.length} 旅程已圆满</div>
@@ -15100,16 +15263,18 @@ window.submitStructuredFeedback = submitStructuredFeedback;
           </div>`;
         document.getElementById('jh-journey-grid').innerHTML = JOURNEYS.map(j => {
           const done = st.doneJourneys.includes(j.id);
+          const inProg = !done && st.activeJourneyId === j.id;
+          const btnLabel = done ? '重温旅程 ↺' : (inProg ? `继续第 ${Math.min(j.steps.length, st.activeStepIdx + 1)} 步 ▶` : '▶ 开始手把手引导');
           return `
-            <div class="jh-item ${done ? 'done' : ''}">
+            <div class="jh-item ${done ? 'done' : (inProg ? 'in-progress' : '')}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <strong style="font-size:13.5px;color:#f6e7c8;">${j.title}</strong>
-                <span class="pill" style="font-size:10.5px;color:${done ? '#9ef0c0' : '#e8c783'};">${done ? '✅ 已圆满' : '+' + j.reward + ' 福慧'}</span>
+                <span class="pill" style="font-size:10.5px;white-space:nowrap;flex-shrink:0;color:${done ? '#9ef0c0' : '#e8c783'};">${done ? '✅ 已圆满' : (inProg ? '⏳ 进行中' : '+' + j.reward + ' 福慧')}</span>
               </div>
               <div style="font-size:12px;color:#c2d4ca;line-height:1.55;">${j.desc}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
                 <small style="color:var(--muted);font-size:11px;">共 ${j.steps.length} 步手把手实操脚本</small>
-                <button type="button" class="${done ? 'ghost' : 'primary'}" style="font-size:11.5px;padding:5px 12px;" onclick="startGuidedJourney('${j.id}')">${done ? '重温旅程 ↺' : '▶ 开始手把手引导'}</button>
+                <button type="button" class="${done ? 'ghost' : 'primary'}" data-start-journey="${j.id}" style="font-size:11.5px;padding:5px 12px;" onclick="startGuidedJourney('${j.id}', ${inProg ? st.activeStepIdx : 0})">${btnLabel}</button>
               </div>
             </div>`;
         }).join('');
@@ -15118,75 +15283,178 @@ window.submitStructuredFeedback = submitStructuredFeedback;
       window.closeJourneyHub = function() { document.getElementById('dg-journey-hub').hidden = true; };
       window.openOnboarding = window.openJourneyHub;
 
+      window.forceCloseJourneyUI = function() {
+        sessionStorage.setItem('dg_journey_force_closed', '1');
+        clearSpotlight();
+        document.getElementById('dg-journey-hub').hidden = true;
+        document.getElementById('dg-coachmark').hidden = true;
+        showMeritToast('已暂时关闭引导 · 随时可点顶部「🧭 修学引导」重新开启');
+      };
+
+      window.resetAllJourneyProgress = function() {
+        const st = getMeritState();
+        st.doneJourneys = [];
+        st.activeJourneyId = null;
+        st.activeStepIdx = 0;
+        saveMeritState(st);
+        sessionStorage.removeItem('dg_journey_force_closed');
+        renderTopControls();
+        openJourneyHub();
+        showMeritToast('已重置 4 条手把手引导进度，可重新体验全部旅程');
+      };
+
       let activeJourney = null;
       let activeStepIdx = 0;
       let highlightedEl = null;
+      let spotlightClickCleanup = null;
+      let spotlightTimer = null;
+      let autoAdvanceLock = false;
 
       function clearSpotlight() {
+        if (spotlightTimer) { clearTimeout(spotlightTimer); spotlightTimer = null; }
+        if (spotlightClickCleanup) { try { spotlightClickCleanup(); } catch (_) {} spotlightClickCleanup = null; }
         if (highlightedEl) { highlightedEl.classList.remove('dg-spotlight-ring'); highlightedEl = null; }
+      }
+
+      function persistActiveProgress(journeyId, stepIdx) {
+        const st = getMeritState();
+        st.activeJourneyId = journeyId;
+        st.activeStepIdx = stepIdx;
+        saveMeritState(st);
+      }
+
+      function attachSpotlightWithRetry(step, attempt) {
+        if (!activeJourney || activeJourney.steps[activeStepIdx] !== step) return;
+        const el = step.target ? document.querySelector(step.target) : null;
+        const isVisible = el && (el.offsetParent !== null || el.getBoundingClientRect().width > 0);
+        if (el && isVisible) {
+          highlightedEl = el;
+          el.classList.add('dg-spotlight-ring');
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (_) {}
+          const onTargetClick = () => {
+            if (autoAdvanceLock) return;
+            autoAdvanceLock = true;
+            setTimeout(() => {
+              autoAdvanceLock = false;
+              if (activeJourney && activeJourney.steps[activeStepIdx] === step) {
+                window.advanceGuidedJourney();
+              }
+            }, 380);
+          };
+          el.addEventListener('click', onTargetClick, true);
+          spotlightClickCleanup = () => el.removeEventListener('click', onTargetClick, true);
+          const hintEl = document.getElementById('cm-hint');
+          if (hintEl) hintEl.textContent = '👆 已高亮目标按钮！直接点击屏幕上金色发光的按钮即可自动推进';
+          return;
+        }
+        if (attempt < 14) {
+          spotlightTimer = setTimeout(() => attachSpotlightWithRetry(step, attempt + 1), 110);
+        } else {
+          const hintEl = document.getElementById('cm-hint');
+          if (hintEl) hintEl.textContent = '💡 点击下方「✨ 帮我执行并推进」将自动定位并完成本步';
+        }
       }
 
       function renderCoachmark() {
         clearSpotlight();
+        autoAdvanceLock = false;
         if (!activeJourney) return;
         const step = activeJourney.steps[activeStepIdx];
         if (!step) { stopGuidedJourney(); return; }
+        persistActiveProgress(activeJourney.id, activeStepIdx);
+        if (typeof step.prepare === 'function') {
+          try { step.prepare(); } catch (_) {}
+        }
         document.getElementById('cm-badge').textContent = `${activeJourney.title.split('：')[0]} · ${activeStepIdx + 1}/${activeJourney.steps.length}`;
         document.getElementById('cm-title').textContent = step.title;
         document.getElementById('cm-desc').textContent = step.desc;
         document.getElementById('cm-reward').textContent = `🎁 完成本步 +${step.reward} 福慧资粮`;
         document.getElementById('cm-next-btn').textContent = activeStepIdx === activeJourney.steps.length - 1 ? '圆满完成 · 领福慧 ✨' : '已完成 · 下一步 →';
         document.getElementById('dg-coachmark').hidden = false;
-        setTimeout(() => {
-          const el = step.target ? document.querySelector(step.target) : null;
-          if (el) { highlightedEl = el; el.classList.add('dg-spotlight-ring'); el.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); }
-        }, 120);
+        spotlightTimer = setTimeout(() => attachSpotlightWithRetry(step, 0), 90);
       }
 
-      window.startGuidedJourney = function(journeyId) {
+      window.startGuidedJourney = function(journeyId, startIdx) {
         const j = JOURNEYS.find(x => x.id === journeyId) || JOURNEYS[0];
+        sessionStorage.removeItem('dg_journey_force_closed');
         activeJourney = j;
-        activeStepIdx = 0;
+        activeStepIdx = Math.max(0, Math.min(j.steps.length - 1, Number(startIdx || 0)));
         closeJourneyHub();
         renderCoachmark();
       };
+
       window.executeCurrentJourneyStep = function() {
         if (!activeJourney) return;
         const step = activeJourney.steps[activeStepIdx];
         if (step && typeof step.run === 'function') {
           try { step.run(); } catch (_) {}
         }
+        if (autoAdvanceLock) return;
+        autoAdvanceLock = true;
+        setTimeout(() => {
+          autoAdvanceLock = false;
+          if (activeJourney && activeJourney.steps[activeStepIdx] === step) {
+            window.advanceGuidedJourney();
+          }
+        }, 420);
       };
+
       window.advanceGuidedJourney = function() {
         if (!activeJourney) return;
+        const stBefore = getMeritState();
+        const isReplay = stBefore.doneJourneys.includes(activeJourney.id);
         const step = activeJourney.steps[activeStepIdx];
-        if (step) window.awardZenMerit(step.reward || 20, step.title);
+        if (step) {
+          const pts = isReplay ? 5 : (step.reward || 20);
+          window.awardZenMerit(pts, isReplay ? `温故知新 · ${step.title}` : step.title);
+        }
         if (activeStepIdx + 1 >= activeJourney.steps.length) {
           const st = getMeritState();
           if (!st.doneJourneys.includes(activeJourney.id)) {
             st.doneJourneys.push(activeJourney.id);
-            saveMeritState(st);
           }
-          ringBell('yinqing');
-          stopGuidedJourney();
+          st.activeJourneyId = null;
+          st.activeStepIdx = 0;
+          saveMeritState(st);
+          renderTopControls();
+          if (typeof ringBell === 'function') { try { ringBell('yinqing'); } catch (_) {} }
+          stopGuidedJourney(true);
           openJourneyHub();
           return;
         }
         activeStepIdx++;
         renderCoachmark();
       };
-      window.stopGuidedJourney = function() {
+
+      window.stopGuidedJourney = function(clearPersist) {
         clearSpotlight();
         activeJourney = null;
+        if (clearPersist) persistActiveProgress(null, 0);
         document.getElementById('dg-coachmark').hidden = true;
       };
 
+      window.__dgJourneyDebug = {
+        getState: getMeritState,
+        getActive: () => activeJourney ? { id: activeJourney.id, stepIdx: activeStepIdx, highlighted: !!highlightedEl } : null,
+        journeysCount: JOURNEYS.length
+      };
+
       window.addEventListener('DOMContentLoaded', () => {
-        renderMeritBadge();
-        if (!localStorage.getItem('dg_journey_hub_seen_v156')) {
-          localStorage.setItem('dg_journey_hub_seen_v156', '1');
-          setTimeout(() => window.openJourneyHub(), 700);
-        }
+        renderTopControls();
+        setTimeout(() => {
+          if (sessionStorage.getItem('dg_journey_force_closed') === '1') return;
+          const st = getMeritState();
+          if (st.activeJourneyId) {
+            const j = JOURNEYS.find(x => x.id === st.activeJourneyId);
+            if (j) {
+              window.startGuidedJourney(j.id, st.activeStepIdx || 0);
+              return;
+            }
+          }
+          if (st.doneJourneys.length < JOURNEYS.length) {
+            window.openJourneyHub();
+          }
+        }, 650);
       });
     })();
   </script>

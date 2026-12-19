@@ -182,9 +182,9 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 <div class="toast" id="toast"></div>
 <div id="remote-audios" style="display:none"></div>
 
-<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=156"></script>
-<script src="${RELAY_ORIGIN}/assets/sites_3d_dna_81.js?v=156"></script>
-<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=156"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=157"></script>
+<script src="${RELAY_ORIGIN}/assets/sites_3d_dna_81.js?v=157"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=157"></script>
 <script>
 const ROOM_CODE = ${JSON.stringify(room)};
 const SITE_CODE = ${JSON.stringify(siteCode)};

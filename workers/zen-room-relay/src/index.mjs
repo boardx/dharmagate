@@ -341,6 +341,18 @@ export default {
     if (isZenSocialPath(url.pathname)) {
       return renderZenSocialPage(request);
     }
+    if (url.pathname.startsWith('/assets/models/') && url.pathname.endsWith('.glb')) {
+      const file = url.pathname.split('/').pop().replace(/[^a-z0-9._-]/gi, '');
+      const upstream = await fetch(`https://dharmagate.us/downloads/${file}`, { cf: { cacheTtl: 604800, cacheEverything: true } });
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: {
+          'content-type': 'model/gltf-binary',
+          'cache-control': 'public, max-age=604800',
+          'access-control-allow-origin': '*',
+        },
+      });
+    }
     if (url.pathname === '/assets/zen3d.bundle.js' || url.pathname === '/assets/sites_geo_81.js' || url.pathname === '/assets/sites_3d_dna_81.js' || url.pathname === '/assets/yinqing.mp3' || url.pathname === '/assets/mokugyo.mp3') {
       const file = url.pathname.split('/').pop();
       const isAudio = file.endsWith('.mp3');

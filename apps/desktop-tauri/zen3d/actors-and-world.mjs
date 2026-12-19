@@ -1,4 +1,23 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const MUSEUM_GLB_BASE = 'https://dharmagate-zen-relay.boardx.workers.dev/assets/models/';
+const _glbLoader = new GLTFLoader();
+const _glbCache = new Map(); // filename -> Promise<THREE.Group>
+
+function loadMuseumGlb(filename) {
+  if (!_glbCache.has(filename)) {
+    _glbCache.set(filename, new Promise((resolve, reject) => {
+      _glbLoader.load(
+        MUSEUM_GLB_BASE + filename,
+        (gltf) => resolve(gltf.scene),
+        undefined,
+        (err) => reject(err)
+      );
+    }));
+  }
+  return _glbCache.get(filename);
+}
 import { createGodRayMaterial, createIncenseSmokeRibbon } from './shaders.mjs';
 
 export function makeNameTagSprite(text, isAi = false) {
@@ -647,219 +666,121 @@ export function buildSongCrane() {
 }
 
 /**
- * Sculpt 1 of 11 Historically Authentic Principal Buddhist Deity Statues per Sacred Site DNA
+ * Load & Enshrine Real CC0 Smithsonian Museum Laser-Scanned 3D Buddhist Sculptures (.glb)
+ * Normalized to 3.6m on carved Sumeru Lotus Pedestal with site-specific PBR finish (Gold / Emerald / White Jade / Sandstone / Dark Lacquer)
  */
 function buildSacredDeityStatue(siteDNA, mats) {
   const dna = siteDNA || { deityType: 'shakyamuni_chan_stone', deityMat: 'gold' };
   const dtype = dna.deityType || 'shakyamuni_chan_stone';
   const dmat = dna.deityMat || 'gold';
 
-  const bodyMat = dmat === 'emerald'
-    ? new THREE.MeshStandardMaterial({ color: 0x2fa876, emissive: 0x0b3d28, emissiveIntensity: 0.42, roughness: 0.16, metalness: 0.22 })
-    : dmat === 'jade'
-    ? new THREE.MeshStandardMaterial({ color: 0xe6f2ec, emissive: 0x2b453c, emissiveIntensity: 0.25, roughness: 0.22, metalness: 0.12 })
-    : dmat === 'stone'
-    ? new THREE.MeshStandardMaterial({ color: 0xbcbab2, roughness: 0.86, metalness: 0.04 })
-    : dmat === 'sandstone'
-    ? new THREE.MeshStandardMaterial({ color: 0xc99668, roughness: 0.82, metalness: 0.06 })
-    : dmat === 'dark_wood'
-    ? new THREE.MeshStandardMaterial({ color: 0x3b2b20, roughness: 0.55, metalness: 0.15 })
-    : dmat === 'tibetan_gold'
-    ? new THREE.MeshStandardMaterial({ color: 0xf2bc44, emissive: 0x6b3a08, emissiveIntensity: 0.42, roughness: 0.20, metalness: 0.88 })
-    : new THREE.MeshStandardMaterial({ color: 0xefc25b, emissive: 0x4d3408, emissiveIntensity: 0.35, roughness: 0.24, metalness: 0.84 });
+  const glbFile = dtype === 'amitabha_pureland'
+    ? 'amitabha-paradise.glb'
+    : (dtype === 'avalokiteshvara_lotus' || dtype === 'avalokiteshvara_thousand' || dtype === 'maitreya_joyful')
+      ? 'buddhas-gathering.glb'
+      : 'cosmic-buddha.glb';
 
-  const accentGold = new THREE.MeshStandardMaterial({ color: 0xd9a844, roughness: 0.28, metalness: 0.78 });
+  const accentGold = new THREE.MeshStandardMaterial({ color: 0xd9a844, roughness: 0.26, metalness: 0.82 });
   const haloColor = dmat === 'emerald' ? 0x9ef0c0 : dmat === 'jade' ? 0xd9f5ff : dmat === 'stone' ? 0xf5ecd6 : 0xffe49e;
-  const haloGlowMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.50, side: THREE.DoubleSide });
+  const haloGlowMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
 
   const g = new THREE.Group();
   g.position.set(0, 0.20, -3.55);
 
-  // Pedestal / Mount per Deity Iconography
-  let seatY = 1.25;
-  if (dtype === 'samantabhadra_elephant') {
-    // 6-Tusk White Elephant Mount (普贤菩萨六牙白象)
-    const whiteEl = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.55 });
-    const elBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.05, 2.05), whiteEl);
-    elBody.position.set(0, 0.82, -0.05);
-    const elHead = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 14), whiteEl);
-    elHead.position.set(0, 1.05, 1.05);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.82, 10), whiteEl);
-    trunk.position.set(0, 0.62, 1.48);
-    trunk.rotation.x = 0.28;
-    // 6 Ivory Tusks (六牙)
-    [-0.28, -0.18, -0.08, 0.08, 0.18, 0.28].forEach((tx, ti) => {
-      const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.42, 8), accentGold);
-      tusk.rotation.x = Math.PI * 0.42;
-      tusk.position.set(tx, 0.78 + (ti % 2) * 0.05, 1.55);
-      g.add(tusk);
-    });
-    [[-0.55, -0.65], [0.55, -0.65], [-0.55, 0.65], [0.55, 0.65]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.72, 12), whiteEl);
-      leg.position.set(lx, 0.36, lz);
-      g.add(leg);
-    });
-    const howdah = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.82, 0.34, 16), accentGold);
-    howdah.position.set(0, 1.48, 0);
-    g.add(elBody, elHead, trunk, howdah);
-    seatY = 1.68;
-  } else if (dtype === 'manjushri_lion') {
-    // Azure Lion Mount (文殊菩萨青毛狮子)
-    const azureMat = new THREE.MeshStandardMaterial({ color: 0x2f6b78, roughness: 0.6 });
-    const maneMat = new THREE.MeshStandardMaterial({ color: 0x1e4a54, roughness: 0.75 });
-    const lBody = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.88, 1.85), azureMat);
-    lBody.position.set(0, 0.74, -0.05);
-    const lHead = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 14), maneMat);
-    lHead.position.set(0, 1.05, 0.96);
-    [[-0.48, -0.58], [0.48, -0.58], [-0.48, 0.58], [0.48, 0.58]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.64, 10), azureMat);
-      leg.position.set(lx, 0.32, lz);
-      g.add(leg);
-    });
-    const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.78, 0.28, 16), accentGold);
-    saddle.position.set(0, 1.32, 0);
-    g.add(lBody, lHead, saddle);
-    seatY = 1.50;
-  } else {
-    // 3-Tier Sumeru Lotus Pedestal (须弥莲花宝座)
-    const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
-    const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.60, 1.88, 0.52, 8), baseCol);
-    sumeruBase.position.y = 0.26;
-    const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.44, 0.42, 8), accentGold);
-    sumeruMid.position.y = 0.72;
-    const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.12, 0.34, 18), bodyMat);
-    lotusSeat.position.y = 1.10;
-    g.add(sumeruBase, sumeruMid, lotusSeat);
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.40, 5), accentGold);
-      petal.position.set(Math.cos(a) * 1.26, 1.18, Math.sin(a) * 1.26);
-      petal.rotation.z = -Math.cos(a) * 0.42;
-      petal.rotation.x = Math.sin(a) * 0.42;
-      g.add(petal);
-    }
-  }
+  // Carved 3-Tier Sumeru Lotus Pedestal (须弥莲花宝座)
+  const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
+  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.92, 0.48, 8), baseCol);
+  sumeruBase.position.y = 0.24;
+  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.48, 0.38, 8), accentGold);
+  sumeruMid.position.y = 0.66;
+  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.15, 0.30, 20), accentGold);
+  lotusSeat.position.y = 1.00;
+  g.add(sumeruBase, sumeruMid, lotusSeat);
 
-  // Seated Lotus Legs + Draped Torso + Shoulders + Head
-  const lapBase = new THREE.Mesh(new THREE.SphereGeometry(0.90, 22, 14), bodyMat);
-  lapBase.scale.set(1.22, 0.42, 0.85);
-  lapBase.position.set(0, seatY + 0.25, 0.08);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.60, 1.08, 22), bodyMat);
-  torso.position.set(0, seatY + 0.90, -0.02);
-  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.08, 10, 24), accentGold);
-  sash.rotation.set(0.75, 0.35, 0.55);
-  sash.position.set(0, seatY + 0.95, 0.02);
-  [-0.50, 0.50].forEach((sx) => {
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), bodyMat);
-    sh.position.set(sx, seatY + 1.35, -0.02);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.68, 12), bodyMat);
-    arm.position.set(sx * 0.94, seatY + 0.92, 0.14);
-    arm.rotation.z = sx > 0 ? 0.22 : -0.22;
-    g.add(sh, arm);
-  });
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.20, 14), bodyMat);
-  neck.position.set(0, seatY + 1.52, 0);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 22, 18), bodyMat);
-  head.scale.set(0.95, 1.08, 0.95);
-  head.position.set(0, seatY + 1.84, 0.02);
-  const urna = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), mats.lanternGlow);
-  urna.position.set(0, seatY + 1.90, 0.32);
-  g.add(lapBase, torso, sash, neck, head, urna);
+  // Radiant Golden Mandorla Halo behind the museum sculpture
+  const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.44, 40), accentGold);
+  outerHalo.position.set(0, 2.25, -0.58);
+  const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.18, 36), haloGlowMat);
+  innerHalo.position.set(0, 2.25, -0.62);
+  g.add(outerHalo, innerHalo);
 
-  // Crown / Finial & Iconic Ritual Attributes per Deity!
-  if (dtype === 'emerald_theravada_buddha') {
-    // Tall Sukhothai/Lanna Flame Finial (Ketumala 火焰顶髻)
-    const ketu = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.52, 10), accentGold);
-    ketu.position.set(0, seatY + 2.38, 0);
-    g.add(ketu);
-  } else if (dtype === 'ksitigarbha_staff') {
-    // Five-Buddha Crown + Six-Ring Pewter Staff (锡杖) + Glowing Cintamani Jewel (摩尼宝珠)
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.34, 5), accentGold);
-    crown.position.set(0, seatY + 2.18, 0.02);
-    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 2.35, 10), accentGold);
-    staff.position.set(0.76, seatY + 1.25, 0.28);
-    const staffRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 8, 18), accentGold);
-    staffRing.position.set(0.76, seatY + 2.48, 0.28);
-    const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), mats.lanternGlow);
-    jewel.position.set(-0.34, seatY + 0.85, 0.46);
-    g.add(crown, staff, staffRing, jewel);
-  } else if (dtype === 'manjushri_lion') {
-    // Raised Flaming Wisdom Sword (智慧利剑)
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.35, 0.03), mats.lanternGlow);
-    blade.position.set(0.76, seatY + 1.95, 0.22);
-    blade.rotation.z = -0.22;
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 6), accentGold);
-    crown.position.set(0, seatY + 2.24, 0.02);
-    g.add(blade, crown);
-  } else if (dtype === 'avalokiteshvara_thousand') {
-    // Thousand-Arm Radiant Golden Fan Halo (大足千手千眼观音金光扇阵)
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      const armRay = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.04), accentGold);
-      armRay.position.set(Math.cos(a) * 1.15, seatY + 1.35 + Math.sin(a) * 1.15, -0.35);
-      armRay.rotation.z = a - Math.PI / 2;
-      g.add(armRay);
-    }
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.44, 8), accentGold);
-    crown.position.set(0, seatY + 2.25, 0.02);
-    g.add(crown);
-  } else if (dtype === 'avalokiteshvara_lotus') {
-    // Celadon Willow Vase (净瓶)
-    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 0.34, 12), new THREE.MeshStandardMaterial({ color: 0x86c9b0, roughness: 0.25 }));
-    vase.position.set(-0.34, seatY + 0.82, 0.44);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 0.32, 8), accentGold);
-    crown.position.set(0, seatY + 2.18, 0.02);
-    g.add(vase, crown);
-  } else if (dtype === 'padmasambhava_tibetan') {
-    // Tibetan Lotus Hat + Khatvanga Trident Staff (天杖)
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.56, 8), mats.lacquerRed);
-    hat.position.set(0, seatY + 2.28, 0.02);
-    const khat = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.35, 8), accentGold);
-    khat.position.set(-0.74, seatY + 1.35, 0.18);
-    khat.rotation.z = 0.16;
-    g.add(hat, khat);
-  } else if (dtype === 'vairocana_mahavairocana') {
-    // Five-Wisdom Crown + Double Mandala Rings (两部曼荼罗)
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.30, 0.38, 5), accentGold);
-    crown.position.set(0, seatY + 2.22, 0.02);
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.045, 10, 40), accentGold);
-    ring2.position.set(0, seatY + 1.48, -0.52);
-    g.add(crown, ring2);
-  } else {
-    // Classic Ushnisha (肉髻) + optional Pureland Twin Attendants
-    const ush = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), accentGold);
-    ush.position.set(0, seatY + 2.22, -0.02);
-    g.add(ush);
-    if (dtype === 'amitabha_pureland') {
-      [-2.15, 2.15].forEach((ax) => {
-        const attBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.5, 12), accentGold);
-        attBase.position.set(ax, 0.5, 0.25);
-        const attBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.35, 14), bodyMat);
-        attBody.position.set(ax, 1.4, 0.25);
-        const attHead = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), bodyMat);
-        attHead.position.set(ax, 2.25, 0.25);
-        g.add(attBase, attBody, attHead);
-      });
-    }
-  }
-
-  // Radiant Mandorla Halo (背光曼荼罗)
-  const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.46, 36), accentGold);
-  outerHalo.position.set(0, seatY + 1.48, -0.45);
-  const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.12, 32), haloGlowMat);
-  innerHalo.position.set(0, seatY + 1.48, -0.48);
-  const headHalo = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.04, 10, 32), accentGold);
-  headHalo.position.set(0, seatY + 1.88, -0.35);
-  g.add(outerHalo, innerHalo, headHalo);
-
-  // Flanking Golden Temple Lamps
+  // Flanking Golden Temple Lamps + Warm Museum Spotlights illuminating the real laser-scanned sculpture
   [-2.65, 2.65].forEach((lx) => {
     const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.35, 12), accentGold);
     lampStand.position.set(lx, 1.18, 0.42);
-    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 14), mats.lanternGlow);
-    lampFlame.position.set(lx, 2.50, 0.42);
+    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), mats.lanternGlow);
+    lampFlame.position.set(lx, 2.48, 0.42);
     g.add(lampStand, lampFlame);
   });
+  const spotL = new THREE.PointLight(0xffe1a6, 2.6, 12);
+  spotL.position.set(-1.8, 4.2, 2.2);
+  const spotR = new THREE.PointLight(0xffcf82, 2.2, 12);
+  spotR.position.set(1.8, 3.8, 2.2);
+  g.add(spotL, spotR);
+
+  // Async mount of real CC0 Smithsonian Museum 3D Laser Scan (.glb)
+  const mountNode = new THREE.Group();
+  mountNode.position.set(0, 1.08, 0.08);
+  g.add(mountNode);
+
+  loadMuseumGlb(glbFile).then((template) => {
+    const clone = template.clone(true);
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    // Fit cleanly beneath the pavilion eaves (1.08m base + 2.05m statue = 3.13m total) so full head-to-lotus is framed!
+    const isRelief = glbFile !== 'cosmic-buddha.glb';
+    const scale = isRelief
+      ? (2.85 / (Math.max(size.x, size.y) || 1))
+      : (2.05 / (size.y || 1));
+
+    const wrapper = new THREE.Group();
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+    wrapper.add(clone);
+
+    // Preserve Smithsonian laser-scanned texture/normal maps while applying warm illuminated museum patina
+    const tintMap = {
+      gold:         { color: 0xf7d88b, emissive: 0x3b2706, metalness: 0.34, roughness: 0.34 },
+      tibetan_gold: { color: 0xf9cd5c, emissive: 0x422a04, metalness: 0.38, roughness: 0.30 },
+      emerald:      { color: 0x52d6a0, emissive: 0x0b3624, metalness: 0.20, roughness: 0.26 },
+      jade:         { color: 0xf0faf5, emissive: 0x1e2c26, metalness: 0.12, roughness: 0.28 },
+      dark_wood:    { color: 0x9c7658, emissive: 0x24160c, metalness: 0.14, roughness: 0.52 },
+      sandstone:    { color: 0xe6c8a2, emissive: 0x2c2012, metalness: 0.08, roughness: 0.68 },
+      stone:        { color: 0xe2dfd4, emissive: 0x26241e, metalness: 0.08, roughness: 0.72 },
+    };
+    const finish = tintMap[dmat] || tintMap.gold;
+    let meshCount = 0;
+    clone.traverse((child) => {
+      if (child.isMesh) {
+        meshCount++;
+        const oldMat = child.material;
+        const m = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(finish.color),
+          emissive: new THREE.Color(finish.emissive),
+          emissiveIntensity: 0.55,
+          metalness: finish.metalness,
+          roughness: finish.roughness,
+          map: oldMat?.map || null,
+          normalMap: oldMat?.normalMap || null,
+          side: THREE.DoubleSide,
+        });
+        child.material = m;
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+    mountNode.clear();
+    mountNode.add(wrapper);
+    console.log('[DharmaGate GLB] Enshrined', glbFile, { meshes: meshCount, scale: +scale.toFixed(5), size: [size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2)] });
+  }).catch((err) => {
+    console.error('[DharmaGate GLB] Failed to load', glbFile, err);
+  });
+
   return g;
 }
 
