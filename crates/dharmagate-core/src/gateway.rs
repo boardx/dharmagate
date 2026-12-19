@@ -147,6 +147,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/zen/sanctuaries/invite/{code}", get(find_sanctuary_by_invite))
         .route("/api/zen/rooms/{code}/messages", get(list_room_messages))
         .route("/api/zen/rooms/{code}/state", get(get_room_state))
+        .route("/api/zen/sites/{site_id}/dashboard", get(get_site_dashboard))
         .route("/api/mcp/tools", get(mcp_tools))
         .route("/api/mcp/call", post(mcp_call))
         .route("/api/ai/status", get(ai_status))
@@ -1510,6 +1511,85 @@ async fn get_room_state(
         ),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"ok": false, "error": e}))),
     }
+}
+
+async fn get_site_dashboard(
+    State(st): State<Arc<AppState>>,
+    Path(site_id): Path<String>,
+) -> impl IntoResponse {
+    let norm_code = site_id
+        .trim()
+        .trim_start_matches("site:")
+        .to_uppercase();
+    let alt_id = format!("site:{norm_code}");
+    let all_sanctuaries = st.store.list_sanctuaries().unwrap_or_default();
+    let peer_map = st.room_peers.lock().ok();
+    let count_for = |code: &str| -> usize {
+        peer_map
+            .as_ref()
+            .and_then(|m| m.get(code).map(|s| s.len()))
+            .unwrap_or(0)
+    };
+
+    let canonical_defs = [
+        ("MAIN", "主殿千人总坛", "roam", "大殿全景漫游 · 千人共修总坛", 1000usize),
+        ("SIT", "止观静坐堂", "sit", "入定静坐 · 自动闭麦 · 同步引磬", 240usize),
+        ("CHANT", "念佛持咒堂", "chant", "同步木鱼 · 咒语领诵 · 净土共修", 320usize),
+        ("SUTRA", "阅藏抄经阁", "sutra", "经卷共读 · 宋刻善本 · 研经论法", 160usize),
+        ("TEA", "云水茶寮", "tea", "轻声共语 · 吃茶去 · 善友交流", 80usize),
+    ];
+
+    let mut total_online = 0usize;
+    let mut canonical_rooms = Vec::with_capacity(canonical_defs.len());
+    for (suffix, title, kind, desc, cap) in canonical_defs {
+        let code = format!("{norm_code}-{suffix}");
+        let pc = count_for(&code);
+        total_online += pc;
+        canonical_rooms.push(json!({
+            "code": code,
+            "name": title,
+            "kind": kind,
+            "desc": desc,
+            "capacity": cap,
+            "peer_count": pc,
+            "is_owner_room": false
+        }));
+    }
+
+    let mut owner_rooms = Vec::new();
+    for s in all_sanctuaries {
+        let sid = s.site_id.trim().to_uppercase();
+        if sid == norm_code || sid == alt_id.to_uppercase() {
+            let pc = count_for(&s.invite_code);
+            total_online += pc;
+            owner_rooms.push(json!({
+                "id": s.id,
+                "code": s.invite_code,
+                "name": s.name,
+                "owner_name": s.owner_name,
+                "theme": s.theme,
+                "site_id": s.site_id,
+                "created_at": s.updated_at,
+                "peer_count": pc,
+                "capacity": 1000,
+                "is_owner_room": true
+            }));
+        }
+    }
+
+    let total_rooms = canonical_rooms.len() + owner_rooms.len();
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "site_code": norm_code,
+            "total_online": total_online,
+            "total_rooms": total_rooms,
+            "owner_rooms_count": owner_rooms.len(),
+            "canonical_rooms": canonical_rooms,
+            "owner_rooms": owner_rooms
+        })),
+    )
 }
 
 async fn zen_spatial_audio(Query(q): Query<AudioQuery>) -> impl IntoResponse {
