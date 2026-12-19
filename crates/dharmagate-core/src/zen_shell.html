@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.5.0</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.1</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -13037,118 +13037,276 @@ function renderRealPeerRoster(serverCount = null) {
   stack.innerHTML = chips.join('');
 }
 
-function connectZenRoom(roomCode) {
+const GLOBAL_SIGNAL_RELAY_WS = 'wss://dharmagate-zen-relay.boardx.workers.dev';
+let roomHostPeerId = null;
+let roomIsHost = false;
+const hostRelayDataChannels = new Map(); // remotePeerId -> RTCDataChannel
+
+function createHostRelayPc(remoteId, initiator) {
+  let pc = rtcPeers.get(remoteId);
+  if (pc) { try { pc.close(); } catch {} rtcPeers.delete(remoteId); }
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+  rtcPeers.set(remoteId, pc);
+  if (typeof localVoiceStream !== 'undefined' && localVoiceStream) {
+    for (const tr of localVoiceStream.getTracks()) pc.addTrack(tr, localVoiceStream);
+  }
+  pc.onicecandidate = (e) => {
+    if (e.candidate && roomWs?.readyState === 1) {
+      roomWs._rawSend(JSON.stringify({ type: 'rtc_ice', from: peerId, to: remoteId, candidate: e.candidate }));
+    }
+  };
+  pc.ontrack = (e) => {
+    let aud = document.getElementById('remote-aud-' + remoteId);
+    if (!aud) {
+      aud = document.createElement('audio');
+      aud.id = 'remote-aud-' + remoteId;
+      aud.autoplay = true;
+      document.body.appendChild(aud);
+    }
+    aud.srcObject = e.streams[0];
+  };
+  const wireDc = (dc) => {
+    hostRelayDataChannels.set(remoteId, dc);
+    dc.onopen = () => {
+      const pill = document.getElementById('zen-room-pill');
+      if (pill) pill.textContent = `房间 ${activeRoomCode} · ⚡P2P`;
+    };
+    dc.onclose = () => hostRelayDataChannels.delete(remoteId);
+    dc.onmessage = (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      // Room Host fans out Guest P2P messages directly to all other Guests (Zero Cloudflare DO traffic!)
+      if (roomIsHost) {
+        for (const [otherId, otherDc] of hostRelayDataChannels.entries()) {
+          if (otherId !== remoteId && otherDc.readyState === 'open') {
+            try { otherDc.send(ev.data); } catch {}
+          }
+        }
+      }
+      handleIncomingRoomMessage(msg);
+    };
+  };
+  if (initiator) {
+    wireDc(pc.createDataChannel('zen-room-dc', { ordered: true }));
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => {
+      roomWs?._rawSend?.(JSON.stringify({ type: 'rtc_offer', from: peerId, to: remoteId, sdp: pc.localDescription }));
+    }).catch(() => {});
+  } else {
+    pc.ondatachannel = (e) => wireDc(e.channel);
+  }
+  return pc;
+}
+
+function applyCloudRoster(list) {
+  const activeSet = new Set();
+  for (const p of (list || [])) {
+    const pid = p.peer || p.id;
+    if (!pid || pid === peerId) continue;
+    activeSet.add(pid);
+    const assignedPose = remoteSeatPoseFor(pid);
+    const av = p.avatar || { display_name: p.name || '同修行者' };
+    knownRoomPeers.set(pid, { avatar: av, pose: assignedPose, speaking: false });
+    zen3d?.upsertRemotePeer(pid, { avatar: av, pose: assignedPose, speaking: false });
+  }
+  for (const existingId of [...knownRoomPeers.keys()]) {
+    if (!activeSet.has(existingId)) {
+      knownRoomPeers.delete(existingId);
+      zen3d?.removeRemotePeer(existingId);
+      rtcPeers.get(existingId)?.close();
+      rtcPeers.delete(existingId);
+      hostRelayDataChannels.delete(existingId);
+    }
+  }
+  renderRealPeerRoster(Math.max(1, (list || []).length));
+}
+
+async function handleIncomingRoomMessage(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'snapshot') {
+    roomHostPeerId = msg.hostPeer || null;
+    roomIsHost = Boolean(msg.isHost || roomHostPeerId === peerId);
+    applyCloudRoster(msg.peers || []);
+    const pill = document.getElementById('zen-room-pill');
+    if (pill) pill.textContent = roomIsHost ? `房间 ${activeRoomCode} · 👑房主主机` : `房间 ${activeRoomCode}`;
+    if (!roomIsHost && roomHostPeerId && roomHostPeerId !== peerId) {
+      createHostRelayPc(roomHostPeerId, true);
+    }
+    return;
+  }
+  if (msg.type === 'peer_join' || msg.type === 'peer_leave' || msg.type === 'roster') {
+    const prevHost = roomHostPeerId;
+    roomHostPeerId = msg.hostPeer || roomHostPeerId;
+    roomIsHost = (roomHostPeerId === peerId);
+    applyCloudRoster(msg.peers || []);
+    if (msg.type === 'peer_join' && msg.peer && msg.peer !== peerId) {
+      appendRoomChat('共修', `🪷 ${msg.name || '同修'} 进入道场入席`);
+    }
+    if (!roomIsHost && roomHostPeerId && roomHostPeerId !== prevHost && roomHostPeerId !== peerId) {
+      createHostRelayPc(roomHostPeerId, true);
+    }
+    return;
+  }
+  if (msg.type === 'welcome') {
+    renderRealPeerRoster(msg.peer_count || 1);
+    if (msg.room_state) document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_state.total_chants || 0} 声`;
+    return;
+  }
+  if (msg.type === 'peer-joined') {
+    if (msg.peer && msg.peer !== peerId) {
+      if (!knownRoomPeers.has(msg.peer)) {
+        knownRoomPeers.set(msg.peer, { avatar: { display_name: '新入席同修' }, speaking: false });
+      }
+      renderRealPeerRoster(msg.peer_count);
+      broadcastPresence();
+      if (voiceActive && !rtcPeers.has(msg.peer)) startWebRtcOffer(msg.peer);
+    } else {
+      renderRealPeerRoster(msg.peer_count);
+    }
+    return;
+  }
+  if (msg.type === 'peer-left') {
+    knownRoomPeers.delete(msg.peer);
+    pendingIceCandidates.delete(msg.peer);
+    renderRealPeerRoster(msg.peer_count);
+    zen3d?.removeRemotePeer(msg.peer);
+    rtcPeers.get(msg.peer)?.close();
+    rtcPeers.delete(msg.peer);
+    return;
+  }
+  if (msg.type === 'incense' && msg.from !== peerId && msg.peer !== peerId) {
+    roomIncenseCount++;
+    const pill = document.getElementById('zen-incense-total');
+    if (pill) pill.textContent = `🕯️ 共上 ${roomIncenseCount} 炷香`;
+    ringBell();
+    zen3d?.triggerIncense?.();
+    zen3d?.triggerBell();
+    appendRoomChat(msg.name || '同修', `🕯️ 敬上心香一炷 · ${msg.wish || '愿身心安乐'}`);
+    return;
+  }
+  if (msg.type === 'chant') {
+    if (typeof msg.room_total === 'number') document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_total} 声`;
+    if (msg.from !== peerId && msg.peer !== peerId) {
+      strikeWoodblock();
+      appendRoomChat(msg.name || '同修', `共念「${msg.mantra || '南无阿弥陀佛'}」+${msg.delta || 1}`);
+    }
+    return;
+  }
+  if ((msg.type === 'meditation' || msg.type === 'timer_start') && msg.from !== peerId && msg.peer !== peerId) {
+    if (msg.type === 'timer_start' || msg.action === 'start') {
+      setTimerMinutes(msg.minutes || 20);
+      if (!state.timerRunning) toggleTimer();
+      appendRoomChat('共修', `🔔 ${msg.name || '同修'}发起了 ${msg.minutes || 20} 分钟同步静坐`);
+    }
+    return;
+  }
+  if (msg.from === peerId || msg.peer === peerId) return;
+  if (msg.type === 'presence') {
+    const sender = msg.from || msg.peer;
+    const assignedPose = remoteSeatPoseFor(sender);
+    knownRoomPeers.set(sender, { avatar: msg.avatar || { display_name: '同修' }, pose: assignedPose, speaking: Boolean(msg.speaking) });
+    renderRealPeerRoster();
+    zen3d?.upsertRemotePeer(sender, { avatar: msg.avatar, pose: assignedPose, speaking: Boolean(msg.speaking) });
+  } else if (msg.type === 'chat') {
+    appendRoomChat(msg.name || '同修', msg.text || '');
+    zen3d?.showChatBubble?.(msg.text || '', msg.from || msg.peer);
+  } else if (msg.type === 'emote' || ['bow','sit','bell','tea','lantern'].includes(msg.type)) {
+    const em = msg.emote || msg.type;
+    const labels = { bow: '🙏 合十礼佛', sit: '🧘 盘腿入定', meditate: '🧘 盘腿入定', incense: '🕯️ 敬上心香', bell: '🔔 击磬回向', tea: '🍵 奉茶结缘', lantern: '🪷 放莲花灯' };
+    zen3d?.triggerEmote?.(em, msg.from || msg.peer);
+    appendRoomChat(msg.name || '同修', labels[em] || '🙏 随喜');
+  } else if (msg.type === 'layout' && Array.isArray(msg.layout)) {
+    zen3d?.loadLayout(msg.layout);
+  } else if ((msg.type === 'rtc_offer' || msg.type === 'rtc-offer') && msg.to === peerId) {
+    const pc = createHostRelayPc(msg.from, false);
+    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(() => {});
+    const queued = pendingIceCandidates.get(msg.from) || [];
+    pendingIceCandidates.delete(msg.from);
+    for (const cand of queued) await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+    const ans = await pc.createAnswer().catch(() => null);
+    if (ans) {
+      await pc.setLocalDescription(ans).catch(() => {});
+      roomWs?._rawSend?.(JSON.stringify({ type: 'rtc_answer', from: peerId, to: msg.from, sdp: pc.localDescription }));
+    }
+  } else if ((msg.type === 'rtc_answer' || msg.type === 'rtc-answer') && msg.to === peerId) {
+    const pc = rtcPeers.get(msg.from);
+    if (pc && pc.signalingState !== 'stable') {
+      await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(() => {});
+      const queued = pendingIceCandidates.get(msg.from) || [];
+      pendingIceCandidates.delete(msg.from);
+      for (const cand of queued) await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+    }
+  } else if ((msg.type === 'rtc_ice' || msg.type === 'rtc-ice') && msg.to === peerId) {
+    const pc = rtcPeers.get(msg.from);
+    if (pc && pc.remoteDescription && msg.candidate) {
+      await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+    } else if (msg.candidate) {
+      if (!pendingIceCandidates.has(msg.from)) pendingIceCandidates.set(msg.from, []);
+      pendingIceCandidates.get(msg.from).push(msg.candidate);
+    }
+  }
+}
+
+function connectZenRoom(roomCode, useLocalFallback = false) {
   activeRoomCode = roomCode;
   knownRoomPeers.clear();
   pendingIceCandidates.clear();
+  for (const pc of rtcPeers.values()) { try { pc.close(); } catch {} }
+  rtcPeers.clear();
+  hostRelayDataChannels.clear();
   renderRealPeerRoster(1);
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-  if (roomWs) { try { roomWs.onclose = null; roomWs.close(); } catch {} }
+  if (roomWs) { try { roomWs.onclose = null; roomWs.onerror = null; roomWs.close(); } catch {} }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  roomWs = new WebSocket(`${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`);
-  roomWs.onopen = () => {
+  const nick = myAvatar?.display_name || '清衫居士';
+  const wsUrl = useLocalFallback
+    ? `${proto}//${window.location.host}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}`
+    : `${GLOBAL_SIGNAL_RELAY_WS}/ws/zen-room?room=${encodeURIComponent(roomCode)}&peer=${encodeURIComponent(peerId)}&name=${encodeURIComponent(nick)}&role=host`;
+  const ws = new WebSocket(wsUrl);
+  const rawSend = ws.send.bind(ws);
+  ws._rawSend = rawSend;
+  // Intercept roomWs.send: route ongoing room events over Host-Relayed WebRTC DataChannel first (zero Cloudflare traffic)!
+  ws.send = (data) => {
+    try {
+      const obj = JSON.parse(data);
+      const t = String(obj?.type || '');
+      if (t === 'hello' || t === 'presence' || t.startsWith('rtc_') || t.startsWith('rtc-') || t === 'ping') {
+        rawSend(data);
+        return;
+      }
+      let sentP2P = false;
+      for (const dc of hostRelayDataChannels.values()) {
+        if (dc.readyState === 'open') {
+          try { dc.send(data); sentP2P = true; } catch {}
+        }
+      }
+      if (!sentP2P && ws.readyState === 1) {
+        rawSend(JSON.stringify({ ...obj, viaFallback: true }));
+      }
+    } catch {
+      if (ws.readyState === 1) rawSend(data);
+    }
+  };
+  roomWs = ws;
+  let opened = false;
+  ws.onopen = () => {
+    opened = true;
     broadcastPresence();
     document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
     const hb = document.getElementById('zen-stage-hall-banner');
     if (hb) hb.textContent = `${currentSanctuary?.name || '共修禅室'} · ${roomCode}`;
   };
-  roomWs.onclose = () => {
-    if (activeRoomCode === roomCode) {
-      reconnectTimer = setTimeout(() => connectZenRoom(roomCode), 2500);
+  ws.onerror = () => {
+    if (!opened && !useLocalFallback) {
+      connectZenRoom(roomCode, true);
     }
   };
-  roomWs.onmessage = async (ev) => {
+  ws.onclose = () => {
+    if (activeRoomCode === roomCode) {
+      reconnectTimer = setTimeout(() => connectZenRoom(roomCode, useLocalFallback), 2500);
+    }
+  };
+  ws.onmessage = async (ev) => {
     let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-    if (msg.type === 'welcome') {
-      renderRealPeerRoster(msg.peer_count || 1);
-      if (msg.room_state) document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_state.total_chants || 0} 声`;
-      return;
-    }
-    if (msg.type === 'peer-joined') {
-      if (msg.peer && msg.peer !== peerId) {
-        if (!knownRoomPeers.has(msg.peer)) {
-          knownRoomPeers.set(msg.peer, { avatar: { display_name: '新入席同修' }, speaking: false });
-        }
-        renderRealPeerRoster(msg.peer_count);
-        broadcastPresence();
-        if (voiceActive && !rtcPeers.has(msg.peer)) startWebRtcOffer(msg.peer);
-      } else {
-        renderRealPeerRoster(msg.peer_count);
-      }
-      return;
-    }
-    if (msg.type === 'peer-left') {
-      knownRoomPeers.delete(msg.peer);
-      pendingIceCandidates.delete(msg.peer);
-      renderRealPeerRoster(msg.peer_count);
-      zen3d?.removeRemotePeer(msg.peer);
-      rtcPeers.get(msg.peer)?.close();
-      rtcPeers.delete(msg.peer);
-      return;
-    }
-    if (msg.type === 'incense' && msg.from !== peerId) {
-      roomIncenseCount++;
-      const pill = document.getElementById('zen-incense-total');
-      if (pill) pill.textContent = `🕯️ 共上 ${roomIncenseCount} 炷香`;
-      ringBell();
-      zen3d?.triggerIncense?.();
-      zen3d?.triggerBell();
-      appendRoomChat(msg.name || '同修', `🕯️ 敬上心香一炷 · ${msg.wish || '愿身心安乐'}`);
-      return;
-    }
-    if (msg.type === 'chant') {
-      if (typeof msg.room_total === 'number') document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_total} 声`;
-      if (msg.from !== peerId) {
-        strikeWoodblock();
-        appendRoomChat(msg.name || '同修', `共念「${msg.mantra || '南无阿弥陀佛'}」+${msg.delta || 1}`);
-      }
-      return;
-    }
-    if (msg.type === 'meditation' && msg.from !== peerId) {
-      if (msg.action === 'start') {
-        setTimerMinutes(msg.minutes || 20);
-        if (!state.timerRunning) toggleTimer();
-        appendRoomChat('共修', `🔔 同修发起了 ${msg.minutes || 20} 分钟同步静坐`);
-      }
-      return;
-    }
-    if (msg.from === peerId) return;
-    if (msg.type === 'presence') {
-      const assignedPose = remoteSeatPoseFor(msg.from);
-      knownRoomPeers.set(msg.from, { avatar: msg.avatar || { display_name: '同修' }, pose: assignedPose, speaking: Boolean(msg.speaking) });
-      renderRealPeerRoster();
-      zen3d?.upsertRemotePeer(msg.from, { avatar: msg.avatar, pose: assignedPose, speaking: Boolean(msg.speaking) });
-      if (voiceActive && !rtcPeers.has(msg.from) && (peerId < msg.from || !msg.speaking)) {
-        startWebRtcOffer(msg.from);
-      }
-    } else if (msg.type === 'chat') {
-      appendRoomChat(msg.name || '同修', msg.text || '');
-      zen3d?.showChatBubble?.(msg.text || '', msg.from);
-    } else if (msg.type === 'emote') {
-      const labels = { bow: '🙏 合十礼佛', meditate: '🧘 盘腿入定', incense: '🕯️ 敬上心香', bell: '🔔 击磬回向', tea: '🍵 奉茶结缘', lantern: '🪷 放莲花灯' };
-      zen3d?.triggerEmote?.(msg.emote || 'bow', msg.from);
-      appendRoomChat(msg.name || '同修', labels[msg.emote] || '🙏 随喜');
-    } else if (msg.type === 'layout' && Array.isArray(msg.layout)) {
-      zen3d?.loadLayout(msg.layout);
-    } else if (msg.type === 'rtc-offer' && msg.to === peerId) {
-      await handleWebRtcOffer(msg.from, msg.sdp);
-    } else if (msg.type === 'rtc-answer' && msg.to === peerId) {
-      const pc = rtcPeers.get(msg.from);
-      if (pc && pc.signalingState !== 'stable') {
-        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(() => {});
-        const queued = pendingIceCandidates.get(msg.from) || [];
-        pendingIceCandidates.delete(msg.from);
-        for (const cand of queued) await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
-      }
-    } else if (msg.type === 'rtc-ice' && msg.to === peerId) {
-      const pc = rtcPeers.get(msg.from);
-      if (pc && pc.remoteDescription && msg.candidate) {
-        await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
-      } else if (msg.candidate) {
-        if (!pendingIceCandidates.has(msg.from)) pendingIceCandidates.set(msg.from, []);
-        pendingIceCandidates.get(msg.from).push(msg.candidate);
-      }
-    }
+    await handleIncomingRoomMessage(msg);
   };
 }
 

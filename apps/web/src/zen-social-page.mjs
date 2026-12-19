@@ -1,789 +1,526 @@
 /**
- * DharmaGate Fullscreen 3D Cosmic Song-Dynasty Lotus Sanctuary (/zh/social)
- * 100vw x 100vh interactive 3D perspective canvas (mouse/touch orbit, breathing golden lotus mandala,
- * reflective moonlit lake, rising sky lanterns, incense light pillars, acoustic shockwaves)
- * paired with collapsible Apple VisionOS frosted-glass HUD & zero broken images.
+ * DharmaGate Unified 3D Temple Sanctuary & Host-Relayed WebRTC Co-Practice (/social, /zh/social)
+ * Uses the EXACT SAME Three.js 1,016-seat temple engine (zen3d.bundle.js) + 81-site paradigm mapping (sites_geo_81.js)
+ * as the Desktop App, connected via Single Global DO signaling + Host-Relayed WebRTC DataChannel & Pure-Voice Audio!
  */
-import { SONG_HERO_GATE_WEBP_PATH } from './homepage-hero-art.mjs';
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const RELAY_ORIGIN = 'https://dharmagate-zen-relay.boardx.workers.dev';
+const RELAY_WS = 'wss://dharmagate-zen-relay.boardx.workers.dev';
 
 export function isZenSocialPath(pathname) {
-  const clean = String(pathname || '').replace(/\/+$/, '') || '/';
+  const clean = pathname.replace(/\/+$/, '') || '/';
   return clean === '/zh/social' || clean === '/social' || clean === '/zen-social' || clean === '/zh/zen-social';
 }
 
 export function renderZenSocialPage(request) {
   const url = new URL(request.url);
-  const rawRoom = (url.searchParams.get('room') || url.searchParams.get('invite') || 'DG-SOUL-CHAN').trim();
-  const room = rawRoom.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'DG-SOUL-CHAN';
-
-  const safeHeaders = {
-    'content-type': 'text/html; charset=utf-8',
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-    'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'none';",
-  };
+  const rawRoom = (url.searchParams.get('room') || url.searchParams.get('invite') || 'DG-10-MAIN').trim().toUpperCase();
+  const room = rawRoom.replace(/[^A-Z0-9_-]/g, '').slice(0, 40) || 'DG-10-MAIN';
+  const siteMatch = room.match(/(DG-\d{2})/i);
+  const siteCode = siteMatch ? siteMatch[1].toUpperCase() : 'DG-10';
+  const requestedSpace = (url.searchParams.get('space') || '').trim().replace(/[^a-z0-9_]/gi, '').slice(0, 32);
 
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>达摩之门 · 3D 全屏莲华灵犀共修禅境（${esc(room)}）</title>
+<title>达摩之门 · 3D 千人共修道场（${esc(room)}）</title>
 <style>
-  :root {
-    --bg: #08120f;
-    --glass: rgba(11, 22, 18, 0.62);
-    --glass-strong: rgba(10, 20, 16, 0.78);
-    --border: rgba(223, 189, 126, 0.28);
-    --ink: #f6f1e6;
-    --muted: #b6c4ba;
-    --gold: #e6c47f;
-    --jade: #327a5b;
-    --cinnabar: #9e3f2b;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--ink);
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  /* FULLSCREEN 100vw x 100vh 3D COSMIC LOTUS SANCTUARY CANVAS */
-  #lotus-stage {
-    position: fixed; inset: 0; width: 100vw; height: 100vh;
-    display: block; z-index: 0; cursor: grab; touch-action: none;
-  }
-  #lotus-stage:active { cursor: grabbing; }
-
-  /* FLOATING VISIONOS TOP BAR */
-  .top-hud {
-    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    pointer-events: none;
-  }
-  .hud-pill-bar {
-    pointer-events: auto;
-    display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 7px 14px; border-radius: 999px;
-    background: var(--glass); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
-    border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  .seal {
-    display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
-    background: linear-gradient(135deg, #b34832, #872f1e); color: #f8f1e1;
-    font: 700 12px "Songti SC", Georgia, serif; flex-shrink: 0;
-  }
-  .brand-title { font: 600 15px/1 "Songti SC", Georgia, serif; color: #f7ebd2; letter-spacing: 0.06em; }
-  .pill {
-    font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
-    background: rgba(230, 196, 127, 0.14); border: 1px solid rgba(230, 196, 127, 0.34); color: var(--gold);
-    white-space: nowrap;
-  }
-  button, select, input, textarea {
-    font: inherit; color: var(--ink); border-radius: 999px;
-    border: 1px solid rgba(230, 196, 127, 0.28); background: rgba(255, 255, 255, 0.06);
-    padding: 6px 12px; cursor: pointer; transition: all 0.16s ease;
-  }
-  button:hover { background: rgba(230, 196, 127, 0.2); border-color: rgba(230, 196, 127, 0.65); transform: translateY(-1px); }
-  button.primary {
-    background: linear-gradient(135deg, #2f7556, #21573f); border-color: rgba(134, 239, 172, 0.45);
-    color: #fff; font-weight: 600;
-  }
-  button.primary:hover { background: linear-gradient(135deg, #388b66, #28694c); }
-  button.gold-btn {
-    background: linear-gradient(135deg, #d8a65c, #b58237); border-color: #f3d59c;
-    color: #16231d; font-weight: 700;
-  }
-  input, textarea { border-radius: 10px; cursor: text; background: rgba(8, 16, 13, 0.55); }
-
-  /* FLOATING POETIC VERSE & BREATH WHISPER (TOP-CENTER) */
-  .verse-whisper {
-    position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 15;
-    max-width: min(640px, calc(100vw - 32px)); text-align: center;
-    padding: 8px 18px; border-radius: 999px;
-    background: rgba(9, 18, 15, 0.48); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(230, 196, 127, 0.2); pointer-events: auto;
-    display: flex; align-items: center; gap: 10px;
-    transition: opacity 0.35s ease;
-  }
-  .verse-whisper blockquote {
-    margin: 0; font: 500 13.5px/1.45 "Songti SC", Georgia, serif; color: #f6ecd6; letter-spacing: 0.04em;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .orbit-hint {
-    position: fixed; left: 20px; bottom: 92px; z-index: 14;
-    font-size: 11.5px; color: rgba(246, 241, 230, 0.72);
-    padding: 5px 12px; border-radius: 999px; background: rgba(9, 18, 15, 0.46);
-    border: 1px solid rgba(230, 196, 127, 0.2); backdrop-filter: blur(10px);
-    pointer-events: none;
-  }
-
-  /* FLOATING COLLAPSIBLE RIGHT GLASS DRAWER (CHAT + MOOD + MOMENTS + FEEDBACK + R2 DOWNLOAD) */
-  .side-drawer {
-    position: fixed; top: 72px; right: 16px; bottom: 92px; width: min(360px, calc(100vw - 32px)); z-index: 18;
-    display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 14px;
-    border-radius: 18px; background: var(--glass-strong);
-    backdrop-filter: blur(24px) saturate(145%); -webkit-backdrop-filter: blur(24px) saturate(145%);
-    border: 1px solid var(--border); box-shadow: 0 20px 52px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.08);
-    transition: transform 0.32s cubic-bezier(.2,.85,.25,1), opacity 0.28s ease;
-  }
-  body.cinema-mode .side-drawer { transform: translateX(112%); opacity: 0; pointer-events: none; }
-  body.cinema-mode .verse-whisper { opacity: 0.55; }
-  .drawer-tabs { display: flex; gap: 5px; }
-  .drawer-tabs button { flex: 1; padding: 5px 8px; font-size: 12px; }
-  .drawer-tabs button.active { background: rgba(230, 196, 127, 0.22); border-color: var(--gold); color: #fff6df; }
-  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  #chat-log {
-    flex: 1; min-height: 120px; max-height: 210px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 6px; padding-right: 2px;
-  }
-  .msg {
-    padding: 7px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.5;
-    background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-  .msg strong { color: var(--gold); }
-  .dl-card {
-    display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px;
-    background: linear-gradient(135deg, rgba(46, 78, 66, 0.45), rgba(22, 38, 32, 0.65));
-    border: 1px solid rgba(230, 196, 127, 0.34);
-  }
-  .dl-card img { width: 58px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
-
-  /* FLOATING BOTTOM-CENTER AAA GAME ACTION DOCK */
-  .bottom-dock {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 22;
-    max-width: calc(100vw - 24px);
-    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
-    padding: 7px 12px; border-radius: 999px;
-    background: rgba(10, 21, 17, 0.78); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid rgba(230, 196, 127, 0.38);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    scrollbar-width: none;
-  }
-  .bottom-dock::-webkit-scrollbar { display: none; }
-  .bottom-dock button, .bottom-dock select { flex-shrink: 0; font-size: 12px; padding: 5px 9px; white-space: nowrap; }
-  .dock-timer {
-    font: 600 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--gold); letter-spacing: 0.05em; padding: 0 4px; flex-shrink: 0;
-  }
-  .dock-sep { width: 1px; height: 22px; background: rgba(230, 196, 127, 0.24); flex-shrink: 0; }
-  .lotus-float {
-    position: fixed; pointer-events: none; z-index: 90; font-size: 14px; font-weight: 600;
-    color: #ffe39e; text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-    animation: floatUp 1.3s ease-out forwards;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
-    100% { opacity: 0; transform: translate(-50%, -68px) scale(1.15); }
-  }
-  @media (max-width: 720px) {
-    .top-hud { top: 8px; left: 8px; right: 8px; }
-    .hud-pill-bar { padding: 5px 10px; gap: 6px; }
-    .verse-whisper { display: none; }
-    .orbit-hint { display: none; }
-    .side-drawer { top: 58px; right: 8px; left: 8px; width: auto; bottom: 76px; }
-    .bottom-dock { bottom: 10px; padding: 7px 10px; gap: 5px; }
-  }
+:root{--bg:#06110d;--panel:rgba(10,23,18,0.82);--gold:#e8c783;--jade:#9ef0c0;--ink:#f2ede2;--muted:#9fb2a7;--line:rgba(223,189,126,0.28)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.5 "PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#zen-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:grab}
+#zen-canvas:active{cursor:grabbing}
+.hud-top{position:fixed;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:20;pointer-events:none;flex-wrap:wrap}
+.hud-top>*{pointer-events:auto}
+.pill-bar{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,0.45)}
+.seal{width:24px;height:24px;border-radius:7px;background:linear-gradient(145deg,#a33725,#6c1f14);border:1px solid var(--gold);color:#f9ebd0;display:inline-flex;align-items:center;justify-content:center;font:600 13px/1 "Songti SC",serif}
+.badge{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(223,189,126,0.22);color:#e6d4ad}
+.badge.live{color:var(--jade);border-color:rgba(158,240,192,0.4);background:rgba(30,90,64,0.32)}
+.badge.p2p{color:#ffd98a;border-color:rgba(232,199,131,0.45);background:rgba(130,90,28,0.28)}
+button{appearance:none;border:1px solid var(--line);background:rgba(15,31,24,0.82);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.16s}
+button:hover{border-color:var(--gold);transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,#25684d,#1a4b37);border-color:rgba(158,240,192,0.5);color:#f3faf5;font-weight:600}
+button.gold{background:linear-gradient(135deg,#c99f54,#9b7232);border-color:#f3d89c;color:#141008;font-weight:700}
+.left-panel{position:fixed;top:68px;left:14px;bottom:76px;width:308px;max-width:calc(100vw - 28px);background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:18;box-shadow:0 24px 60px rgba(0,0,0,0.55);overflow-y:auto}
+.left-panel.collapsed{display:none}
+.sec-card{background:rgba(255,255,255,0.035);border:1px solid rgba(223,189,126,0.16);border-radius:13px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.peer-list{display:flex;flex-direction:column;gap:5px;max-height:110px;overflow-y:auto}
+.peer-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,0.04);font-size:12px}
+.chat-log{flex:1;min-height:110px;max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;padding-right:4px}
+.chat-msg{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,0.045);border:1px solid rgba(223,189,126,0.12);line-height:1.45}
+.chat-msg strong{color:var(--gold)}
+.chat-form{display:flex;gap:6px}
+.chat-form input{flex:1;min-width:0;background:rgba(0,0,0,0.34);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--ink);font-size:12.5px;outline:none}
+.chat-form input:focus{border-color:var(--jade)}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,0.55);z-index:20;max-width:calc(100vw - 24px);overflow-x:auto}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(16,42,31,0.94);border:1px solid var(--jade);color:#e9faf0;font-size:12.5px;z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1}
+@media(max-width:720px){.left-panel{width:calc(100vw - 28px);bottom:76px;max-height:48vh;top:auto}}
 </style>
 </head>
 <body>
-  <!-- FULLSCREEN 100vw x 100vh INTERACTIVE 3D COSMIC SONG-DYNASTY LOTUS SANCTUARY -->
-  <canvas id="lotus-stage" aria-label="3D 全屏宋风星海莲池共修禅境"></canvas>
+<canvas id="zen-canvas"></canvas>
 
-  <!-- FLOATING TOP HUD -->
-  <header class="top-hud">
-    <div class="hud-pill-bar">
-      <a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
-        <span class="seal">门</span>
-        <span class="brand-title">达摩之门 · 3D 莲华灵犀</span>
-      </a>
-      <span class="pill">房间 ${esc(room)}</span>
-      <span class="pill" id="incense-badge">共上 0 炷香</span>
-      <span class="pill" id="breath-pill" style="color:#9ef0c0;border-color:rgba(134,239,172,0.35);">吸气 · 安住当下</span>
-    </div>
-    <div class="hud-pill-bar">
-      <button type="button" onclick="toggleCinemaMode()" id="cinema-btn" title="收起侧栏进入 100% 纯净全屏 3D 禅境">⛶ 纯净全屏</button>
-      <button type="button" onclick="copyShare()">邀请好友</button>
-      <a href="/downloads/DharmaGate-v1.5.0-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold-btn">⬇ Mac 客户端 (R2)</button></a>
-    </div>
-  </header>
+<div class="hud-top">
+  <div class="pill-bar">
+    <span class="seal">门</span>
+    <strong id="site-title" style="font:600 14px/1 'Songti SC',serif;color:#f6e6c4;">达摩之门 · ${esc(room)}</strong>
+    <span class="badge live" id="peer-count-badge">🟢 1/1000 在席</span>
+    <span class="badge p2p" id="relay-mode-badge">⚡ 连接房主中继…</span>
+    <span class="badge" id="timer-badge">20:00</span>
+  </div>
+  <div class="pill-bar">
+    <button type="button" onclick="setCamera('aerial')">🦅 千人鸟瞰</button>
+    <button type="button" onclick="setCamera('courtyard')">🏛️ 中庭</button>
+    <button type="button" onclick="setCamera('cushion')">🪷 禅席</button>
+    <button type="button" onclick="togglePanel()">面板</button>
+    <button type="button" onclick="copyInvite()">🔗 邀请同修</button>
+    <a href="/downloads/DharmaGate-v1.5.1-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+  </div>
+</div>
 
-  <!-- FLOATING POETIC DAILY VERSE WHISPER -->
-  <div class="verse-whisper" id="verse-whisper">
-    <span class="seal" style="width:20px;height:20px;font-size:10px;">正</span>
-    <span id="web-verse-src" style="font-size:11px;color:var(--gold);white-space:nowrap;">《金刚经》</span>
-    <blockquote id="web-verse-txt">「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」</blockquote>
-    <button type="button" style="padding:2px 8px;font-size:11px;" onclick="rotateWebVerse()" title="换一偈">↻</button>
+<aside class="left-panel" id="left-panel">
+  <div class="sec-card">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="color:var(--gold);font-size:13px;">房间 ${esc(room)}</strong>
+      <span id="role-pill" class="badge" style="font-size:11px;">同步中</span>
+    </div>
+    <div class="row" style="font-size:12px;color:var(--muted);justify-content:space-between;">
+      <span>🕯️ 共上 <strong id="incense-num" style="color:#f5dba1;">0</strong> 炷香</span>
+      <span>📿 共念 <strong id="chant-num" style="color:#9ef0c0;">0</strong> 声</span>
+    </div>
+    <button type="button" class="primary" id="start-sit-btn" onclick="startSyncedMeditation()">🔔 全房同步静坐 · 入定（20分）</button>
+    <div class="grid-2">
+      <button type="button" id="voice-btn" onclick="toggleVoice()">🎙️ 纯语音连麦</button>
+      <button type="button" onclick="doRitual('incense')">🕯️ 敬香发愿</button>
+      <button type="button" onclick="doRitual('chant')">📿 同步木鱼念佛</button>
+      <button type="button" onclick="doRitual('bell')">🔔 击引磬</button>
+    </div>
   </div>
 
-  <div class="orbit-hint">✦ 拖拽任意处 360° 环视星海莲池 · 点击发光莲座落座 · 点击上方「纯净全屏」隐去面板</div>
-
-  <!-- FLOATING COLLAPSIBLE VISIONOS GLASS DRAWER -->
-  <aside class="side-drawer" id="side-drawer" aria-label="禅室共语、佛友瞬间与 AI 反馈">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <div style="display:flex;align-items:center;gap:9px;">
-        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" style="flex-shrink:0;">
-          <defs><radialGradient id="aiG" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#ffe7a8"/><stop offset="100%" stop-color="#2e5947"/></radialGradient></defs>
-          <circle cx="20" cy="20" r="19" fill="url(#aiG)" stroke="#e6c47f" stroke-width="1.5"/>
-          <text x="20" y="25" text-anchor="middle" fill="#16261f" font-size="16" font-weight="700" font-family="Songti SC, serif">玄</text>
-        </svg>
-        <div>
-          <strong style="font:600 14.5px/1.2 'Songti SC',serif;color:#f7ebd2;display:block;">玄奘小沙弥 · AI 善知识</strong>
-          <small style="color:var(--muted);font-size:11.5px;">四圣谛 · 缘起中道 · 3D 莲池共修陪伴</small>
-        </div>
-      </div>
-      <button type="button" style="padding:3px 9px;font-size:11.5px;" onclick="toggleCinemaMode()">收起</button>
+  <div class="sec-card">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="font-size:12px;color:#9ef0c0;">🪷 同堂共修莲友（实时 3D 同席）</strong>
+      <input id="nick-input" value="" placeholder="法名/昵称" style="width:92px;background:rgba(0,0,0,0.3);border:1px solid var(--line);border-radius:8px;padding:3px 7px;color:var(--ink);font-size:11.5px;" onchange="updateNick()">
     </div>
+    <div class="peer-list" id="peer-list"></div>
+  </div>
 
-    <!-- Mood Match -->
-    <div class="row" style="gap:4px;">
-      <span style="font-size:11.5px;color:var(--gold);">此刻心境：</span>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="pickMood('焦虑浮躁','心无挂碍，无挂碍故，无有恐怖 — 先共坐 10 分钟观息。')">🌫️ 焦虑</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="pickMood('疲惫倦怠','其国众生，无有众苦，但受诸乐 — 放一盏莲灯温柔休息。')">🌙 疲惫</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="pickMood('感恩祈福','发心供养三宝、慈悲众生，其福无量 — 敬上一炷心香！')">🕯️ 祈福</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="pickMood('澄明欢喜','随处作主，立处皆真 — 吃茶去，和同修聊两句！')">🪷 欢喜</button>
+  <div class="sec-card" style="flex:1;">
+    <strong style="font-size:12px;color:var(--gold);">💬 轻声共语（WebRTC 房主 P2P 中继）</strong>
+    <div class="chat-log" id="chat-log">
+      <div class="chat-msg"><strong>道场知客</strong>：已加载与客户端完全一致的 1,016 席千人 3D 寺庙实景。所有聊天、上香、同步打坐与语音均优先经房主电脑 WebRTC 直连中继。</div>
     </div>
-    <div id="mood-card" style="padding:7px 10px;border-radius:10px;background:rgba(230,196,127,0.12);border:1px solid var(--border);font-size:12px;display:none;"></div>
-
-    <!-- Quick Emotes & AI Host -->
-    <div class="row" style="gap:4px;">
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="aiIcebreaker()">✨ AI 破冰</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="sendMsg('🙏 合十礼佛')">🙏 合十</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="sendMsg('🍵 奉茶结缘')">🍵 奉茶</button>
-      <button type="button" style="font-size:11px;padding:3px 8px;" onclick="sendMsg('阿弥陀佛 🙏')">阿弥陀佛</button>
-    </div>
-
-    <div id="chat-log">
-      <div class="msg"><strong>玄奘小沙弥 (AI)</strong>：欢迎来到全屏 3D 星海莲池（${esc(room)}）！拖拽画面可 360° 环视莲池，点下方「一起上香」「放莲灯」即刻绽放全屏光影。</div>
-    </div>
-    <form id="chat-form" class="row" style="flex-wrap:nowrap;">
-      <input id="chat-in" placeholder="发一句轻声问候或分享当下心得…" style="flex:1;min-width:0;padding:6px 10px;font-size:12.5px;">
-      <button class="primary" type="submit" style="padding:6px 12px;font-size:12.5px;">发送</button>
+    <form class="chat-form" onsubmit="sendChat(event)">
+      <input id="chat-input" placeholder="轻声问候同修（如：阿弥陀佛）…" maxlength="200">
+      <button type="submit" class="primary" style="padding:6px 12px;">发送</button>
     </form>
+  </div>
+</aside>
 
-    <!-- Moments -->
-    <div style="border-top:1px solid rgba(230,196,127,0.18);padding-top:9px;">
-      <div style="font:600 13px 'Songti SC',serif;color:var(--gold);margin-bottom:6px;">🪷 佛友瞬间精选 · 宋代四雅</div>
-      <div class="msg"><strong>慧明行者</strong>：今晨在松风禅堂共坐 20 分钟，开静引磬响起那一刻特别清凉。<button type="button" style="float:right;padding:1px 7px;font-size:11px;" onclick="webRejoice(this)">🙏 随喜</button></div>
-      <div class="msg" style="margin-top:5px;"><strong>青莲居士</strong>：晚课放了一盏莲花灯，愿十方同修身心安乐。<button type="button" style="float:right;padding:1px 7px;font-size:11px;" onclick="webRejoice(this)">🙏 随喜</button></div>
-    </div>
+<div class="dock">
+  <button type="button" onclick="doRitual('bow')">🙏 合十</button>
+  <button type="button" onclick="doRitual('sit')">🧘 入定</button>
+  <button type="button" onclick="doRitual('incense')">🕯️ 上香</button>
+  <button type="button" onclick="doRitual('bell')">🔔 击磬</button>
+  <button type="button" onclick="doRitual('tea')">🍵 奉茶</button>
+  <button type="button" onclick="doRitual('lantern')">🪷 放灯</button>
+</div>
 
-    <!-- Desktop Client R2 Download Card (ZERO broken images — uses verified R2/Cloudflare WebP!) -->
-    <div class="dl-card">
-      <img src="${SONG_HERO_GATE_WEBP_PATH}" alt="达摩之门离线客户端">
-      <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
-        <strong style="color:#f6e7c8;display:block;font-size:12.5px;">达摩之门 Mac / Win 离线客户端 v1.5.0</strong>
-        4,885 部全本经藏 · 3D 宋风禅堂 · 米字格抄经
-        <a href="/downloads/DharmaGate-v1.5.0-macOS-arm64.zip" download style="color:var(--gold);display:inline-block;margin-left:4px;font-weight:600;">R2 高速下载 ⬇</a>
-      </div>
-    </div>
+<div class="toast" id="toast"></div>
+<div id="remote-audios" style="display:none"></div>
 
-    <!-- Voice / Text AI Feedback -->
-    <div id="feedback" style="padding:10px;border-radius:12px;background:rgba(230,196,127,0.08);border:1px solid rgba(230,196,127,0.3);">
-      <div class="row" style="justify-content:space-between;margin-bottom:5px;">
-        <strong style="font-size:12.5px;color:#f6e7c8;">🎙️ 语音 / 文字 · AI 反馈台</strong>
-        <button type="button" id="web-fb-rec" style="font-size:11px;padding:2px 8px;" onclick="toggleWebFeedbackVoice()">🎙️ 口述</button>
-      </div>
-      <textarea id="web-fb-input" rows="2" placeholder="口述或输入您的建议，AI 自动归类并生成结构化需求…" style="width:100%;padding:6px 8px;font-size:12px;resize:vertical;"></textarea>
-      <div class="row" style="justify-content:flex-end;margin-top:5px;">
-        <button type="button" class="primary" style="font-size:11.5px;padding:4px 10px;" onclick="analyzeWebFeedback()">✨ AI 生成结构化需求</button>
-      </div>
-      <div id="web-fb-out" style="display:none;margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(10,20,16,0.78);border:1px solid var(--border);font-size:11.5px;line-height:1.5;"></div>
-    </div>
-  </aside>
-
-  <!-- FLOATING BOTTOM-CENTER AAA GAME ACTION DOCK -->
-  <nav class="bottom-dock" aria-label="3D 全屏法仪与同步打坐控制栏">
-    <button type="button" class="primary" onclick="offerIncense(this)">🕯️ 一起上香</button>
-    <button type="button" onclick="launchLantern(this)">🪷 放莲灯</button>
-    <button type="button" onclick="playWebSacred('bowl')">🥣 藏钵</button>
-    <button type="button" onclick="strikeYinqing(this)">🔔 敲引磬</button>
-    <button type="button" onclick="shakeWebFortune(this)">🏮 摇正见签</button>
-    <button type="button" id="web-alpha-btn" onclick="toggleWebBinaural()">🧠 α 10Hz</button>
-    <span class="dock-sep" aria-hidden="true"></span>
-    <span class="dock-timer" id="co-timer">20:00</span>
-    <select id="co-mins" aria-label="静坐时长" style="padding:5px 8px;"><option value="10">10分</option><option value="15">15分</option><option value="20" selected>20分</option><option value="30">30分</option></select>
-    <button class="gold-btn" type="button" id="co-start-btn" onclick="toggleTimer()">开始同步打坐</button>
-  </nav>
-
+<script src="${RELAY_ORIGIN}/assets/sites_geo_81.js"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js"></script>
 <script>
-const roomCode = ${JSON.stringify(room)};
-const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dg-social-' + roomCode) : null;
-const WEB_VERSES = [
-  ['《金刚经》', '「应无所住而生其心。凡所有相，皆是虚妄；若见诸相非相，即见如来。」'],
-  ['《心经》', '「照见五蕴皆空，度一切苦厄。色不异空，空不异色。」'],
-  ['《中论》', '「众因缘生法，我说即是空，亦为是假名，亦是中道义。」'],
-  ['《四谛经》', '「如实知苦、知苦集、知苦灭、知苦灭道，是为正见。」'],
-];
-let wvIdx = 0, incenseCount = 0, timerHandle = null, sec = 20 * 60;
-let webAc = null, webBinNodes = [], webBinOn = false, webFbRec = null;
+const ROOM_CODE = ${JSON.stringify(room)};
+const SITE_CODE = ${JSON.stringify(siteCode)};
+const REQ_SPACE = ${JSON.stringify(requestedSpace)};
+const RELAY_WS = ${JSON.stringify(RELAY_WS)};
+const MY_PEER_ID = 'web_' + Math.random().toString(36).slice(2, 9);
+let myName = localStorage.getItem('dg_web_nick') || ('清风居士-' + MY_PEER_ID.slice(-3).toUpperCase());
+document.getElementById('nick-input').value = myName;
 
-function toggleCinemaMode() {
-  const on = document.body.classList.toggle('cinema-mode');
-  const btn = document.getElementById('cinema-btn');
-  if (btn) btn.textContent = on ? '💬 展开面板' : '⛶ 纯净全屏';
+let engine = null;
+let ws = null;
+let hostPeerId = null;
+let isHost = false;
+let peers = [];
+let incenseCount = 0;
+let chantCount = 0;
+let timerInterval = null;
+let localStream = null;
+let voiceOn = false;
+
+// Host-Relayed WebRTC Star Topology:
+// - If I am Host: peerConns holds connections to every Guest; I receive events on their DataChannel and fan out to all other Guests!
+// - If I am Guest: peerConns holds 1 direct WebRTC connection to the Room Host!
+const peerConns = new Map(); // remotePeerId -> { pc, dc, pendingIce: [] }
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
 }
-function rotateWebVerse() {
-  wvIdx = (wvIdx + 1) % WEB_VERSES.length;
-  document.getElementById('web-verse-src').textContent = WEB_VERSES[wvIdx][0];
-  document.getElementById('web-verse-txt').textContent = WEB_VERSES[wvIdx][1];
-}
-function spawnFloatTag(el, txt) {
-  const r = el?.getBoundingClientRect?.() || { left: window.innerWidth / 2, top: window.innerHeight - 90, width: 0 };
-  const d = document.createElement('div');
-  d.className = 'lotus-float'; d.textContent = txt || '🪷 随喜 +1';
-  d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top - 10) + 'px';
-  document.body.appendChild(d); setTimeout(() => d.remove(), 1300);
-}
-function addLog(name, text) {
+
+function appendChat(author, text) {
   const log = document.getElementById('chat-log');
-  if (!log) return;
-  const d = document.createElement('div'); d.className = 'msg';
-  d.innerHTML = '<strong>' + String(name).replace(/</g,'&lt;') + '</strong>：' + String(text).replace(/</g,'&lt;');
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
-}
-function sendMsg(text) {
-  if (!text) return;
-  addLog('行者', text);
-  bc?.postMessage({ type: 'chat', name: '行者', text });
-}
-document.getElementById('chat-form').onsubmit = (e) => {
-  e.preventDefault();
-  const inp = document.getElementById('chat-in');
-  const t = (inp.value || '').trim();
-  if (!t) return;
-  inp.value = '';
-  sendMsg(t);
-};
-function pickMood(mood, tip) {
-  const box = document.getElementById('mood-card');
-  if (box) { box.style.display = 'block'; box.innerHTML = '<strong style="color:var(--gold);">✦ 心境对治 · ' + mood + '</strong><div style="margin-top:2px;">' + tip + '</div>'; }
-  addLog('玄奘小沙弥 (AI)', '感应到你此刻「' + mood + '」：' + tip);
-}
-function webRejoice(btn) {
-  spawnFloatTag(btn, '🪷 随喜功德 +1');
-  playWebSacred('yinqing');
-  btn.textContent = '🙏 已随喜';
-}
-function aiIcebreaker() {
-  const lines = [
-    '欢迎各位同修齐聚全屏星海莲池！请先轻点「一起上香」，再放一盏心愿莲灯。',
-    '《金刚经》云：「应无所住而生其心。」愿今夜 20 分钟共坐，放下万缘，轻安自在。',
-  ];
-  addLog('玄奘小沙弥 (AI)', lines[Math.floor(Math.random() * lines.length)]);
-}
-function copyShare() {
-  const text = '诚邀同修进入达摩之门 3D 全屏莲池禅境一起上香打坐 · 房间：' + roomCode + ' · ' + location.href;
-  navigator.clipboard?.writeText(text).catch(()=>{});
-  addLog('系统', '✓ 已复制共修邀请链接，可直接分享给好友');
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  div.innerHTML = '<strong>' + String(author).replace(/</g,'&lt;') + '</strong>：' + String(text).replace(/</g,'&lt;');
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
 }
 
-// --- Sacred WebAudio Engine ---
-function playWebSacred(kind) {
-  try {
-    if (!webAc) webAc = new (window.AudioContext || window.webkitAudioContext)();
-    if (webAc.state === 'suspended') webAc.resume();
-    const now = webAc.currentTime;
-    const map = {
-      yinqing: [[2093, 0.22, 4.4], [2096.2, 0.14, 4.0], [4186, 0.06, 2.8]],
-      bowl: [[136.1, 0.30, 7.2], [137.4, 0.18, 6.8], [375, 0.10, 4.8]],
-      mokugyo: [[520, 0.24, 0.09], [1040, 0.10, 0.06]],
-    };
-    (map[kind] || map.yinqing).forEach(([f, a, d]) => {
-      const o = webAc.createOscillator(), g = webAc.createGain();
-      o.type = kind === 'mokugyo' ? 'triangle' : 'sine';
-      o.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(0.0005, now);
-      g.gain.linearRampToValueAtTime(a, now + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
-      o.connect(g).connect(webAc.destination); o.start(now); o.stop(now + d + 0.05);
-    });
-  } catch {}
-}
-function strikeYinqing(btn) {
-  playWebSacred('yinqing');
-  spawnShockwave(0, 0, '#ffe49e', 2.4);
-  if (btn) spawnFloatTag(btn, '🔔 清越引磬');
-}
-function offerIncense(btn) {
-  incenseCount++;
-  document.getElementById('incense-badge').textContent = '共上 ' + incenseCount + ' 炷香';
-  playWebSacred('bowl');
-  triggerIncensePillar();
-  spawnFloatTag(btn, '🕯️ 敬香祈福 · 光柱冲霄');
-  addLog('行者', '🕯️ 敬上一炷心香，愿十方众生身心安乐。');
-  bc?.postMessage({ type: 'incense' });
-}
-function launchLantern(btn) {
-  playWebSacred('yinqing');
-  for (let i = 0; i < 4; i++) spawnSkyLantern((Math.random() - 0.5) * 320, 0);
-  spawnShockwave(0, 0, '#9ef0c0', 1.8);
-  spawnFloatTag(btn, '🪷 放飞祈福莲灯');
-  addLog('行者', '🪷 在星海莲池放飞了一盏祈福莲灯。');
-}
-function shakeWebFortune(btn) {
-  const slips = [
-    '上上签 · 应无所住：今日遇事轻拿轻放，心无挂碍即得轻安。',
-    '上吉签 · 随处作主：不随烦恼起舞，当下观呼吸三息即见清明。',
-    '妙慧签 · 缘起中道：善待每一次相遇，敬一盏茶、赞叹一位同修。',
-  ];
-  playWebSacred('bowl');
-  spawnPetalShower(36);
-  const pick = slips[Math.floor(Math.random() * slips.length)];
-  spawnFloatTag(btn, '🏮 摇得正见禅签');
-  addLog('宋代禅签', '🏮 ' + pick);
-}
-function toggleWebBinaural() {
-  const btn = document.getElementById('web-alpha-btn');
-  if (webBinOn) {
-    webBinNodes.forEach(n => { try { n.stop(); } catch {} });
-    webBinNodes = []; webBinOn = false;
-    if (btn) btn.textContent = '🧠 α 10Hz';
-    return;
+function init3D() {
+  const geo = (window.DG_SITES_GEO_81 || {})[SITE_CODE] || { spaceId: 'zhulin', spaceName: '曹溪竹林祖庭堂', lighting: 'dawn' };
+  const spaceId = REQ_SPACE || geo.spaceId || 'zhulin';
+  const lighting = geo.lighting || 'dawn';
+  document.getElementById('site-title').textContent = SITE_CODE + ' · ' + (geo.spaceName || ROOM_CODE);
+  const canvas = document.getElementById('zen-canvas');
+  if (typeof window.createZen3DEngine === 'function') {
+    engine = window.createZen3DEngine(canvas, {});
+    engine.setSpace(spaceId);
+    engine.setLighting(lighting);
+    engine.setViewMode('aerial');
+    setTimeout(() => engine?.setViewMode?.('courtyard'), 350);
   }
-  try {
-    if (!webAc) webAc = new (window.AudioContext || window.webkitAudioContext)();
-    if (webAc.state === 'suspended') webAc.resume();
-    const g = webAc.createGain(); g.gain.value = 0.045; g.connect(webAc.destination);
-    [[216, -1], [226, 1]].forEach(([f, p]) => {
-      const o = webAc.createOscillator(), pan = webAc.createStereoPanner();
-      o.frequency.value = f; pan.pan.value = p;
-      o.connect(pan).connect(g); o.start(); webBinNodes.push(o);
-    });
-    webBinOn = true;
-    if (btn) btn.textContent = '🧠 α 10Hz · 开';
-    addLog('声场', '🎧 已开启科学 α 10Hz 双耳节拍（216/226Hz），建议佩戴耳机止观专注');
-  } catch {}
 }
-function toggleTimer() {
-  const btn = document.getElementById('co-start-btn');
-  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; btn.textContent = '继续打坐'; return; }
-  if (sec <= 0 || btn.textContent === '开始同步打坐') sec = (Number(document.getElementById('co-mins')?.value) || 20) * 60;
-  strikeYinqing();
-  btn.textContent = '暂停打坐';
-  timerHandle = setInterval(() => {
-    sec = Math.max(0, sec - 1);
-    const m = String(Math.floor(sec / 60)).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
-    document.getElementById('co-timer').textContent = m + ':' + s;
-    if (sec === 0) {
-      clearInterval(timerHandle); timerHandle = null;
-      btn.textContent = '开始同步打坐';
-      playWebSacred('bowl'); spawnPetalShower(48);
-      addLog('共修', '🔔 本次同步静坐圆满，愿以此功德回向十方众生！');
+
+function setCamera(mode) { engine?.setViewMode?.(mode); }
+function togglePanel() { document.getElementById('left-panel').classList.toggle('collapsed'); }
+
+const renderedRemoteIds = new Set();
+function seatPoseForIndex(idx) {
+  const angle = ((idx % 10) / 10) * Math.PI * 2 + 0.35;
+  const r = 1.95;
+  return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
+}
+
+function renderRoster() {
+  document.getElementById('peer-count-badge').textContent = '🟢 ' + Math.max(1, peers.length) + '/1000 在席';
+  document.getElementById('role-pill').textContent = isHost ? '👑 本机为房主中继' : '🪷 已连入房主中继';
+  const box = document.getElementById('peer-list');
+  box.innerHTML = peers.map(p => {
+    const me = p.peer === MY_PEER_ID ? '（我）' : '';
+    const crown = p.peer === hostPeerId ? '👑 ' : '🪷 ';
+    return '<div class="peer-item"><span>' + crown + String(p.name || '行者').replace(/</g,'&lt;') + me + '</span><span style="color:#9ef0c0;font-size:11px;">席位 #' + ((p.seat || 0) + 1) + '</span></div>';
+  }).join('');
+  // Sync real remote 3D avatars into the Three.js scene via upsertRemotePeer / removeRemotePeer!
+  if (engine && typeof engine.upsertRemotePeer === 'function') {
+    const currentRemotes = new Set();
+    peers.filter(p => p.peer !== MY_PEER_ID).forEach((p, i) => {
+      currentRemotes.add(p.peer);
+      renderedRemoteIds.add(p.peer);
+      engine.upsertRemotePeer(p.peer, {
+        avatar: p.avatar || { display_name: p.name || '同修行者', robe: 'qing_shan' },
+        pose: (p.pose && typeof p.pose === 'object') ? p.pose : seatPoseForIndex(typeof p.seat === 'number' ? p.seat : (i + 1)),
+        speaking: false,
+      });
+    });
+    for (const oldId of [...renderedRemoteIds]) {
+      if (!currentRemotes.has(oldId)) {
+        engine.removeRemotePeer?.(oldId);
+        renderedRemoteIds.delete(oldId);
+      }
     }
-  }, 1000);
-}
-function toggleWebFeedbackVoice() {
-  const btn = document.getElementById('web-fb-rec'), inp = document.getElementById('web-fb-input');
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { addLog('反馈', '当前浏览器不支持内置语音转写，请直接输入文字由 AI 归类。'); inp?.focus(); return; }
-  if (webFbRec) { try { webFbRec.stop(); } catch {} webFbRec = null; if (btn) btn.textContent = '🎙️ 口述'; return; }
-  const rec = new SR(); rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true;
-  webFbRec = rec; if (btn) btn.textContent = '⏹ 停止';
-  rec.onresult = (ev) => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; if (inp) inp.value = t; };
-  rec.onend = () => { webFbRec = null; if (btn) btn.textContent = '🎙️ 口述'; };
-  try { rec.start(); } catch {}
-}
-function analyzeWebFeedback() {
-  const txt = (document.getElementById('web-fb-input')?.value || '').trim();
-  const out = document.getElementById('web-fb-out');
-  if (!txt || !out) return;
-  const low = txt.toLowerCase();
-  const cat = /崩溃|打不开|报错|bug|错误/.test(low) ? '缺陷反馈 (Bug)'
-    : /声音|引磬|藏钵|木鱼|脑波|咒/.test(low) ? '声学与法器'
-    : /3d|道场|共修|全屏|动画|社交/.test(low) ? '3D 社交与道场'
-    : /经|ai|模型/.test(low) ? '经藏与 AI 质量' : '界面体验 (UX)';
-  out.style.display = 'block';
-  out.innerHTML = '<strong style="color:var(--gold);">[' + cat + ' · P1 高]</strong> 结构化需求已提炼：' + txt.replace(/</g,'&lt;');
-  addLog('AI 反馈台', '✓ 已归类为「' + cat + '」');
-}
-
-// ============================================================================
-// FULLSCREEN 100vw x 100vh 3D COSMIC SONG-DYNASTY LOTUS SANCTUARY ENGINE
-// ============================================================================
-const cv = document.getElementById('lotus-stage');
-const ctx = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-function resizeCanvas() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-// Interactive 3D Orbit Camera
-let camYaw = 0.25, targetYaw = 0.25, camPitch = 0.34, targetPitch = 0.34;
-let dragging = false, lastX = 0, lastY = 0, activeSeat = 0;
-cv.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-window.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  targetYaw += (e.clientX - lastX) * 0.005;
-  targetPitch = Math.max(0.14, Math.min(0.68, targetPitch + (e.clientY - lastY) * 0.003));
-  lastX = e.clientX; lastY = e.clientY;
-});
-window.addEventListener('pointerup', () => { dragging = false; });
-
-// 3D Projection Helper
-function project3D(x, y, z) {
-  const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
-  const rx = x * cy - z * sy;
-  const rz = x * sy + z * cy;
-  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-  const ry = y * cp - rz * sp;
-  const depth = y * sp + rz * cp + 680;
-  const fov = Math.min(W, H) * 0.92;
-  const scale = fov / Math.max(120, depth);
-  const centerX = document.body.classList.contains('cinema-mode') || W < 720 ? W * 0.5 : W * 0.39;
-  return { x: centerX + rx * scale, y: H * 0.56 - ry * scale, s: scale, d: depth };
-}
-
-// Stars, Fireflies, Sky Lanterns, Shockwaves, Incense Pillars & Petals
-const stars = Array.from({ length: 160 }, (_, i) => ({
-  x: ((i * 197.3) % 100) / 100, y: ((i * 83.7) % 52) / 100,
-  r: (i % 4 === 0 ? 1.8 : 0.9), ph: i * 0.41, sp: 0.8 + (i % 5) * 0.35
-}));
-const fireflies = Array.from({ length: 54 }, (_, i) => ({
-  a: (i / 54) * Math.PI * 2, r: 120 + (i % 7) * 58, y: 18 + (i % 5) * 34,
-  sp: 0.14 + (i % 4) * 0.06, ph: i * 0.9
-}));
-const skyLanterns = Array.from({ length: 9 }, (_, i) => ({
-  x: (Math.random() - 0.5) * 620, y: 60 + i * 38, z: (Math.random() - 0.5) * 420,
-  vy: 0.22 + (i % 3) * 0.08, ph: i * 1.1
-}));
-const shockwaves = [];
-const pillars = [];
-const petals = [];
-
-function spawnShockwave(x, z, color, maxScale = 2.0) {
-  shockwaves.push({ x, z, color, age: 0, maxScale });
-}
-function spawnSkyLantern(x, z) {
-  skyLanterns.push({ x, y: 10, z, vy: 0.65 + Math.random() * 0.35, ph: Math.random() * 6 });
-  if (skyLanterns.length > 26) skyLanterns.shift();
-}
-function triggerIncensePillar() {
-  pillars.push({ age: 0 });
-  spawnShockwave(0, 0, '#ffd98a', 2.6);
-  spawnPetalShower(28);
-}
-function spawnPetalShower(n = 24) {
-  for (let i = 0; i < n; i++) {
-    petals.push({
-      x: (Math.random() - 0.5) * 560, y: 260 + Math.random() * 140, z: (Math.random() - 0.5) * 400,
-      vx: (Math.random() - 0.5) * 0.8, vy: -(0.7 + Math.random() * 0.9), rot: Math.random() * 6,
-      col: i % 2 === 0 ? '#ffe4a3' : '#f7cdd8', age: 0
-    });
   }
 }
 
-let t = 0;
-function render() {
-  requestAnimationFrame(render);
-  t += 0.016;
-  if (!dragging) targetYaw += 0.0018;
-  camYaw += (targetYaw - camYaw) * 0.06;
-  camPitch += (targetPitch - camPitch) * 0.06;
-
-  // 4-4-6 Breathing Cycle (14s)
-  const cyc = t % 14;
-  const breath = cyc < 4 ? cyc / 4 : (cyc < 8 ? 1 : 1 - (cyc - 8) / 6);
-  const bp = document.getElementById('breath-pill');
-  if (bp) bp.textContent = cyc < 4 ? '吸气 · 澄心安住' : (cyc < 8 ? '止息 · 明净寂照' : '呼气 · 放下万缘');
-
-  // 1. Deep Song-Dynasty Moonlit Celestial Sky Gradient
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#040b10');
-  sky.addColorStop(0.46, '#0d2224');
-  sky.addColorStop(0.62, '#14322e');
-  sky.addColorStop(1, '#050f0d');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-
-  // 2. Twinkling Celestial Starfield
-  for (const st of stars) {
-    const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.sp + st.ph));
-    ctx.fillStyle = 'rgba(255,248,226,' + a.toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill();
+function updateRelayBadge() {
+  const b = document.getElementById('relay-mode-badge');
+  const openCount = [...peerConns.values()].filter(x => x.dc && x.dc.readyState === 'open').length;
+  if (isHost) {
+    b.textContent = openCount > 0 ? ('⚡ 房主 P2P 中继中（' + openCount + ' 直连）') : '👑 房主主机就绪（等待同修）';
+  } else if (openCount > 0) {
+    b.textContent = '⚡ P2P 房主中继已直连（零云端流量）';
+  } else {
+    b.textContent = '🔄 正在与房主建立 WebRTC 直连…';
   }
+}
 
-  // 3. Luminous Song Full Moon + Celestial Halo
-  const moonX = (document.body.classList.contains('cinema-mode') || W < 720 ? W * 0.5 : W * 0.39) + Math.sin(camYaw * 0.5) * 40;
-  const moonY = H * 0.23;
-  const mg = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 185);
-  mg.addColorStop(0, 'rgba(255, 245, 214, 0.95)');
-  mg.addColorStop(0.22, 'rgba(245, 212, 142, 0.35)');
-  mg.addColorStop(0.6, 'rgba(130, 186, 166, 0.10)');
-  mg.addColorStop(1, 'rgba(13, 34, 36, 0)');
-  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(moonX, moonY, 185, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff5dc'; ctx.beginPath(); ctx.arc(moonX, moonY, 26, 0, Math.PI * 2); ctx.fill();
+function sendSignal(payload) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload));
+  }
+}
 
-  // 4. Layered Song-Dynasty Mi-Fu Misty Ink Mountains on Horizon
-  const horizonY = H * 0.52;
-  const drawMountainLayer = (amp, freq, phase, yOff, col) => {
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 24) {
-      const a = (x / W) * Math.PI * freq + camYaw * 0.6 + phase;
-      const y = horizonY + yOff - Math.abs(Math.sin(a) * amp + Math.sin(a * 2.3) * amp * 0.4);
-      ctx.lineTo(x, y);
+function handleRoomEvent(msg, fromRemotePeer) {
+  if (!msg || !msg.type) return;
+  // If I am Host and received event from a Guest over WebRTC DC, fan it out to all OTHER Guests directly from my computer!
+  if (isHost && fromRemotePeer) {
+    for (const [pid, conn] of peerConns.entries()) {
+      if (pid !== fromRemotePeer && conn.dc && conn.dc.readyState === 'open') {
+        try { conn.dc.send(JSON.stringify(msg)); } catch (_) {}
+      }
     }
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+  const actor = msg.name || '同修';
+  if (msg.type === 'chat') {
+    appendChat(actor, msg.text || '');
+  } else if (msg.type === 'incense') {
+    incenseCount = Math.max(incenseCount + 1, Number(msg.incense_count || 0));
+    document.getElementById('incense-num').textContent = incenseCount;
+    engine?.triggerRitual?.('incense');
+    showToast('🕯️ ' + actor + ' 敬上清香一炷');
+  } else if (msg.type === 'chant') {
+    chantCount = Math.max(chantCount + 1, Number(msg.chant_count || 0));
+    document.getElementById('chant-num').textContent = chantCount;
+    engine?.triggerRitual?.('chant');
+    showToast('📿 ' + actor + ' 敲击木鱼共念');
+  } else if (msg.type === 'bell' || msg.type === 'tea' || msg.type === 'lantern' || msg.type === 'bow' || msg.type === 'sit') {
+    engine?.triggerRitual?.(msg.type);
+    const map = { bell: '击引磬清心', tea: '奉清茶一盏', lantern: '放荷花心灯', bow: '合十礼敬', sit: '安住入定' };
+    showToast('🪷 ' + actor + ' ' + (map[msg.type] || '修习'));
+  } else if (msg.type === 'timer_start') {
+    startLocalCountdown(Number(msg.minutes || 20));
+    showToast('🔔 ' + actor + ' 发起全房同步静坐 ' + (msg.minutes || 20) + ' 分钟');
+  } else if (msg.type === 'state_sync' && !isHost) {
+    incenseCount = Number(msg.incense_count || incenseCount);
+    chantCount = Number(msg.chant_count || chantCount);
+    document.getElementById('incense-num').textContent = incenseCount;
+    document.getElementById('chant-num').textContent = chantCount;
+  }
+}
+
+function broadcastEvent(evt) {
+  const payload = { ...evt, peer: MY_PEER_ID, name: myName, ts: Date.now() };
+  let sentP2P = false;
+  for (const conn of peerConns.values()) {
+    if (conn.dc && conn.dc.readyState === 'open') {
+      try { conn.dc.send(JSON.stringify(payload)); sentP2P = true; } catch (_) {}
+    }
+  }
+  // Only fall back to signaling hub if we have peers in room and NO P2P DataChannel is open yet
+  if (!sentP2P && peers.length > 1) {
+    sendSignal({ ...payload, viaFallback: true });
+  }
+}
+
+function createPeerConnection(remoteId, initiator) {
+  if (peerConns.has(remoteId)) {
+    try { peerConns.get(remoteId).pc.close(); } catch (_) {}
+    peerConns.delete(remoteId);
+  }
+  const pc = new RTCPeerConnection(RTC_CFG);
+  const entry = { pc, dc: null, pendingIce: [] };
+  peerConns.set(remoteId, entry);
+
+  if (localStream) {
+    for (const track of localStream.getTracks()) pc.addTrack(track, localStream);
+  }
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate) sendSignal({ type: 'rtc_ice', to: remoteId, candidate: e.candidate });
   };
-  drawMountainLayer(76, 2.2, 0.6, -12, 'rgba(22, 49, 46, 0.72)');
-  drawMountainLayer(46, 3.1, 2.1, 4, 'rgba(14, 33, 30, 0.88)');
 
-  // 5. Shimmering Moonlit Mirror Lake Reflections
-  const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, H);
-  lakeGrad.addColorStop(0, 'rgba(18, 48, 44, 0.92)');
-  lakeGrad.addColorStop(0.45, 'rgba(9, 26, 24, 0.96)');
-  lakeGrad.addColorStop(1, 'rgba(4, 12, 11, 1)');
-  ctx.fillStyle = lakeGrad; ctx.fillRect(0, horizonY, W, H - horizonY);
-  // Shimmering moon reflection ripples
-  for (let i = 0; i < 16; i++) {
-    const ry = horizonY + 12 + i * ((H - horizonY) / 18);
-    const rw = (38 + i * 11) * (0.75 + 0.25 * Math.sin(t * 2.2 + i));
-    ctx.fillStyle = 'rgba(255, 224, 148, ' + (0.16 * (1 - i / 18)).toFixed(3) + ')';
-    ctx.fillRect(moonX - rw / 2 + Math.sin(t * 1.6 + i) * 14, ry, rw, 2);
-  }
-
-  // 6. 3D Sacred Golden Mandala Rings on the Lake Surface
-  const centerP = project3D(0, 0, 0);
-  [120, 220, 310].forEach((rad, idx) => {
-    ctx.beginPath();
-    for (let s = 0; s <= 64; s++) {
-      const a = (s / 64) * Math.PI * 2;
-      const pt = project3D(Math.cos(a) * rad, 0, Math.sin(a) * rad);
-      if (s === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+  pc.ontrack = (e) => {
+    const wrap = document.getElementById('remote-audios');
+    let audio = document.getElementById('aud-' + remoteId);
+    if (!audio) {
+      audio = document.createElement('audio');
+      audio.id = 'aud-' + remoteId;
+      audio.autoplay = true;
+      wrap.appendChild(audio);
     }
-    ctx.strokeStyle = idx === 1 ? 'rgba(230, 196, 127, 0.36)' : 'rgba(134, 239, 172, 0.16)';
-    ctx.lineWidth = idx === 1 ? 1.8 : 1.0;
-    ctx.stroke();
-  });
+    audio.srcObject = e.streams[0];
+  };
 
-  // 7. Expanding 3D Acoustic & Incense Shockwaves
-  for (let i = shockwaves.length - 1; i >= 0; i--) {
-    const sw = shockwaves[i]; sw.age += 0.014;
-    if (sw.age >= 1) { shockwaves.splice(i, 1); continue; }
-    const rad = 40 + sw.age * 280 * sw.maxScale;
-    ctx.beginPath();
-    for (let s = 0; s <= 48; s++) {
-      const a = (s / 48) * Math.PI * 2;
-      const pt = project3D(sw.x + Math.cos(a) * rad, 2, sw.z + Math.sin(a) * rad);
-      if (s === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+  const wireDC = (dc) => {
+    entry.dc = dc;
+    dc.onopen = () => {
+      updateRelayBadge();
+      if (isHost) {
+        try { dc.send(JSON.stringify({ type: 'state_sync', incense_count: incenseCount, chant_count: chantCount })); } catch (_) {}
+      }
+    };
+    dc.onclose = () => updateRelayBadge();
+    dc.onmessage = (e) => {
+      try { handleRoomEvent(JSON.parse(e.data), remoteId); } catch (_) {}
+    };
+  };
+
+  if (initiator) {
+    wireDC(pc.createDataChannel('zen-room-dc', { ordered: true }));
+    pc.createOffer().then(offer => pc.setLocalDescription(offer)).then(() => {
+      sendSignal({ type: 'rtc_offer', to: remoteId, sdp: pc.localDescription });
+    }).catch(() => {});
+  } else {
+    pc.ondatachannel = (e) => wireDC(e.channel);
+  }
+  return entry;
+}
+
+function connectRelay() {
+  const qs = 'room=' + encodeURIComponent(ROOM_CODE) + '&peer=' + encodeURIComponent(MY_PEER_ID) + '&name=' + encodeURIComponent(myName);
+  ws = new WebSocket(RELAY_WS + '/ws/zen-room?' + qs);
+  ws.onopen = () => {
+    sendSignal({ type: 'hello', name: myName, avatar: { display_name: myName } });
+  };
+  ws.onmessage = async (evt) => {
+    try {
+      const msg = JSON.parse(evt.data);
+      if (msg.type === 'snapshot') {
+        hostPeerId = msg.hostPeer;
+        isHost = !!msg.isHost;
+        peers = msg.peers || [];
+        renderRoster();
+        updateRelayBadge();
+        // If I am a Guest and there is a Host, immediately open a direct WebRTC DataChannel to the Host!
+        if (!isHost && hostPeerId && hostPeerId !== MY_PEER_ID) {
+          createPeerConnection(hostPeerId, true);
+        }
+      } else if (msg.type === 'peer_join' || msg.type === 'peer_leave' || msg.type === 'roster') {
+        const prevHost = hostPeerId;
+        hostPeerId = msg.hostPeer || hostPeerId;
+        isHost = (hostPeerId === MY_PEER_ID);
+        peers = msg.peers || peers;
+        renderRoster();
+        if (msg.type === 'peer_join' && msg.peer !== MY_PEER_ID) {
+          showToast('🪷 ' + (msg.name || '同修') + ' 进入道场共修');
+        }
+        if (msg.type === 'peer_leave' && peerConns.has(msg.peer)) {
+          try { peerConns.get(msg.peer).pc.close(); } catch (_) {}
+          peerConns.delete(msg.peer);
+        }
+        // If Host changed and I am Guest, connect to new Host
+        if (!isHost && hostPeerId && hostPeerId !== prevHost && hostPeerId !== MY_PEER_ID) {
+          createPeerConnection(hostPeerId, true);
+        }
+        updateRelayBadge();
+      } else if (msg.type === 'rtc_offer' && msg.from) {
+        const entry = createPeerConnection(msg.from, false);
+        await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        for (const c of entry.pendingIce.splice(0)) await entry.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        const ans = await entry.pc.createAnswer();
+        await entry.pc.setLocalDescription(ans);
+        sendSignal({ type: 'rtc_answer', to: msg.from, sdp: entry.pc.localDescription });
+      } else if (msg.type === 'rtc_answer' && msg.from) {
+        const entry = peerConns.get(msg.from);
+        if (entry) {
+          await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          for (const c of entry.pendingIce.splice(0)) await entry.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        }
+      } else if (msg.type === 'rtc_ice' && msg.from && msg.candidate) {
+        const entry = peerConns.get(msg.from);
+        if (entry) {
+          if (entry.pc.remoteDescription) {
+            await entry.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+          } else {
+            entry.pendingIce.push(msg.candidate);
+          }
+        }
+      } else if (msg.viaFallback) {
+        handleRoomEvent(msg, null);
+      }
+    } catch (_) {}
+  };
+  ws.onclose = () => {
+    document.getElementById('relay-mode-badge').textContent = '🔄 断线重连中…';
+    setTimeout(connectRelay, 2500);
+  };
+}
+
+function doRitual(kind) {
+  const evt = { type: kind };
+  if (kind === 'incense') { incenseCount++; document.getElementById('incense-num').textContent = incenseCount; evt.incense_count = incenseCount; }
+  if (kind === 'chant') { chantCount++; document.getElementById('chant-num').textContent = chantCount; evt.chant_count = chantCount; }
+  engine?.triggerRitual?.(kind);
+  broadcastEvent(evt);
+  showToast('✨ 已同步法仪至全堂同修');
+}
+
+function sendChat(e) {
+  e.preventDefault();
+  const inp = document.getElementById('chat-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  appendChat(myName, txt);
+  broadcastEvent({ type: 'chat', text: txt });
+}
+
+function startLocalCountdown(minutes) {
+  clearInterval(timerInterval);
+  let sec = Math.max(60, minutes * 60);
+  const badge = document.getElementById('timer-badge');
+  const tick = () => {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    badge.textContent = m + ':' + s;
+    if (sec <= 0) { clearInterval(timerInterval); showToast('🔔 同步静坐圆满出定'); }
+    sec--;
+  };
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function startSyncedMeditation() {
+  startLocalCountdown(20);
+  engine?.triggerRitual?.('sit');
+  broadcastEvent({ type: 'timer_start', minutes: 20 });
+  showToast('🔔 已发起全房 20 分钟同步静坐');
+}
+
+async function toggleVoice() {
+  const btn = document.getElementById('voice-btn');
+  if (!voiceOn) {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      voiceOn = true;
+      btn.textContent = '🔊 语音连麦中（点静音）';
+      btn.classList.add('primary');
+      // Renegotiate with active peer connections to add pure-voice audio track
+      for (const [remoteId, entry] of peerConns.entries()) {
+        for (const t of localStream.getTracks()) entry.pc.addTrack(t, localStream);
+        const offer = await entry.pc.createOffer();
+        await entry.pc.setLocalDescription(offer);
+        sendSignal({ type: 'rtc_offer', to: remoteId, sdp: entry.pc.localDescription });
+      }
+      showToast('🎙️ 纯语音 WebRTC 连麦已开启');
+    } catch (e) {
+      showToast('⚠️ 无法访问麦克风，请检查浏览器权限');
     }
-    ctx.strokeStyle = sw.color; ctx.globalAlpha = Math.max(0, 0.85 * (1 - sw.age)); ctx.lineWidth = 3 * (1 - sw.age);
-    ctx.stroke(); ctx.globalAlpha = 1;
-  }
-
-  // 8. 6 Orbiting 3D Luminous Meditation Seats (depth-sorted)
-  const seatDefs = ['禅席 1', '禅席 2', '禅席 3', '禅席 4', '禅席 5', '玄奘 AI ✦'];
-  const seats = seatDefs.map((lbl, i) => {
-    const a = (i / 6) * Math.PI * 2 + t * 0.08;
-    const p = project3D(Math.cos(a) * 220, 8 + Math.sin(t * 1.4 + i) * 5, Math.sin(a) * 220);
-    return { ...p, i, lbl, isAi: i === 5 };
-  });
-  // Connecting dharma ley lines
-  ctx.strokeStyle = 'rgba(230, 196, 127, 0.18)'; ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  seats.forEach((s, idx) => { const n = seats[(idx + 1) % seats.length]; ctx.moveTo(s.x, s.y); ctx.lineTo(n.x, n.y); });
-  ctx.stroke();
-
-  seats.sort((a, b) => b.d - a.d).forEach((s) => {
-    const r = Math.max(10, 26 * s.s);
-    const g = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, r * 2.2);
-    g.addColorStop(0, s.isAi ? 'rgba(255, 214, 108, 0.95)' : 'rgba(134, 239, 172, 0.88)');
-    g.addColorStop(0.45, s.isAi ? 'rgba(230, 170, 62, 0.35)' : 'rgba(46, 138, 98, 0.28)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-    // Lotus cushion ellipse
-    ctx.strokeStyle = s.isAi ? '#ffe08a' : '#a7f3c5'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.ellipse(s.x, s.y, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = s.isAi ? '#fff2c2' : '#d8fbe5';
-    ctx.beginPath(); ctx.arc(s.x, s.y - r * 0.25, r * 0.34, 0, Math.PI * 2); ctx.fill();
-    // Seat label
-    ctx.fillStyle = '#f8f2e4'; ctx.font = '600 12px "Songti SC", sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(s.lbl, s.x, s.y - r * 1.15);
-  });
-
-  // 9. Centerpiece 3D Breathing Golden Lotus Mandala + Bronze Censer + Curling Incense Smoke
-  const lotusScale = (0.9 + breath * 0.24) * centerP.s;
-  const lg = ctx.createRadialGradient(centerP.x, centerP.y - 14 * lotusScale, 4, centerP.x, centerP.y - 14 * lotusScale, 120 * lotusScale);
-  lg.addColorStop(0, 'rgba(255, 236, 170, 0.85)');
-  lg.addColorStop(0.42, 'rgba(226, 172, 72, 0.30)');
-  lg.addColorStop(1, 'rgba(226, 172, 72, 0)');
-  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(centerP.x, centerP.y - 14 * lotusScale, 120 * lotusScale, 0, Math.PI * 2); ctx.fill();
-
-  for (let p = 0; p < 12; p++) {
-    const a = (p / 12) * Math.PI * 2 + t * 0.22;
-    const tip = project3D(Math.cos(a) * (62 + breath * 14), 26 + breath * 10, Math.sin(a) * (62 + breath * 14));
-    ctx.fillStyle = p % 2 === 0 ? 'rgba(250, 214, 130, 0.78)' : 'rgba(232, 176, 86, 0.58)';
-    ctx.beginPath();
-    ctx.moveTo(centerP.x, centerP.y);
-    ctx.quadraticCurveTo((centerP.x + tip.x) / 2, tip.y - 18 * lotusScale, tip.x, tip.y);
-    ctx.quadraticCurveTo((centerP.x + tip.x) / 2, centerP.y + 8 * lotusScale, centerP.x, centerP.y);
-    ctx.fill();
-  }
-  // Curling sandalwood incense silk smoke
-  ctx.strokeStyle = 'rgba(246, 236, 214, 0.34)'; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  for (let sy = 0; sy < 150; sy += 6) {
-    const sp = project3D(Math.sin(sy * 0.05 - t * 2.0) * (8 + sy * 0.14), 16 + sy, Math.cos(sy * 0.04 - t * 1.5) * (6 + sy * 0.1));
-    if (sy === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
-  }
-  ctx.stroke();
-
-  // Golden Incense Light Pillars
-  for (let i = pillars.length - 1; i >= 0; i--) {
-    const pl = pillars[i]; pl.age += 0.012;
-    if (pl.age >= 1) { pillars.splice(i, 1); continue; }
-    const a = Math.sin(pl.age * Math.PI) * 0.72;
-    const pg = ctx.createLinearGradient(centerP.x, centerP.y, centerP.x, 0);
-    pg.addColorStop(0, 'rgba(255, 224, 138, ' + a.toFixed(3) + ')');
-    pg.addColorStop(1, 'rgba(255, 224, 138, 0)');
-    ctx.fillStyle = pg;
-    const pw = 24 + pl.age * 46;
-    ctx.fillRect(centerP.x - pw / 2, 0, pw, centerP.y);
-  }
-
-  // 10. Floating 3D Kongming Sky Lanterns + Golden Fireflies + Falling Petals
-  for (const lan of skyLanterns) {
-    lan.y += lan.vy;
-    if (lan.y > 460) { lan.y = 10; lan.x = (Math.random() - 0.5) * 600; lan.z = (Math.random() - 0.5) * 420; }
-    const lp = project3D(lan.x + Math.sin(t + lan.ph) * 14, lan.y, lan.z);
-    const lr = Math.max(4, 13 * lp.s);
-    const gl = ctx.createRadialGradient(lp.x, lp.y, 1, lp.x, lp.y, lr * 3.2);
-    gl.addColorStop(0, 'rgba(255, 232, 152, 0.95)');
-    gl.addColorStop(0.45, 'rgba(246, 172, 72, 0.35)');
-    gl.addColorStop(1, 'rgba(246, 172, 72, 0)');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lp.x, lp.y, lr * 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff1c2'; ctx.beginPath(); ctx.arc(lp.x, lp.y, lr * 0.7, 0, Math.PI * 2); ctx.fill();
-  }
-  for (const ff of fireflies) {
-    const a = ff.a + t * ff.sp;
-    const fp = project3D(Math.cos(a) * ff.r, ff.y + Math.sin(t * 2 + ff.ph) * 18, Math.sin(a) * ff.r);
-    const fa = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 + ff.ph));
-    ctx.fillStyle = 'rgba(255, 224, 132, ' + fa.toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(fp.x, fp.y, Math.max(1.5, 3.2 * fp.s), 0, Math.PI * 2); ctx.fill();
-  }
-  for (let i = petals.length - 1; i >= 0; i--) {
-    const pt = petals[i]; pt.age += 0.012; pt.y += pt.vy; pt.x += pt.vx + Math.sin(t * 2 + pt.rot) * 0.6; pt.rot += 0.05;
-    if (pt.y < -10 || pt.age > 3.5) { petals.splice(i, 1); continue; }
-    const pp = project3D(pt.x, pt.y, pt.z);
-    ctx.save(); ctx.translate(pp.x, pp.y); ctx.rotate(pt.rot);
-    ctx.fillStyle = pt.col; ctx.globalAlpha = Math.max(0, 1 - pt.age / 3.5);
-    ctx.beginPath(); ctx.ellipse(0, 0, 5.5 * pp.s, 2.8 * pp.s, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); ctx.globalAlpha = 1;
+  } else {
+    voiceOn = false;
+    btn.textContent = '🎙️ 纯语音连麦';
+    btn.classList.remove('primary');
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    showToast('🔇 已关闭麦克风');
   }
 }
-render();
+
+function updateNick() {
+  myName = document.getElementById('nick-input').value.trim() || myName;
+  localStorage.setItem('dg_web_nick', myName);
+  sendSignal({ type: 'hello', name: myName, avatar: { display_name: myName } });
+}
+
+function copyInvite() {
+  const txt = '诚邀同修进入达摩之门 3D 千人共修道场 · 房间：' + ROOM_CODE + ' · ' + location.href;
+  navigator.clipboard?.writeText(txt).then(() => showToast('✅ 已复制邀请链接，发给好友即可同堂共修！')).catch(() => showToast(location.href));
+}
+
+init3D();
+connectRelay();
 </script>
 </body>
 </html>`;
-  return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: safeHeaders });
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  });
 }
