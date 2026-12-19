@@ -86,6 +86,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/capabilities", get(desktop_capabilities))
         .route("/api/model-routing/resolve", post(desktop_model_routing_resolve))
         .route("/zen3d.bundle.js", get(zen3d_bundle))
+        .route("/assets/models/{file}", get(museum_model_glb))
         .route("/_dharmagate/brand/xuanzang-gate.webp", get(brand_xuanzang_gate_webp))
         .route("/_dharmagate/brand/zen-gate.webp", get(brand_zen_gate_webp))
         .route("/_dharmagate/brand/monastery.webp", get(brand_monastery_webp))
@@ -469,6 +470,72 @@ async fn zen3d_bundle() -> impl IntoResponse {
         StatusCode::OK,
         [(axum::http::header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
         include_str!("zen3d.bundle.js"),
+    )
+}
+
+async fn museum_model_glb(Path(file): Path<String>) -> impl IntoResponse {
+    let safe = file
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.')
+        .collect::<String>();
+    if !safe.ends_with(".glb") || safe.contains("..") {
+        return (
+            StatusCode::BAD_REQUEST,
+            [(axum::http::header::CONTENT_TYPE, "text/plain")],
+            Vec::new(),
+        );
+    }
+    let home_dir = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_else(|_| ".".to_string());
+    let home_cache = std::path::PathBuf::from(home_dir)
+        .join(".dharmagate")
+        .join("models")
+        .join("statues")
+        .join(&safe);
+    let mut candidates = vec![home_cache.clone()];
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(macos_dir) = exe.parent() {
+            if let Some(contents_dir) = macos_dir.parent() {
+                candidates.push(contents_dir.join("Resources").join("models").join(&safe));
+            }
+        }
+    }
+    for path in &candidates {
+        if let Ok(bytes) = tokio::fs::read(path).await {
+            if bytes.len() > 12 && &bytes[0..4] == b"glTF" {
+                return (
+                    StatusCode::OK,
+                    [(axum::http::header::CONTENT_TYPE, "model/gltf-binary")],
+                    bytes,
+                );
+            }
+        }
+    }
+    // First-time fallback: download once from Cloudflare R2 edge proxy and cache locally forever
+    let url = format!("https://dharmagate-zen-relay.boardx.workers.dev/assets/models/{}", safe);
+    if let Ok(resp) = reqwest::get(&url).await {
+        if resp.status().is_success() {
+            if let Ok(bytes) = resp.bytes().await {
+                let vec = bytes.to_vec();
+                if vec.len() > 12 && &vec[0..4] == b"glTF" {
+                    if let Some(parent) = home_cache.parent() {
+                        let _ = tokio::fs::create_dir_all(parent).await;
+                    }
+                    let _ = tokio::fs::write(&home_cache, &vec).await;
+                    return (
+                        StatusCode::OK,
+                        [(axum::http::header::CONTENT_TYPE, "model/gltf-binary")],
+                        vec,
+                    );
+                }
+            }
+        }
+    }
+    (
+        StatusCode::NOT_FOUND,
+        [(axum::http::header::CONTENT_TYPE, "text/plain")],
+        Vec::new(),
     )
 }
 

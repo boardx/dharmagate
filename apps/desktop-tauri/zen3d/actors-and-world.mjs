@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-const MUSEUM_GLB_BASE = 'https://dharmagate-zen-relay.boardx.workers.dev/assets/models/';
+const MUSEUM_GLB_BASE = (typeof window !== 'undefined' && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'))
+  ? '/assets/models/'
+  : 'https://dharmagate-zen-relay.boardx.workers.dev/assets/models/';
 const _glbLoader = new GLTFLoader();
 const _glbCache = new Map(); // filename -> Promise<THREE.Group>
 
@@ -678,14 +680,14 @@ function buildSacredDeityStatue(siteDNA, mats) {
     ? 'amitabha-paradise.glb'
     : (dtype === 'avalokiteshvara_lotus' || dtype === 'avalokiteshvara_thousand' || dtype === 'maitreya_joyful')
       ? 'buddhas-gathering.glb'
-      : 'cosmic-buddha.glb';
+      : 'seated-buddha-intact.glb';
 
   const accentGold = new THREE.MeshStandardMaterial({ color: 0xd9a844, roughness: 0.26, metalness: 0.82 });
   const haloColor = dmat === 'emerald' ? 0x9ef0c0 : dmat === 'jade' ? 0xd9f5ff : dmat === 'stone' ? 0xf5ecd6 : 0xffe49e;
   const haloGlowMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
 
   const g = new THREE.Group();
-  g.position.set(0, 0.20, -3.55);
+  g.position.set(0, 0.18, -2.45);
 
   // Carved 3-Tier Sumeru Lotus Pedestal (须弥莲花宝座)
   const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
@@ -732,11 +734,11 @@ function buildSacredDeityStatue(siteDNA, mats) {
     box.getSize(size);
     box.getCenter(center);
 
-    // Fit cleanly beneath the pavilion eaves (1.08m base + 2.05m statue = 3.13m total) so full head-to-lotus is framed!
-    const isRelief = glbFile !== 'cosmic-buddha.glb';
+    // Fit cleanly beneath the pavilion eaves (1.08m base + 1.85m seated Buddha = 2.93m total) so full head-to-lotus is framed!
+    const isRelief = glbFile === 'amitabha-paradise.glb' || glbFile === 'buddhas-gathering.glb';
     const scale = isRelief
-      ? (2.85 / (Math.max(size.x, size.y) || 1))
-      : (2.05 / (size.y || 1));
+      ? (2.65 / (Math.max(size.x, size.y) || 1))
+      : (1.85 / (size.y || 1));
 
     const wrapper = new THREE.Group();
     clone.scale.setScalar(scale);
@@ -1240,8 +1242,9 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
   }
 
   // Distinct Purpose-Built 3D Hall Interiors/Exteriors per Functional Space & Site DNA!
-  if (isGrandHall || (siteDNA && !isChanHall && !isDharmaHall && !isMountainGate && !isRefectory && !isCloud && !isNalanda && !isLotus)) {
-    // 1. GRAND BUDDHA HALL / SITE SANCTUARY — Site-Specific Sculpted Sacred Deity Statue!
+  // Enshrine real CC0 Smithsonian museum Buddhist statue in EVERY main sanctuary/hall (all 81 sites + default Zen hall!)
+  if (isGrandHall || (!isChanHall && !isDharmaHall && !isMountainGate && !isRefectory)) {
+    // 1. GRAND BUDDHA HALL / ALL 81 SITE SANCTUARIES — Real CC0 Smithsonian Museum Sacred Statue!
     const deityStatue = buildSacredDeityStatue(siteDNA, mats);
     root.add(deityStatue);
     if (isGrandHall) {
