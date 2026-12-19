@@ -208,7 +208,7 @@ export function renderZenSocialPage(request) {
     <div class="hud-pill-bar">
       <button type="button" onclick="toggleCinemaMode()" id="cinema-btn" title="收起侧栏进入 100% 纯净全屏 3D 禅境">⛶ 纯净全屏</button>
       <button type="button" onclick="copyShare()">邀请好友</button>
-      <a href="/downloads/DharmaGate-v1.3.0-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold-btn">⬇ Mac 客户端 (R2)</button></a>
+      <a href="/downloads/DharmaGate-v1.4.0-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold-btn">⬇ Mac 客户端 (R2)</button></a>
     </div>
   </header>
 
@@ -276,9 +276,9 @@ export function renderZenSocialPage(request) {
     <div class="dl-card">
       <img src="${SONG_HERO_GATE_WEBP_PATH}" alt="达摩之门离线客户端">
       <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
-        <strong style="color:#f6e7c8;display:block;font-size:12.5px;">达摩之门 Mac / Win 离线客户端 v1.3.0</strong>
+        <strong style="color:#f6e7c8;display:block;font-size:12.5px;">达摩之门 Mac / Win 离线客户端 v1.4.0</strong>
         4,885 部全本经藏 · 3D 宋风禅堂 · 米字格抄经
-        <a href="/downloads/DharmaGate-v1.3.0-macOS-arm64.zip" download style="color:var(--gold);display:inline-block;margin-left:4px;font-weight:600;">R2 高速下载 ⬇</a>
+        <a href="/downloads/DharmaGate-v1.4.0-macOS-arm64.zip" download style="color:var(--gold);display:inline-block;margin-left:4px;font-weight:600;">R2 高速下载 ⬇</a>
       </div>
     </div>
 

@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.3.0</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.4.0</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -7504,6 +7504,7 @@
               <h2 id="sh-title" style="margin:0;font:600 24px/1.2 'Songti SC',Georgia,serif;color:#faf0dc;">加载道场首页…</h2>
               <span class="pill" id="sh-code" style="color:var(--gold);font-size:11px;">DG-01</span>
               <span class="pill" id="sh-archetype" style="color:#9ef0c0;font-size:11px;">千人禅林</span>
+              <button type="button" class="pill" id="sh-school-link" style="cursor:pointer;color:#f6dfa8;border-color:rgba(232,199,131,0.5);background:rgba(223,189,126,0.12);font-size:11px;">🏛️ 所属宗派 ↗</button>
             </div>
             <div id="sh-subtitle" style="font-size:12.5px;color:#d0ddd5;">坐标 · 海拔 · 宗派传承</div>
             <div id="sh-poem" style="font:500 13px/1.3 'Songti SC',Georgia,serif;color:#e8c783;letter-spacing:0.12em;">
@@ -7597,24 +7598,24 @@
 
         <div class="sh-two-col">
           <div class="sh-info-box">
-            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">📜 道场历史沿革与建筑考据</h3>
-            <p id="sh-history-text" style="margin:0;font-size:13px;line-height:1.75;color:#dbe6df;"></p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-              <div
-                style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
-                <small style="color:var(--gold);display:block;font-size:11px;">标志性建筑空间</small>
-                <span id="sh-landmark" style="font-size:12px;color:#edf3ef;"></span>
-              </div>
-              <div
-                style="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.12);">
-                <small style="color:#9ef0c0;display:block;font-size:11px;">专属声场配方</small>
-                <span id="sh-acoustic" style="font-size:12px;color:#edf3ef;"></span>
-              </div>
+            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">📜 道场历史沿革与建筑考据（Deep Research）</h3>
+            <div id="sh-founded-line" style="font-size:12px;color:#e8c783;"></div>
+            <p id="sh-history-text" style="margin:0;font-size:12.5px;line-height:1.72;color:#dbe6df;"></p>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;">
+              <div id="sh-site-radar" style="flex-shrink:0;"></div>
+              <div id="sh-site-timeline" style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:8px;border-left:2px solid rgba(223,189,126,0.32);padding-left:12px;"></div>
             </div>
+            <div id="sh-arch-features" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(45,98,76,0.22),rgba(14,28,22,0.7));border:1px solid rgba(158,240,192,0.26);">
+              <div style="font-size:12px;color:#d6e6dd;"><strong style="color:#9ef0c0;">🧘 朝圣实修建议：</strong><span id="sh-practice-guide"></span></div>
+              <button type="button" class="primary" style="font-size:11.5px;padding:5px 12px;border-radius:999px;white-space:nowrap;" onclick="closeSiteHomePage();switchTab('practice');loadPracticeView('/practice/timer','timer')">🧘 启动静坐/持咒定课</button>
+            </div>
+            <span id="sh-landmark" hidden></span>
+            <span id="sh-acoustic" hidden></span>
           </div>
 
           <div class="sh-info-box">
-            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">🪷 驻锡与参访祖师大德</h3>
+            <h3 style="margin:0;font:600 15px/1.3 'Songti SC',Georgia,serif;color:#f4dfae;">🪷 驻锡与参访祖师大德（点击直达详传首页）</h3>
             <div id="sh-masters-list" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
@@ -7926,6 +7927,7 @@
   <script src="/_dharmagate/vendor/schools_flow.js"></script>
   <script src="/_dharmagate/vendor/schools_research_18.js"></script>
   <script src="/_dharmagate/vendor/sites_arch_81.js"></script>
+  <script src="/_dharmagate/vendor/sites_research_81.js"></script>
   <script src="/zen3d.bundle.js"></script>
   <script>function completeCoPracticeDedication(btn) {
       if (btn) btn.classList.add('done');
@@ -8821,7 +8823,13 @@
       }
     }
 
-    function openSchoolHomePage(schoolId) {
+    function openSchoolHomePage(schoolId, opts = {}) {
+      if (opts && opts.returnSiteCode) masterReturnSiteCode = normalizeSiteCode(opts.returnSiteCode);
+      const backBtn = document.getElementById('mh-back-site-btn');
+      if (backBtn) {
+        backBtn.hidden = !masterReturnSiteCode;
+        if (masterReturnSiteCode) backBtn.textContent = `← 返回 ${masterReturnSiteCode} 道场首页`;
+      }
       const nodes = window.DG_SCHOOLS_LINEAGE?.nodes || [];
       const node = nodes.find(n => n.id === schoolId) || nodes[0];
       if (!node) return;
@@ -10329,11 +10337,42 @@
       document.getElementById('sh-kpi-stamp').textContent = isStamped ? '💮 已盖朱砂印' : '尚未参访';
       document.getElementById('sh-kpi-stamp-sub').textContent = isStamped ? '已录入八十一道场云游文牒' : '进入任意堂口自动盖印';
 
+      const sr = (window.DG_SITES_RESEARCH_81 || {})[code] || null;
+      const schoolBtn = document.getElementById('sh-school-link');
+      if (schoolBtn && sr) {
+        schoolBtn.textContent = `🏛️ 所属宗派：${sr.schoolName} ↗`;
+        schoolBtn.onclick = () => {
+          closeSiteHomePage();
+          openSchoolHomePage(sr.schoolId, { returnSiteCode: code });
+        };
+      }
+      const fl = document.getElementById('sh-founded-line');
+      if (fl) fl.textContent = sr?.founded || '';
       document.getElementById('sh-landmark').textContent = arch.landmark || geo.spaceName || '传统伽蓝大殿';
       document.getElementById('sh-acoustic').textContent = arch.acoustic || '山风松涛 + 青铜引磬';
       document.getElementById('sh-history-text').textContent =
         (item?.summary || item?.content || '').trim() ||
         `${title}为佛教八十一圣地道场之一（编号 ${code}），地处${geo.alt || '清净灵山'}。数字化重建以「${arch.archetype}」为原型，构建「${arch.landmark}」，支持千人级三圈同心并发共修与 3D 自由漫游。`;
+      const radarBox = document.getElementById('sh-site-radar');
+      if (radarBox && sr) {
+        const sLabels = ['历史古迹', '建筑格局', '禅修寂静', '法脉传承', '自然山川'];
+        const cx = 96, cy = 84, R = 52;
+        const sPt = (i, r) => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 5; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+        const rings = [0.35, 0.7, 1].map(k => `<polygon points="${sLabels.map((_,i)=>sPt(i,R*k).map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="rgba(223,189,126,0.22)" stroke-width="1"/>`).join('');
+        const axes = sLabels.map((lb,i)=>{const [x2,y2]=sPt(i,R);const [lx,ly]=sPt(i,R+18);return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(223,189,126,0.18)"/><text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" fill="#e6d4ad" font-size="9.5">${lb}</text>`;}).join('');
+        const dPts = (sr.radar || [92,92,92,92,92]).map((v,i)=>sPt(i,R*Math.min(1,v/100)).map(n=>n.toFixed(1)).join(',')).join(' ');
+        radarBox.innerHTML = `<svg width="192" height="168" viewBox="0 0 192 168" aria-label="道场五维特征雷达">${rings}${axes}<polygon points="${dPts}" fill="rgba(232,199,131,0.28)" stroke="#e8c783" stroke-width="1.8"/></svg>`;
+      }
+      const tlBox = document.getElementById('sh-site-timeline');
+      if (tlBox && sr) {
+        tlBox.innerHTML = (sr.timeline || []).map(t => `<div style="font-size:12px;line-height:1.5;"><strong style="color:#f5dba1;">${esc(t.year)}</strong> · <span style="color:#d6e3dc;">${esc(t.event)}</span></div>`).join('');
+      }
+      const afBox = document.getElementById('sh-arch-features');
+      if (afBox && sr) {
+        afBox.innerHTML = (sr.archFeatures || []).map(f => `<div style="padding:9px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(223,189,126,0.14);"><small style="color:var(--gold);display:block;font-size:11px;margin-bottom:3px;">${esc(f.title)}</small><span style="font-size:11.5px;color:#e3ece7;line-height:1.45;">${esc(f.desc)}</span></div>`).join('');
+      }
+      const pgEl = document.getElementById('sh-practice-guide');
+      if (pgEl && sr) pgEl.textContent = sr.practiceGuide || '';
 
       const themeSel = document.getElementById('sh-new-room-theme');
       if (themeSel && geo.spaceId) themeSel.value = geo.spaceId;
