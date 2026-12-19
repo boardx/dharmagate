@@ -6657,7 +6657,7 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><strong id="upd-cur-ver">v1.5.1</strong><span>当前版本</span></div>
+        <div class="stat"><strong id="upd-cur-ver">v1.5.2</strong><span>当前版本</span></div>
         <div class="stat"><strong id="upd-lat-ver">待检查</strong><span>最新版本</span></div>
         <div class="stat"><strong id="upd-platform">检测中</strong><span>运行平台</span></div>
       </div>
@@ -13040,14 +13040,51 @@ function renderRealPeerRoster(serverCount = null) {
 const GLOBAL_SIGNAL_RELAY_WS = 'wss://dharmagate-zen-relay.boardx.workers.dev';
 let roomHostPeerId = null;
 let roomIsHost = false;
+let deskRoomHeartbeat = null;
+let deskRosterRaf = 0;
+let deskMcuCtx = null;
+let deskMcuDest = null;
 const hostRelayDataChannels = new Map(); // remotePeerId -> RTCDataChannel
+const seenRoomMsgIds = new Set();
+
+function markRoomMsgSeen(id) {
+  if (!id) return false;
+  if (seenRoomMsgIds.has(id)) return true;
+  seenRoomMsgIds.add(id);
+  if (seenRoomMsgIds.size > 300) {
+    seenRoomMsgIds.delete(seenRoomMsgIds.values().next().value);
+  }
+  return false;
+}
+
+// Collision-free deterministic 3D seat pose for 2..1000 concurrent peers (ZERO seat overlap!)
+function poseForSeatIndex(seatIdx) {
+  const s = Math.max(0, Number(seatIdx || 0));
+  if (s < 10) {
+    const angle = (s / 10) * Math.PI * 2 + 0.25;
+    const r = 2.15;
+    return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
+  }
+  const ring = Math.floor((s - 10) / 24) + 1;
+  const posInRing = (s - 10) % 24;
+  const angle = (posInRing / 24) * Math.PI * 2;
+  const r = 4.2 + ring * 1.45;
+  return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, yaw: Math.atan2(-Math.cos(angle) * r, -Math.sin(angle) * r) };
+}
 
 function createHostRelayPc(remoteId, initiator) {
   let pc = rtcPeers.get(remoteId);
   if (pc) { try { pc.close(); } catch {} rtcPeers.delete(remoteId); }
   pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
   rtcPeers.set(remoteId, pc);
-  if (typeof localVoiceStream !== 'undefined' && localVoiceStream) {
+  if (roomIsHost) {
+    try {
+      if (!deskMcuCtx) deskMcuCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!deskMcuDest) deskMcuDest = deskMcuCtx.createMediaStreamDestination();
+      const mixTrack = deskMcuDest.stream.getAudioTracks()[0];
+      if (mixTrack) pc.addTrack(mixTrack, deskMcuDest.stream);
+    } catch {}
+  } else if (typeof localVoiceStream !== 'undefined' && localVoiceStream) {
     for (const tr of localVoiceStream.getTracks()) pc.addTrack(tr, localVoiceStream);
   }
   pc.onicecandidate = (e) => {
@@ -13056,6 +13093,15 @@ function createHostRelayPc(remoteId, initiator) {
     }
   };
   pc.ontrack = (e) => {
+    const stream = e.streams[0];
+    // Host mixes incoming Guest pure-voice streams into Host MCU so ALL 10 peers hear each other!
+    if (roomIsHost && stream) {
+      try {
+        if (!deskMcuCtx) deskMcuCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!deskMcuDest) deskMcuDest = deskMcuCtx.createMediaStreamDestination();
+        deskMcuCtx.createMediaStreamSource(stream).connect(deskMcuDest);
+      } catch {}
+    }
     let aud = document.getElementById('remote-aud-' + remoteId);
     if (!aud) {
       aud = document.createElement('audio');
@@ -13063,18 +13109,26 @@ function createHostRelayPc(remoteId, initiator) {
       aud.autoplay = true;
       document.body.appendChild(aud);
     }
-    aud.srcObject = e.streams[0];
+    aud.srcObject = stream;
   };
   const wireDc = (dc) => {
     hostRelayDataChannels.set(remoteId, dc);
     dc.onopen = () => {
       const pill = document.getElementById('zen-room-pill');
-      if (pill) pill.textContent = `房间 ${activeRoomCode} · ⚡P2P`;
+      if (pill) pill.textContent = `房间 ${activeRoomCode} · ⚡P2P(${hostRelayDataChannels.size})`;
+      if (roomIsHost) {
+        try {
+          dc.send(JSON.stringify({
+            type: 'state_sync',
+            incense_count: roomIncenseCount,
+            timer: state.timerRunning ? { minutes: Math.max(1, Math.ceil((state.remainingSeconds || 1200) / 60)), remainingSec: state.remainingSeconds || 1200 } : null,
+          }));
+        } catch {}
+      }
     };
     dc.onclose = () => hostRelayDataChannels.delete(remoteId);
     dc.onmessage = (ev) => {
       let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-      // Room Host fans out Guest P2P messages directly to all other Guests (Zero Cloudflare DO traffic!)
       if (roomIsHost) {
         for (const [otherId, otherDc] of hostRelayDataChannels.entries()) {
           if (otherId !== remoteId && otherDc.readyState === 'open') {
@@ -13102,10 +13156,10 @@ function applyCloudRoster(list) {
     const pid = p.peer || p.id;
     if (!pid || pid === peerId) continue;
     activeSet.add(pid);
-    const assignedPose = remoteSeatPoseFor(pid);
+    const assignedPose = typeof p.seat === 'number' ? poseForSeatIndex(p.seat) : remoteSeatPoseFor(pid);
     const av = p.avatar || { display_name: p.name || '同修行者' };
-    knownRoomPeers.set(pid, { avatar: av, pose: assignedPose, speaking: false });
-    zen3d?.upsertRemotePeer(pid, { avatar: av, pose: assignedPose, speaking: false });
+    knownRoomPeers.set(pid, { avatar: av, pose: assignedPose, seat: p.seat, speaking: Boolean(p.speaking), meditating: Boolean(p.meditating) });
+    zen3d?.upsertRemotePeer(pid, { avatar: av, pose: assignedPose, speaking: Boolean(p.speaking) });
   }
   for (const existingId of [...knownRoomPeers.keys()]) {
     if (!activeSet.has(existingId)) {
@@ -13116,14 +13170,37 @@ function applyCloudRoster(list) {
       hostRelayDataChannels.delete(existingId);
     }
   }
-  renderRealPeerRoster(Math.max(1, (list || []).length));
+  const totalCount = Math.max(1, (list || []).length);
+  if (deskRosterRaf) cancelAnimationFrame(deskRosterRaf);
+  deskRosterRaf = requestAnimationFrame(() => {
+    deskRosterRaf = 0;
+    renderRealPeerRoster(totalCount);
+  });
 }
 
 async function handleIncomingRoomMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'pong') return;
+  if (msg.msgId && markRoomMsgSeen(msg.msgId)) return;
   if (msg.type === 'snapshot') {
     roomHostPeerId = msg.hostPeer || null;
     roomIsHost = Boolean(msg.isHost || roomHostPeerId === peerId);
+    if (typeof msg.incense_count === 'number' && msg.incense_count > roomIncenseCount) {
+      roomIncenseCount = msg.incense_count;
+      const pill = document.getElementById('zen-incense-total');
+      if (pill) pill.textContent = `🕯️ 共上 ${roomIncenseCount} 炷香`;
+    }
+    if (typeof msg.chant_count === 'number' && msg.chant_count > 0) {
+      const cp = document.getElementById('zen-chant-total');
+      if (cp) cp.textContent = `📿 共念 ${msg.chant_count} 声`;
+    }
+    if (msg.timer && msg.timer.remainingSec > 0 && !state.timerRunning) {
+      setTimerMinutes(Math.max(1, Math.ceil(msg.timer.remainingSec / 60)));
+      toggleTimer();
+    }
+    if (Array.isArray(msg.recent_chats)) {
+      msg.recent_chats.forEach(c => appendRoomChat(c.name || '同修', c.text || ''));
+    }
     applyCloudRoster(msg.peers || []);
     const pill = document.getElementById('zen-room-pill');
     if (pill) pill.textContent = roomIsHost ? `房间 ${activeRoomCode} · 👑房主主机` : `房间 ${activeRoomCode}`;
@@ -13138,7 +13215,10 @@ async function handleIncomingRoomMessage(msg) {
     roomIsHost = (roomHostPeerId === peerId);
     applyCloudRoster(msg.peers || []);
     if (msg.type === 'peer_join' && msg.peer && msg.peer !== peerId) {
-      appendRoomChat('共修', `🪷 ${msg.name || '同修'} 进入道场入席`);
+      appendRoomChat('共修', `🪷 ${msg.name || '同修'} 进入道场入席（席位 #${(msg.seat || 0) + 1}）`);
+    }
+    if (msg.type === 'peer_leave' && msg.hostChanged && roomIsHost) {
+      appendRoomChat('共修', '👑 本机已无缝接任房主中继主机');
     }
     if (!roomIsHost && roomHostPeerId && roomHostPeerId !== prevHost && roomHostPeerId !== peerId) {
       createHostRelayPc(roomHostPeerId, true);
@@ -13173,7 +13253,7 @@ async function handleIncomingRoomMessage(msg) {
     return;
   }
   if (msg.type === 'incense' && msg.from !== peerId && msg.peer !== peerId) {
-    roomIncenseCount++;
+    roomIncenseCount = Math.max(roomIncenseCount + 1, Number(msg.incense_count || 0));
     const pill = document.getElementById('zen-incense-total');
     if (pill) pill.textContent = `🕯️ 共上 ${roomIncenseCount} 炷香`;
     ringBell();
@@ -13183,26 +13263,31 @@ async function handleIncomingRoomMessage(msg) {
     return;
   }
   if (msg.type === 'chant') {
-    if (typeof msg.room_total === 'number') document.getElementById('zen-chant-total').textContent = `📿 共念 ${msg.room_total} 声`;
+    const totalCh = typeof msg.room_total === 'number' ? msg.room_total : msg.chant_count;
+    if (typeof totalCh === 'number') document.getElementById('zen-chant-total').textContent = `📿 共念 ${totalCh} 声`;
     if (msg.from !== peerId && msg.peer !== peerId) {
       strikeWoodblock();
       appendRoomChat(msg.name || '同修', `共念「${msg.mantra || '南无阿弥陀佛'}」+${msg.delta || 1}`);
     }
     return;
   }
-  if ((msg.type === 'meditation' || msg.type === 'timer_start') && msg.from !== peerId && msg.peer !== peerId) {
+  if ((msg.type === 'meditation' || msg.type === 'timer_start' || msg.type === 'timer_stop') && msg.from !== peerId && msg.peer !== peerId) {
     if (msg.type === 'timer_start' || msg.action === 'start') {
       setTimerMinutes(msg.minutes || 20);
       if (!state.timerRunning) toggleTimer();
       appendRoomChat('共修', `🔔 ${msg.name || '同修'}发起了 ${msg.minutes || 20} 分钟同步静坐`);
+    } else if (msg.type === 'timer_stop' || msg.action === 'stop') {
+      if (state.timerRunning) toggleTimer();
+      appendRoomChat('共修', `🔔 ${msg.name || '同修'}结束了同步静坐`);
     }
     return;
   }
   if (msg.from === peerId || msg.peer === peerId) return;
   if (msg.type === 'presence') {
     const sender = msg.from || msg.peer;
-    const assignedPose = remoteSeatPoseFor(sender);
-    knownRoomPeers.set(sender, { avatar: msg.avatar || { display_name: '同修' }, pose: assignedPose, speaking: Boolean(msg.speaking) });
+    const prev = knownRoomPeers.get(sender);
+    const assignedPose = (prev && typeof prev.seat === 'number') ? poseForSeatIndex(prev.seat) : remoteSeatPoseFor(sender);
+    knownRoomPeers.set(sender, { avatar: msg.avatar || { display_name: '同修' }, pose: assignedPose, seat: prev?.seat, speaking: Boolean(msg.speaking) });
     renderRealPeerRoster();
     zen3d?.upsertRemotePeer(sender, { avatar: msg.avatar, pose: assignedPose, speaking: Boolean(msg.speaking) });
   } else if (msg.type === 'chat') {
@@ -13249,6 +13334,7 @@ function connectZenRoom(roomCode, useLocalFallback = false) {
   activeRoomCode = roomCode;
   knownRoomPeers.clear();
   pendingIceCandidates.clear();
+  clearInterval(deskRoomHeartbeat);
   for (const pc of rtcPeers.values()) { try { pc.close(); } catch {} }
   rtcPeers.clear();
   hostRelayDataChannels.clear();
@@ -13263,19 +13349,23 @@ function connectZenRoom(roomCode, useLocalFallback = false) {
   const ws = new WebSocket(wsUrl);
   const rawSend = ws.send.bind(ws);
   ws._rawSend = rawSend;
-  // Intercept roomWs.send: route ongoing room events over Host-Relayed WebRTC DataChannel first (zero Cloudflare traffic)!
   ws.send = (data) => {
     try {
       const obj = JSON.parse(data);
       const t = String(obj?.type || '');
-      if (t === 'hello' || t === 'presence' || t.startsWith('rtc_') || t.startsWith('rtc-') || t === 'ping') {
+      if (t === 'hello' || t === 'presence' || t === 'state_checkpoint' || t.startsWith('rtc_') || t.startsWith('rtc-') || t === 'ping') {
         rawSend(data);
         return;
       }
+      if (!obj.msgId) {
+        obj.msgId = peerId + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        markRoomMsgSeen(obj.msgId);
+      }
+      const packed = JSON.stringify(obj);
       let sentP2P = false;
       for (const dc of hostRelayDataChannels.values()) {
         if (dc.readyState === 'open') {
-          try { dc.send(data); sentP2P = true; } catch {}
+          try { dc.send(packed); sentP2P = true; } catch {}
         }
       }
       if (!sentP2P && ws.readyState === 1) {
@@ -13290,6 +13380,7 @@ function connectZenRoom(roomCode, useLocalFallback = false) {
   ws.onopen = () => {
     opened = true;
     broadcastPresence();
+    deskRoomHeartbeat = setInterval(() => { if (ws.readyState === 1) rawSend(JSON.stringify({ type: 'ping' })); }, 25000);
     document.getElementById('zen-room-pill').textContent = `房间 ${roomCode}`;
     const hb = document.getElementById('zen-stage-hall-banner');
     if (hb) hb.textContent = `${currentSanctuary?.name || '共修禅室'} · ${roomCode}`;
@@ -13300,6 +13391,7 @@ function connectZenRoom(roomCode, useLocalFallback = false) {
     }
   };
   ws.onclose = () => {
+    clearInterval(deskRoomHeartbeat);
     if (activeRoomCode === roomCode) {
       reconnectTimer = setTimeout(() => connectZenRoom(roomCode, useLocalFallback), 2500);
     }

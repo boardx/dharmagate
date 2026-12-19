@@ -1,33 +1,58 @@
-// Single Global Cloudflare Durable Object (Signaling-Only Hub)
-// Cost-optimized: ONE DO handles lightweight room directory + WebRTC handshake (offer/answer/ice).
-// All ongoing room chat, rituals, 3D presence & audio are relayed P2P through the Room Host's computer via WebRTC DataChannel + Media!
+// Single Global Cloudflare Durable Object (Signaling-Only Hub v1.5.2)
+// Cost-optimized: ONE DO handles room directory, collision-free seats (0..999),
+// late-joiner state snapshot (active timer, incense/chant totals, last 12 chats),
+// instant Host failover, and lightweight WebRTC signaling (offer/answer/ice).
+// Ongoing chat, rituals, 3D presence & mixed pure-voice audio flow P2P via the Room Host's computer!
 
 export class ZenRoomDO {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.rooms = new Map(); // roomCode -> { hostPeer: string|null, peers: Map<peerId, session> }
+    this.rooms = new Map(); // roomCode -> { hostPeer, peers: Map, incense, chant, timer, recentChats: [] }
   }
 
   getRoom(roomCode) {
     let r = this.rooms.get(roomCode);
     if (!r) {
-      r = { hostPeer: null, peers: new Map() };
+      r = {
+        hostPeer: null,
+        peers: new Map(),
+        incense: 0,
+        chant: 0,
+        timer: null, // { minutes, startedAt, endsAt, by }
+        recentChats: [], // last 12 messages for late joiners
+      };
       this.rooms.set(roomCode, r);
     }
     return r;
   }
 
   rosterList(roomObj) {
-    return [...roomObj.peers.values()].map(s => ({
-      peer: s.peer,
-      id: s.peer,
-      name: s.name,
-      seat: s.seat,
-      pose: s.pose,
-      isHost: s.peer === roomObj.hostPeer,
-      avatar: s.avatar,
-    }));
+    return [...roomObj.peers.values()]
+      .sort((a, b) => a.seat - b.seat)
+      .map(s => ({
+        peer: s.peer,
+        id: s.peer,
+        name: s.name,
+        seat: s.seat,
+        pose: s.pose,
+        speaking: Boolean(s.speaking),
+        meditating: Boolean(s.meditating),
+        isHost: s.peer === roomObj.hostPeer,
+        avatar: s.avatar,
+      }));
+  }
+
+  activeTimerSnapshot(roomObj) {
+    if (!roomObj.timer) return null;
+    if (Date.now() >= roomObj.timer.endsAt) {
+      roomObj.timer = null;
+      return null;
+    }
+    return {
+      ...roomObj.timer,
+      remainingSec: Math.max(0, Math.ceil((roomObj.timer.endsAt - Date.now()) / 1000)),
+    };
   }
 
   sendSafe(ws, payload) {
@@ -65,6 +90,9 @@ export class ZenRoomDO {
         room: roomCode,
         host_peer: r?.hostPeer || null,
         peer_count: r ? r.peers.size : 0,
+        incense_count: r ? r.incense : 0,
+        chant_count: r ? r.chant : 0,
+        timer: r ? this.activeTimerSnapshot(r) : null,
         peers: r ? this.rosterList(r) : [],
       }), { headers: { 'content-type': 'application/json', ...this.corsHeaders() } });
     }
@@ -75,13 +103,18 @@ export class ZenRoomDO {
 
     const peerId = (url.searchParams.get('peer') || `peer_${Math.random().toString(36).slice(2, 8)}`).slice(0, 64);
     const name = (url.searchParams.get('name') || '同修行者').slice(0, 40);
-    const preferHost = url.searchParams.get('role') === 'host';
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     server.accept();
 
     const roomObj = this.getRoom(roomCode);
+    // Prune any dead sockets before assigning seat
+    for (const [pid, s] of roomObj.peers.entries()) {
+      if (Date.now() - s.lastSeen > 90000) roomObj.peers.delete(pid);
+    }
+
+    // Deterministic collision-free seat assignment (0..999)
     const usedSeats = new Set([...roomObj.peers.values()].map(s => s.seat));
     let seat = 0;
     while (usedSeats.has(seat) && seat < 1000) seat++;
@@ -92,18 +125,19 @@ export class ZenRoomDO {
       name,
       seat,
       pose: 'sit',
+      speaking: false,
+      meditating: Boolean(this.activeTimerSnapshot(roomObj)),
       avatar: { display_name: name, robe: 'qing_shan', style: 'song' },
       joinedAt: Date.now(),
+      lastSeen: Date.now(),
     };
     roomObj.peers.set(peerId, session);
 
-    // Room creator (first peer, or desktop host if no host yet) becomes Room Host Relay!
     if (!roomObj.hostPeer || !roomObj.peers.has(roomObj.hostPeer)) {
-      roomObj.hostPeer = peerId;
-    } else if (preferHost && roomObj.peers.size === 1) {
       roomObj.hostPeer = peerId;
     }
 
+    // Send full late-joiner state snapshot!
     this.sendSafe(server, {
       type: 'snapshot',
       room: roomCode,
@@ -111,6 +145,10 @@ export class ZenRoomDO {
       seat,
       hostPeer: roomObj.hostPeer,
       isHost: roomObj.hostPeer === peerId,
+      incense_count: roomObj.incense,
+      chant_count: roomObj.chant,
+      timer: this.activeTimerSnapshot(roomObj),
+      recent_chats: roomObj.recentChats,
       peers: this.rosterList(roomObj),
     });
 
@@ -126,6 +164,7 @@ export class ZenRoomDO {
     }, peerId);
 
     server.addEventListener('message', (evt) => {
+      session.lastSeen = Date.now();
       try {
         const msg = JSON.parse(String(evt.data || '{}'));
         if (!msg || typeof msg !== 'object') return;
@@ -134,21 +173,30 @@ export class ZenRoomDO {
           this.sendSafe(server, { type: 'pong', ts: Date.now() });
           return;
         }
-        // Lightweight presence/avatar metadata update
+        // Lightweight presence / speaking / meditating metadata update
         if (t === 'hello' || t === 'presence' || t === 'avatar_update') {
           if (msg.name) session.name = String(msg.name).slice(0, 40);
           if (msg.avatar && typeof msg.avatar === 'object') {
             session.avatar = { ...session.avatar, ...msg.avatar };
             if (msg.avatar.display_name) session.name = String(msg.avatar.display_name).slice(0, 40);
           }
-          if (typeof msg.seat === 'number' && msg.seat >= 0 && msg.seat < 1000) session.seat = msg.seat;
-          if (msg.pose) session.pose = String(msg.pose).slice(0, 24);
+          if (typeof msg.speaking === 'boolean') session.speaking = msg.speaking;
+          if (typeof msg.meditating === 'boolean') session.meditating = msg.meditating;
+          if (msg.pose && typeof msg.pose === 'string') session.pose = msg.pose.slice(0, 24);
           this.broadcastRoom(roomObj, {
             type: 'roster',
             room: roomCode,
             hostPeer: roomObj.hostPeer,
             peers: this.rosterList(roomObj),
           });
+          return;
+        }
+
+        // Lightweight Host checkpoint so late joiners & failover stay 100% synced
+        if (t === 'state_checkpoint' && peerId === roomObj.hostPeer) {
+          if (typeof msg.incense_count === 'number') roomObj.incense = Math.max(roomObj.incense, msg.incense_count);
+          if (typeof msg.chant_count === 'number') roomObj.chant = Math.max(roomObj.chant, msg.chant_count);
+          if (msg.timer !== undefined) roomObj.timer = msg.timer;
           return;
         }
 
@@ -161,7 +209,24 @@ export class ZenRoomDO {
           return;
         }
 
-        // Fallback relay ONLY if a client couldn't open WebRTC DataChannel (strict NAT/firewall)
+        // Track room counters & recent chats even on fallback path
+        if (t === 'incense') roomObj.incense++;
+        if (t === 'chant') roomObj.chant += Math.max(1, Number(msg.delta || 1));
+        if (t === 'chat' && msg.text) {
+          roomObj.recentChats.push({ name: msg.name || session.name, text: String(msg.text).slice(0, 200), ts: Date.now() });
+          if (roomObj.recentChats.length > 12) roomObj.recentChats.shift();
+        }
+        if (t === 'timer_start' || (t === 'meditation' && msg.action === 'start')) {
+          const mins = Math.max(1, Math.min(180, Number(msg.minutes || 20)));
+          roomObj.timer = { minutes: mins, startedAt: Date.now(), endsAt: Date.now() + mins * 60000, by: session.name };
+          for (const s of roomObj.peers.values()) s.meditating = true;
+        }
+        if (t === 'timer_stop' || (t === 'meditation' && msg.action === 'stop')) {
+          roomObj.timer = null;
+          for (const s of roomObj.peers.values()) s.meditating = false;
+        }
+
+        // Fallback relay ONLY if WebRTC P2P DataChannel isn't open (strict NAT/firewall)
         if (msg.viaFallback) {
           this.broadcastRoom(roomObj, {
             ...msg,
@@ -170,6 +235,9 @@ export class ZenRoomDO {
             from: peerId,
             name: msg.name || session.name,
             hostPeer: roomObj.hostPeer,
+            incense_count: roomObj.incense,
+            chant_count: roomObj.chant,
+            timer: this.activeTimerSnapshot(roomObj),
             peers: this.rosterList(roomObj),
             ts: Date.now(),
           }, peerId);
@@ -184,10 +252,10 @@ export class ZenRoomDO {
           this.rooms.delete(roomCode);
           return;
         }
-        // Automatic Host promotion if the previous Room Host leaves
+        let hostChanged = false;
         if (roomObj.hostPeer === peerId) {
-          const nextHost = roomObj.peers.keys().next().value || null;
-          roomObj.hostPeer = nextHost;
+          roomObj.hostPeer = roomObj.peers.keys().next().value || null;
+          hostChanged = true;
         }
         this.broadcastRoom(roomObj, {
           type: 'peer_leave',
@@ -195,6 +263,10 @@ export class ZenRoomDO {
           peer: peerId,
           name: session.name,
           hostPeer: roomObj.hostPeer,
+          hostChanged,
+          incense_count: roomObj.incense,
+          chant_count: roomObj.chant,
+          timer: this.activeTimerSnapshot(roomObj),
           peers: this.rosterList(roomObj),
         });
       }
@@ -213,7 +285,7 @@ export default {
       return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
     }
     if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ ok: true, service: 'dharmagate-zen-relay', mode: 'single-global-do-webrtc-host-relay', version: '1.5.1' }), {
+      return new Response(JSON.stringify({ ok: true, service: 'dharmagate-zen-relay', mode: 'single-global-do-webrtc-host-relay', version: '1.5.2' }), {
         headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
       });
     }
@@ -229,7 +301,6 @@ export default {
         },
       });
     }
-    // Single Global DO instance for all rooms (maximum cost efficiency — signaling only!)
     const id = env.ZEN_ROOM.idFromName('GLOBAL-SIGNAL-HUB');
     const stub = env.ZEN_ROOM.get(id);
     return stub.fetch(request);
