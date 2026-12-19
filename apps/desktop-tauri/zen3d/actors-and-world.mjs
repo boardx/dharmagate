@@ -813,21 +813,22 @@ export function buildSongZenWorld(spaceId, mats, waterMat) {
     water.receiveShadow = true;
     root.add(water);
   } else if (isCloud) {
-    // High-altitude drifting golden-white cloud sea beneath the cliff summit terrace
+    // High-altitude drifting golden-white cloud sea ringing the distant mountain cliff BELOW & OUTSIDE all 1,016 seats
     const cloudMat = new THREE.MeshStandardMaterial({
       color: 0xf4eee2,
       emissive: 0x6b563a,
-      emissiveIntensity: 0.28,
+      emissiveIntensity: 0.22,
       transparent: true,
-      opacity: 0.82,
-      roughness: 0.94,
+      opacity: 0.46,
+      depthWrite: false,
+      roughness: 0.96,
     });
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2;
-      const r = 6.2 + (i % 4) * 3.8;
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (i % 4) * 0.8, 16, 12), cloudMat);
-      puff.scale.set(2.0, 0.36, 1.45);
-      puff.position.set(Math.cos(a) * r, -1.05 - (i % 3) * 0.4, Math.sin(a) * r);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const r = 46 + (i % 4) * 6.5;
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(5.5 + (i % 4) * 1.4, 14, 10), cloudMat);
+      puff.scale.set(2.2, 0.28, 1.5);
+      puff.position.set(Math.cos(a) * r, -5.2 - (i % 3) * 1.4, Math.sin(a) * r);
       root.add(puff);
     }
   } else if (isNalanda) {
