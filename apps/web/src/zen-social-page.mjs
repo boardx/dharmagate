@@ -279,15 +279,50 @@ function confirmWebEntry() {
   showToast('🙏 欢迎「' + myName + '」入席！点下方可敬香发愿，点左侧可纯语音连麦');
 }
 
-// Auto-attempt native DharmaGate desktop app handoff on invite arrival (unless ?web=1)
+// Automatic Smart Redirect:
+// 1. Immediately attempt to wake installed Desktop App via dharmagate://join?room=...
+// 2. If browser loses focus/visibility within 1.5s -> Desktop App opened! Quietly show confirmation and avoid duplicate Web audio.
+// 3. If Desktop App is NOT installed after 1.5s -> automatically fall back to Web 3D room (returning users auto-enter with 0 clicks; first-time guests see 1-click name entry).
 (function initInviteHandoff() {
   const sp = new URLSearchParams(window.location.search);
+  const statusEl = document.getElementById('handoff-status');
+  const overlay = document.getElementById('invite-handoff-overlay');
   if (sp.get('web') === '1') {
-    document.getElementById('invite-handoff-overlay')?.classList.add('hidden');
+    overlay?.classList.add('hidden');
     return;
   }
-  // Automatically probe dharmagate:// deep link 350ms after render; if user has Desktop App, macOS wakes it cleanly!
-  setTimeout(() => openInDesktopClient(false), 350);
+
+  let appOpened = false;
+  const markAppOpened = () => {
+    if (appOpened) return;
+    appOpened = true;
+    if (statusEl) {
+      statusEl.innerHTML = '✅ <strong>已为您自动跳转至「达摩之门」桌面客户端！</strong><br/><span style="color:#c8d9cf;">您可以直接关闭此网页，或点击下方按钮改用网页版共修。</span>';
+    }
+    try { if (ws && ws.readyState === 1) ws.close(); } catch (_) {}
+  };
+
+  const onVis = () => { if (document.hidden) markAppOpened(); };
+  const onBlur = () => { markAppOpened(); };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', onBlur);
+
+  // Trigger automatic native app launch right away
+  setTimeout(() => openInDesktopClient(false), 180);
+
+  // After 1.6s, if browser stayed in foreground -> app not installed -> smooth automatic Web fallback!
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('blur', onBlur);
+    if (appOpened) return;
+    const hasSavedNick = Boolean(localStorage.getItem('dg_web_nick'));
+    if (hasSavedNick) {
+      // Returning web user: 0-click auto-enter into 3D temple!
+      confirmWebEntry();
+    } else if (statusEl) {
+      statusEl.innerHTML = '🏯 未检测到本机客户端，已自动切换至<strong>网页 3D 禅堂</strong>。<br/><span style="color:#c8d9cf;">确认下方法名后点按钮即刻入座，完全免登录！</span>';
+    }
+  }, 1600);
 })();
 
 let engine = null;
