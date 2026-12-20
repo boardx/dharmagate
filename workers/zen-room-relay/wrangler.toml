@@ -5,8 +5,12 @@ workers_dev = true
 
 routes = [
   { pattern = "dharmagate.us/social*", zone_name = "dharmagate.us" },
-  { pattern = "dharmagate.us/zh/social*", zone_name = "dharmagate.us" }
+  { pattern = "dharmagate.us/zh/social*", zone_name = "dharmagate.us" },
+  { pattern = "dharmagate.us/admin*", zone_name = "dharmagate.us" }
 ]
+
+[triggers]
+crons = ["0 * * * *"]
 
 [[durable_objects.bindings]]
 name = "ZEN_ROOM"

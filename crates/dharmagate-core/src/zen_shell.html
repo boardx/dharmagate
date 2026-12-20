@@ -7802,13 +7802,31 @@
       </div>
 
       <textarea id="fb-raw-input" rows="3"
-        placeholder="可直接语音口述，或在此输入你的反馈、痛点或新想法…例如：「希望能按禅宗、密宗和科学脑波调节静坐背景音，而且首页要有明显的客户端下载入口」"
+        placeholder="可直接语音口述、粘贴截图（Cmd+V），或在此输入你的反馈、痛点或新想法…"
         style="width:100%;resize:vertical;"></textarea>
 
-      <div class="row" style="justify-content:space-between;align-items:center;">
-        <small id="fb-context-hint" style="color:var(--muted);">当前页面上下文将自动附带</small>
-        <button id="fb-analyze-btn" class="primary" type="button" onclick="analyzeFeedbackWithAi()">✨ AI
-          识别分类并生成结构化需求</button>
+      <!-- File / Screenshot Upload Dropzone (up to 4 files: PNG/JPG/WebP/PDF/TXT/MD/LOG) -->
+      <div id="fb-file-dropzone"
+        style="border:1.5px dashed rgba(223,189,126,0.42);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,0.025);display:flex;flex-direction:column;gap:8px;cursor:pointer;"
+        onclick="document.getElementById('fb-file-input')?.click()"
+        ondragover="event.preventDefault();this.style.borderColor='#9ef0c0';"
+        ondragleave="this.style.borderColor='rgba(223,189,126,0.42)';"
+        ondrop="handleFeedbackFileDrop(event)">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:#e6d6b4;">📎 上传截图或文件表达您的想法（支持拖拽 / 粘贴截图 / 点击选择，最多 4 个文件）</span>
+          <span class="pill" style="font-size:11px;color:#9ef0c0;">+ 选择文件</span>
+        </div>
+        <input id="fb-file-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.json,.log" hidden
+          onchange="handleFeedbackFileSelect(this.files)" />
+        <div id="fb-file-preview" style="display:flex;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()"></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <small id="fb-context-hint" style="color:var(--muted);">提交后将进入运营后台，审核/开发/发布均有实时通知</small>
+        <div class="row" style="gap:7px;">
+          <button id="fb-analyze-btn" class="ghost" type="button" onclick="analyzeFeedbackWithAi()">✨ AI 结构化提炼</button>
+          <button id="fb-quick-submit-btn" class="primary" type="button" onclick="submitStructuredFeedback()">✓ 提交反馈（含附件）</button>
+        </div>
       </div>
 
       <div id="fb-result-card" class="fb-struct-card" hidden>
@@ -7831,13 +7849,36 @@
       </div>
 
       <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-          <strong style="font-size:13px;color:var(--gold);">📋 已提交的结构化需求记录</strong>
-          <button class="ghost" type="button" style="font-size:11px;padding:2px 8px;"
-            onclick="loadFeedbackHistory()">刷新</button>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;align-items:center;">
+          <strong style="font-size:13px;color:var(--gold);">📋 我的反馈闭环进度（实时同步云端与 GitHub）</strong>
+          <div class="row" style="gap:6px;">
+            <button class="ghost" type="button" style="font-size:11px;padding:2px 8px;"
+              onclick="openExternalUrl('https://dharmagate.us/admin')">🛠️ 运营后台</button>
+            <button class="ghost" type="button" style="font-size:11px;padding:2px 8px;"
+              onclick="loadFeedbackHistory()">刷新</button>
+          </div>
         </div>
-        <div id="fb-history-list" class="list" style="max-height:165px;overflow:auto;"></div>
+        <div id="fb-history-list" class="list" style="max-height:210px;overflow:auto;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- User Notification Center Modal (Feedback Loop Status Updates + 72h Release Confirmation) -->
+  <div class="modal-backdrop" id="dg-notif-overlay" hidden onclick="if(event.target===this)closeNotificationCenter()">
+    <div class="card" role="dialog" aria-modal="true" aria-label="通知中心与反馈进度确认"
+      style="width:min(620px,95vw);max-height:86vh;overflow:auto;padding:20px 22px;gap:12px;background:linear-gradient(165deg,#10231b,#081410);border:1.5px solid rgba(223,189,126,0.48);">
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="margin:0;font:600 18px/1.3 'Songti SC',serif;color:#f7e4bc;">📬 通知中心 · 反馈处理与发布确认</h2>
+          <small style="color:var(--muted);">管理员审核、GitHub 立项、Agent 自动发布与 3 天确认提醒均在此实时送达</small>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="ghost" style="font-size:11.5px;padding:4px 10px;" onclick="markAllNotificationsRead()">全部已读</button>
+          <button type="button" class="ghost" onclick="closeNotificationCenter()">关闭</button>
+        </div>
+      </div>
+      <div id="dg-notif-pending-box" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(37,99,235,0.14);border:1px solid rgba(147,197,253,0.42);"></div>
+      <div id="dg-notif-list" class="list" style="max-height:420px;overflow:auto;gap:8px;"></div>
     </div>
   </div>
 
@@ -11862,6 +11903,8 @@
       setStatus(e.target.value ? `建造模式：点击 3D 地面摆放「${e.target.options[e.target.selectedIndex].text}」` : '已切回浏览模式');
     };
 
+    async function loadAvatarData() {
+      try {
         document.getElementById('av-acc').value = avatar.accessory || 'beads';
         document.getElementById('av-posture').value = avatar.posture || 'sit';
         zen3d?.setLocalAvatar(myAvatar);
@@ -14941,70 +14984,301 @@ async function analyzeFeedbackWithAi() {
     if (btn) { btn.disabled = false; btn.textContent = '✨ AI 识别分类并生成结构化需求'; }
   }
 }
+const CLOUD_FB_ORIGIN = 'https://dharmagate-zen-relay.boardx.workers.dev';
+let fbAttachments = []; // [{ name, type, size, dataUrl }]
+
+function getFeedbackUserId() {
+  let uid = localStorage.getItem('dg_feedback_uid');
+  if (!uid) {
+    uid = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('dg_feedback_uid', uid);
+  }
+  return uid;
+}
+
+function renderFbAttachments() {
+  const box = document.getElementById('fb-file-preview');
+  if (!box) return;
+  box.innerHTML = fbAttachments.map((a, idx) => {
+    const isImg = (a.type || '').startsWith('image/');
+    return `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:rgba(0,0,0,0.35);border:1px solid rgba(223,189,126,0.32);font-size:11.5px;">
+      ${isImg ? `<img src="${a.dataUrl}" style="width:28px;height:28px;object-fit:cover;border-radius:5px;">` : '<span>📄</span>'}
+      <span style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.name)}</span>
+      <button type="button" class="ghost" style="padding:0 5px;font-size:11px;border:none;color:#fca5a5;" onclick="fbAttachments.splice(${idx},1);renderFbAttachments()">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function handleFeedbackFileSelect(fileList) {
+  const files = Array.from(fileList || []);
+  for (const f of files) {
+    if (fbAttachments.length >= 4) { setStatus('最多上传 4 个附件'); break; }
+    if (f.size > 1_800_000) { setStatus(`文件「${f.name}」超过 1.8MB，请压缩后上传`); continue; }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = reject;
+      fr.readAsDataURL(f);
+    });
+    fbAttachments.push({ name: f.name, type: f.type || 'application/octet-stream', size: f.size, dataUrl });
+  }
+  const inp = document.getElementById('fb-file-input');
+  if (inp) inp.value = '';
+  renderFbAttachments();
+}
+
+function handleFeedbackFileDrop(ev) {
+  ev.preventDefault();
+  const dz = document.getElementById('fb-file-dropzone');
+  if (dz) dz.style.borderColor = 'rgba(223,189,126,0.42)';
+  if (ev.dataTransfer?.files?.length) handleFeedbackFileSelect(ev.dataTransfer.files);
+}
+
+// Allow Ctrl+V / Cmd+V screenshot paste directly inside Feedback Modal
+document.addEventListener('paste', (ev) => {
+  const ov = document.getElementById('feedback-overlay');
+  if (!ov || ov.hidden) return;
+  const items = Array.from(ev.clipboardData?.items || []);
+  const imgs = items.filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
+  if (imgs.length) handleFeedbackFileSelect(imgs);
+});
+
+const FB_STATUS_LABEL = {
+  submitted: '📩 已提交 · 待运营审核',
+  github_queued: '🚀 已立项 · GitHub 开发中',
+  released_pending_confirm: '🎉 已发布 · 请确认是否解决',
+  closed_confirmed: '✅ 您已确认解决 · 已结单',
+  closed_auto_timeout: '⏰ 满3天自动关闭',
+  merged: '🔗 已合并至同类需求',
+  deferred: '⏳ 纳入后续版本（延迟开发）',
+  wontfix: '🚫 经评估暂不开发',
+};
+
 async function submitStructuredFeedback() {
   const raw = (document.getElementById('fb-raw-input')?.value || '').trim();
-  const title = (document.getElementById('fb-res-title')?.value || '').trim();
-  const req = (document.getElementById('fb-res-req')?.value || '').trim();
-  if (!title && !raw) return;
+  const title = (document.getElementById('fb-res-title')?.value || '').trim() || raw.slice(0, 36);
+  const req = (document.getElementById('fb-res-req')?.value || '').trim() || raw;
+  if (!title && !raw) { setStatus('请先输入反馈内容或语音口述'); return; }
   const btn = document.getElementById('fb-submit-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '正在写入 Backlog…'; }
+  const qBtn = document.getElementById('fb-quick-submit-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+  if (qBtn) { qBtn.disabled = true; qBtn.textContent = '提交中…'; }
+  const payload = {
+    user_id: getFeedbackUserId(),
+    user_name: (typeof authUser !== 'undefined' && authUser?.display_name) || myAvatar?.display_name || '行者',
+    raw_text: raw || title,
+    source_mode: fbSourceMode,
+    current_tab: state?.tab || 'home',
+    app_version: '1.5.7',
+    category: document.getElementById('fb-res-category')?.textContent || '功能建议',
+    priority: document.getElementById('fb-res-priority')?.textContent || 'P2 中',
+    title,
+    suggested_module: document.getElementById('fb-res-module')?.textContent || '核心体验',
+    structured_requirement: req,
+    acceptance_criteria: fbLastStructured?.acceptance_criteria || [],
+    attachments: fbAttachments,
+  };
   try {
-    const resp = await (await fetch('/api/feedback', {
+    // 1. Sync to Cloud Global Feedback Loop (visible in https://dharmagate.us/admin)
+    const cloudRes = await (await fetch(`${CLOUD_FB_ORIGIN}/api/feedback`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        raw_text: raw,
-        source_mode: fbSourceMode,
-        current_tab: state?.tab || 'home',
-        category: document.getElementById('fb-res-category')?.textContent || '功能需求',
-        priority: document.getElementById('fb-res-priority')?.textContent || 'P1 高',
-        title,
-        suggested_module: document.getElementById('fb-res-module')?.textContent || '核心体验',
-        structured_requirement: req,
-        acceptance_criteria: fbLastStructured?.acceptance_criteria || [],
-      }),
-    })).json();
-    if (!resp.ok) throw new Error(resp.error || '提交失败');
+      body: JSON.stringify(payload),
+    })).json().catch(() => ({ ok: false }));
+    // 2. Also save local copy in SQLite
+    await fetch('/api/feedback', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+    if (!cloudRes.ok) throw new Error(cloudRes.error || '云端反馈通道暂不可用，已保存在本地');
     ringBell?.();
-    setStatus('✓ 结构化需求已提交并保存至本机产品 Backlog');
+    if (typeof window.awardZenMerit === 'function') window.awardZenMerit(15, '提交产品反馈');
+    setStatus(`✓ 反馈已提交至运营后台（单号 ${cloudRes.id} · 含 ${fbAttachments.length} 个附件），处理进展将在顶部通知中心实时提醒`);
     document.getElementById('fb-raw-input').value = '';
     document.getElementById('fb-result-card').hidden = true;
+    fbAttachments = [];
+    renderFbAttachments();
     fbSourceMode = 'text';
     await loadFeedbackHistory();
+    await pollFeedbackNotifications();
   } catch (e) {
-    setStatus('提交反馈失败：' + e.message);
+    setStatus('提交提示：' + e.message);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '✓ 确认提交至产品 Backlog'; }
+    if (qBtn) { qBtn.disabled = false; qBtn.textContent = '✓ 提交反馈（含附件）'; }
   }
 }
+
+async function confirmFeedbackResolution(feedbackId, action) {
+  let note = '';
+  if (action === 'reopen') {
+    note = prompt('请简述尚未解决的问题，我们将立即重新加急排期：') || '用户反馈问题仍存在，请继续跟进';
+  }
+  try {
+    const res = await (await fetch(`${CLOUD_FB_ORIGIN}/api/feedback/${encodeURIComponent(feedbackId)}/confirm`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action, note }),
+    })).json();
+    if (!res.ok) throw new Error(res.error || '操作失败');
+    if (action === 'confirm') {
+      if (typeof window.awardZenMerit === 'function') window.awardZenMerit(30, '确认反馈圆满解决');
+      ringBell?.('yinqing');
+      setStatus('✅ 感谢您的确认！该反馈与 GitHub Issue 已同步圆满关闭');
+    } else {
+      setStatus('🔁 已重新打开并同步至 GitHub 开发队列，修复后将再次通知您');
+    }
+    await loadFeedbackHistory();
+    await pollFeedbackNotifications();
+    renderNotificationCenterContent();
+  } catch (e) {
+    setStatus('确认失败：' + e.message);
+  }
+}
+
 async function loadFeedbackHistory() {
   const box = document.getElementById('fb-history-list');
   if (!box) return;
   try {
-    const resp = await (await fetch('/api/feedback')).json();
+    const uid = getFeedbackUserId();
+    const resp = await (await fetch(`${CLOUD_FB_ORIGIN}/api/feedback?user_id=${encodeURIComponent(uid)}`)).json();
     const items = resp.items || [];
     if (!items.length) {
-      box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">暂无反馈记录，欢迎语音或文字提出您的第一条建议。</div>';
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">暂无反馈记录，欢迎语音、文字或上传截图提出您的第一条建议。</div>';
       return;
     }
-    box.innerHTML = items.slice(0, 8).map(it => {
-      const d = it.data || {};
+    box.innerHTML = items.slice(0, 12).map(it => {
+      const stLabel = FB_STATUS_LABEL[it.status] || it.status;
+      const ghLink = it.github_issue_number ? `<a href="${esc(it.github_issue_url)}" target="_blank" style="color:#9ef0c0;font-size:11px;margin-left:6px;">GitHub #${it.github_issue_number} ↗</a>` : '';
+      const attBadge = (it.attachments || []).length ? `<span class="badge" style="font-size:10.5px;">📎 ${it.attachments.length} 附件</span>` : '';
+      const confirmBar = it.status === 'released_pending_confirm'
+        ? `<div class="row" style="gap:6px;margin-top:6px;">
+            <button type="button" class="primary" style="font-size:11.5px;padding:4px 10px;" onclick="confirmFeedbackResolution('${esc(it.id)}','confirm')">✅ 确认已解决 (+30 福慧)</button>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:4px 10px;color:#fca5a5;" onclick="confirmFeedbackResolution('${esc(it.id)}','reopen')">🔁 仍未解决</button>
+          </div>`
+        : '';
       return `<div class="item" style="flex-direction:column;gap:4px;">
-        <div class="row" style="justify-content:space-between;width:100%;">
-          <div><span class="badge">${esc(d.category || '反馈')}</span><span class="badge">${esc(d.priority || 'P1')}</span><strong style="font-size:12.5px;">${esc(d.title || '用户建议')}</strong></div>
-          <small>${esc((it.created_at || '').slice(0, 16))}</small>
+        <div class="row" style="justify-content:space-between;width:100%;flex-wrap:wrap;gap:4px;">
+          <div><span class="badge">${esc(stLabel)}</span>${attBadge}<strong style="font-size:12.5px;margin-left:4px;">${esc(it.title)}</strong>${ghLink}</div>
+          <small>${new Date(it.created_at).toLocaleString()}</small>
         </div>
-        <small style="white-space:pre-wrap;line-height:1.5;">${esc(d.structured_requirement || d.raw_text || '')}</small>
+        <small style="white-space:pre-wrap;line-height:1.5;">${esc(it.structured_requirement || it.raw_text || '')}</small>
+        ${it.admin_note ? `<small style="color:var(--gold);">📝 运营回复：${esc(it.admin_note)}</small>` : ''}
+        ${confirmBar}
       </div>`;
     }).join('');
   } catch {
-    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">读取历史反馈中…</div>';
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">读取云端反馈进度中…</div>';
   }
 }
+
+let cachedNotifData = { items: [], unread_count: 0, pending_confirm_items: [] };
+
+function ensureNotificationBellButton() {
+  const anchor = document.getElementById('ai-toggle-btn') || document.getElementById('auth-btn');
+  const topActs = anchor?.parentElement || document.querySelector('.controls');
+  if (!topActs) return null;
+  let btn = document.getElementById('dg-notif-btn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'dg-notif-btn';
+    btn.type = 'button';
+    btn.className = 'ghost';
+    btn.style.cssText = 'position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;';
+    btn.onclick = () => openNotificationCenter();
+    if (anchor) topActs.insertBefore(btn, anchor);
+    else topActs.prepend(btn);
+  }
+  const unread = cachedNotifData.unread_count || 0;
+  const pending = (cachedNotifData.pending_confirm_items || []).length;
+  btn.innerHTML = pending > 0
+    ? `📬 待确认 <span style="background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:700;">${pending}</span>`
+    : (unread > 0
+      ? `📬 通知 <span style="background:#d97706;color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:700;">${unread}</span>`
+      : '📬 通知');
+  btn.title = pending > 0 ? `您有 ${pending} 条已发布反馈等待确认是否解决` : '查看反馈处理进度与系统通知';
+  return btn;
+}
+
+async function pollFeedbackNotifications() {
+  try {
+    const uid = getFeedbackUserId();
+    const data = await (await fetch(`${CLOUD_FB_ORIGIN}/api/notifications?user_id=${encodeURIComponent(uid)}`)).json();
+    if (data && data.ok) {
+      cachedNotifData = data;
+      ensureNotificationBellButton();
+    }
+  } catch (_) {
+    ensureNotificationBellButton();
+  }
+}
+
+function renderNotificationCenterContent() {
+  const pBox = document.getElementById('dg-notif-pending-box');
+  const listEl = document.getElementById('dg-notif-list');
+  const pending = cachedNotifData.pending_confirm_items || [];
+  if (pBox) {
+    if (pending.length) {
+      pBox.hidden = false;
+      pBox.innerHTML = `<strong style="font-size:13px;color:#93c5fd;">🎉 您有 ${pending.length} 项反馈已开发发布，请确认是否已解决（3 天未确认将自动关闭）</strong>` +
+        pending.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.28);">
+          <div>
+            <strong style="font-size:13px;color:#fae6bd;">${esc(p.title)}</strong>
+            <div style="font-size:11.5px;color:#c7d8cf;">版本 ${esc(p.release_version || '最新')} · ${esc(p.release_notes || '')}</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="primary" style="font-size:11.5px;padding:5px 11px;" onclick="confirmFeedbackResolution('${esc(p.id)}','confirm')">✅ 确认已解决</button>
+            <button type="button" class="ghost" style="font-size:11.5px;padding:5px 10px;color:#fca5a5;" onclick="confirmFeedbackResolution('${esc(p.id)}','reopen')">🔁 仍未解决</button>
+          </div>
+        </div>`).join('');
+    } else {
+      pBox.hidden = true;
+    }
+  }
+  if (listEl) {
+    const items = cachedNotifData.items || [];
+    listEl.innerHTML = items.length ? items.map(n => `
+      <div class="item" style="flex-direction:column;gap:4px;border-color:${n.is_read ? 'rgba(255,255,255,0.08)' : 'rgba(223,189,126,0.45)'};background:${n.is_read ? 'rgba(255,255,255,0.02)' : 'rgba(223,189,126,0.07)'};">
+        <div class="row" style="justify-content:space-between;width:100%;">
+          <strong style="font-size:13px;color:#fae6bd;">${n.is_read ? '' : '● '}${esc(n.title)}</strong>
+          <small style="color:var(--muted);">${new Date(n.created_at).toLocaleString()}</small>
+        </div>
+        <div style="font-size:12px;color:#d5e2da;white-space:pre-wrap;line-height:1.55;">${esc(n.body)}</div>
+      </div>`).join('') : '<div style="text-align:center;color:var(--muted);padding:32px 0;">暂无新通知 · 提交反馈后，审核/立项/发布进展均会在此通知您</div>';
+  }
+}
+
+async function openNotificationCenter() {
+  document.getElementById('dg-notif-overlay').hidden = false;
+  await pollFeedbackNotifications();
+  renderNotificationCenterContent();
+}
+function closeNotificationCenter() { document.getElementById('dg-notif-overlay').hidden = true; }
+async function markAllNotificationsRead() {
+  await fetch(`${CLOUD_FB_ORIGIN}/api/notifications/read`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ user_id: getFeedbackUserId() }),
+  }).catch(() => {});
+  await pollFeedbackNotifications();
+  renderNotificationCenterContent();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  ensureNotificationBellButton();
+  setTimeout(() => pollFeedbackNotifications(), 900);
+  setInterval(() => pollFeedbackNotifications(), 45000);
+});
+
 window.openFeedbackModal = openFeedbackModal;
 window.closeFeedbackModal = closeFeedbackModal;
 window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
 window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
 window.submitStructuredFeedback = submitStructuredFeedback;
+window.handleFeedbackFileSelect = handleFeedbackFileSelect;
+window.handleFeedbackFileDrop = handleFeedbackFileDrop;
+window.confirmFeedbackResolution = confirmFeedbackResolution;
+window.openNotificationCenter = openNotificationCenter;
+window.closeNotificationCenter = closeNotificationCenter;
+window.markAllNotificationsRead = markAllNotificationsRead;
+window.pollFeedbackNotifications = pollFeedbackNotifications;
 </script>
   <!-- 9.8/10 Hands-On Interactive Guided Journeys (v1.5.7: Real-Click Auto-Advance + Unfinished Auto-Resume + Force-Close + Permanent Top-Bar Re-Open) -->
   <style>

@@ -1,0 +1,57 @@
+name: DharmaGate Periodic User Feedback Agent
+
+on:
+  schedule:
+    # Runs every 6 hours to pick up triaged `user feedback` issues & trigger 72h auto-close sweep
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      release_feedback_id:
+        description: 'Optional feedback ID (fb_...) to mark released & notify user for 72h confirmation'
+        required: false
+        default: ''
+      release_version:
+        description: 'Release version tag (e.g. v1.5.8)'
+        required: false
+        default: 'v1.5.8'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  feedback-loop-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: List open `user feedback` issues queued for development
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== Open User Feedback Issues ==="
+          gh issue list --label "user feedback" --state open --json number,title,createdAt,url
+
+      - name: Trigger 72h auto-close sweep on DharmaGate Feedback Hub
+        env:
+          ADMIN_API_KEY: ${{ secrets.DHARMAGATE_ADMIN_KEY }}
+        run: |
+          KEY="${ADMIN_API_KEY:-dharmagate-admin-2026}"
+          curl -sS -X POST "https://dharmagate-zen-relay.boardx.workers.dev/api/feedback/auto-close-sweep" \
+            -H "x-admin-token: ${KEY}"
+          echo ""
+
+      - name: Notify user if a specific feedback ID was released
+        if: ${{ github.event.inputs.release_feedback_id != '' }}
+        env:
+          ADMIN_API_KEY: ${{ secrets.DHARMAGATE_ADMIN_KEY }}
+          FB_ID: ${{ github.event.inputs.release_feedback_id }}
+          REL_VER: ${{ github.event.inputs.release_version }}
+        run: |
+          KEY="${ADMIN_API_KEY:-dharmagate-admin-2026}"
+          curl -sS -X POST "https://dharmagate-zen-relay.boardx.workers.dev/api/admin/feedback/${FB_ID}/action" \
+            -H "content-type: application/json" \
+            -H "x-admin-token: ${KEY}" \
+            -d "{\"action\":\"mark_released\",\"release_version\":\"${REL_VER}\",\"release_notes\":\"已由周期研发 Agent 完成开发并发布 ${REL_VER}，请确认体验！\"}"
+          echo ""

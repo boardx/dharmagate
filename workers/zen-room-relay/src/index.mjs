@@ -1,4 +1,6 @@
 import { isZenSocialPath, renderZenSocialPage } from '../../../apps/web/src/zen-social-page.mjs';
+import { handleFeedbackLoopRequest, runAutoCloseSweep } from './feedback-loop.mjs';
+import { renderAdminConsolePage } from './admin-console-page.mjs';
 
 // Single Global Cloudflare Durable Object (Signaling-Only Hub v1.5.2)
 // Cost-optimized: ONE DO handles room directory, collision-free seats (0..999),
@@ -81,6 +83,14 @@ export class ZenRoomDO {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/feedback') || url.pathname.startsWith('/api/notifications') || url.pathname.startsWith('/api/admin/')) {
+      const fbResp = await handleFeedbackLoopRequest(request, url, this.state.storage.sql, this.env);
+      if (fbResp) return fbResp;
+    }
+    if (url.pathname === '/internal/cron-sweep') {
+      const res = await runAutoCloseSweep(this.state.storage.sql, this.env);
+      return new Response(JSON.stringify(res), { headers: { 'content-type': 'application/json' } });
+    }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: this.corsHeaders() });
     }
@@ -331,7 +341,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+      return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-admin-token, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' } });
+    }
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      return renderAdminConsolePage();
+    }
+    if (url.pathname.startsWith('/api/feedback') || url.pathname.startsWith('/api/notifications') || url.pathname.startsWith('/api/admin/')) {
+      const fbId = env.ZEN_ROOM.idFromName('GLOBAL-FEEDBACK-HUB');
+      return env.ZEN_ROOM.get(fbId).fetch(request);
     }
     if (url.pathname === '/health') {
       return new Response(JSON.stringify({ ok: true, service: 'dharmagate-zen-relay', mode: 'single-global-do-webrtc-host-relay', version: '1.5.3' }), {
@@ -369,5 +386,10 @@ export default {
     const id = env.ZEN_ROOM.idFromName('GLOBAL-SIGNAL-HUB');
     const stub = env.ZEN_ROOM.get(id);
     return stub.fetch(request);
+  },
+
+  async scheduled(_event, env, ctx) {
+    const fbId = env.ZEN_ROOM.idFromName('GLOBAL-FEEDBACK-HUB');
+    ctx.waitUntil(env.ZEN_ROOM.get(fbId).fetch('https://internal/internal/cron-sweep'));
   },
 };
