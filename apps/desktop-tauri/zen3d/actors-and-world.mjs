@@ -1064,6 +1064,99 @@ function buildSacredDeityStatue(siteDNA, mats) {
   g.add(uplight);
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 4B. 2500-YEAR ICONOGRAPHY & SECT-SPECIFIC SANCTUARY EMBLEMS (ZERO OVERLAP!)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const paradigm = siteDNA?.paradigm || '';
+  if (paradigm === 'contemporary_minimal') {
+    // Ando "Hill of the Buddha" / Water-Moon Sky-Oculus Light Ring (露天圆顶天光光环)
+    const oculusMat = new THREE.MeshStandardMaterial({ color: 0xd6d2c8, roughness: 0.72, metalness: 0.08 });
+    const oculusRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.16, 14, 48), oculusMat);
+    oculusRing.rotation.x = Math.PI / 2;
+    oculusRing.position.set(0, 4.92, 0.06);
+    const skyBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.15, 2.45, 4.2, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfff8e6, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
+    );
+    skyBeam.position.set(0, 2.85, 0.06);
+    g.add(oculusRing, skyBeam);
+  }
+  if (dtype === 'samantabhadra_elephant') {
+    // Flanking Carved White-Jade Elephant Pedestal Guardians (峨眉普贤 · 六牙白象护座)
+    const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.32, metalness: 0.06 });
+    [-1.72, 1.72].forEach((ex) => {
+      const eg = new THREE.Group();
+      eg.position.set(ex, 0.34, 0.56);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.62), ivoryMat);
+      body.position.y = 0.24;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), ivoryMat);
+      head.position.set(0, 0.34, 0.34);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.032, 0.30, 8), ivoryMat);
+      trunk.position.set(0, 0.18, 0.46); trunk.rotation.x = 0.32;
+      const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.36), burnishedGold);
+      saddle.position.y = 0.42;
+      eg.add(body, head, trunk, saddle);
+      g.add(eg);
+    });
+  } else if (dtype === 'manjushri_lion') {
+    // Flanking Azure-Gold Dharma Lion Guardians (五台文殊 · 青毛狮子护座)
+    const azureLion = new THREE.MeshStandardMaterial({ color: 0x2b5d7a, roughness: 0.36, metalness: 0.28 });
+    [-1.72, 1.72].forEach((lx) => {
+      const lg = new THREE.Group();
+      lg.position.set(lx, 0.34, 0.56);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.30, 0.58), azureLion);
+      body.position.y = 0.22;
+      const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), burnishedGold);
+      mane.position.set(0, 0.36, 0.30);
+      lg.add(body, mane);
+      g.add(lg);
+    });
+  } else if (dtype === 'ksitigarbha_staff') {
+    // Nine-Ring Khakkhara Staff (九环锡杖) & Luminous Cintamani Jewel (摩尼宝珠)
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 2.85, 10), burnishedGold);
+    staff.position.set(1.78, 1.55, 0.32);
+    const finial = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 20), brightGold);
+    finial.position.set(1.78, 3.05, 0.32);
+    const pearlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 0.36, 12), burnishedGold);
+    pearlBase.position.set(-1.78, 0.36, 0.32);
+    const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), haloGlowMat);
+    pearl.position.set(-1.78, 0.72, 0.32);
+    g.add(staff, finial, pearlBase, pearl);
+  } else if (dtype === 'avalokiteshvara_lotus' || dtype === 'avalokiteshvara_thousand') {
+    // White-Jade Pure-Water Willow Vase (白玉净瓶) + Thousand-Ray Radiance for Dazu/Putuo
+    const vaseMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f4ec, roughness: 0.16, clearcoat: 0.8 });
+    const vaseBody = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), vaseMat);
+    vaseBody.scale.set(0.9, 1.35, 0.9);
+    vaseBody.position.set(-1.74, 0.42, 0.48);
+    const vaseNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.32, 12), vaseMat);
+    vaseNeck.position.set(-1.74, 0.72, 0.48);
+    g.add(vaseBody, vaseNeck);
+    if (dtype === 'avalokiteshvara_thousand') {
+      for (let r = 0; r < 24; r++) {
+        const a = (r / 24) * Math.PI * 2;
+        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.72, 0.014), brightGold);
+        ray.position.set(Math.cos(a) * 1.92, 2.52 + Math.sin(a) * 1.92, -0.58);
+        ray.rotation.z = a - Math.PI / 2;
+        g.add(ray);
+      }
+    }
+  } else if (dtype === 'vairocana_mahavairocana') {
+    // Dual-Realm Cosmic Mandala Geometric Halo (胎藏/金刚界曼荼罗光轮)
+    const mandalaRing = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.045, 8, 8), brightGold);
+    mandalaRing.position.set(0, 2.52, -0.56);
+    g.add(mandalaRing);
+  }
+  if (isTibetTrad) {
+    // Row of 7 Warm Flickering Golden Butter Lamps (藏传酥油灯阵) + Clerestory Light Shaft
+    for (let b = -3; b <= 3; b++) {
+      const lampCup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.045, 0.14, 10), burnishedGold);
+      lampCup.position.set(b * 0.34, 0.25, 1.48);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), haloGlowMat);
+      flame.position.set(b * 0.34, 0.35, 1.48);
+      g.add(lampCup, flame);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 5. ASYNC MOUNT OF INTACT REAL CC0 SMITHSONIAN MUSEUM SEATED BUDDHA (.glb)
   // ═══════════════════════════════════════════════════════════════════════════
   const mountNode = new THREE.Group();
@@ -1179,7 +1272,17 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     : ['禪', '应无所住 · 而生其心'];
 
   // 1. World Surroundings per Tradition (Water / Cloud Sea / Nalanda / Kyoto Raked Sand / Koya Cedar Forest / Tibet Snow Plateau / SEA Palm Grove)
-  if (isKyoto) {
+  if (isMinimal) {
+    // Contemporary Minimalist Water-Moon Reflecting Pool (台湾法鼓山农禅寺水月道场 · 镜面黑石水池)
+    const mirrorWater = new THREE.Mesh(
+      new THREE.PlaneGeometry(78, 78),
+      new THREE.MeshPhysicalMaterial({ color: 0x0e1918, roughness: 0.08, metalness: 0.35, clearcoat: 0.95, clearcoatRoughness: 0.06 })
+    );
+    mirrorWater.rotation.x = -Math.PI / 2;
+    mirrorWater.position.y = -0.22;
+    mirrorWater.receiveShadow = true;
+    root.add(mirrorWater);
+  } else if (isKyoto) {
     // Kyoto Karesansui Raked White Gravel Sea + Mossy Rock Islands + Crimson Japanese Maples!
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xd9d5c9, roughness: 0.96, metalness: 0.0 });
     const gravel = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), sandMat);
@@ -1187,6 +1290,14 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     gravel.position.y = -0.24;
     gravel.receiveShadow = true;
     root.add(gravel);
+    // Engawa (缘侧灰空间) wide hinoki-wood veranda deck framing the raked gravel garden!
+    const hinokiMat = new THREE.MeshStandardMaterial({ color: 0xc4a47c, roughness: 0.62 });
+    const engawaL = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.16, 9.6), hinokiMat);
+    engawaL.position.set(-5.35, 0.06, 0.3);
+    const engawaR = engawaL.clone(); engawaR.position.x = 5.35;
+    const engawaF = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.16, 1.45), hinokiMat);
+    engawaF.position.set(0, 0.06, 4.95);
+    root.add(engawaL, engawaR, engawaF);
     // Concentric raked gravel ripple rings around 3 mossy boulder islands
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xb5afa0, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
     const mossMat = new THREE.MeshStandardMaterial({ color: 0x3b6344, roughness: 0.9 });
@@ -1279,12 +1390,56 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
       wheel.position.set(4.55, 0.85, -1.8 + w * 0.9);
       root.add(wheel);
     }
+    // Authentic Inward-Battered Tibetan Stone Fortress Walls (梯形内倾厚石白墙红檐 + 辟邪黑窗框 + 法轮双鹿金顶)
+    const tibetWhite = new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.82 });
+    const tibetCrimson = new THREE.MeshStandardMaterial({ color: 0x7c1f1a, roughness: 0.68 });
+    const tibetBlack = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+    [[-5.25, 0.0, Math.PI / 2], [5.25, 0.0, Math.PI / 2]].forEach(([wx, wz, ry]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(8.6, 3.6, 0.55), tibetWhite);
+      wall.position.set(wx, 1.75, wz);
+      wall.rotation.y = ry;
+      const frieze = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.58, 0.62), tibetCrimson);
+      frieze.position.set(wx, 3.72, wz);
+      frieze.rotation.y = ry;
+      root.add(wall, frieze);
+      [-2.2, 0.2, 2.4].forEach((wzOff) => {
+        const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.86, 0.66), tibetBlack);
+        winFrame.position.set(wx, 2.35, wzOff);
+        winFrame.rotation.y = ry;
+        root.add(winFrame);
+      });
+    });
+    // Golden Dharma Wheel flanked by Two Kneeling Deer (法轮双鹿金顶) crowning rear roof ridge
+    const dWheel = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.07, 10, 20), mats.antiqueGold);
+    dWheel.position.set(0, 6.25, -3.95);
+    [-0.85, 0.85].forEach((dx) => {
+      const deer = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.52, 8), mats.antiqueGold);
+      deer.position.set(dx, 6.02, -3.95);
+      root.add(deer);
+    });
+    root.add(dWheel);
   } else if (isSea) {
-    // Southeast Asian Theravada Forest Monastery: Lush Emerald Meadow + Tall Tropical Palms + White Chedi Stupa!
+    // Southeast Asian Theravada Forest Monastery: Lush Emerald Meadow + 8 Bai Sema Boundary Stones + 3-Tier Glazed Roof + Chedi!
     const meadow = new THREE.Mesh(new THREE.PlaneGeometry(78, 78), new THREE.MeshStandardMaterial({ color: 0x294d34, roughness: 0.9 }));
     meadow.rotation.x = -Math.PI / 2;
     meadow.position.y = -0.25;
     root.add(meadow);
+    // 8 Authentic Leaf-Shaped Boundary Stones (八块叶形界石 Bai Sema) marking sacred Sīmā结界 around Ubosot!
+    const semaStone = new THREE.MeshStandardMaterial({ color: 0xe9e2cf, roughness: 0.55, metalness: 0.08 });
+    for (let s = 0; s < 8; s++) {
+      const a = (s / 8) * Math.PI * 2 + Math.PI / 8;
+      const sx = Math.cos(a) * 6.05, sz = 0.25 + Math.sin(a) * 5.45;
+      const sg = new THREE.Group();
+      sg.position.set(sx, 0.0, sz);
+      sg.rotation.y = -a + Math.PI / 2;
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.42, 8), mats.antiqueGold);
+      plinth.position.y = 0.21;
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.92, 6), semaStone);
+      leaf.scale.set(1.0, 1.0, 0.32);
+      leaf.position.y = 0.86;
+      sg.add(plinth, leaf);
+      root.add(sg);
+    }
     // White-and-Gold Theravada Chedi Bell Stupa placed cleanly in rear courtyard (z = -10.2) — ZERO overlap with central Buddha!
     const whiteStucco = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.58 });
     const chediBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 1.1, 16), whiteStucco);
@@ -1461,8 +1616,43 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     spire.position.y = 4.65;
     pagoda.add(spire);
     root.add(pagoda);
+  } else if (isMinimal) {
+    // Contemporary Minimalist Fair-Faced Concrete & Suspended Teak Water-Moon Pavilion (姚仁喜水月道场 + 镂空《金刚经》光影长廊)
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x9fa39e, roughness: 0.78, metalness: 0.04 });
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0x8b623f, roughness: 0.56, metalness: 0.05 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdceae6, transparent: true, opacity: 0.22, roughness: 0.08, transmission: 0.45 });
+    // Suspended Floating Teak-Wood Upper Box (无柱透明大殿上方悬浮木盒)
+    const floatingBox = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.35, 7.6), teakMat);
+    floatingBox.position.set(0, 6.25, 0.15);
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.24, 9.0), concreteMat);
+    roofSlab.position.set(0, 7.05, 0.15);
+    root.add(floatingBox, roofSlab);
+    // Subtle corner glass fins (transparent column-free lower sanctuary)
+    [[-4.45, -3.55], [4.45, -3.55], [-4.45, 3.75], [4.45, 3.75]].forEach(([gx, gz]) => {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.4, 0.55), glassMat);
+      fin.position.set(gx, 2.88, gz);
+      root.add(fin);
+    });
+    // Fair-Faced Concrete Perforated Sutra Colonnade (清水混凝土镂空经文光影长廊) flanking left & right
+    [-5.85, 5.85].forEach((cx) => {
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 9.4), concreteMat);
+      lintel.position.set(cx, 3.95, 0.2);
+      root.add(lintel);
+      for (let z = -3.8; z <= 4.0; z += 1.56) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(0.38, 3.85, 0.42), concreteMat);
+        pier.position.set(cx, 1.95, z);
+        root.add(pier);
+        const lightSlit = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.65, 2.6),
+          new THREE.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+        );
+        lightSlit.rotation.y = Math.PI / 2;
+        lightSlit.position.set(cx > 0 ? cx - 0.24 : cx + 0.24, 2.0, z + 0.78);
+        root.add(lightSlit);
+      }
+    });
   } else if (isNalanda) {
-    // Authentic Ancient Indian Terracotta Brick Mahastupa (那烂陀大佛塔) placed cleanly in rear courtyard (z=-10.0) — ZERO overlap with central Buddha!
+    // Authentic Ancient Indian Terracotta Brick Mahastupa (那烂陀大佛塔) + Pradakshina Circumambulation Ring + Sanchi Torana Gate!
     const stupa = new THREE.Group();
     stupa.position.set(0, 0.18, -10.0);
     const sBase1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 2.8), mats.terracotta);
@@ -1477,6 +1667,36 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     umbrella.position.y = 3.7;
     stupa.add(sBase1, sBase2, dome, harmika, umbrella);
     root.add(stupa);
+    // Pradakshina Clockwise Circumambulation Path Ring (顺时针右绕道)
+    const pradRing = new THREE.Mesh(
+      new THREE.RingGeometry(5.6, 6.45, 48),
+      new THREE.MeshStandardMaterial({ color: 0xb9825c, roughness: 0.82, side: THREE.DoubleSide })
+    );
+    pradRing.rotation.x = -Math.PI / 2;
+    pradRing.position.set(0, -0.21, 0.25);
+    root.add(pradRing);
+    // Sanchi/Nalanda Carved Sandstone Torana Gateway (z = -6.8, cleanly clear of Buddha!)
+    [-1.85, 1.85].forEach((tx) => {
+      const tCol = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.4, 0.36), mats.terracotta);
+      tCol.position.set(tx, 2.15, -6.8);
+      root.add(tCol);
+    });
+    [3.55, 4.15, 4.72].forEach((ty) => {
+      const architrave = new THREE.Mesh(new THREE.BoxGeometry(4.95, 0.24, 0.30), mats.terracotta);
+      architrave.position.set(0, ty, -6.8);
+      root.add(architrave);
+    });
+    // Silk Road Grotto Cave Vault Arch + Coffered Caisson Ceiling (敦煌莫高窟第249窟/大足石窟穹隆藻井)
+    if (siteDNA?.paradigm === 'silk_road_grotto') {
+      const caveMat = new THREE.MeshStandardMaterial({ color: 0x8b674d, roughness: 0.88, side: THREE.DoubleSide });
+      const vault = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 5.8, 8.6, 24, 1, true, 0, Math.PI), caveMat);
+      vault.rotation.z = Math.PI / 2;
+      vault.rotation.y = Math.PI / 2;
+      vault.position.set(0, 3.2, -0.2);
+      const caisson = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 3.2), mats.antiqueGold);
+      caisson.position.set(0, 7.65, -1.2);
+      root.add(vault, caisson);
+    }
     // Flanking red-brick sandstone pillars (open-air archaeological cloister!)
     [[-4.2, -3.2], [4.2, -3.2], [-4.2, 0.4], [4.2, 0.4], [-4.2, 3.6], [4.2, 3.6]].forEach(([px, pz]) => {
       const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 3.4, 12), mats.terracotta);
@@ -1525,9 +1745,9 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
       root.add(col, orb);
     });
   } else {
-    // Classic Song Pavilion (`songfeng`) OR Grand Vermilion Sutra Library (`ci_en`)
-    const colMat = isLibrary ? mats.lacquerRed : mats.darkTimber;
-    // 4 outer corner pillars only (no inner pillars clipping the central Buddha mandorla!)
+    // Classic Song-Liao Column-Reduction Pavilion (`songfeng` / `ci_en`) OR Thai 3-Tier Glazed Ubosot (`isSea`)
+    const colMat = isSea ? mats.antiqueGold : (isLibrary ? mats.lacquerRed : mats.darkTimber);
+    // 4 outer corner pillars only (辽宋减柱造 · 无柱大跨度礼佛空间!)
     const pillarPositions = [
       [-4.35, -3.65], [4.35, -3.65],
       [-4.35, 3.85], [4.35, 3.85],
@@ -1535,20 +1755,50 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     pillarPositions.forEach(([px, pz]) => {
       const baseStone = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.16, 12), mats.stone);
       baseStone.position.set(px, 0.22, pz);
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 5.45, 16), colMat);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 5.45, isSea ? 8 : 16), colMat);
       col.position.set(px, 2.98, pz);
       col.castShadow = true;
-      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), isLibrary ? mats.antiqueGold : mats.lacquerRed);
-      bracket.position.set(px, 5.65, pz);
-      root.add(baseStone, col, bracket);
+      // Layered Yingzao Fashi Dougong Bracket Set (《营造法式》材分三层叠涩斗拱)
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.46), isLibrary ? mats.antiqueGold : mats.lacquerRed);
+      b1.position.set(px, 5.58, pz);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.14, 0.66), mats.antiqueGold);
+      b2.position.set(px, 5.72, pz);
+      const b3 = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.84), isLibrary ? mats.lacquerRed : mats.darkTimber);
+      b3.position.set(px, 5.85, pz);
+      root.add(baseStone, col, b1, b2, b3);
     });
-    const roofMain = new THREE.Mesh(new THREE.ConeGeometry(8.2, 2.0, 4), isLibrary ? mats.lacquerRed : mats.darkTimber);
-    roofMain.rotation.y = Math.PI / 4;
-    roofMain.position.set(0, 6.75, 0.25);
-    roofMain.castShadow = true;
-    const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.24), mats.antiqueGold);
-    roofRidge.position.set(0, 7.78, 0.25);
-    root.add(roofMain, roofRidge);
+    if (isSea) {
+      // 3-Tier Steep Thai Orange-Green Glazed-Tile Roof (三层橙绿琉璃瓦陡峭叠檐) + Golden Chofah Finials (天鹰脊饰)
+      const thaiOrange = new THREE.MeshStandardMaterial({ color: 0xc85a22, roughness: 0.32, metalness: 0.25 });
+      const thaiGreen = new THREE.MeshStandardMaterial({ color: 0x1d6b47, roughness: 0.34, metalness: 0.22 });
+      const tier1 = new THREE.Mesh(new THREE.ConeGeometry(8.4, 1.5, 4), thaiGreen);
+      tier1.rotation.y = Math.PI / 4; tier1.position.set(0, 6.45, 0.25);
+      const tier2 = new THREE.Mesh(new THREE.ConeGeometry(6.6, 1.6, 4), thaiOrange);
+      tier2.rotation.y = Math.PI / 4; tier2.position.set(0, 7.35, 0.25);
+      const tier3 = new THREE.Mesh(new THREE.ConeGeometry(4.4, 1.5, 4), mats.antiqueGold);
+      tier3.rotation.y = Math.PI / 4; tier3.position.set(0, 8.35, 0.25);
+      // Golden Chofah horn finials at front & rear ridge ends
+      [-2.1, 2.6].forEach((cz) => {
+        const chofah = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 8), mats.antiqueGold);
+        chofah.position.set(0, 9.15, cz);
+        chofah.rotation.x = cz > 0 ? 0.38 : -0.38;
+        root.add(chofah);
+      });
+      root.add(tier1, tier2, tier3);
+    } else {
+      // Juzhe Concave Sweeping Roof (《营造法式》举折凹曲线双坡歇山顶: 下缓上陡)
+      const roofMat = isLibrary ? mats.lacquerRed : mats.darkTimber;
+      const roofLowerEave = new THREE.Mesh(new THREE.ConeGeometry(8.5, 1.25, 4), roofMat);
+      roofLowerEave.rotation.y = Math.PI / 4;
+      roofLowerEave.position.set(0, 6.45, 0.25);
+      roofLowerEave.castShadow = true;
+      const roofUpperSteep = new THREE.Mesh(new THREE.ConeGeometry(5.6, 1.75, 4), roofMat);
+      roofUpperSteep.rotation.y = Math.PI / 4;
+      roofUpperSteep.position.set(0, 7.45, 0.25);
+      const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.24), mats.antiqueGold);
+      roofRidge.position.set(0, 8.35, 0.25);
+      root.add(roofLowerEave, roofUpperSteep, roofRidge);
+    }
     if (isLibrary) {
       // Double-tier Imperial Sutra Library upper roof + 4 hanging palace silk lanterns + towering golden scroll shelves!
       const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(4.6, 1.35, 4), mats.antiqueGold);

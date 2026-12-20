@@ -1,4 +1,4 @@
-// Unique Per-Site 3D Architectural DNA & Principal Deity Iconography for All 81 Sacred Sites (DG-01 .. DG-81)
+// Unique Per-Site 3D Architectural DNA, 2500-Year Historical Paradigm, Acoustics & Principal Deity Iconography for All 81 Sacred Sites (DG-01 .. DG-81)
 window.DG_SITES_3D_DNA_81 = {
   "DG-01": {
     "code": "DG-01",
@@ -13,9 +13,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 2,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "願"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "願",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-02": {
     "code": "DG-02",
@@ -30,9 +40,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -11,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "悲"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "悲",
+    "historicalEra": "汉传鼎盛与多元定型（唐宋明清 · 7—19世纪）",
+    "archMechanics": "大跨度念佛堂与莲池水阁 · 减柱造高敞空间 · 须弥坛高台视觉聚焦",
+    "lightingStrategy": "水池倒影与金莲暖光交融，营造西方极乐净土观想光境",
+    "acousticProfile": {
+      "rt60": 3.2,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "45–50 dBA",
+      "note": "适度低频混响托举大众齐声念佛，高频快速衰减避免回声浑浊"
+    },
+    "deityCraft": "鎏金阿弥陀佛/观音尊像 · 四十八愿金光轮与九品莲台"
   },
   "DG-03": {
     "code": "DG-03",
@@ -47,9 +67,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 6,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-04": {
     "code": "DG-04",
@@ -64,9 +94,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -7,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "智"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "智",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-05": {
     "code": "DG-05",
@@ -81,9 +121,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 10,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "願"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "願",
+    "historicalEra": "汉传鼎盛与多元定型（唐宋明清 · 7—19世纪）",
+    "archMechanics": "大跨度念佛堂与莲池水阁 · 减柱造高敞空间 · 须弥坛高台视觉聚焦",
+    "lightingStrategy": "水池倒影与金莲暖光交融，营造西方极乐净土观想光境",
+    "acousticProfile": {
+      "rt60": 3.2,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "45–50 dBA",
+      "note": "适度低频混响托举大众齐声念佛，高频快速衰减避免回声浑浊"
+    },
+    "deityCraft": "鎏金阿弥陀佛/观音尊像 · 四十八愿金光轮与九品莲台"
   },
   "DG-06": {
     "code": "DG-06",
@@ -98,9 +148,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -3,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-07": {
     "code": "DG-07",
@@ -115,9 +175,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 14,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "汉传鼎盛与多元定型（唐宋明清 · 7—19世纪）",
+    "archMechanics": "大跨度念佛堂与莲池水阁 · 减柱造高敞空间 · 须弥坛高台视觉聚焦",
+    "lightingStrategy": "水池倒影与金莲暖光交融，营造西方极乐净土观想光境",
+    "acousticProfile": {
+      "rt60": 3.2,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "45–50 dBA",
+      "note": "适度低频混响托举大众齐声念佛，高频快速衰减避免回声浑浊"
+    },
+    "deityCraft": "鎏金阿弥陀佛/观音尊像 · 四十八愿金光轮与九品莲台"
   },
   "DG-08": {
     "code": "DG-08",
@@ -132,9 +202,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 1,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-09": {
     "code": "DG-09",
@@ -149,9 +229,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-10": {
     "code": "DG-10",
@@ -166,9 +256,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 5,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-11": {
     "code": "DG-11",
@@ -183,9 +283,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -8,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-12": {
     "code": "DG-12",
@@ -200,9 +310,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 9,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-13": {
     "code": "DG-13",
@@ -217,9 +337,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -4,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-14": {
     "code": "DG-14",
@@ -234,9 +364,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 13,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-15": {
     "code": "DG-15",
@@ -251,9 +391,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 0,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-16": {
     "code": "DG-16",
@@ -268,9 +418,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -13,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-17": {
     "code": "DG-17",
@@ -285,9 +445,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 4,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-18": {
     "code": "DG-18",
@@ -302,9 +472,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -9,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "悲"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "悲",
+    "historicalEra": "大乘兴起与东传（1—6世纪）",
+    "archMechanics": "丝路石窟穹隆殿堂窟（借鉴敦煌莫高窟第249窟与大足宝顶山）· 四披藻井与岩体热惰性微气候",
+    "lightingStrategy": "洞窟前敞后暗，窟顶天光与壁龛暖光聚焦主尊彩塑",
+    "acousticProfile": {
+      "rt60": 3.4,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "36–42 dBA",
+      "note": "岩壁自然吸声与穹顶聚焦，强化独坐观想与持咒沉浸感"
+    },
+    "deityCraft": "石窟贴金彩塑主尊配千光辐射背光与莲台浮雕"
   },
   "DG-19": {
     "code": "DG-19",
@@ -319,9 +499,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 8,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-20": {
     "code": "DG-20",
@@ -336,9 +526,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -5,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-21": {
     "code": "DG-21",
@@ -353,9 +553,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-22": {
     "code": "DG-22",
@@ -370,9 +580,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -1,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "汉传鼎盛与多元定型（唐宋明清 · 7—19世纪）",
+    "archMechanics": "大跨度念佛堂与莲池水阁 · 减柱造高敞空间 · 须弥坛高台视觉聚焦",
+    "lightingStrategy": "水池倒影与金莲暖光交融，营造西方极乐净土观想光境",
+    "acousticProfile": {
+      "rt60": 3.2,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "45–50 dBA",
+      "note": "适度低频混响托举大众齐声念佛，高频快速衰减避免回声浑浊"
+    },
+    "deityCraft": "鎏金阿弥陀佛/观音尊像 · 四十八愿金光轮与九品莲台"
   },
   "DG-23": {
     "code": "DG-23",
@@ -387,9 +607,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -14,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "悲"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "悲",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-24": {
     "code": "DG-24",
@@ -404,9 +634,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 3,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-25": {
     "code": "DG-25",
@@ -421,9 +661,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -10,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-26": {
     "code": "DG-26",
@@ -438,9 +688,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 7,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-27": {
     "code": "DG-27",
@@ -455,9 +715,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -6,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-28": {
     "code": "DG-28",
@@ -472,9 +742,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 11,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-29": {
     "code": "DG-29",
@@ -489,9 +769,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -2,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-30": {
     "code": "DG-30",
@@ -506,9 +796,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -15,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-31": {
     "code": "DG-31",
@@ -523,9 +823,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 2,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-32": {
     "code": "DG-32",
@@ -540,9 +850,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -11,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-33": {
     "code": "DG-33",
@@ -557,9 +877,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 6,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-34": {
     "code": "DG-34",
@@ -574,9 +904,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -7,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-35": {
     "code": "DG-35",
@@ -591,9 +931,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 10,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-36": {
     "code": "DG-36",
@@ -608,9 +958,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -3,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-37": {
     "code": "DG-37",
@@ -625,9 +985,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 14,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-38": {
     "code": "DG-38",
@@ -642,9 +1012,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 1,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-39": {
     "code": "DG-39",
@@ -659,9 +1039,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-40": {
     "code": "DG-40",
@@ -676,9 +1066,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 5,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-41": {
     "code": "DG-41",
@@ -693,9 +1093,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -8,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-42": {
     "code": "DG-42",
@@ -710,9 +1120,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 9,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-43": {
     "code": "DG-43",
@@ -727,9 +1147,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -4,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-44": {
     "code": "DG-44",
@@ -744,9 +1174,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 13,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-45": {
     "code": "DG-45",
@@ -761,9 +1201,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 0,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-46": {
     "code": "DG-46",
@@ -778,9 +1228,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -13,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-47": {
     "code": "DG-47",
@@ -795,9 +1255,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 4,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-48": {
     "code": "DG-48",
@@ -812,9 +1282,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -9,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-49": {
     "code": "DG-49",
@@ -829,9 +1309,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 8,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "密"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "密",
+    "historicalEra": "原始与部派时期（公元前5世纪—1世纪）",
+    "archMechanics": "覆钵式佛塔（Stupa）向心放射布局 · 顺时针右绕道（Pradakshina）与红砖砂岩牌坊",
+    "lightingStrategy": "露天圣塔自然天光与砂岩暖色漫反射",
+    "acousticProfile": {
+      "rt60": 5.6,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "40–45 dBA",
+      "note": "借鉴那格浦尔空心佛塔声场，低频长混响承托持续巴利/梵文吟诵"
+    },
+    "deityCraft": "古印度秣菟罗/犍陀罗暖色砂岩雕刻，双层仰覆莲座与简约圆光"
   },
   "DG-50": {
     "code": "DG-50",
@@ -846,9 +1336,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -5,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-51": {
     "code": "DG-51",
@@ -863,9 +1363,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-52": {
     "code": "DG-52",
@@ -880,9 +1390,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -1,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "密"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "密",
+    "historicalEra": "汉传东传与密教定型（平安时代 · 9世纪至今）",
+    "archMechanics": "高野山古杉坛上伽蓝 · 朱红圣域门楼与胎藏/金刚两界曼荼罗空间布局",
+    "lightingStrategy": "高耸古杉滤光与长明灯暖光交织，烘托密教阿字观静谧场域",
+    "acousticProfile": {
+      "rt60": 2.4,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "32–42 dBA",
+      "note": "古杉林天然吸声屏障，突出声明梵呗与真言共鸣"
+    },
+    "deityCraft": "大日如来智拳印金铜像 · 双界曼荼罗几何光轮"
   },
   "DG-53": {
     "code": "DG-53",
@@ -897,9 +1417,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -14,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "多元定型期（日本镰仓/室町禅院 · 12—16世纪）",
+    "archMechanics": "室町枯山水（Karesansui）无水山川 · 缘侧（Engawa）灰空间心理缓冲带 · 曹洞宗「醒时半叠、睡时一叠」规制",
+    "lightingStrategy": "深檐与缘侧柔化自然光为极静漫射光，将白砂苔石无缝引入室内",
+    "acousticProfile": {
+      "rt60": 1.6,
+      "bandHz": "150–600 Hz",
+      "ambientDb": "26–42 dBA",
+      "note": "极简低混响与庭院沉寂声景（参考相国寺凌晨 26 dBA），专注当下觉照"
+    },
+    "deityCraft": "桧木黑漆古佛 · 素雅原木须弥坛与克制金线背光"
   },
   "DG-54": {
     "code": "DG-54",
@@ -914,9 +1444,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 3,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "多元定型期（日本镰仓/室町禅院 · 12—16世纪）",
+    "archMechanics": "室町枯山水（Karesansui）无水山川 · 缘侧（Engawa）灰空间心理缓冲带 · 曹洞宗「醒时半叠、睡时一叠」规制",
+    "lightingStrategy": "深檐与缘侧柔化自然光为极静漫射光，将白砂苔石无缝引入室内",
+    "acousticProfile": {
+      "rt60": 1.6,
+      "bandHz": "150–600 Hz",
+      "ambientDb": "26–42 dBA",
+      "note": "极简低混响与庭院沉寂声景（参考相国寺凌晨 26 dBA），专注当下觉照"
+    },
+    "deityCraft": "桧木黑漆古佛 · 素雅原木须弥坛与克制金线背光"
   },
   "DG-55": {
     "code": "DG-55",
@@ -931,9 +1471,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -10,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "多元定型期（日本镰仓/室町禅院 · 12—16世纪）",
+    "archMechanics": "室町枯山水（Karesansui）无水山川 · 缘侧（Engawa）灰空间心理缓冲带 · 曹洞宗「醒时半叠、睡时一叠」规制",
+    "lightingStrategy": "深檐与缘侧柔化自然光为极静漫射光，将白砂苔石无缝引入室内",
+    "acousticProfile": {
+      "rt60": 1.6,
+      "bandHz": "150–600 Hz",
+      "ambientDb": "26–42 dBA",
+      "note": "极简低混响与庭院沉寂声景（参考相国寺凌晨 26 dBA），专注当下觉照"
+    },
+    "deityCraft": "桧木黑漆古佛 · 素雅原木须弥坛与克制金线背光"
   },
   "DG-56": {
     "code": "DG-56",
@@ -948,9 +1498,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 7,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "多元定型期（日本镰仓/室町禅院 · 12—16世纪）",
+    "archMechanics": "室町枯山水（Karesansui）无水山川 · 缘侧（Engawa）灰空间心理缓冲带 · 曹洞宗「醒时半叠、睡时一叠」规制",
+    "lightingStrategy": "深檐与缘侧柔化自然光为极静漫射光，将白砂苔石无缝引入室内",
+    "acousticProfile": {
+      "rt60": 1.6,
+      "bandHz": "150–600 Hz",
+      "ambientDb": "26–42 dBA",
+      "note": "极简低混响与庭院沉寂声景（参考相国寺凌晨 26 dBA），专注当下觉照"
+    },
+    "deityCraft": "桧木黑漆古佛 · 素雅原木须弥坛与克制金线背光"
   },
   "DG-57": {
     "code": "DG-57",
@@ -965,9 +1525,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -6,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-58": {
     "code": "DG-58",
@@ -982,9 +1552,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 11,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "密"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "密",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-59": {
     "code": "DG-59",
@@ -999,9 +1579,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -2,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-60": {
     "code": "DG-60",
@@ -1016,9 +1606,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -15,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-61": {
     "code": "DG-61",
@@ -1033,9 +1633,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 2,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-62": {
     "code": "DG-62",
@@ -1050,9 +1660,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -11,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-63": {
     "code": "DG-63",
@@ -1067,9 +1687,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 6,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-64": {
     "code": "DG-64",
@@ -1084,9 +1714,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -7,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-65": {
     "code": "DG-65",
@@ -1101,9 +1741,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 10,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-66": {
     "code": "DG-66",
@@ -1118,9 +1768,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -3,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-67": {
     "code": "DG-67",
@@ -1135,9 +1795,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 14,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-68": {
     "code": "DG-68",
@@ -1152,9 +1822,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 1,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-69": {
     "code": "DG-69",
@@ -1169,9 +1849,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "汉传鼎盛与宗派化（隋唐宋辽 · 6—14世纪）",
+    "archMechanics": "中轴纵深廊院 · 辽宋减柱造无柱大跨度礼佛空间 · 《营造法式》材分斗拱与举折凹曲线歇山顶",
+    "lightingStrategy": "深远出檐过滤直射光，前敞后暗保护主尊，维持三默道场幽静光比",
+    "acousticProfile": {
+      "rt60": 2.6,
+      "bandHz": "100–500 Hz / 3 kHz 共振峰",
+      "ambientDb": "47–52 dBA",
+      "note": "须弥坛与木构大殿耦合，低频承托齐声课诵、高频清晰辨字"
+    },
+    "deityCraft": "唐宋鎏金铜佛 · 八角束腰须弥仰覆莲座、双层火焰背光与悬空八角华盖"
   },
   "DG-70": {
     "code": "DG-70",
@@ -1186,9 +1876,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 5,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "多元定型期（日本镰仓/室町禅院 · 12—16世纪）",
+    "archMechanics": "室町枯山水（Karesansui）无水山川 · 缘侧（Engawa）灰空间心理缓冲带 · 曹洞宗「醒时半叠、睡时一叠」规制",
+    "lightingStrategy": "深檐与缘侧柔化自然光为极静漫射光，将白砂苔石无缝引入室内",
+    "acousticProfile": {
+      "rt60": 1.6,
+      "bandHz": "150–600 Hz",
+      "ambientDb": "26–42 dBA",
+      "note": "极简低混响与庭院沉寂声景（参考相国寺凌晨 26 dBA），专注当下觉照"
+    },
+    "deityCraft": "桧木黑漆古佛 · 素雅原木须弥坛与克制金线背光"
   },
   "DG-71": {
     "code": "DG-71",
@@ -1203,9 +1903,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -8,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-72": {
     "code": "DG-72",
@@ -1220,9 +1930,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 9,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-73": {
     "code": "DG-73",
@@ -1237,9 +1957,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -4,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "佛"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "佛",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-74": {
     "code": "DG-74",
@@ -1254,9 +1984,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 13,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-75": {
     "code": "DG-75",
@@ -1271,9 +2011,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 0,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-76": {
     "code": "DG-76",
@@ -1288,9 +2038,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -13,
     "fogDensity": 0.008,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "覺"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "覺",
+    "historicalEra": "多元定型期（藏传格鲁/萨迦/宁玛 · 10—19世纪）",
+    "archMechanics": "依山叠建垂直立体坛城 · 内倾厚重石砌白墙红檐（抗震防寒反紫外线）· 辟邪黑窗框与法轮双鹿金顶",
+    "lightingStrategy": "外部高原强光与内部极度幽暗形成强烈反差，高侧天窗光束与酥油灯阵聚焦主尊",
+    "acousticProfile": {
+      "rt60": 2.9,
+      "bandHz": "80–350 Hz 低沉泛音",
+      "ambientDb": "38–44 dBA",
+      "note": "厚石墙隔绝高原风声，厚重木柱与经幡织物吸纳高频，凸显低频泛音诵经"
+    },
+    "deityCraft": "藏传火鎏金造像 · 镶青金石与绿松石须弥座、火焰摩尼背光"
   },
   "DG-77": {
     "code": "DG-77",
@@ -1305,9 +2065,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 4,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-78": {
     "code": "DG-78",
@@ -1322,9 +2092,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -9,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-79": {
     "code": "DG-79",
@@ -1339,9 +2119,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 8,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   },
   "DG-80": {
     "code": "DG-80",
@@ -1356,9 +2146,19 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": -5,
     "fogDensity": 0.011,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "淨"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "淨",
+    "historicalEra": "近现代与当代全球化时期（20世纪至今）",
+    "archMechanics": "去装饰化景观道场（借鉴台湾农禅寺水月道场与札幌头大佛殿）· 清水混凝土无柱透明大殿、悬浮木盒、水月镜池与镂空《金刚经》光影长廊",
+    "lightingStrategy": "摒弃繁复彩绘，以露天圆顶天光光环、水面反射与经文投影直接完成「境教」",
+    "acousticProfile": {
+      "rt60": 1.9,
+      "bandHz": "100–500 Hz",
+      "ambientDb": "35–44 dBA",
+      "note": "水体声掩蔽外界城市噪音，清水混凝土与柚木平衡低频温润度与清晰度"
+    },
+    "deityCraft": "当代极简石雕/铸铜尊像 · 露天圆顶天光光环（去繁就简，回归本心）"
   },
   "DG-81": {
     "code": "DG-81",
@@ -1373,8 +2173,18 @@ window.DG_SITES_3D_DNA_81 = {
     "groundHueShift": 12,
     "fogDensity": 0.014,
     "qualityBaseline": 5.4,
-    "qualityTarget": 9.3,
-    "roundsCompleted": 5,
-    "plaqueGlyph": "念"
+    "qualityTarget": 9.8,
+    "roundsCompleted": 6,
+    "plaqueGlyph": "念",
+    "historicalEra": "多元定型期（南传上座部 · 10—19世纪）",
+    "archMechanics": "佛界/僧界严格分界 · 戒堂（Ubosot）四周立 8 块叶形界石（Bai Sema）结界 · 三层橙绿琉璃瓦陡峭叠檐与天鹰脊饰",
+    "lightingStrategy": "深远叠檐阻隔热带烈日与暴雨，八角镶嵌柱廊导入柔和通风与热带散射光",
+    "acousticProfile": {
+      "rt60": 2.2,
+      "bandHz": "120–500 Hz",
+      "ambientDb": "44–49 dBA",
+      "note": "通透热带森林微风与自然林声伴随巴利三藏诵戒"
+    },
+    "deityCraft": "南传翡翠玉佛/素可泰纯金佛 · 兰纳火焰顶髻触地降魔印"
   }
 };
