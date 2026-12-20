@@ -687,31 +687,31 @@ function buildSacredDeityStatue(siteDNA, mats) {
   const haloGlowMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
 
   const g = new THREE.Group();
-  g.position.set(0, 0.18, -2.45);
+  g.position.set(0, 0.18, -3.35);
 
-  // Carved 3-Tier Grand Han-Chinese Sumeru Lotus Pedestal (须弥莲花宝座)
+  // Carved 3-Tier Grand Han-Chinese Sumeru Lotus Pedestal (须弥莲花宝座 — compact footprint so zero overlap with front altar!)
   const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
-  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.88, 2.18, 0.48, 8), baseCol);
-  sumeruBase.position.y = 0.24;
-  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.68, 0.36, 8), accentGold);
-  sumeruMid.position.y = 0.64;
-  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.32, 0.28, 24), accentGold);
-  lotusSeat.position.y = 0.94;
+  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.84, 0.44, 8), baseCol);
+  sumeruBase.position.y = 0.22;
+  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.50, 0.34, 8), accentGold);
+  sumeruMid.position.y = 0.60;
+  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.20, 0.26, 24), accentGold);
+  lotusSeat.position.y = 0.88;
   g.add(sumeruBase, sumeruMid, lotusSeat);
 
   // Monumental Radiant Golden Mandorla Halo framing the 2.75m Han-Chinese Gilded Buddha
   const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.98, 48), accentGold);
-  outerHalo.position.set(0, 2.55, -0.72);
+  outerHalo.position.set(0, 2.50, -0.78);
   const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.62, 44), haloGlowMat);
-  innerHalo.position.set(0, 2.55, -0.76);
+  innerHalo.position.set(0, 2.50, -0.82);
   g.add(outerHalo, innerHalo);
 
-  // Flanking Golden Temple Lamps (widened to ±3.45m so the grand Buddha dominates center altar)
+  // Flanking Golden Temple Lamps (widened to ±3.45m, well clear of statue & altar)
   [-3.45, 3.45].forEach((lx) => {
     const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.65, 12), accentGold);
-    lampStand.position.set(lx, 1.32, 0.45);
+    lampStand.position.set(lx, 1.32, 0.65);
     const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), mats.lanternGlow);
-    lampFlame.position.set(lx, 2.78, 0.45);
+    lampFlame.position.set(lx, 2.78, 0.65);
     g.add(lampStand, lampFlame);
   });
   const spotL = new THREE.PointLight(0xffe1a6, 3.2, 14);
@@ -882,14 +882,14 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
       cn.position.set(cx, 7.6, cz);
       root.add(tr, cn);
     }
-    // Iconic Vermilion Shingon Sanctuary Gate behind altar
+    // Iconic Vermilion Shingon Sanctuary Gate placed cleanly in rear courtyard (z = -8.6) — ZERO overlap with central Buddha halo!
     const gateL = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 5.2, 12), mats.lacquerRed);
-    gateL.position.set(-2.4, 2.5, -4.8);
-    const gateR = gateL.clone(); gateR.position.x = 2.4;
-    const beamTop = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.32, 0.42), mats.lacquerRed);
-    beamTop.position.set(0, 5.05, -4.8);
-    const beamSub = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 0.26), mats.antiqueGold);
-    beamSub.position.set(0, 4.35, -4.8);
+    gateL.position.set(-2.6, 2.5, -8.6);
+    const gateR = gateL.clone(); gateR.position.x = 2.6;
+    const beamTop = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.32, 0.42), mats.lacquerRed);
+    beamTop.position.set(0, 5.05, -8.6);
+    const beamSub = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 0.26), mats.antiqueGold);
+    beamSub.position.set(0, 4.35, -8.6);
     root.add(gateL, gateR, beamTop, beamSub);
   } else if (isTibet) {
     // Tibetan Plateau Snow-Capped Highlands + Five-Color Prayer Flags + Golden Prayer Wheels!
@@ -904,18 +904,18 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
       pk.position.set(px, ph * 0.45 - 0.5, pz);
       root.add(pk);
     });
-    // 5-Color Tibetan Prayer Flag Strands (蓝白红绿黄五色风马经幡)
+    // 5-Color Tibetan Prayer Flag Strands (蓝白红绿黄五色风马经幡) placed cleanly behind sanctuary (z = -5.8) — ZERO overlap with Buddha!
     const flagColors = [0x2b6cb0, 0xf7fafc, 0xc53030, 0x2f855a, 0xd69e2e];
-    [[-4.8, -3.5, 4.8, -3.5], [-4.8, -3.5, -4.8, 3.8], [4.8, -3.5, 4.8, 3.8]].forEach(([x1, z1, x2, z2]) => {
+    [[-5.2, -5.8, 5.2, -5.8], [-5.2, -5.8, -5.2, 3.8], [5.2, -5.8, 5.2, 3.8]].forEach(([x1, z1, x2, z2]) => {
       for (let i = 0; i < 10; i++) {
         const t = (i + 0.5) / 10;
         const fx = x1 + (x2 - x1) * t, fz = z1 + (z2 - z1) * t;
-        const sag = Math.sin(t * Math.PI) * 0.45;
+        const sag = Math.sin(t * Math.PI) * 0.42;
         const flag = new THREE.Mesh(
           new THREE.PlaneGeometry(0.42, 0.34),
           new THREE.MeshStandardMaterial({ color: flagColors[i % 5], side: THREE.DoubleSide, roughness: 0.75 })
         );
-        flag.position.set(fx, 4.25 - sag, fz);
+        flag.position.set(fx, 4.75 - sag, fz);
         if (Math.abs(x1 - x2) < 0.1) flag.rotation.y = Math.PI / 2;
         root.add(flag);
       }
@@ -932,14 +932,14 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     meadow.rotation.x = -Math.PI / 2;
     meadow.position.y = -0.25;
     root.add(meadow);
-    // White-and-Gold Theravada Chedi Bell Stupa behind the sala
+    // White-and-Gold Theravada Chedi Bell Stupa placed cleanly in rear courtyard (z = -10.2) — ZERO overlap with central Buddha!
     const whiteStucco = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.58 });
     const chediBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 1.1, 16), whiteStucco);
-    chediBase.position.set(0, 0.65, -4.6);
+    chediBase.position.set(0, 0.65, -10.2);
     const chediBell = new THREE.Mesh(new THREE.SphereGeometry(1.2, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), whiteStucco);
-    chediBell.position.set(0, 1.2, -4.6);
+    chediBell.position.set(0, 1.2, -10.2);
     const chediSpire = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.8, 16), mats.antiqueGold);
-    chediSpire.position.set(0, 3.35, -4.6);
+    chediSpire.position.set(0, 3.35, -10.2);
     root.add(chediBase, chediBell, chediSpire);
     // Tropical Palm Trees around clearing
     const palmLeaf = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.68, side: THREE.DoubleSide });
@@ -1174,10 +1174,10 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
   } else {
     // Classic Song Pavilion (`songfeng`) OR Grand Vermilion Sutra Library (`ci_en`)
     const colMat = isLibrary ? mats.lacquerRed : mats.darkTimber;
+    // 4 outer corner pillars only (no inner pillars clipping the central Buddha mandorla!)
     const pillarPositions = [
-      [-4.35, -3.35], [4.35, -3.35],
+      [-4.35, -3.65], [4.35, -3.65],
       [-4.35, 3.85], [4.35, 3.85],
-      [-2.2, -3.35], [2.2, -3.35],
     ];
     pillarPositions.forEach(([px, pz]) => {
       const baseStone = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.16, 12), mats.stone);
@@ -1202,7 +1202,7 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
       roofUpper.rotation.y = Math.PI / 4;
       roofUpper.position.set(0, 6.85, 0.25);
       root.add(roofUpper);
-      [[-3.2, -3.05], [3.2, -3.05], [-4.1, -1.2], [4.1, -1.2]].forEach(([sx, sz]) => {
+      [[-4.05, -3.35], [4.05, -3.35], [-4.15, -1.1], [4.15, -1.1]].forEach(([sx, sz]) => {
         const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.8, 0.48), mats.lacquerRed);
         shelf.position.set(sx, 1.55, sz);
         root.add(shelf);
@@ -1223,8 +1223,10 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     }
   }
 
-  // Back Focal Screen & Hand-Brushed Calligraphy Hanging Scroll (skip opaque wall on open-air Cloud/Nalanda/Lotus/GrandHall/MountainGate so Buddha statue/pagoda/stupa/gate shine!)
-  if (!isCloud && !isNalanda && !isLotus && !isGrandHall && !isMountainGate) {
+  const hasDeityStatue = isGrandHall || (!isChanHall && !isDharmaHall && !isMountainGate && !isRefectory);
+
+  // Back Focal Screen & Hanging Scroll ONLY in non-Buddha-statue halls (e.g. Chan Hall / Dharma Lecture Hall) so it NEVER clips behind the Buddha halo!
+  if (!hasDeityStatue && !isCloud && !isNalanda && !isLotus && !isGrandHall && !isMountainGate) {
     const backFrame = new THREE.Mesh(new THREE.BoxGeometry(4.3, 3.4, 0.14), isLibrary ? mats.lacquerRed : mats.darkTimber);
     backFrame.position.set(0, 1.9, -3.38);
     const backShoji = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.1), mats.shoji);
@@ -1242,8 +1244,8 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
   }
 
   // Distinct Purpose-Built 3D Hall Interiors/Exteriors per Functional Space & Site DNA!
-  // Enshrine real CC0 Smithsonian museum Buddhist statue in EVERY main sanctuary/hall (all 81 sites + default Zen hall!)
-  if (isGrandHall || (!isChanHall && !isDharmaHall && !isMountainGate && !isRefectory)) {
+  // Enshrine real intact Museum Buddhist statue in EVERY main sanctuary/hall (all 81 sites + default Zen hall!)
+  if (hasDeityStatue) {
     // 1. GRAND BUDDHA HALL / ALL 81 SITE SANCTUARIES — Real CC0 Smithsonian Museum Sacred Statue!
     const deityStatue = buildSacredDeityStatue(siteDNA, mats);
     root.add(deityStatue);
@@ -1317,66 +1319,73 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     });
   }
 
-  // 4. Sculpted Bronze Altar Ensemble (Altar Table + Tripod Bronze Censer + Curling Smoke + Hanging Temple Bell + Tea Set)
-  const altarTable = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.62, 0.88), mats.darkTimber);
-  altarTable.position.set(0, 0.47, -2.35);
+  // 4. Sculpted Bronze Offering Altar Ensemble placed cleanly IN FRONT of the Sumeru Pedestal (z = -1.02, zero overlap with z = -3.35 Buddha!)
+  const altarZ = hasDeityStatue ? -1.02 : -2.35;
+  const altarTable = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.56, 0.68), mats.darkTimber);
+  altarTable.position.set(0, 0.44, altarZ);
   altarTable.castShadow = true;
   altarTable.receiveShadow = true;
-  const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(2.84, 0.06, 0.94), mats.antiqueGold);
-  altarTrim.position.set(0, 0.79, -2.35);
+  const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.05, 0.74), mats.antiqueGold);
+  altarTrim.position.set(0, 0.73, altarZ);
   root.add(altarTable, altarTrim);
 
-  // Tripod Bronze Incense Burner (青铜三足鼎炉)
+  // Tripod Bronze Incense Burner (青铜三足鼎炉) on front offering table
   const censerGroup = new THREE.Group();
-  censerGroup.position.set(0, 0.82, -2.28);
-  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14, 0, Math.PI * 2, Math.PI * 0.32, Math.PI * 0.68), mats.bronze);
-  bowl.position.y = 0.22;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 10, 24), mats.antiqueGold);
+  censerGroup.position.set(0, 0.76, altarZ + 0.04);
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 14, 0, Math.PI * 2, Math.PI * 0.32, Math.PI * 0.68), mats.bronze);
+  bowl.position.y = 0.18;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.022, 10, 24), mats.antiqueGold);
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.27;
-  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), mats.lanternGlow);
-  ember.position.y = 0.34;
+  rim.position.y = 0.22;
+  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), mats.lanternGlow);
+  ember.position.y = 0.28;
   // Incense sticks
-  [-0.04, 0, 0.04].forEach((ix) => {
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.26, 6), mats.lacquerRed);
-    stick.position.set(ix, 0.38, 0);
-    stick.rotation.z = ix * 1.6;
+  [-0.035, 0, 0.035].forEach((ix) => {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.22, 6), mats.lacquerRed);
+    stick.position.set(ix, 0.32, 0);
+    stick.rotation.z = ix * 1.4;
     censerGroup.add(stick);
   });
   const smokeRibbon = createIncenseSmokeRibbon();
-  smokeRibbon.position.set(0, 0.42, 0);
+  smokeRibbon.position.set(0, 0.36, 0);
+  if (hasDeityStatue) {
+    smokeRibbon.scale.set(0.45, 0.34, 0.45);
+  } else {
+    smokeRibbon.scale.setScalar(0.65);
+  }
   censerGroup.add(bowl, rim, ember, smokeRibbon);
   root.add(censerGroup);
 
-  // Interactive Hanging Bronze Temple Bell on carved wooden frame (right side of altar)
+  // Interactive Hanging Bronze Temple Bell on carved wooden frame (right side of front offering table)
   const bellRig = new THREE.Group();
-  bellRig.position.set(1.02, 0.82, -2.25);
-  const bellPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.66, 8), mats.darkTimber);
-  bellPostL.position.set(-0.22, 0.33, 0);
-  const bellPostR = bellPostL.clone(); bellPostR.position.x = 0.22;
-  const bellBar = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.06), mats.antiqueGold);
-  bellBar.position.y = 0.66;
+  bellRig.position.set(0.95, 0.76, altarZ + 0.04);
+  const bellPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.56, 8), mats.darkTimber);
+  bellPostL.position.set(-0.20, 0.28, 0);
+  const bellPostR = bellPostL.clone(); bellPostR.position.x = 0.20;
+  const bellBar = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.045, 0.055), mats.antiqueGold);
+  bellBar.position.y = 0.56;
   const bellPivot = new THREE.Group();
-  bellPivot.position.set(0, 0.62, 0);
-  const bellBody = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.17, 0.30, 20), mats.bronze);
-  bellBody.position.y = -0.22;
+  bellPivot.position.set(0, 0.52, 0);
+  const bellBody = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.145, 0.26, 20), mats.bronze);
+  bellBody.position.y = -0.19;
   bellBody.userData.isBell = true;
   bellPivot.add(bellBody);
   bellRig.add(bellPostL, bellPostR, bellBar, bellPivot);
   root.add(bellRig);
 
-  // Celadon Tea Set (left side of altar)
-  const teapot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), mats.celadon);
+  // Celadon Tea Set (left side of front offering table)
+  const teapot = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 12), mats.celadon);
   teapot.scale.set(1.1, 0.82, 1.1);
-  teapot.position.set(-0.92, 0.90, -2.25);
-  const cup1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.032, 0.065, 12), mats.celadon);
-  cup1.position.set(-0.68, 0.86, -2.18);
-  const cup2 = cup1.clone(); cup2.position.set(-1.14, 0.86, -2.18);
+  teapot.position.set(-0.88, 0.84, altarZ + 0.04);
+  const cup1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.028, 0.06, 12), mats.celadon);
+  cup1.position.set(-0.66, 0.80, altarZ + 0.10);
+  const cup2 = cup1.clone(); cup2.position.set(-1.08, 0.80, altarZ + 0.10);
   root.add(teapot, cup1, cup2);
 
-  // Floating Breathing Golden Lotus Altar Halo (high & graceful, unobstructed!)
+  // Floating Breathing Golden Lotus (only in non-Buddha halls, or gracefully low on the offering table so it NEVER overlaps the Buddha!)
   const lotusGroup = new THREE.Group();
-  lotusGroup.position.set(0, 1.62, -2.28);
+  lotusGroup.position.set(0, hasDeityStatue ? 0.82 : 1.62, hasDeityStatue ? altarZ - 0.18 : -2.28);
+  lotusGroup.visible = !hasDeityStatue;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const p = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.30, 5), mats.lotusPetal);
@@ -1863,6 +1872,7 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     root,
     seatMeshes,
     lotusGroup,
+    hasDeityStatue,
     bellPivot,
     smokeRibbon,
     censerPos: new THREE.Vector3(0, 1.18, -2.28),

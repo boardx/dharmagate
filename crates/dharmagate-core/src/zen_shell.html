@@ -3699,8 +3699,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 13px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(223, 189, 126, 0.24);
       flex-wrap: wrap;
@@ -3725,14 +3725,117 @@
       animation: incensePulse 1.3s ease-out infinite;
     }
 
+    .fb-live-interim {
+      font-size: 12px;
+      color: #9ef0c0;
+      background: rgba(158, 240, 192, 0.08);
+      border: 1px dashed rgba(158, 240, 192, 0.34);
+      border-radius: 10px;
+      padding: 7px 11px;
+      line-height: 1.5;
+    }
+
+    /* Segmented 2-Tab Header (Apple / Song Aesthetic) */
+    .fb-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(5, 13, 10, 0.62);
+      border: 1px solid rgba(223, 189, 126, 0.24);
+    }
+
+    .fb-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b7c8be;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .fb-tab-btn:hover {
+      color: #f6e7c8;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .fb-tab-btn.active {
+      background: linear-gradient(135deg, rgba(232, 199, 131, 0.22), rgba(46, 107, 80, 0.42));
+      border-color: rgba(232, 199, 131, 0.48);
+      color: #fae7bd;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .fb-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(232, 199, 131, 0.2);
+      color: #fae7bd;
+    }
+
+    .fb-tab-btn.active .fb-tab-badge {
+      background: #e8c783;
+      color: #13201b;
+    }
+
+    .fb-chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(223, 189, 126, 0.24);
+      background: rgba(255, 255, 255, 0.03);
+      color: #d6e3db;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .fb-chip:hover {
+      border-color: rgba(232, 199, 131, 0.55);
+      color: #fae7bd;
+    }
+
+    .fb-chip.active {
+      background: rgba(232, 199, 131, 0.22);
+      border-color: #e8c783;
+      color: #fae7bd;
+      font-weight: 600;
+    }
+
+    .fb-ai-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #9ef0c0;
+      background: rgba(158, 240, 192, 0.09);
+      border: 1px solid rgba(158, 240, 192, 0.26);
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+
     .fb-struct-card {
       padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(223, 189, 126, 0.07);
+      border-radius: 13px;
+      background: rgba(223, 189, 126, 0.08);
       border: 1px solid rgba(223, 189, 126, 0.34);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .fb-pri-p0 {
@@ -3743,6 +3846,96 @@
     .fb-pri-p1 {
       background: rgba(223, 189, 126, 0.24) !important;
       color: #f6dfad !important;
+    }
+
+    .fb-pri-p2 {
+      background: rgba(158, 240, 192, 0.16) !important;
+      color: #b7f5d0 !important;
+    }
+
+    /* Spacious Progress Card Grid */
+    .fb-card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .fb-progress-card {
+      padding: 15px 16px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(10, 22, 17, 0.65));
+      border: 1px solid rgba(223, 189, 126, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .fb-progress-card:hover {
+      border-color: rgba(232, 199, 131, 0.5);
+    }
+
+    .fb-progress-card.pending-confirm {
+      border-color: rgba(147, 197, 253, 0.62);
+      background: linear-gradient(160deg, rgba(37, 99, 235, 0.12), rgba(10, 22, 17, 0.72));
+    }
+
+    .fb-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .fb-step {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #82968b;
+    }
+
+    .fb-step-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: #93a79c;
+    }
+
+    .fb-step.done {
+      color: #9ef0c0;
+    }
+
+    .fb-step.done .fb-step-dot {
+      background: rgba(158, 240, 192, 0.22);
+      color: #9ef0c0;
+      border: 1px solid rgba(158, 240, 192, 0.5);
+    }
+
+    .fb-step.active {
+      color: #fae7bd;
+      font-weight: 600;
+    }
+
+    .fb-step.active .fb-step-dot {
+      background: #e8c783;
+      color: #13201b;
+    }
+
+    @media (max-width: 560px) {
+      .fb-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     /* Song-Dynasty Mi-Zi-Ge Calligraphy Copy Desk */
@@ -7763,98 +7956,114 @@
     <span>🎙️ 语音 / 文字反馈</span>
   </button>
 
-  <!-- Voice + Text AI Structured Feedback Modal -->
+  <!-- Voice + Text AI Structured Feedback Modal (v1.5.8: 2-Tab Card View + Auto AI Analysis + Real-Time ASR) -->
   <div class="modal-backdrop" id="feedback-overlay" hidden onclick="if(event.target===this)closeFeedbackModal()">
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title"
-      style="width:min(680px,95vw);max-height:90vh;overflow:auto;padding:18px;gap:12px;background:#13201b;border:1px solid rgba(223,189,126,0.42);">
-      <div class="row" style="justify-content:space-between;align-items:center;">
+      style="width:min(760px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;padding:20px 22px;gap:14px;background:linear-gradient(165deg,#13241d,#0b1712);border:1px solid rgba(223,189,126,0.45);">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-shrink:0;">
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="song-seal">谏</span>
           <div>
-            <h2 id="feedback-modal-title" style="margin:0;font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f6e7c8;">语音
-              / 文字 · AI 智能需求反馈台</h2>
-            <small style="color:var(--muted);">支持语音口述或文字输入，本机 AI 自动识别反馈类型并总结为清晰可执行的结构化需求</small>
+            <h2 id="feedback-modal-title" style="margin:0;font:600 18px/1.3 'Songti SC',Georgia,serif;color:#f6e7c8;">语音 / 文字 · AI 智能反馈台</h2>
+            <small style="color:var(--muted);">支持实时语音转录、文字输入与截图粘贴，提交时自动 AI 归类并追踪处理进度</small>
           </div>
         </div>
         <button class="ghost" type="button" onclick="closeFeedbackModal()">关闭</button>
       </div>
 
-      <div class="fb-voice-bar">
-        <div class="row" style="gap:8px;">
-          <button id="fb-rec-btn" class="fb-rec-btn" type="button" onclick="toggleFeedbackVoiceRecord()">🎙️
-            开始语音口述</button>
-          <span id="fb-voice-status" style="font-size:12.5px;color:var(--muted);">点击录音直接口述你的想法、问题或建议</span>
-        </div>
-        <span id="fb-voice-timer" class="pill" style="font-family:ui-monospace,monospace;">00:00</span>
+      <!-- Segmented 2-Tab Navigation -->
+      <div class="fb-tabs" role="tablist" aria-label="反馈台视图切换" style="flex-shrink:0;">
+        <button id="fb-tab-submit" class="fb-tab-btn active" type="button" role="tab" aria-selected="true"
+          data-fb-tab="submit" onclick="switchFeedbackTab('submit')">
+          <span>📝 提交反馈</span>
+        </button>
+        <button id="fb-tab-progress" class="fb-tab-btn" type="button" role="tab" aria-selected="false"
+          data-fb-tab="progress" onclick="switchFeedbackTab('progress')">
+          <span>📋 我的反馈进度</span>
+          <span id="fb-progress-count" class="fb-tab-badge">0</span>
+        </button>
       </div>
 
-      <div class="row" style="gap:5px;flex-wrap:wrap;" aria-label="快捷反馈场景">
-        <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;"
-          onclick="prefillFeedbackHint('声音与法器：')">🔊 声音与法器</button>
-        <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;"
-          onclick="prefillFeedbackHint('界面美观与布局层次：')">🎨 界面体验</button>
-        <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;"
-          onclick="prefillFeedbackHint('经藏阅读与 AI 问答：')">📖 经藏与 AI</button>
-        <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;"
-          onclick="prefillFeedbackHint('3D 道场与社交共修：')">🪷 3D 社交</button>
-        <button class="ghost" type="button" style="font-size:11.5px;padding:3px 9px;"
-          onclick="prefillFeedbackHint('遇到问题 / Bug：')">🐛 缺陷反馈</button>
-      </div>
-
-      <textarea id="fb-raw-input" rows="3"
-        placeholder="可直接语音口述、粘贴截图（Cmd+V），或在此输入你的反馈、痛点或新想法…"
-        style="width:100%;resize:vertical;"></textarea>
-
-      <!-- File / Screenshot Upload Dropzone (up to 4 files: PNG/JPG/WebP/PDF/TXT/MD/LOG) -->
-      <div id="fb-file-dropzone"
-        style="border:1.5px dashed rgba(223,189,126,0.42);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,0.025);display:flex;flex-direction:column;gap:8px;cursor:pointer;"
-        onclick="document.getElementById('fb-file-input')?.click()"
-        ondragover="event.preventDefault();this.style.borderColor='#9ef0c0';"
-        ondragleave="this.style.borderColor='rgba(223,189,126,0.42)';"
-        ondrop="handleFeedbackFileDrop(event)">
-        <div class="row" style="justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;color:#e6d6b4;">📎 上传截图或文件表达您的想法（支持拖拽 / 粘贴截图 / 点击选择，最多 4 个文件）</span>
-          <span class="pill" style="font-size:11px;color:#9ef0c0;">+ 选择文件</span>
-        </div>
-        <input id="fb-file-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.json,.log" hidden
-          onchange="handleFeedbackFileSelect(this.files)" />
-        <div id="fb-file-preview" style="display:flex;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()"></div>
-      </div>
-
-      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <small id="fb-context-hint" style="color:var(--muted);">提交后将进入运营后台，审核/开发/发布均有实时通知</small>
-        <div class="row" style="gap:7px;">
-          <button id="fb-analyze-btn" class="ghost" type="button" onclick="analyzeFeedbackWithAi()">✨ AI 结构化提炼</button>
-          <button id="fb-quick-submit-btn" class="primary" type="button" onclick="submitStructuredFeedback()">✓ 提交反馈（含附件）</button>
-        </div>
-      </div>
-
-      <div id="fb-result-card" class="fb-struct-card" hidden>
-        <div class="row" style="justify-content:space-between;align-items:center;">
-          <div class="row" style="gap:6px;">
-            <span class="badge" id="fb-res-category">功能需求</span>
-            <span class="badge fb-pri-p1" id="fb-res-priority">P1 高</span>
-            <span class="pill" id="fb-res-module" style="font-size:11px;">归属模块</span>
+      <!-- Tab 1: Spacious Submission Panel -->
+      <div id="fb-panel-submit" role="tabpanel" aria-labelledby="fb-tab-submit"
+        style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:2px;">
+        <div class="fb-voice-bar">
+          <div class="row" style="gap:9px;flex:1;min-width:220px;">
+            <button id="fb-rec-btn" class="fb-rec-btn" type="button" onclick="toggleFeedbackVoiceRecord()">🎙️ 开始实时语音口述</button>
+            <span id="fb-voice-status" style="font-size:12.5px;color:var(--muted);">边说边实时转录成文字，无需等待录音结束</span>
           </div>
-          <small id="fb-res-engine" style="color:var(--muted);font-size:11px;">AI 已结构化</small>
+          <span id="fb-voice-timer" class="pill" style="font-family:ui-monospace,monospace;">00:00</span>
         </div>
-        <input id="fb-res-title" type="text" placeholder="需求标题" style="font-weight:600;color:#f6e7c8;">
-        <textarea id="fb-res-req" rows="3" placeholder="结构化需求描述（可微调）"></textarea>
-        <div id="fb-res-ac" style="font-size:12px;color:#d8e3da;line-height:1.6;"></div>
-        <div class="row" style="justify-content:flex-end;gap:8px;">
-          <button class="ghost" type="button" onclick="analyzeFeedbackWithAi()">重新提炼</button>
-          <button id="fb-submit-btn" class="primary" type="button" onclick="submitStructuredFeedback()">✓ 确认提交至产品
-            Backlog</button>
+
+        <div id="fb-live-interim" class="fb-live-interim" hidden></div>
+
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;" aria-label="可选反馈分类（不选则由 AI 自动归类）">
+          <span style="font-size:11.5px;color:var(--muted);margin-right:2px;">可选分类：</span>
+          <button class="fb-chip" type="button" data-fb-cat="声音与法器" onclick="toggleFeedbackCategoryChip(this, '声音与法器')">🔊 声音与法器</button>
+          <button class="fb-chip" type="button" data-fb-cat="界面体验" onclick="toggleFeedbackCategoryChip(this, '界面体验')">🎨 界面体验</button>
+          <button class="fb-chip" type="button" data-fb-cat="经藏与 AI" onclick="toggleFeedbackCategoryChip(this, '经藏与 AI')">📖 经藏与 AI</button>
+          <button class="fb-chip" type="button" data-fb-cat="3D 社交" onclick="toggleFeedbackCategoryChip(this, '3D 社交')">🪷 3D 社交</button>
+          <button class="fb-chip" type="button" data-fb-cat="缺陷反馈" onclick="toggleFeedbackCategoryChip(this, '缺陷反馈')">🐛 缺陷反馈</button>
+          <button class="fb-chip" type="button" data-fb-cat="功能需求" onclick="toggleFeedbackCategoryChip(this, '功能需求')">💡 功能需求</button>
+        </div>
+
+        <textarea id="fb-raw-input" rows="4"
+          placeholder="可直接点击上方按钮实时语音口述、粘贴截图（Cmd+V），或在此输入您的体验反馈、问题或新想法…"
+          style="width:100%;resize:vertical;line-height:1.65;padding:12px 14px;"></textarea>
+
+        <!-- File / Screenshot Upload Dropzone (up to 4 files: PNG/JPG/WebP/PDF/TXT/MD/LOG) -->
+        <div id="fb-file-dropzone"
+          style="border:1.5px dashed rgba(223,189,126,0.42);border-radius:13px;padding:11px 14px;background:rgba(255,255,255,0.025);display:flex;flex-direction:column;gap:8px;cursor:pointer;"
+          onclick="document.getElementById('fb-file-input')?.click()"
+          ondragover="event.preventDefault();this.style.borderColor='#9ef0c0';"
+          ondragleave="this.style.borderColor='rgba(223,189,126,0.42)';"
+          ondrop="handleFeedbackFileDrop(event)">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#e6d6b4;">📎 上传截图或文件表达您的想法（支持拖拽 / Cmd+V 粘贴截图 / 点击选择，最多 4 个文件）</span>
+            <span class="pill" style="font-size:11px;color:#9ef0c0;">+ 选择文件</span>
+          </div>
+          <input id="fb-file-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.json,.log" hidden
+            onchange="handleFeedbackFileSelect(this.files)" />
+          <div id="fb-file-preview" style="display:flex;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <!-- Automatic AI Structured Preview Banner (shown automatically when AI finishes) -->
+        <div id="fb-result-card" class="fb-struct-card" hidden>
+          <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div class="row" style="gap:6px;flex-wrap:wrap;">
+              <span class="badge" id="fb-res-category">功能需求</span>
+              <span class="badge fb-pri-p1" id="fb-res-priority">P1 高</span>
+              <span class="pill" id="fb-res-module" style="font-size:11px;">核心体验</span>
+            </div>
+            <small id="fb-res-engine" style="color:#9ef0c0;font-size:11px;">✨ AI 已自动归类提炼</small>
+          </div>
+          <div id="fb-res-title" style="font-weight:600;font-size:13.5px;color:#f6e7c8;"></div>
+          <div id="fb-res-req" style="font-size:12px;color:#d5e2da;line-height:1.6;white-space:pre-wrap;"></div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:4px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span id="fb-ai-status-pill" class="fb-ai-indicator">✨ 提交时自动 AI 归类与结构化提炼</span>
+            <small id="fb-context-hint" style="color:var(--muted);font-size:11px;">提交后进入研发队列，审核立项与版本发布均通过顶部「📬 通知」提醒</small>
+          </div>
+          <button id="fb-quick-submit-btn" class="primary" type="button" style="padding:9px 18px;font-size:13.5px;"
+            onclick="submitStructuredFeedback()">✓ 提交反馈</button>
         </div>
       </div>
 
-      <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px;align-items:center;">
-          <strong style="font-size:13px;color:var(--gold);">📋 我的反馈进度</strong>
-          <button class="ghost" type="button" style="font-size:11px;padding:2px 8px;"
-            onclick="loadFeedbackHistory()">刷新</button>
+      <!-- Tab 2: Spacious Card View for My Feedback Progress -->
+      <div id="fb-panel-progress" role="tabpanel" aria-labelledby="fb-tab-progress" hidden
+        style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:2px;min-height:280px;">
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <small style="color:#b8cabf;font-size:12px;">全周期透明追踪：已提交 → 审核立项 → 已发布待确认 → 已圆满结单</small>
+          <div class="row" style="gap:6px;">
+            <button class="ghost" type="button" style="font-size:11.5px;padding:4px 10px;"
+              onclick="switchFeedbackTab('submit')">+ 继续提反馈</button>
+            <button class="ghost" type="button" style="font-size:11.5px;padding:4px 10px;"
+              onclick="loadFeedbackHistory()">↻ 刷新进度</button>
+          </div>
         </div>
-        <div id="fb-history-list" class="list" style="max-height:210px;overflow:auto;"></div>
+        <div id="fb-history-list" class="fb-card-grid"></div>
       </div>
     </div>
   </div>
@@ -14809,20 +15018,45 @@ function clearAiChat() {
   if (log) log.innerHTML = '<div class="msg">阿弥陀佛。对话已清净归零，请随时向我请教经文正见与当下实修。</div>';
 }
 
-// --- Round 30: Voice + Text AI Structured Feedback Studio ---
-let fbRecActive = false, fbRecognition = null, fbMediaRecorder = null, fbRecSec = 0, fbRecTimer = null;
-let fbLastStructured = null, fbSourceMode = 'text';
+// --- Round 30 / v1.5.8: Voice + Text AI Structured Feedback Studio (2-Tab Card View + Auto AI + Real-Time ASR) ---
+let fbRecActive = false, fbSpeechRec = null, fbRecSec = 0, fbRecTimer = null;
+let fbLastStructured = null, fbSourceMode = 'text', fbSelectedCategory = '', fbActiveTab = 'submit';
 
-function openFeedbackModal() {
+function switchFeedbackTab(tabName) {
+  const next = tabName === 'progress' ? 'progress' : 'submit';
+  fbActiveTab = next;
+  const subBtn = document.getElementById('fb-tab-submit');
+  const proBtn = document.getElementById('fb-tab-progress');
+  const subPanel = document.getElementById('fb-panel-submit');
+  const proPanel = document.getElementById('fb-panel-progress');
+  if (subBtn) { subBtn.classList.toggle('active', next === 'submit'); subBtn.setAttribute('aria-selected', String(next === 'submit')); }
+  if (proBtn) { proBtn.classList.toggle('active', next === 'progress'); proBtn.setAttribute('aria-selected', String(next === 'progress')); }
+  if (subPanel) subPanel.hidden = next !== 'submit';
+  if (proPanel) proPanel.hidden = next !== 'progress';
+  if (next === 'progress') loadFeedbackHistory();
+}
+
+function toggleFeedbackCategoryChip(btn, catName) {
+  const isSame = fbSelectedCategory === catName;
+  fbSelectedCategory = isSame ? '' : catName;
+  document.querySelectorAll('.fb-chip[data-fb-cat]').forEach(el => {
+    el.classList.toggle('active', !isSame && el.getAttribute('data-fb-cat') === catName);
+  });
+  const ta = document.getElementById('fb-raw-input');
+  if (ta) ta.focus();
+}
+
+function openFeedbackModal(initialTab = 'submit') {
   const ov = document.getElementById('feedback-overlay');
   if (!ov) return;
   ov.hidden = false;
+  switchFeedbackTab(initialTab);
   const ctx = document.getElementById('fb-context-hint');
-  if (ctx) ctx.textContent = `当前页面：${state?.tab || 'home'} · 版本 ${document.getElementById('upd-cur-ver')?.textContent || 'v0.2.3'}`;
+  if (ctx) ctx.textContent = `当前页面：${state?.tab || 'home'} · 版本 ${document.getElementById('upd-cur-ver')?.textContent || 'v1.5.8'} · 提交后自动进入研发队列`;
   loadFeedbackHistory();
 }
 function closeFeedbackModal() {
-  stopFeedbackVoiceRecord();
+  stopFeedbackVoiceRecord(false);
   const ov = document.getElementById('feedback-overlay');
   if (ov) ov.hidden = true;
 }
@@ -14832,7 +15066,22 @@ function prefillFeedbackHint(prefix) {
   if (!ta.value.startsWith(prefix)) ta.value = prefix + ta.value;
   ta.focus();
 }
-let fbAudioStream = null, fbAudioCtx = null, fbScriptNode = null, fbPcmChunks = [], fbSampleRate = 16000;
+
+let fbAudioStream = null, fbAudioCtx = null, fbScriptNode = null, fbSampleRate = 16000;
+let fbLiveChunkBuffer = [], fbLiveChunkSamples = 0, fbLiveSegmentCount = 0;
+let fbAsrQueue = Promise.resolve(), fbAsrPendingCount = 0;
+
+function computeChunkRms(chunks) {
+  let sumSq = 0, count = 0;
+  for (const c of chunks) {
+    for (let i = 0; i < c.length; i += 4) {
+      const s = c[i];
+      sumSq += s * s;
+      count++;
+    }
+  }
+  return count ? Math.sqrt(sumSq / count) : 0;
+}
 
 function encodeMonoWav16k(chunks, inRate) {
   let total = 0;
@@ -14840,7 +15089,6 @@ function encodeMonoWav16k(chunks, inRate) {
   const merged = new Float32Array(total);
   let off = 0;
   for (const c of chunks) { merged.set(c, off); off += c.length; }
-  // Downsample to 16kHz mono for fast, accurate local AI ASR
   const outRate = 16000;
   const ratio = inRate / outRate;
   const outLen = Math.max(1, Math.floor(merged.length / ratio));
@@ -14860,51 +15108,107 @@ function encodeMonoWav16k(chunks, inRate) {
   return new Blob([buf], { type: 'audio/wav' });
 }
 
-function stopFeedbackVoiceRecord(triggerTranscribe = false) {
+function formatFbRecClock(sec) {
+  return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+}
+
+function updateLiveVoiceStatus() {
+  const st = document.getElementById('fb-voice-status');
+  if (!st) return;
+  if (fbRecActive) {
+    const segInfo = fbLiveSegmentCount > 0 ? ` · 已实时识别 ${fbLiveSegmentCount} 段` : ' · 正在聆听语音';
+    st.textContent = `🎙️ 正在实时转录… (${formatFbRecClock(fbRecSec)}${segInfo})`;
+  } else if (fbAsrPendingCount > 0) {
+    st.textContent = '✨ 正在完成最后一段语音实时转录…';
+  }
+}
+
+function appendLiveTranscriptText(segment) {
+  const clean = String(segment || '').trim();
+  if (!clean) return;
+  const ta = document.getElementById('fb-raw-input');
+  if (!ta) return;
+  const prev = ta.value;
+  if (!prev.trim()) {
+    ta.value = clean;
+  } else {
+    const needsSpace = /[A-Za-z0-9]$/.test(prev) && /^[A-Za-z0-9]/.test(clean);
+    ta.value = prev + (needsSpace ? ' ' : '') + clean;
+  }
+  ta.scrollTop = ta.scrollHeight;
+  fbLiveSegmentCount++;
+  updateLiveVoiceStatus();
+}
+
+function enqueueLiveAsrChunk(wavBlob, isFinal) {
+  fbAsrPendingCount++;
+  updateLiveVoiceStatus();
+  fbAsrQueue = fbAsrQueue.then(async () => {
+    try {
+      const res = await fetch('/api/asr/transcribe', {
+        method: 'POST',
+        headers: { 'content-type': 'audio/wav' },
+        body: wavBlob,
+      });
+      const rawBody = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawBody); } catch (_) { return; }
+      if (data.ok && data.text && data.text.trim()) {
+        appendLiveTranscriptText(data.text.trim());
+      }
+    } catch (_) {
+      // Ignore transient chunk error so live recording never interrupts
+    } finally {
+      fbAsrPendingCount = Math.max(0, fbAsrPendingCount - 1);
+      const st = document.getElementById('fb-voice-status');
+      if (fbRecActive) {
+        updateLiveVoiceStatus();
+      } else if (fbAsrPendingCount === 0 && st) {
+        if (fbLiveSegmentCount > 0) {
+          st.textContent = `✓ 实时转录已完成（共识别 ${fbLiveSegmentCount} 段），提交时自动 AI 归类`;
+          if (isFinal) setStatus(`✓ 实时语音转录完成（共 ${fbLiveSegmentCount} 段）`);
+        } else if (isFinal) {
+          st.textContent = '未检测到清晰语音，请靠近麦克风重试或直接输入文字';
+        }
+      }
+    }
+  });
+  return fbAsrQueue;
+}
+
+function stopFeedbackVoiceRecord(flushFinal = true) {
   const wasActive = fbRecActive;
   fbRecActive = false;
   if (fbRecTimer) { clearInterval(fbRecTimer); fbRecTimer = null; }
+  try { fbSpeechRec?.stop?.(); } catch {}
+  fbSpeechRec = null;
+  const interimEl = document.getElementById('fb-live-interim');
+  if (interimEl) { interimEl.hidden = true; interimEl.textContent = ''; }
   try { fbScriptNode?.disconnect?.(); } catch {}
   try { fbAudioCtx?.close?.(); } catch {}
   try { fbAudioStream?.getTracks?.().forEach(t => t.stop()); } catch {}
   fbScriptNode = null; fbAudioCtx = null; fbAudioStream = null;
   const btn = document.getElementById('fb-rec-btn');
-  if (btn) { btn.classList.remove('recording'); btn.textContent = '🎙️ 开始语音口述'; }
-  if (wasActive && triggerTranscribe && fbPcmChunks.length) {
-    const wavBlob = encodeMonoWav16k(fbPcmChunks, fbSampleRate);
-    fbPcmChunks = [];
-    transcribeFeedbackWav(wavBlob);
-  } else {
-    fbPcmChunks = [];
-  }
-}
+  if (btn) { btn.classList.remove('recording'); btn.textContent = '🎙️ 开始实时语音口述'; }
 
-async function transcribeFeedbackWav(wavBlob) {
-  const st = document.getElementById('fb-voice-status');
-  const ta = document.getElementById('fb-raw-input');
-  if (st) st.textContent = '✨ 正在使用本机离线 AI 语音模型转录文字…';
-  try {
-    const res = await fetch('/api/asr/transcribe', {
-      method: 'POST',
-      headers: { 'content-type': 'audio/wav' },
-      body: wavBlob,
-    });
-    const rawBody = await res.text();
-    let data = {};
-    try { data = JSON.parse(rawBody); } catch (_) {
-      throw new Error(`服务返回异常（HTTP ${res.status}）：${rawBody.slice(0, 80) || '请重试'}`);
+  const trailingChunks = fbLiveChunkBuffer;
+  const trailingSamples = fbLiveChunkSamples;
+  fbLiveChunkBuffer = [];
+  fbLiveChunkSamples = 0;
+
+  if (wasActive && flushFinal && trailingChunks.length && trailingSamples >= Math.floor(fbSampleRate * 0.25)) {
+    if (computeChunkRms(trailingChunks) > 0.0025 || fbLiveSegmentCount === 0) {
+      const wavBlob = encodeMonoWav16k(trailingChunks, fbSampleRate);
+      return enqueueLiveAsrChunk(wavBlob, true);
     }
-    if (data.ok && data.text) {
-      const prev = (ta?.value || '').trim();
-      if (ta) ta.value = prev ? `${prev}\n${data.text}` : data.text;
-      if (st) st.textContent = `✓ 本机 AI 转录成功（${data.engine || '本机离线 ASR'}），可点击下方「AI 识别分类」`;
-      setStatus('✓ 语音已由本机 AI 转录为文字');
-    } else {
-      if (st) st.textContent = data.error || '本机离线 ASR 未识别到语音，请靠近麦克风重试或直接输入文字';
-    }
-  } catch (e) {
-    if (st) st.textContent = '本机 ASR 转录失败：' + e.message;
   }
+  const st = document.getElementById('fb-voice-status');
+  if (wasActive && fbAsrPendingCount === 0 && st) {
+    st.textContent = fbLiveSegmentCount > 0
+      ? `✓ 实时转录已完成（共识别 ${fbLiveSegmentCount} 段），提交时自动 AI 归类`
+      : '点击开始实时语音口述，边说边转录成文字';
+  }
+  return fbAsrQueue;
 }
 
 async function toggleFeedbackVoiceRecord() {
@@ -14915,75 +15219,200 @@ async function toggleFeedbackVoiceRecord() {
   const btn = document.getElementById('fb-rec-btn');
   const st = document.getElementById('fb-voice-status');
   const tm = document.getElementById('fb-voice-timer');
+  const interimEl = document.getElementById('fb-live-interim');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+    });
     fbAudioStream = stream;
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     fbAudioCtx = ac;
     fbSampleRate = ac.sampleRate || 48000;
-    fbPcmChunks = [];
+    fbLiveChunkBuffer = [];
+    fbLiveChunkSamples = 0;
+    fbLiveSegmentCount = 0;
+
     const src = ac.createMediaStreamSource(stream);
     const proc = ac.createScriptProcessor(4096, 1, 1);
     fbScriptNode = proc;
+    const targetSliceSamples = Math.floor(fbSampleRate * 2.5);
+
     proc.onaudioprocess = (ev) => {
       if (!fbRecActive) return;
-      fbPcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      const chunk = new Float32Array(ev.inputBuffer.getChannelData(0));
+      fbLiveChunkBuffer.push(chunk);
+      fbLiveChunkSamples += chunk.length;
+      if (fbLiveChunkSamples >= targetSliceSamples) {
+        const slice = fbLiveChunkBuffer;
+        fbLiveChunkBuffer = [];
+        fbLiveChunkSamples = 0;
+        if (computeChunkRms(slice) > 0.0035) {
+          const wavBlob = encodeMonoWav16k(slice, fbSampleRate);
+          enqueueLiveAsrChunk(wavBlob, false);
+        }
+      }
     };
     src.connect(proc);
     proc.connect(ac.destination);
 
+    // Optional ultra-low-latency Web Speech API interim preview (seamlessly falls back to 2.5s local ASR in WKWebView)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        const sr = new SpeechRec();
+        sr.lang = 'zh-CN';
+        sr.continuous = true;
+        sr.interimResults = true;
+        sr.onresult = (ev) => {
+          if (!fbRecActive || !interimEl) return;
+          let interimTxt = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (!ev.results[i].isFinal) interimTxt += ev.results[i][0].transcript;
+          }
+          if (interimTxt.trim()) {
+            interimEl.hidden = false;
+            interimEl.textContent = `💬 实时听写预览：${interimTxt.trim()}`;
+          } else {
+            interimEl.hidden = true;
+            interimEl.textContent = '';
+          }
+        };
+        sr.onerror = () => { if (interimEl) interimEl.hidden = true; };
+        sr.start();
+        fbSpeechRec = sr;
+      } catch (_) {
+        fbSpeechRec = null;
+      }
+    }
+
     fbRecActive = true;
     fbSourceMode = 'voice';
     fbRecSec = 0;
-    if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止并本机 AI 转录'; }
+    if (btn) { btn.classList.add('recording'); btn.textContent = '⏹ 停止实时口述'; }
     if (tm) tm.textContent = '00:00';
-    if (st) st.textContent = '🎙️ 正在录制本机音频…说完请点击「停止并本机 AI 转录」';
+    updateLiveVoiceStatus();
     fbRecTimer = setInterval(() => {
       fbRecSec++;
-      if (tm) tm.textContent = `${String(Math.floor(fbRecSec/60)).padStart(2,'0')}:${String(fbRecSec%60).padStart(2,'0')}`;
+      if (tm) tm.textContent = formatFbRecClock(fbRecSec);
+      updateLiveVoiceStatus();
     }, 1000);
   } catch {
     stopFeedbackVoiceRecord(false);
-    if (st) st.textContent = '未获得麦克风权限，请在系统设置开启麦克风，或直接输入文字由 AI 归类';
+    if (st) st.textContent = '未获得麦克风权限，请在系统设置开启麦克风，或直接输入文字';
   }
 }
+
+function classifyFeedbackLocally(rawText, manualCategory) {
+  const txt = String(rawText || '').trim();
+  let category = manualCategory || '';
+  if (!category) {
+    if (/声音|音频|木鱼|引罄|铜钵|法器|音量|静音|麦克风|语音|转录/.test(txt)) category = '声音与法器';
+    else if (/界面|布局|拥挤|样式|美观|按钮|颜色|字体|卡片|tab|导航|弹窗|排版/i.test(txt)) category = '界面体验';
+    else if (/经藏|佛经|金刚经|心经|法华|古籍|繁简|AI|问答|引导师|模型/i.test(txt)) category = '经藏与 AI';
+    else if (/3D|道场|地球|寺庙|共修|社交|好友|房间|佛像|敬香/i.test(txt)) category = '3D 社交';
+    else if (/bug|崩溃|闪退|卡死|报错|错误|无法|打不开|失灵|缺陷|异常/i.test(txt)) category = '缺陷反馈';
+    else category = '功能需求';
+  }
+  let priority = 'P2 中';
+  if (/崩溃|闪退|卡死|打不开|无法登录|数据丢失|严重|紧急|报错/.test(txt)) priority = 'P0 紧急';
+  else if (/bug|缺陷|问题|很差|太慢|必须|失败|异常|拥挤|不工作/i.test(txt)) priority = 'P1 高';
+
+  const moduleMap = {
+    '声音与法器': '声景与语音系统',
+    '界面体验': '交互界面与布局',
+    '经藏与 AI': '经藏阅读与 AI 助手',
+    '3D 社交': '3D 道场与共修空间',
+    '缺陷反馈': '稳定性与核心体验',
+    '功能需求': '产品核心功能',
+  };
+  const cleanTitle = txt.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').replace(/\s+/g, ' ').slice(0, 34);
+  return {
+    ok: true,
+    category,
+    priority,
+    suggested_module: moduleMap[category] || '核心体验',
+    ai_engine: '智能规则引擎',
+    title: cleanTitle || '用户反馈建议',
+    structured_requirement: `【分类】${category}\n【用户原述】${txt}`,
+    acceptance_criteria: [],
+  };
+}
+
+function renderAutoStructuredPreview(resp) {
+  const card = document.getElementById('fb-result-card');
+  if (!card || !resp) return;
+  card.hidden = false;
+  const cat = document.getElementById('fb-res-category');
+  if (cat) cat.textContent = resp.category || '功能需求';
+  const pri = document.getElementById('fb-res-priority');
+  if (pri) {
+    const pText = resp.priority || 'P2 中';
+    pri.textContent = pText;
+    pri.className = 'badge ' + (pText.includes('P0') ? 'fb-pri-p0' : (pText.includes('P1') ? 'fb-pri-p1' : 'fb-pri-p2'));
+  }
+  const mod = document.getElementById('fb-res-module');
+  if (mod) mod.textContent = resp.suggested_module || '核心体验';
+  const eng = document.getElementById('fb-res-engine');
+  if (eng) eng.textContent = `✨ 已由 ${resp.ai_engine || 'AI'} 自动归类提炼`;
+  const ttl = document.getElementById('fb-res-title');
+  if (ttl) ttl.textContent = resp.title || '';
+  const req = document.getElementById('fb-res-req');
+  if (req) req.textContent = resp.structured_requirement || '';
+}
+
+async function fbAutoAnalyze(rawText) {
+  const text = String(rawText || '').trim();
+  const fallback = classifyFeedbackLocally(text, fbSelectedCategory);
+  if (!text) return fallback;
+  const aiPill = document.getElementById('fb-ai-status-pill');
+  if (aiPill) aiPill.textContent = '✨ 正在自动 AI 归类与结构化提炼…';
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const res = await fetch('/api/feedback/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        text: fbSelectedCategory ? `【${fbSelectedCategory}】${text}` : text,
+        source_mode: fbSourceMode,
+        current_tab: state?.tab || 'home',
+      }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    const resp = await res.json().catch(() => null);
+    if (resp && resp.ok) {
+      const merged = {
+        ok: true,
+        category: fbSelectedCategory || resp.category || fallback.category,
+        priority: resp.priority || fallback.priority,
+        suggested_module: resp.suggested_module || fallback.suggested_module,
+        ai_engine: resp.ai_engine || '本机 AI',
+        title: (resp.title || '').trim() || fallback.title,
+        structured_requirement: (resp.structured_requirement || '').trim() || fallback.structured_requirement,
+        acceptance_criteria: Array.isArray(resp.acceptance_criteria) ? resp.acceptance_criteria : [],
+      };
+      fbLastStructured = merged;
+      renderAutoStructuredPreview(merged);
+      if (aiPill) aiPill.textContent = `✨ AI 已自动归类：${merged.category} · ${merged.priority}`;
+      return merged;
+    }
+  } catch (_) {
+    // Fallback to deterministic local classifier so submit never blocks
+  }
+  fbLastStructured = fallback;
+  renderAutoStructuredPreview(fallback);
+  if (aiPill) aiPill.textContent = `✨ 已自动归类：${fallback.category} · ${fallback.priority}`;
+  return fallback;
+}
+
 async function analyzeFeedbackWithAi() {
   const ta = document.getElementById('fb-raw-input');
   const text = (ta?.value || '').trim();
-  if (!text) { setStatus('请先语音口述或输入您的反馈内容'); ta?.focus(); return; }
-  const btn = document.getElementById('fb-analyze-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '✨ AI 正在识别分类并结构化…'; }
-  try {
-    const resp = await (await fetch('/api/feedback/analyze', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, source_mode: fbSourceMode, current_tab: state?.tab || 'home' }),
-    })).json();
-    if (!resp.ok) throw new Error(resp.error || '分析失败');
-    fbLastStructured = resp;
-    const card = document.getElementById('fb-result-card');
-    if (card) card.hidden = false;
-    const cat = document.getElementById('fb-res-category'); if (cat) cat.textContent = resp.category || '功能需求';
-    const pri = document.getElementById('fb-res-priority');
-    if (pri) {
-      pri.textContent = resp.priority || 'P1 高';
-      pri.className = 'badge ' + ((resp.priority || '').includes('P0') ? 'fb-pri-p0' : 'fb-pri-p1');
-    }
-    const mod = document.getElementById('fb-res-module'); if (mod) mod.textContent = resp.suggested_module || '核心体验';
-    const eng = document.getElementById('fb-res-engine'); if (eng) eng.textContent = `引擎：${resp.ai_engine || '本机 AI'}`;
-    const ttl = document.getElementById('fb-res-title'); if (ttl) ttl.value = resp.title || '';
-    const req = document.getElementById('fb-res-req'); if (req) req.value = resp.structured_requirement || '';
-    const ac = document.getElementById('fb-res-ac');
-    if (ac) {
-      const list = Array.isArray(resp.acceptance_criteria) ? resp.acceptance_criteria : [];
-      ac.innerHTML = list.length ? `<strong>验收标准：</strong><ul style="margin:4px 0 0;padding-left:18px;">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    }
-    setStatus(`AI 已归类为「${resp.category}」并生成结构化需求`);
-  } catch (e) {
-    setStatus('AI 归类暂未响应：' + e.message);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✨ AI 识别分类并生成结构化需求'; }
-  }
+  if (!text) { setStatus('请先语音口述或输入您的反馈内容'); ta?.focus(); return null; }
+  return fbAutoAnalyze(text);
 }
+
 const CLOUD_FB_ORIGIN = 'https://dharmagate-zen-relay.boardx.workers.dev';
 let fbAttachments = []; // [{ name, type, size, dataUrl }]
 
@@ -15045,41 +15474,73 @@ document.addEventListener('paste', (ev) => {
 
 const FB_STATUS_LABEL = {
   submitted: '📩 已提交 · 待审核',
-  github_queued: '🚀 已立项 · 研发中',
-  released_pending_confirm: '🎉 已发布 · 请确认是否解决',
-  closed_confirmed: '✅ 您已确认解决 · 已结单',
-  closed_auto_timeout: '⏰ 满3天自动关闭',
-  merged: '🔗 已合并至同类需求',
-  deferred: '⏳ 纳入后续版本规划',
+  github_queued: '🚀 已立项 · 研发队列中',
+  released_pending_confirm: '🎉 新版本已发布 · 待您确认',
+  closed_confirmed: '✅ 已确认解决 · 圆满结单',
+  closed_auto_timeout: '⏰ 满 3 天已自动圆满结单',
+  merged: '🔗 已合并至同类优化',
+  deferred: '⏳ 已纳入后续版本规划',
   wontfix: '🚫 经评估暂不开发',
 };
 
+function renderFbLifecycleStepper(status) {
+  let stage = 1;
+  if (status === 'github_queued' || status === 'deferred') stage = 2;
+  else if (status === 'released_pending_confirm') stage = 3;
+  else if (status === 'closed_confirmed' || status === 'closed_auto_timeout' || status === 'merged') stage = 4;
+  else if (status === 'wontfix') stage = 2;
+
+  const steps = ['已提交', '审核立项', '已发布待确认', '已圆满结单'];
+  return `<div class="fb-stepper" aria-label="处理进度">${steps.map((label, idx) => {
+    const num = idx + 1;
+    const isDone = stage === 4 ? true : num < stage;
+    const isActive = stage < 4 && num === stage;
+    const cls = isDone ? 'done' : (isActive ? 'active' : '');
+    return `<div class="fb-step ${cls}"><span class="fb-step-dot">${isDone ? '✓' : num}</span><span>${label}</span></div>`;
+  }).join('')}</div>`;
+}
+
 async function submitStructuredFeedback() {
-  const raw = (document.getElementById('fb-raw-input')?.value || '').trim();
-  const title = (document.getElementById('fb-res-title')?.value || '').trim() || raw.slice(0, 36);
-  const req = (document.getElementById('fb-res-req')?.value || '').trim() || raw;
-  if (!title && !raw) { setStatus('请先输入反馈内容或语音口述'); return; }
-  const btn = document.getElementById('fb-submit-btn');
   const qBtn = document.getElementById('fb-quick-submit-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
-  if (qBtn) { qBtn.disabled = true; qBtn.textContent = '提交中…'; }
+  const aiPill = document.getElementById('fb-ai-status-pill');
+
+  // If still recording voice, stop and flush final trailing audio before submitting
+  if (fbRecActive || fbAsrPendingCount > 0) {
+    if (qBtn) { qBtn.disabled = true; qBtn.textContent = '⏳ 正在完成实时语音转录…'; }
+    await stopFeedbackVoiceRecord(true);
+  }
+
+  const raw = (document.getElementById('fb-raw-input')?.value || '').trim();
+  if (!raw && fbAttachments.length === 0) {
+    if (qBtn) { qBtn.disabled = false; qBtn.textContent = '✓ 提交反馈'; }
+    setStatus('请先实时语音口述、输入文字或上传截图后再提交');
+    document.getElementById('fb-raw-input')?.focus();
+    return;
+  }
+
+  if (qBtn) { qBtn.disabled = true; qBtn.textContent = '✨ AI 自动归类提炼中…'; }
+
+  // Issue #70: Always run AI analysis/classification & structured extraction automatically on submit
+  const structured = await fbAutoAnalyze(raw || '（附带截图反馈）');
+
+  if (qBtn) qBtn.textContent = '📤 正在提交反馈…';
   const payload = {
     user_id: getFeedbackUserId(),
     user_name: (typeof authUser !== 'undefined' && authUser?.display_name) || myAvatar?.display_name || '行者',
-    raw_text: raw || title,
+    raw_text: raw || structured.title,
     source_mode: fbSourceMode,
     current_tab: state?.tab || 'home',
-    app_version: '1.5.7',
-    category: document.getElementById('fb-res-category')?.textContent || '功能建议',
-    priority: document.getElementById('fb-res-priority')?.textContent || 'P2 中',
-    title,
-    suggested_module: document.getElementById('fb-res-module')?.textContent || '核心体验',
-    structured_requirement: req,
-    acceptance_criteria: fbLastStructured?.acceptance_criteria || [],
+    app_version: '1.5.8',
+    category: structured.category || '功能需求',
+    priority: structured.priority || 'P2 中',
+    title: structured.title || raw.slice(0, 36),
+    suggested_module: structured.suggested_module || '核心体验',
+    structured_requirement: structured.structured_requirement || raw,
+    acceptance_criteria: structured.acceptance_criteria || [],
     attachments: fbAttachments,
   };
   try {
-    // 1. Sync to Cloud Global Feedback Loop (visible in https://dharmagate.us/admin)
+    // 1. Sync to Cloud Global Feedback Loop
     const cloudRes = await (await fetch(`${CLOUD_FB_ORIGIN}/api/feedback`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
@@ -15092,19 +15553,30 @@ async function submitStructuredFeedback() {
     if (!cloudRes.ok) throw new Error(cloudRes.error || '云端反馈通道暂不可用，已保存在本地');
     ringBell?.();
     if (typeof window.awardZenMerit === 'function') window.awardZenMerit(15, '提交产品反馈');
-    setStatus(`✓ 反馈已提交至运营后台（单号 ${cloudRes.id} · 含 ${fbAttachments.length} 个附件），处理进展将在顶部通知中心实时提醒`);
+    const attCount = fbAttachments.length;
+    setStatus(`✓ 已自动归类为「${payload.category} · ${payload.priority}」并提交（单号 ${cloudRes.id}${attCount ? ` · 含 ${attCount} 个附件` : ''}），即将为您展示处理进度`);
     document.getElementById('fb-raw-input').value = '';
-    document.getElementById('fb-result-card').hidden = true;
     fbAttachments = [];
+    fbSelectedCategory = '';
+    document.querySelectorAll('.fb-chip[data-fb-cat]').forEach(el => el.classList.remove('active'));
     renderFbAttachments();
     fbSourceMode = 'text';
     await loadFeedbackHistory();
     await pollFeedbackNotifications();
+    // Auto-switch to Tab 2 ("我的反馈进度") after 900ms so user sees their newly created card immediately
+    setTimeout(() => {
+      const ov = document.getElementById('feedback-overlay');
+      if (ov && !ov.hidden) {
+        switchFeedbackTab('progress');
+        const rc = document.getElementById('fb-result-card');
+        if (rc) rc.hidden = true;
+        if (aiPill) aiPill.textContent = '✨ 提交时自动 AI 归类与结构化提炼';
+      }
+    }, 900);
   } catch (e) {
     setStatus('提交提示：' + e.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✓ 确认提交至产品 Backlog'; }
-    if (qBtn) { qBtn.disabled = false; qBtn.textContent = '✓ 提交反馈（含附件）'; }
+    if (qBtn) { qBtn.disabled = false; qBtn.textContent = '✓ 提交反馈'; }
   }
 }
 
@@ -15122,9 +15594,9 @@ async function confirmFeedbackResolution(feedbackId, action) {
     if (action === 'confirm') {
       if (typeof window.awardZenMerit === 'function') window.awardZenMerit(30, '确认反馈圆满解决');
       ringBell?.('yinqing');
-      setStatus('✅ 感谢您的确认！该反馈已圆满关闭');
+      setStatus('✅ 感谢您的确认！该反馈已圆满结单');
     } else {
-      setStatus('🔁 已重新打开并加急排期，修复发布后将再次通知您');
+      setStatus('🔁 已重新打开并加急排期，新版本发布后将再次通知您');
     }
     await loadFeedbackHistory();
     await pollFeedbackNotifications();
@@ -15136,36 +15608,63 @@ async function confirmFeedbackResolution(feedbackId, action) {
 
 async function loadFeedbackHistory() {
   const box = document.getElementById('fb-history-list');
+  const countBadge = document.getElementById('fb-progress-count');
   if (!box) return;
   try {
     const uid = getFeedbackUserId();
     const resp = await (await fetch(`${CLOUD_FB_ORIGIN}/api/feedback?user_id=${encodeURIComponent(uid)}`)).json();
     const items = resp.items || [];
+    if (countBadge) countBadge.textContent = String(items.length);
     if (!items.length) {
-      box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">暂无反馈记录，欢迎语音、文字或上传截图提出您的第一条建议。</div>';
+      box.innerHTML = `<div style="text-align:center;padding:36px 16px;border-radius:14px;border:1px dashed rgba(223,189,126,0.28);background:rgba(255,255,255,0.02);">
+        <div style="font-size:24px;margin-bottom:6px;">🪷</div>
+        <div style="font-size:13.5px;color:#f6e7c8;font-weight:600;">暂无反馈记录</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">欢迎切换到「📝 提交反馈」通过实时语音、文字或截图提出您的第一条建议</div>
+      </div>`;
       return;
     }
-    box.innerHTML = items.slice(0, 12).map(it => {
+    box.innerHTML = items.slice(0, 20).map(it => {
       const stLabel = FB_STATUS_LABEL[it.status] || it.status;
-      const attBadge = (it.attachments || []).length ? `<span class="badge" style="font-size:10.5px;">📎 ${it.attachments.length} 附件</span>` : '';
-      const confirmBar = it.status === 'released_pending_confirm'
-        ? `<div class="row" style="gap:6px;margin-top:6px;">
-            <button type="button" class="primary" style="font-size:11.5px;padding:4px 10px;" onclick="confirmFeedbackResolution('${esc(it.id)}','confirm')">✅ 确认已解决 (+30 福慧)</button>
-            <button type="button" class="ghost" style="font-size:11.5px;padding:4px 10px;color:#fca5a5;" onclick="confirmFeedbackResolution('${esc(it.id)}','reopen')">🔁 仍未解决</button>
+      const isPendingConfirm = it.status === 'released_pending_confirm';
+      const priText = it.priority || 'P2 中';
+      const priCls = priText.includes('P0') ? 'fb-pri-p0' : (priText.includes('P1') ? 'fb-pri-p1' : 'fb-pri-p2');
+      const attBadge = (it.attachments || []).length ? `<span class="pill" style="font-size:11px;">📎 ${it.attachments.length} 附件</span>` : '';
+      const relBox = (it.release_version || it.release_notes)
+        ? `<div style="padding:8px 11px;border-radius:10px;background:rgba(37,99,235,0.12);border:1px solid rgba(147,197,253,0.3);font-size:12px;color:#cfe4ff;line-height:1.55;">
+            <strong>🚀 版本发布说明${it.release_version ? `（${esc(it.release_version)}）` : ''}：</strong>${esc(it.release_notes || '已包含在新版本中，欢迎升级体验')}
           </div>`
         : '';
-      return `<div class="item" style="flex-direction:column;gap:4px;">
-        <div class="row" style="justify-content:space-between;width:100%;flex-wrap:wrap;gap:4px;">
-          <div><span class="badge">${esc(stLabel)}</span>${attBadge}<strong style="font-size:12.5px;margin-left:4px;">${esc(it.title)}</strong></div>
-          <small>${new Date(it.created_at).toLocaleString()}</small>
+      const adminBox = it.admin_note
+        ? `<div style="padding:7px 11px;border-radius:10px;background:rgba(223,189,126,0.08);border:1px solid rgba(223,189,126,0.24);font-size:12px;color:#f3dca8;line-height:1.55;">
+            📝 团队回复：${esc(it.admin_note)}
+          </div>`
+        : '';
+      const confirmBar = isPendingConfirm
+        ? `<div class="row" style="gap:8px;padding-top:4px;flex-wrap:wrap;">
+            <button type="button" class="primary" style="font-size:12px;padding:6px 14px;" onclick="confirmFeedbackResolution('${esc(it.id)}','confirm')">✅ 确认已解决 (+30 福慧)</button>
+            <button type="button" class="ghost" style="font-size:12px;padding:6px 12px;color:#fca5a5;border-color:rgba(252,165,165,0.35);" onclick="confirmFeedbackResolution('${esc(it.id)}','reopen')">🔁 仍未解决</button>
+          </div>`
+        : '';
+      return `<div class="fb-progress-card ${isPendingConfirm ? 'pending-confirm' : ''}">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;color:#fae6bd;line-height:1.4;flex:1;min-width:200px;">${esc(it.title || '用户反馈')}</strong>
+          <span class="badge" style="font-size:11.5px;white-space:nowrap;">${esc(stLabel)}</span>
         </div>
-        <small style="white-space:pre-wrap;line-height:1.5;">${esc(it.structured_requirement || it.raw_text || '')}</small>
-        ${it.admin_note ? `<small style="color:var(--gold);">📝 运营回复：${esc(it.admin_note)}</small>` : ''}
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="pill" style="font-size:11px;color:#e8c783;">📁 ${esc(it.category || '功能需求')}</span>
+          <span class="badge ${priCls}" style="font-size:11px;">${esc(priText)}</span>
+          ${attBadge}
+          <small style="color:var(--muted);margin-left:auto;">${new Date(it.created_at).toLocaleString()}</small>
+        </div>
+        ${renderFbLifecycleStepper(it.status)}
+        <div style="font-size:12.5px;color:#d6e3db;white-space:pre-wrap;line-height:1.6;">${esc(it.structured_requirement || it.raw_text || '')}</div>
+        ${relBox}
+        ${adminBox}
         ${confirmBar}
       </div>`;
     }).join('');
   } catch {
-    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">读取云端反馈进度中…</div>';
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:20px;text-align:center;">正在读取云端反馈进度…</div>';
   }
 }
 
@@ -15268,7 +15767,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
 window.openFeedbackModal = openFeedbackModal;
 window.closeFeedbackModal = closeFeedbackModal;
+window.switchFeedbackTab = switchFeedbackTab;
+window.toggleFeedbackCategoryChip = toggleFeedbackCategoryChip;
 window.toggleFeedbackVoiceRecord = toggleFeedbackVoiceRecord;
+window.fbAutoAnalyze = fbAutoAnalyze;
 window.analyzeFeedbackWithAi = analyzeFeedbackWithAi;
 window.submitStructuredFeedback = submitStructuredFeedback;
 window.handleFeedbackFileSelect = handleFeedbackFileSelect;
@@ -15298,6 +15800,12 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
     .jh-item:hover{border-color:rgba(232,199,131,0.58);background:rgba(255,255,255,0.06);}
     .jh-item.done{border-color:rgba(158,240,192,0.52);background:rgba(36,92,68,0.2);}
     .jh-item.in-progress{border-color:#e8c783;background:rgba(232,199,131,0.1);}
+    .jh-feedback-card{padding:15px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(46,107,80,0.24),rgba(14,32,25,0.82));border:1px solid rgba(158,240,192,0.38);display:flex;flex-direction:column;gap:11px;}
+    .jh-fb-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+    @media(max-width:680px){.jh-fb-flow{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    .jh-fb-stage{padding:9px 10px;border-radius:11px;background:rgba(0,0,0,0.26);border:1px solid rgba(223,189,126,0.22);display:flex;flex-direction:column;gap:4px;}
+    .jh-fb-stage strong{font-size:12px;color:#fae7bd;}
+    .jh-fb-stage span{font-size:11px;color:#bfd2c7;line-height:1.45;}
     #dg-coachmark{position:fixed;bottom:22px;right:22px;z-index:3200;width:min(400px,calc(100vw - 32px));background:linear-gradient(160deg,#132b21,#0a1913);border:1.5px solid #e8c783;border-radius:18px;padding:16px 18px;box-shadow:0 24px 64px rgba(0,0,0,0.78);display:flex;flex-direction:column;gap:10px;}
     #dg-coachmark[hidden]{display:none!important;}
     .dg-spotlight-ring{outline:3px solid #e8c783!important;outline-offset:4px!important;box-shadow:0 0 0 8px rgba(232,199,131,0.28),0 0 28px rgba(232,199,131,0.68)!important;position:relative;z-index:3150!important;transition:.25s;animation:dgPulseRing 1.5s infinite ease-in-out;}
@@ -15320,6 +15828,34 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
       </div>
       <div class="jh-realm-card" id="jh-realm-card"></div>
       <div class="jh-grid" id="jh-journey-grid"></div>
+      <div class="jh-feedback-card" id="jh-feedback-intro-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:14.5px;color:#fae6bd;">🎙️ 语音 / 文字反馈台 · 随时提出任何建议（4 阶段全周期闭环）</strong>
+            <div style="font-size:12px;color:#c7d9ce;margin-top:3px;">修学中遇到任何体验问题、声音法器建议或新想法，随时点击右下角「🎙️ 语音 / 文字反馈」即可提交，支持实时语音转录与截图粘贴：</div>
+          </div>
+          <button type="button" class="primary" style="font-size:12px;padding:6px 13px;"
+            onclick="closeJourneyHub();openFeedbackModal('submit');">🎙️ 立即打开反馈台</button>
+        </div>
+        <div class="jh-fb-flow">
+          <div class="jh-fb-stage">
+            <strong>① 语音/文字/截图提交</strong>
+            <span>边说边实时转录文字，提交时自动由 AI 归类与结构化提炼</span>
+          </div>
+          <div class="jh-fb-stage">
+            <strong>② 团队审核立项</strong>
+            <span>审核后排入研发队列，可在「我的反馈进度」卡片查看状态</span>
+          </div>
+          <div class="jh-fb-stage">
+            <strong>③ 新版本发布提醒</strong>
+            <span>优化上线后，通过顶部「📬 通知」主动提醒您升级体验</span>
+          </div>
+          <div class="jh-fb-stage">
+            <strong>④ 一键确认圆满结单</strong>
+            <span>您确认已解决即结单（若 3 天未操作则自动圆满结单）</span>
+          </div>
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#9bb3a6;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
         <span>💡 随时可点击顶部栏「🧭 修学引导」按钮重新打开或重温任意教程</span>
         <button type="button" class="ghost" style="font-size:11px;padding:3px 9px;" onclick="resetAllJourneyProgress()">重置引导进度</button>
@@ -15511,6 +16047,42 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
               run: () => { switchTab('practice'); if (typeof loadPracticeView === 'function') loadPracticeView('/practice/timer', 'timer'); }
             }
           ]
+        },
+        {
+          id: 'j_feedback_loop',
+          title: '旅程五 · 共建道场：语音反馈台与全周期进度追踪',
+          reward: 80,
+          desc: '随时通过右下角反馈台提交语音/文字/截图建议：自动 AI 归类 → 审核立项 → 顶部通知提醒发布 → 一键确认结单。',
+          steps: [
+            {
+              title: '第 1 步 · 打开右下角「语音 / 文字反馈台」',
+              desc: '修学过程中有任何建议或问题，点击右下角金色高亮按钮即可打开反馈台；支持实时语音转录与截图粘贴，提交时自动 AI 归类提炼。',
+              target: '#feedback-fab',
+              reward: 25,
+              run: () => { if (typeof openFeedbackModal === 'function') openFeedbackModal('submit'); }
+            },
+            {
+              title: '第 2 步 · 查看「我的反馈进度」4 阶段全周期卡片',
+              desc: '点击顶部「📋 我的反馈进度」标签页，每条反馈都会以卡片展示完整周期：① 提交即自动 AI 归类 → ② 审核立项排入研发队列 → ③ 新版本发布待确认 → ④ 一键确认结单（3 天未操作自动圆满结单）。',
+              target: '#fb-tab-progress',
+              reward: 30,
+              prepare: () => { if (typeof openFeedbackModal === 'function') openFeedbackModal('submit'); },
+              run: () => {
+                if (typeof openFeedbackModal === 'function') openFeedbackModal('progress');
+              }
+            },
+            {
+              title: '第 3 步 · 认识顶部「📬 通知」版本发布提醒入口',
+              desc: '当您的反馈审核立项或新版本发布时，顶部「📬 通知」会主动推送提醒，点击即可一键确认已解决并获赠福慧资粮。',
+              target: '#dg-notif-btn',
+              reward: 25,
+              prepare: () => { if (typeof closeFeedbackModal === 'function') closeFeedbackModal(); },
+              run: () => {
+                if (typeof closeFeedbackModal === 'function') closeFeedbackModal();
+                if (typeof openNotificationCenter === 'function') openNotificationCenter();
+              }
+            }
+          ]
         }
       ];
 
@@ -15569,7 +16141,7 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
         const allDone = doneCnt >= JOURNEYS.length;
         guideBtn.className = allDone ? 'all-done' : '';
         guideBtn.innerHTML = allDone ? `🧭 修学引导 (${doneCnt}/${JOURNEYS.length} ✓)` : `🧭 修学引导 (${doneCnt}/${JOURNEYS.length})`;
-        guideBtn.title = allDone ? '已完成全部 4 条新手引导，点击可随时重温任意旅程' : `还有 ${JOURNEYS.length - doneCnt} 条手把手引导未完成，点击立即继续`;
+        guideBtn.title = allDone ? `已完成全部 ${JOURNEYS.length} 条新手引导，点击可随时重温任意旅程` : `还有 ${JOURNEYS.length - doneCnt} 条手把手引导未完成，点击立即继续`;
 
         let pill = document.getElementById('dg-merit-pill');
         if (!pill) {
@@ -15611,7 +16183,7 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
         if (subEl) {
           subEl.textContent = remain > 0
             ? `您还有 ${remain} 条实操旅程尚未完成。点击任意旅程手把手体验，未完成的教程下次打开会自动为您续接。`
-            : '🎉 恭喜您已完成全部 4 条核心修学旅程！随时可点击任意旅程重温体验。';
+            : `🎉 恭喜您已完成全部 ${JOURNEYS.length} 条核心修学旅程！随时可点击任意旅程重温体验。`;
         }
         document.getElementById('jh-realm-card').innerHTML = `
           <div>
@@ -15667,7 +16239,7 @@ window.pollFeedbackNotifications = pollFeedbackNotifications;
         sessionStorage.removeItem('dg_journey_force_closed');
         renderTopControls();
         openJourneyHub();
-        showMeritToast('已重置 4 条手把手引导进度，可重新体验全部旅程');
+        showMeritToast(`已重置 ${JOURNEYS.length} 条手把手引导进度，可重新体验全部旅程`);
       };
 
       let activeJourney = null;

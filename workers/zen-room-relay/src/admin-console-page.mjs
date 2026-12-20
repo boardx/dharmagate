@@ -17,10 +17,14 @@ export function renderAdminConsolePage() {
   .seal{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#9b3428,#6b1e16);border:1px solid var(--gold);display:grid;place-items:center;font:700 16px/1 "Songti SC",serif;color:#fce7bd;}
   button,select,input,textarea{font:inherit;color:var(--ink);border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,0.05);padding:7px 12px;outline:none;}
   button{cursor:pointer;transition:.16s;white-space:nowrap;}
-  button:hover{border-color:var(--gold);background:rgba(223,189,126,0.14);}
+  button:hover:not(:disabled){border-color:var(--gold);background:rgba(223,189,126,0.14);}
+  button:disabled{opacity:0.55;cursor:not-allowed;}
   button.primary{background:linear-gradient(135deg,#24694d,#174734);border-color:rgba(158,240,192,0.55);color:#ebfff3;font-weight:600;}
   button.gold{background:linear-gradient(135deg,#997336,#6e4f1e);border-color:var(--gold);color:#fff5dc;font-weight:600;}
   button.danger{border-color:rgba(245,158,158,0.45);color:#fecaca;}
+  .done-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:10px;font-size:12.5px;border:1px solid rgba(158,240,192,0.38);background:rgba(36,105,77,0.18);color:#9ef0c0;font-weight:600;}
+  .fb-card.is-busy{opacity:0.72;pointer-events:none;}
+  .fb-card.is-done{border-color:rgba(158,240,192,0.22);background:rgba(12,26,20,0.72);}
   .wrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px;}
   .login-box{max-width:420px;margin:90px auto;background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 28px 80px rgba(0,0,0,0.65);}
   .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px;}
@@ -175,8 +179,9 @@ async function loadAdminFeedback() {
     ['deferred', '⏳ 延迟开发', c.deferred || 0],
     ['wontfix', '🚫 暂不开发', c.wontfix || 0],
   ];
+  const activeFilter = document.getElementById('status-filter').value;
   document.getElementById('kpi-grid').innerHTML = kpis.map(([k, lbl, val]) =>
-    '<div class="kpi" onclick="document.getElementById(\\'status-filter\\').value=\\'' + k + '\\';renderList()"><small>' + lbl + '</small><strong>' + val + '</strong></div>'
+    '<div class="kpi' + (activeFilter === k ? ' active' : '') + '" onclick="document.getElementById(\\'status-filter\\').value=\\'' + k + '\\';renderList()"><small>' + lbl + '</small><strong>' + val + '</strong></div>'
   ).join('');
   renderList();
 }
@@ -184,8 +189,14 @@ async function loadAdminFeedback() {
 function renderList() {
   const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
   const st = document.getElementById('status-filter').value;
+  document.querySelectorAll('#kpi-grid .kpi').forEach((el, idx) => {
+    const keys = ['all', 'submitted', 'github_queued', 'released_pending_confirm', 'closed_confirmed', 'merged', 'deferred', 'wontfix'];
+    el.classList.toggle('active', keys[idx] === st);
+  });
   const list = allItems.filter(it => {
-    if (st !== 'all' && it.status !== st) return false;
+    if (st === 'closed_confirmed') {
+      if (it.status !== 'closed_confirmed' && it.status !== 'closed_auto_timeout') return false;
+    } else if (st !== 'all' && it.status !== st) return false;
     if (q && !(it.title + it.raw_text + it.user_name + it.id + it.github_issue_number).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -207,7 +218,33 @@ function renderList() {
     const autoCloseInfo = it.status === 'released_pending_confirm' && it.auto_close_at
       ? '<span class="badge" style="color:#93c5fd;">⏰ 自动关单倒计时至 ' + new Date(it.auto_close_at).toLocaleString() + '</span>'
       : '';
-    return '<div class="fb-card" data-fb-id="' + esc(it.id) + '">' +
+    const isClosed = ['closed_confirmed', 'closed_auto_timeout', 'merged', 'wontfix'].includes(it.status);
+    let actionHtml = '';
+    if (it.status === 'submitted' || it.status === 'deferred') {
+      actionHtml =
+        '<input id="note-' + esc(it.id) + '" placeholder="填写给用户的处理说明 / 版本号…" style="flex:1;min-width:180px;font-size:12.5px;" />' +
+        '<button type="button" class="primary" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'approve_github\\',this)">🚀 确认并推 GitHub</button>' +
+        '<select id="merge-' + esc(it.id) + '" style="max-width:170px;font-size:12px;"><option value="">合并目标…</option>' + mergeOpts + '</select>' +
+        '<button type="button" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'merge\\',this)">🔗 合并</button>' +
+        (it.status !== 'deferred' ? '<button type="button" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'defer\\',this)">⏳ 延迟开发</button>' : '') +
+        '<button type="button" class="danger" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'wontfix\\',this)">🚫 不开发</button>';
+    } else if (it.status === 'github_queued') {
+      actionHtml =
+        '<span class="done-pill">✅ 已推 GitHub' + (it.github_issue_number ? ' #' + it.github_issue_number : '') + ' · 开发中</span>' +
+        '<input id="note-' + esc(it.id) + '" placeholder="填写发布版本号与更新说明（如 v1.5.8）…" style="flex:1;min-width:180px;font-size:12.5px;" />' +
+        '<button type="button" class="gold" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'mark_released\\',this)">📦 标记已发布·通知确认</button>' +
+        '<button type="button" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'defer\\',this)">⏳ 延迟</button>';
+    } else if (it.status === 'released_pending_confirm') {
+      actionHtml =
+        '<span class="done-pill" style="color:#93c5fd;border-color:rgba(147,197,253,0.45);background:rgba(37,99,235,0.18);">🎉 已发布 ' + esc(it.release_version || '') + ' · 等待用户确认（72h 自动关单）</span>' +
+        '<input id="note-' + esc(it.id) + '" placeholder="补充发版说明（可选）…" style="flex:1;min-width:160px;font-size:12.5px;" />' +
+        '<button type="button" class="gold" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'mark_released\\',this)">🔔 再次提醒用户</button>';
+    } else {
+      actionHtml =
+        '<span class="done-pill" style="opacity:0.85;">' + (STATUS_LABELS[it.status] || esc(it.status)) + (it.release_version ? ' · ' + esc(it.release_version) : '') + '</span>' +
+        '<span style="font-size:12px;color:var(--muted);">该反馈单已完成闭环处理</span>';
+    }
+    return '<div class="fb-card' + (isClosed ? ' is-done' : '') + '" data-fb-id="' + esc(it.id) + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">' +
         '<div>' +
           '<strong style="font-size:16px;color:#fae6bd;">' + esc(it.title) + '</strong>' +
@@ -223,15 +260,7 @@ function renderList() {
       '<div style="font-size:13px;color:#e3ece6;background:rgba(0,0,0,0.22);padding:10px 12px;border-radius:10px;white-space:pre-wrap;">' + esc(it.structured_requirement || it.raw_text) + '</div>' +
       (atts ? '<div class="att-strip">' + atts + '</div>' : '') +
       (it.admin_note ? '<div style="font-size:12px;color:var(--gold);">📝 运营备注：' + esc(it.admin_note) + '</div>' : '') +
-      '<div class="actions-bar">' +
-        '<input id="note-' + esc(it.id) + '" placeholder="填写给用户的处理说明 / 版本号…" style="flex:1;min-width:180px;font-size:12.5px;" />' +
-        '<button type="button" class="primary" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'approve_github\\')">🚀 确认并推 GitHub</button>' +
-        '<button type="button" class="gold" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'mark_released\\')">📦 标记已发布·通知确认</button>' +
-        '<select id="merge-' + esc(it.id) + '" style="max-width:170px;font-size:12px;"><option value="">合并目标…</option>' + mergeOpts + '</select>' +
-        '<button type="button" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'merge\\')">🔗 合并</button>' +
-        '<button type="button" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'defer\\')">⏳ 延迟开发</button>' +
-        '<button type="button" class="danger" onclick="doAdminAction(\\'' + esc(it.id) + '\\',\\'wontfix\\')">🚫 不开发</button>' +
-      '</div>' +
+      '<div class="actions-bar">' + actionHtml + '</div>' +
     '</div>';
   }).join('') : '<div style="text-align:center;color:var(--muted);padding:48px;">暂无该状态下的用户反馈</div>';
 }
@@ -241,7 +270,7 @@ function openLightbox(src) {
   document.getElementById('lightbox').hidden = false;
 }
 
-async function doAdminAction(id, action) {
+async function doAdminAction(id, action, btnEl) {
   const admin_note = (document.getElementById('note-' + id)?.value || '').trim();
   const payload = { action, admin_note };
   if (action === 'merge') {
@@ -251,16 +280,34 @@ async function doAdminAction(id, action) {
   }
   if (action === 'mark_released') {
     payload.release_version = admin_note.startsWith('v') ? admin_note.split(' ')[0] : 'v1.5.8';
-    payload.release_notes = admin_note || '已由研发 Agent 完成开发并发布上线';
+    payload.release_notes = admin_note || '已完成开发并发布上线';
   }
-  const res = await (await fetch(API_BASE + '/api/admin/feedback/' + encodeURIComponent(id) + '/action', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-admin-token': adminToken },
-    body: JSON.stringify(payload)
-  })).json();
-  if (!res.ok) { toast('操作失败：' + (res.error || '未知错误')); return; }
-  toast('✅ 操作成功：' + (STATUS_LABELS[res.status] || res.status) + (res.github_issue_number ? ' (GitHub #' + res.github_issue_number + ')' : '') + ' · 已通知用户！');
-  loadAdminFeedback();
+  const cardEl = btnEl ? btnEl.closest('.fb-card') : document.querySelector('[data-fb-id="' + id + '"]');
+  const origText = btnEl ? btnEl.textContent : '';
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = action === 'approve_github' ? '⏳ 推送 GitHub 中…' : '⏳ 处理中…';
+  }
+  if (cardEl) cardEl.classList.add('is-busy');
+  try {
+    const res = await (await fetch(API_BASE + '/api/admin/feedback/' + encodeURIComponent(id) + '/action', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-token': adminToken },
+      body: JSON.stringify(payload)
+    })).json();
+    if (!res.ok) {
+      toast('操作失败：' + (res.error || '未知错误'));
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+      if (cardEl) cardEl.classList.remove('is-busy');
+      return;
+    }
+    toast('✅ 操作成功：' + (STATUS_LABELS[res.status] || res.status) + (res.github_issue_number ? ' (GitHub #' + res.github_issue_number + ')' : '') + ' · 列表已更新并通知用户！');
+    await loadAdminFeedback();
+  } catch (err) {
+    toast('网络异常：' + String(err));
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+    if (cardEl) cardEl.classList.remove('is-busy');
+  }
 }
 
 async function runSweep() {

@@ -487,8 +487,9 @@ export function createZen3DEngine(canvas, callbacks = {}) {
 
     // 3. Living World Animations (Lotus, Smoke, Bell, God-Rays, Koi, Cranes, Swaying Trees)
     if (world) {
-      world.lotusGroup.visible = showLotus;
-      if (showLotus) {
+      const canShowLotus = showLotus && !world.hasDeityStatue;
+      world.lotusGroup.visible = canShowLotus;
+      if (canShowLotus) {
         world.lotusGroup.rotation.y = t * 0.24;
         world.lotusGroup.position.y = 1.60 + Math.sin(t * 1.1) * 0.06 + breathFactor * 0.08;
         world.lotusGroup.scale.setScalar(0.92 + breathFactor * 0.16);
