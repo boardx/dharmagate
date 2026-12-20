@@ -669,12 +669,17 @@ export function buildSongCrane() {
 
 /**
  * Load & Enshrine Real CC0 Smithsonian Museum Laser-Scanned 3D Buddhist Sculptures (.glb)
- * Normalized to 3.6m on carved Sumeru Lotus Pedestal with site-specific PBR finish (Gold / Emerald / White Jade / Sandstone / Dark Lacquer)
+ * Museum-Grade Tang-Song / Tibetan / Theravada Monumental Sanctuary:
+ * - True Octagonal Carved Sumeru Throne (八角束腰须弥仰覆莲花宝座) with 32 sculpted 3D lotus petals (16 仰莲 + 16 覆莲)
+ * - Double Concentric Flaming Mandorla (头光 + 身光 + 16 佛光射线 + 火焰纹 + 摩尼宝珠)
+ * - Suspended Octagonal Jeweled Canopy (华盖宝伞 + 八角璎珞流苏)
+ * - Museum 3-Point Sanctuary Lighting (暖金主光 + 金边轮廓背光 + 须弥莲台底光)
+ * - Tradition-Specific Sacred PBR Material DNA (Han Bronze / Guanyin Dehua Jade / Tibetan Fire-Gold / Theravada Pure Gold)
  */
 function buildSacredDeityStatue(siteDNA, mats) {
   const dna = siteDNA || { deityType: 'shakyamuni_chan_stone', deityMat: 'gold' };
-  const dtype = dna.deityType || 'shakyamuni_chan_stone';
-  const dmat = dna.deityMat || 'gold';
+  const dtype = String(dna.deityType || 'shakyamuni_chan_stone');
+  const dmat = String(dna.deityMat || 'gold');
 
   const glbFile = dtype === 'amitabha_pureland'
     ? 'amitabha-paradise.glb'
@@ -682,47 +687,387 @@ function buildSacredDeityStatue(siteDNA, mats) {
       ? 'buddhas-gathering.glb'
       : 'seated-buddha-intact.glb';
 
-  const accentGold = new THREE.MeshStandardMaterial({ color: 0xd9a844, roughness: 0.26, metalness: 0.82 });
-  const haloColor = dmat === 'emerald' ? 0x9ef0c0 : dmat === 'jade' ? 0xd9f5ff : dmat === 'stone' ? 0xf5ecd6 : 0xffe49e;
-  const haloGlowMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+  // Detect Buddhist tradition for authentic iconography & PBR finish
+  const isTibetTrad = dmat === 'tibetan_gold' || /tibet|vajra|gompa|potala|jokhang|manjushri/i.test(dtype);
+  const isGuanyinTrad = dmat === 'jade' || /avalokiteshvara|guanyin/i.test(dtype);
+  const isTheravadaTrad = dmat === 'emerald' || /theravada|thai|sukhothai|emerald/i.test(dtype);
+
+  // Curated Museum PBR Sanctuary Materials
+  const burnishedGold = new THREE.MeshStandardMaterial({
+    color: isTheravadaTrad ? 0xffd54f : isTibetTrad ? 0xf2b938 : 0xe6b84c,
+    roughness: isTheravadaTrad ? 0.19 : 0.24,
+    metalness: 0.86,
+  });
+  const deepBronzeGold = new THREE.MeshStandardMaterial({
+    color: 0xb8862d,
+    roughness: 0.36,
+    metalness: 0.78,
+  });
+  const lotusGold = new THREE.MeshStandardMaterial({
+    color: isGuanyinTrad ? 0xf3efe4 : 0xf2c65a,
+    emissive: isGuanyinTrad ? 0x1d2622 : 0x3a2204,
+    emissiveIntensity: 0.22,
+    roughness: isGuanyinTrad ? 0.22 : 0.26,
+    metalness: isGuanyinTrad ? 0.18 : 0.82,
+  });
+  const lotusTipGold = new THREE.MeshStandardMaterial({
+    color: 0xffe082,
+    emissive: 0x5c3a06,
+    emissiveIntensity: 0.32,
+    roughness: 0.20,
+    metalness: 0.90,
+  });
+  const throneBodyMat = dmat === 'stone'
+    ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.84, metalness: 0.06 })
+    : isGuanyinTrad
+      ? new THREE.MeshStandardMaterial({ color: 0xdce6e0, roughness: 0.28, metalness: 0.08 })
+      : isTibetTrad
+        ? new THREE.MeshStandardMaterial({ color: 0x5e1414, roughness: 0.34, metalness: 0.16 })
+        : isTheravadaTrad
+          ? new THREE.MeshStandardMaterial({ color: 0x4d2c18, roughness: 0.36, metalness: 0.32 })
+          : new THREE.MeshStandardMaterial({ color: 0x6b1d18, roughness: 0.36, metalness: 0.14 });
+
+  const jewelAccentMatA = isTibetTrad
+    ? new THREE.MeshStandardMaterial({ color: 0x1a428a, emissive: 0x071636, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.25 }) // Lapis Lazuli
+    : isGuanyinTrad
+      ? new THREE.MeshStandardMaterial({ color: 0x8ae0c2, emissive: 0x13382b, emissiveIntensity: 0.35, roughness: 0.20, metalness: 0.15 }) // Celadon Jade
+      : new THREE.MeshStandardMaterial({ color: 0xf6cf65, emissive: 0x4f3006, emissiveIntensity: 0.38, roughness: 0.22, metalness: 0.86 }); // Gilded Boss
+
+  const jewelAccentMatB = isTibetTrad
+    ? new THREE.MeshStandardMaterial({ color: 0x1f9a9c, emissive: 0x062d2e, emissiveIntensity: 0.45, roughness: 0.24, metalness: 0.20 }) // Turquoise
+    : jewelAccentMatA;
+
+  const haloColor = dmat === 'emerald' ? 0x9ef0c0 : dmat === 'jade' ? 0xdff7ff : dmat === 'stone' ? 0xf5ecd6 : 0xffe49e;
+  const bodyAuraMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+  const headAuraMat = new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false });
+  const rayMat = new THREE.MeshStandardMaterial({
+    color: 0xffdf80,
+    emissive: 0xc98a1e,
+    emissiveIntensity: 0.65,
+    roughness: 0.22,
+    metalness: 0.85,
+  });
+  const jewelGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff0b8,
+    emissive: 0xffb830,
+    emissiveIntensity: 1.45, // soft HDR bloom on the mani-jewel
+    roughness: 0.12,
+    metalness: 0.35,
+  });
+  const silkCanopyMat = new THREE.MeshStandardMaterial({
+    color: isGuanyinTrad ? 0x265e4f : isTheravadaTrad ? 0xa86b18 : 0x7c1c18,
+    roughness: 0.52,
+    metalness: 0.18,
+    side: THREE.DoubleSide,
+  });
 
   const g = new THREE.Group();
   g.position.set(0, 0.18, -3.35);
 
-  // Carved 3-Tier Grand Han-Chinese Sumeru Lotus Pedestal (须弥莲花宝座 — compact footprint so zero overlap with front altar!)
-  const baseCol = dmat === 'stone' ? new THREE.MeshStandardMaterial({ color: 0x8f8d86, roughness: 0.88 }) : mats.lacquerRed;
-  const sumeruBase = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.84, 0.44, 8), baseCol);
-  sumeruBase.position.y = 0.22;
-  const sumeruMid = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.50, 0.34, 8), accentGold);
-  sumeruMid.position.y = 0.60;
-  const lotusSeat = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.20, 0.26, 24), accentGold);
-  lotusSeat.position.y = 0.88;
-  g.add(sumeruBase, sumeruMid, lotusSeat);
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 1. TRUE OCTAGONAL CARVED SUMERU THRONE (八角束腰须弥仰覆莲花宝座, y = 0..1.18)
+  //    Compact max radius 1.68m -> clean >0.30m walkway clearance from front altar!
+  // ═══════════════════════════════════════════════════════════════════════════
+  const throne = new THREE.Group();
 
-  // Monumental Radiant Golden Mandorla Halo framing the 2.75m Han-Chinese Gilded Buddha
-  const outerHalo = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.98, 48), accentGold);
-  outerHalo.position.set(0, 2.50, -0.78);
-  const innerHalo = new THREE.Mesh(new THREE.CircleGeometry(1.62, 44), haloGlowMat);
-  innerHalo.position.set(0, 2.50, -0.82);
-  g.add(outerHalo, innerHalo);
+  // Tier 1: Stepped Octagonal Base (圭角 + 下枋)
+  const basePlinth = new THREE.Mesh(new THREE.CylinderGeometry(1.60, 1.68, 0.16, 8), throneBodyMat);
+  basePlinth.position.y = 0.08;
+  basePlinth.receiveShadow = true;
+  const baseBevel = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.58, 0.07, 8), deepBronzeGold);
+  baseBevel.position.y = 0.195;
+  const lowerFrieze = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.44, 0.08, 8), throneBodyMat);
+  lowerFrieze.position.y = 0.27;
+  throne.add(basePlinth, baseBevel, lowerFrieze);
 
-  // Flanking Golden Temple Lamps (widened to ±3.45m, well clear of statue & altar)
+  // Tier 2: Recessed Octagonal Waist (束腰) with 8 Golden Corner Colonnettes & Relief Panels (壶门浮雕)
+  const waistCore = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 0.36, 8), throneBodyMat);
+  waistCore.position.y = 0.49;
+  throne.add(waistCore);
+
+  const colGeo = new THREE.CylinderGeometry(0.052, 0.058, 0.36, 10);
+  const collarGeo = new THREE.TorusGeometry(0.066, 0.015, 8, 14);
+  const plaqueGeo = new THREE.BoxGeometry(0.54, 0.21, 0.04);
+  const bossGeo = new THREE.SphereGeometry(0.062, 12, 10);
+
+  for (let i = 0; i < 8; i++) {
+    // 8 Golden Corner Colonnettes at octagon vertices
+    const va = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const vx = Math.cos(va) * 1.21;
+    const vz = Math.sin(va) * 1.21;
+    const col = new THREE.Mesh(colGeo, burnishedGold);
+    col.position.set(vx, 0.49, vz);
+    const topCollar = new THREE.Mesh(collarGeo, deepBronzeGold);
+    topCollar.rotation.x = Math.PI / 2;
+    topCollar.position.set(vx, 0.65, vz);
+    const botCollar = topCollar.clone();
+    botCollar.position.y = 0.33;
+    throne.add(col, topCollar, botCollar);
+
+    // 8 Relief Panels & Jewel Bosses on octagon faces
+    const fa = (i / 8) * Math.PI * 2;
+    const fx = Math.cos(fa) * 1.11;
+    const fz = Math.sin(fa) * 1.11;
+    const plaque = new THREE.Mesh(plaqueGeo, deepBronzeGold);
+    plaque.position.set(fx, 0.49, fz);
+    plaque.rotation.y = -fa + Math.PI / 2;
+    const boss = new THREE.Mesh(bossGeo, i % 2 === 0 ? jewelAccentMatA : jewelAccentMatB);
+    boss.scale.set(1.15, 0.85, 0.55);
+    boss.position.set(Math.cos(fa) * 1.14, 0.49, Math.sin(fa) * 1.14);
+    boss.rotation.y = -fa + Math.PI / 2;
+    throne.add(plaque, boss);
+  }
+
+  // Tier 3: Upper Cornice (上枋 + 莲座承盘)
+  const corniceLower = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.24, 0.08, 8), deepBronzeGold);
+  corniceLower.position.y = 0.71;
+  const corniceUpper = new THREE.Mesh(new THREE.CylinderGeometry(1.46, 1.42, 0.07, 8), throneBodyMat);
+  corniceUpper.position.y = 0.785;
+  const corniceRim = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.025, 8), burnishedGold);
+  corniceRim.position.y = 0.83;
+  throne.add(corniceLower, corniceUpper, corniceRim);
+
+  // Tier 4: Double-Tier Sculpted 3D Lotus Petals (16 瓣仰莲 + 16 瓣覆莲 + 连珠纹)
+  const lotusCore = new THREE.Mesh(new THREE.CylinderGeometry(1.20, 1.10, 0.31, 24), deepBronzeGold);
+  lotusCore.position.y = 0.99;
+  const lotusSeatPad = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.22, 0.06, 24), burnishedGold);
+  lotusSeatPad.position.y = 1.15;
+  lotusSeatPad.receiveShadow = true;
+  throne.add(lotusCore, lotusSeatPad);
+
+  // Reusable sculpted cupped-and-pointed 3D lotus petal geometry
+  const petalGeo = new THREE.SphereGeometry(0.18, 10, 10);
+  const pPos = petalGeo.attributes.position;
+  for (let i = 0; i < pPos.count; i++) {
+    const px = pPos.getX(i);
+    const py = pPos.getY(i);
+    const pz = pPos.getZ(i);
+    const ny = Math.max(0, Math.min(1, (py + 0.18) / 0.36)); // clamped [0, 1] to prevent Math.pow(neg, frac) = NaN!
+    // Taper width sharply toward tip, broaden belly at middle, flatten thickness, gentle outward cup
+    const widthProfile = Math.sin(Math.pow(ny, 0.72) * Math.PI);
+    const newX = px * (0.25 + 1.05 * widthProfile);
+    const newY = py * 1.45;
+    const cupZ = pz * 0.36 - Math.pow(ny, 1.8) * 0.045;
+    pPos.setXYZ(i, newX, newY, cupZ);
+  }
+  petalGeo.computeVertexNormals();
+  const petalTipGeo = new THREE.ConeGeometry(0.055, 0.10, 6);
+  const pearlGeo = new THREE.SphereGeometry(0.032, 8, 8);
+
+  // 16 Downward-Curving Petals (覆莲) — staggered by PI/16
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
+    const rad = i % 2 === 0 ? 1.22 : 1.26;
+    const pGroup = new THREE.Group();
+    pGroup.position.set(Math.cos(a) * rad, 0.90, Math.sin(a) * rad);
+    pGroup.rotation.y = -a + Math.PI / 2;
+    const petal = new THREE.Mesh(petalGeo, lotusGold);
+    petal.rotation.x = 2.32; // curving gracefully outward & downward
+    const tip = new THREE.Mesh(petalTipGeo, lotusTipGold);
+    tip.position.set(0, -0.17, 0.17);
+    tip.rotation.x = 2.42;
+    pGroup.add(petal, tip);
+    throne.add(pGroup);
+  }
+
+  // 16 Upward-Curving Petals (仰莲) cradling the Buddha statue + 16 Pearl Beads (连珠纹)
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const rad = i % 2 === 0 ? 1.18 : 1.23;
+    const pGroup = new THREE.Group();
+    pGroup.position.set(Math.cos(a) * rad, 1.07, Math.sin(a) * rad);
+    pGroup.rotation.y = -a + Math.PI / 2;
+    const petal = new THREE.Mesh(petalGeo, lotusGold);
+    petal.rotation.x = 0.44; // curving gracefully upward around the Buddha
+    const tip = new THREE.Mesh(petalTipGeo, lotusTipGold);
+    tip.position.set(0, 0.21, 0.10);
+    tip.rotation.x = 0.35;
+    pGroup.add(petal, tip);
+    throne.add(pGroup);
+
+    // Gilded pearl bead nestled at the lotus waist
+    const pa = a + Math.PI / 16;
+    const pearl = new THREE.Mesh(pearlGeo, lotusTipGold);
+    pearl.position.set(Math.cos(pa) * 1.21, 0.985, Math.sin(pa) * 1.21);
+    throne.add(pearl);
+  }
+
+  g.add(throne);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2. SACRED DOUBLE CONCENTRIC FLAMING MANDORLA (头光 + 身光 + 火焰宝珠背光)
+  //    Cleanly behind the Buddha at z = -0.78, apex jewel at y = 4.48 (< 4.65 canopy!)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const mandorla = new THREE.Group();
+  mandorla.position.set(0, 0, -0.78);
+
+  // Body Mandorla (身光 — sacred oval proportion)
+  const bodyHaloGroup = new THREE.Group();
+  bodyHaloGroup.position.set(0, 2.38, 0);
+  bodyHaloGroup.scale.set(1.0, 1.14, 1.0);
+
+  const outerBodyRing = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.068, 12, 56), burnishedGold);
+  const innerBodyRing = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.028, 10, 48), deepBronzeGold);
+  const bodyAura = new THREE.Mesh(new THREE.CircleGeometry(1.35, 48), bodyAuraMat);
+  bodyAura.position.z = -0.02;
+  bodyHaloGroup.add(outerBodyRing, innerBodyRing, bodyAura);
+
+  // 24 Filigree Pearl Beads between outer & inner body rings
+  const haloPearlGeo = new THREE.SphereGeometry(0.036, 8, 8);
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const bp = new THREE.Mesh(haloPearlGeo, lotusTipGold);
+    bp.position.set(Math.cos(a) * 1.46, Math.sin(a) * 1.46, 0.02);
+    bodyHaloGroup.add(bp);
+  }
+
+  // 21 Sculpted 3D Flame / Cloud Finials (火焰纹) crowning the outer arch
+  const flameGeo = new THREE.ConeGeometry(0.085, 0.30, 6);
+  for (let i = 0; i < 21; i++) {
+    const t = i / 20;
+    const a = -Math.PI * 0.22 + t * (Math.PI * 1.44);
+    const flame = new THREE.Mesh(flameGeo, i % 3 === 0 ? lotusTipGold : burnishedGold);
+    const r = 1.66;
+    flame.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.01);
+    // Point radially outward with a slight upward sacred flame curl
+    const curl = Math.cos(a) * 0.28;
+    flame.rotation.z = a - Math.PI / 2 + curl;
+    flame.scale.set(1.0, 0.85 + Math.sin(t * Math.PI) * 0.42, 0.55);
+    bodyHaloGroup.add(flame);
+  }
+  mandorla.add(bodyHaloGroup);
+
+  // Crown Wish-Fulfilling Mani Jewel (摩尼宝珠) atop the Body Mandorla apex (y = 4.30..4.48)
+  const maniGroup = new THREE.Group();
+  maniGroup.position.set(0, 4.24, 0.02);
+  const maniCradle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.08, 0.09, 10), burnishedGold);
+  const maniJewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 1), jewelGlowMat);
+  maniJewel.scale.set(0.82, 1.38, 0.82);
+  maniJewel.position.y = 0.14;
+  maniGroup.add(maniCradle, maniJewel);
+  mandorla.add(maniGroup);
+
+  // Inner Head Halo (头光 — concentric filigree rings + 16 fine radial golden light rays behind Buddha's head)
+  const headHaloGroup = new THREE.Group();
+  headHaloGroup.position.set(0, 3.34, 0.06);
+  const headOuterRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.036, 10, 40), burnishedGold);
+  const headMidRing = new THREE.Mesh(new THREE.TorusGeometry(0.60, 0.020, 8, 36), lotusTipGold);
+  const headInnerRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.014, 8, 32), deepBronzeGold);
+  const headAura = new THREE.Mesh(new THREE.CircleGeometry(0.74, 36), headAuraMat);
+  headAura.position.z = -0.02;
+  headHaloGroup.add(headOuterRing, headMidRing, headInnerRing, headAura);
+
+  // 16 Fine Radial Golden Light Rays (十六道佛光射线)
+  const longRayGeo = new THREE.CylinderGeometry(0.007, 0.020, 0.56, 6);
+  const shortRayGeo = new THREE.CylinderGeometry(0.006, 0.016, 0.38, 6);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const isLong = i % 2 === 0;
+    const ray = new THREE.Mesh(isLong ? longRayGeo : shortRayGeo, rayMat);
+    const dist = isLong ? 0.48 : 0.40;
+    ray.position.set(Math.cos(a) * dist, Math.sin(a) * dist, 0.01);
+    ray.rotation.z = a - Math.PI / 2;
+    headHaloGroup.add(ray);
+  }
+  mandorla.add(headHaloGroup);
+  g.add(mandorla);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 3. SUSPENDED OCTAGONAL JEWELED CANOPY (华盖宝伞 + 八角璎珞流苏, y = 4.65)
+  //    Floats gracefully 0.75m above the Buddha's ushnisha (y = 3.90) — ZERO overlap!
+  // ═══════════════════════════════════════════════════════════════════════════
+  const canopy = new THREE.Group();
+  canopy.position.set(0, 4.65, 0.02);
+
+  // Inner carved octagonal soffit (藻井)
+  const soffit = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.04, 8), deepBronzeGold);
+  soffit.position.y = 0.02;
+  // Octagonal brocade silk valance skirt (帷幔)
+  const valance = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.22, 0.18, 8, 1, true), silkCanopyMat);
+  valance.position.y = 0.04;
+  const valanceGoldTop = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.026, 8, 8), burnishedGold);
+  valanceGoldTop.rotation.x = Math.PI / 2;
+  valanceGoldTop.rotation.z = Math.PI / 8;
+  valanceGoldTop.position.y = 0.13;
+  const valanceGoldBot = new THREE.Mesh(new THREE.TorusGeometry(1.21, 0.024, 8, 8), lotusTipGold);
+  valanceGoldBot.rotation.x = Math.PI / 2;
+  valanceGoldBot.rotation.z = Math.PI / 8;
+  valanceGoldBot.position.y = -0.05;
+
+  // Double-tier octagonal parasol crown + golden lotus finial (宝顶)
+  const canopyTier1 = new THREE.Mesh(new THREE.ConeGeometry(1.28, 0.30, 8), silkCanopyMat);
+  canopyTier1.position.y = 0.28;
+  const canopyTier2 = new THREE.Mesh(new THREE.ConeGeometry(0.74, 0.22, 8), burnishedGold);
+  canopyTier2.position.y = 0.48;
+  const canopySpire = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), jewelGlowMat);
+  canopySpire.scale.set(0.85, 1.35, 0.85);
+  canopySpire.position.y = 0.64;
+  canopy.add(soffit, valance, valanceGoldTop, valanceGoldBot, canopyTier1, canopyTier2, canopySpire);
+
+  // 8 Delicate Hanging Golden Bead Tassels (璎珞流苏) at octagon corners
+  const cordGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.42, 6);
+  const beadGeo = new THREE.SphereGeometry(0.024, 8, 8);
+  const tasselBellGeo = new THREE.ConeGeometry(0.036, 0.11, 8);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const tx = Math.cos(a) * 1.18;
+    const tz = Math.sin(a) * 1.18;
+    const tassel = new THREE.Group();
+    tassel.position.set(tx, -0.05, tz);
+    const cord = new THREE.Mesh(cordGeo, burnishedGold);
+    cord.position.y = -0.21;
+    const b1 = new THREE.Mesh(beadGeo, lotusTipGold);
+    b1.position.y = -0.10;
+    const b2 = new THREE.Mesh(beadGeo, i % 2 === 0 ? jewelAccentMatA : jewelAccentMatB);
+    b2.position.y = -0.22;
+    const b3 = new THREE.Mesh(beadGeo, lotusTipGold);
+    b3.position.y = -0.34;
+    const bell = new THREE.Mesh(tasselBellGeo, burnishedGold);
+    bell.position.y = -0.45;
+    tassel.add(cord, b1, b2, b3, bell);
+    canopy.add(tassel);
+  }
+  g.add(canopy);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 4. FLANKING GOLDEN TEMPLE LAMPS & MUSEUM 3-POINT SANCTUARY LIGHTING
+  // ═══════════════════════════════════════════════════════════════════════════
   [-3.45, 3.45].forEach((lx) => {
-    const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 2.65, 12), accentGold);
-    lampStand.position.set(lx, 1.32, 0.65);
-    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), mats.lanternGlow);
-    lampFlame.position.set(lx, 2.78, 0.65);
-    g.add(lampStand, lampFlame);
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.22, 8), deepBronzeGold);
+    lampBase.position.set(lx, 0.11, 0.65);
+    const lampStand = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.14, 2.55, 12), burnishedGold);
+    lampStand.position.set(lx, 1.40, 0.65);
+    const lampTray = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.14, 0.10, 8), burnishedGold);
+    lampTray.position.set(lx, 2.68, 0.65);
+    const lampFlame = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), mats.lanternGlow);
+    lampFlame.position.set(lx, 2.86, 0.65);
+    g.add(lampBase, lampStand, lampTray, lampFlame);
   });
-  const spotL = new THREE.PointLight(0xffe1a6, 3.2, 14);
-  spotL.position.set(-2.2, 4.6, 2.5);
-  const spotR = new THREE.PointLight(0xffcf82, 2.8, 14);
-  spotR.position.set(2.2, 4.2, 2.5);
-  g.add(spotL, spotR);
 
-  // Async mount of Intact Complete Museum 3D Seated Buddha (.glb)
+  // Museum 3-Point Sanctuary Lighting (三点庄严佛龛布光)
+  // 1) Warm Gilded Key Light on Buddha's face & mudra
+  const keyLight = new THREE.SpotLight(0xffe2ad, 6.2, 15, Math.PI * 0.28, 0.58, 1.2);
+  keyLight.position.set(1.65, 4.45, 2.95);
+  keyLight.target.position.set(0, 2.65, 0.06);
+  g.add(keyLight, keyLight.target);
+
+  // 2) Dual Golden Rim Lights tracing the bronze robe folds & mandorla filigree
+  const rimLightL = new THREE.PointLight(0xffbe5e, 3.8, 10, 1.4);
+  rimLightL.position.set(-1.95, 3.75, -1.15);
+  const rimLightR = new THREE.PointLight(0xffd282, 2.4, 10, 1.4);
+  rimLightR.position.set(1.95, 3.55, -1.05);
+  g.add(rimLightL, rimLightR);
+
+  // 3) Soft Warm Pedestal Uplight illuminating the 32-petal lotus throne & mudra
+  const uplight = new THREE.PointLight(0xffcb74, 2.6, 8.0, 1.5);
+  uplight.position.set(0, 1.25, 1.75);
+  g.add(uplight);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 5. ASYNC MOUNT OF INTACT REAL CC0 SMITHSONIAN MUSEUM SEATED BUDDHA (.glb)
+  // ═══════════════════════════════════════════════════════════════════════════
   const mountNode = new THREE.Group();
-  mountNode.position.set(0, 1.04, 0.06);
+  mountNode.position.set(0, 1.18, 0.06);
   g.add(mountNode);
 
   loadMuseumGlb(glbFile).then((template) => {
@@ -734,44 +1079,52 @@ function buildSacredDeityStatue(siteDNA, mats) {
     box.getSize(size);
     box.getCenter(center);
 
-    // Monumental 2.75m Seated Buddha (grand Han-Chinese temple presence on the Sumeru Lotus Pedestal!)
+    // Monumental 2.72m Seated Buddha (ushnisha reaches y = 3.90m, 0.75m below canopy!)
     const isRelief = glbFile === 'amitabha-paradise.glb' || glbFile === 'buddhas-gathering.glb';
     const scale = isRelief
-      ? (3.15 / (Math.max(size.x, size.y) || 1))
-      : (2.75 / (size.y || 1));
+      ? (3.10 / (Math.max(size.x, size.y) || 1))
+      : (2.72 / (size.y || 1));
 
     const wrapper = new THREE.Group();
     clone.scale.setScalar(scale);
     clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
     wrapper.add(clone);
 
-    // Rich Han-Chinese Tang/Song gilded bronze & regional sacred patina while preserving fine carved mesh detail
+    // Tradition-Specific Museum PBR Material DNA (sculpted 3D light/shadow depth instead of flat emissive!)
     const tintMap = {
-      gold:         { color: 0xf7cf66, emissive: 0x452b05, metalness: 0.46, roughness: 0.28 },
-      tibetan_gold: { color: 0xf9c84a, emissive: 0x4a2e04, metalness: 0.52, roughness: 0.24 },
-      emerald:      { color: 0x52d6a0, emissive: 0x0b3624, metalness: 0.22, roughness: 0.24 },
-      jade:         { color: 0xf2faf6, emissive: 0x202e28, metalness: 0.14, roughness: 0.26 },
-      dark_wood:    { color: 0xa47c58, emissive: 0x28180c, metalness: 0.16, roughness: 0.48 },
-      sandstone:    { color: 0xe8caa4, emissive: 0x2e2112, metalness: 0.08, roughness: 0.64 },
-      stone:        { color: 0xe4e0d5, emissive: 0x28251e, metalness: 0.08, roughness: 0.68 },
+      gold:         { color: 0xf4c75c, emissive: 0x3b2304, emissiveIntensity: 0.34, metalness: 0.64, roughness: 0.27, physical: false }, // Tang-Song Gilded Bronze
+      tibetan_gold: { color: 0xf6bc36, emissive: 0x422503, emissiveIntensity: 0.34, metalness: 0.74, roughness: 0.22, physical: false }, // Tibetan Burnished Fire-Gold
+      emerald:      { color: 0x3ec98c, emissive: 0x0a2e1e, emissiveIntensity: 0.26, metalness: 0.14, roughness: 0.18, physical: true, clearcoat: 0.85, clearcoatRoughness: 0.14 }, // Emerald Buddha
+      jade:         { color: 0xf6f3ea, emissive: 0x1e2824, emissiveIntensity: 0.24, metalness: 0.08, roughness: 0.20, physical: true, clearcoat: 0.70, clearcoatRoughness: 0.18 }, // Dehua White-Jade / Ivory Guanyin
+      theravada:    { color: 0xffd54f, emissive: 0x472d04, emissiveIntensity: 0.32, metalness: 0.82, roughness: 0.18, physical: false }, // Sukhothai Pure Gold
+      dark_wood:    { color: 0xa47c58, emissive: 0x22140a, emissiveIntensity: 0.22, metalness: 0.18, roughness: 0.44, physical: false },
+      sandstone:    { color: 0xe8caa4, emissive: 0x261b0e, emissiveIntensity: 0.20, metalness: 0.06, roughness: 0.62, physical: false },
+      stone:        { color: 0xe4e0d5, emissive: 0x22201a, emissiveIntensity: 0.20, metalness: 0.06, roughness: 0.66, physical: false },
     };
-    const finish = tintMap[dmat] || tintMap.gold;
+    const matKey = isTheravadaTrad && dmat === 'gold' ? 'theravada' : dmat;
+    const finish = tintMap[matKey] || tintMap.gold;
     let meshCount = 0;
     clone.traverse((child) => {
       if (child.isMesh) {
         meshCount++;
         const oldMat = child.material;
-        const m = new THREE.MeshStandardMaterial({
+        const matParams = {
           color: new THREE.Color(finish.color),
           emissive: new THREE.Color(finish.emissive),
-          emissiveIntensity: 0.55,
+          emissiveIntensity: finish.emissiveIntensity,
           metalness: finish.metalness,
           roughness: finish.roughness,
           map: oldMat?.map || null,
           normalMap: oldMat?.normalMap || null,
           side: THREE.DoubleSide,
-        });
-        child.material = m;
+        };
+        if (finish.physical) {
+          matParams.clearcoat = finish.clearcoat || 0.7;
+          matParams.clearcoatRoughness = finish.clearcoatRoughness || 0.18;
+        }
+        child.material = finish.physical
+          ? new THREE.MeshPhysicalMaterial(matParams)
+          : new THREE.MeshStandardMaterial(matParams);
         child.castShadow = true;
         child.receiveShadow = true;
       }
@@ -1182,25 +1535,25 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     pillarPositions.forEach(([px, pz]) => {
       const baseStone = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.16, 12), mats.stone);
       baseStone.position.set(px, 0.22, pz);
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 4.15, 16), colMat);
-      col.position.set(px, 2.35, pz);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 5.45, 16), colMat);
+      col.position.set(px, 2.98, pz);
       col.castShadow = true;
       const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), isLibrary ? mats.antiqueGold : mats.lacquerRed);
-      bracket.position.set(px, 4.35, pz);
+      bracket.position.set(px, 5.65, pz);
       root.add(baseStone, col, bracket);
     });
-    const roofMain = new THREE.Mesh(new THREE.ConeGeometry(7.8, 1.9, 4), isLibrary ? mats.lacquerRed : mats.darkTimber);
+    const roofMain = new THREE.Mesh(new THREE.ConeGeometry(8.2, 2.0, 4), isLibrary ? mats.lacquerRed : mats.darkTimber);
     roofMain.rotation.y = Math.PI / 4;
-    roofMain.position.set(0, 5.45, 0.25);
+    roofMain.position.set(0, 6.75, 0.25);
     roofMain.castShadow = true;
     const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.24), mats.antiqueGold);
-    roofRidge.position.set(0, 6.42, 0.25);
+    roofRidge.position.set(0, 7.78, 0.25);
     root.add(roofMain, roofRidge);
     if (isLibrary) {
       // Double-tier Imperial Sutra Library upper roof + 4 hanging palace silk lanterns + towering golden scroll shelves!
       const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(4.6, 1.35, 4), mats.antiqueGold);
       roofUpper.rotation.y = Math.PI / 4;
-      roofUpper.position.set(0, 6.85, 0.25);
+      roofUpper.position.set(0, 8.20, 0.25);
       root.add(roofUpper);
       [[-4.05, -3.35], [4.05, -3.35], [-4.15, -1.1], [4.15, -1.1]].forEach(([sx, sz]) => {
         const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.8, 0.48), mats.lacquerRed);

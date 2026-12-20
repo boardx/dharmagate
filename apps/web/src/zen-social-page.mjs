@@ -97,7 +97,7 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <button type="button" onclick="togglePanel()">面板</button>
     <button type="button" onclick="copyInvite()">🔗 邀请同修</button>
     <button type="button" class="primary" onclick="openInDesktopClient(true)" title="如已安装达摩之门客户端，立即唤起并进入本房间">🚀 用客户端打开</button>
-    <a href="/downloads/DharmaGate-v1.5.8-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
+    <a href="/downloads/DharmaGate-v1.5.9-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold">⬇ Mac 客户端</button></a>
   </div>
 </div>
 
@@ -125,7 +125,7 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
     <button type="button" class="primary" style="padding:11px 16px;font-size:14px;font-weight:600;" onclick="confirmWebEntry()">🙏 1 秒网页直接入座共修（免登录）</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button type="button" style="padding:8px 10px;border-color:rgba(158,240,192,0.45);color:#b7f5d2;" onclick="openInDesktopClient(true)">🚀 唤起桌面客户端</button>
-      <a href="/downloads/DharmaGate-v1.5.8-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold" style="width:100%;padding:8px 10px;">⬇ 下载 Mac 客户端</button></a>
+      <a href="/downloads/DharmaGate-v1.5.9-macOS-arm64.zip" download style="text-decoration:none;"><button type="button" class="gold" style="width:100%;padding:8px 10px;">⬇ 下载 Mac 客户端</button></a>
     </div>
     <div style="font-size:11px;color:#9bb3a6;text-align:center;">💡 客户端支持 5ms 离线 3D 佛像、4,885 部离线大藏经与本机隐私 AI 善知识</div>
   </div>
@@ -222,7 +222,7 @@ button.seg.active{border-color:var(--gold);background:rgba(232,199,131,0.2);colo
 
 <script src="${RELAY_ORIGIN}/assets/sites_geo_81.js?v=157"></script>
 <script src="${RELAY_ORIGIN}/assets/sites_3d_dna_81.js?v=157"></script>
-<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=158"></script>
+<script src="${RELAY_ORIGIN}/assets/zen3d.bundle.js?v=159"></script>
 <script>
 const ROOM_CODE = ${JSON.stringify(room)};
 const SITE_CODE = ${JSON.stringify(siteCode)};
