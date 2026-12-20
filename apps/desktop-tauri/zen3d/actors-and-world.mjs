@@ -1620,7 +1620,7 @@ export function buildSongZenWorld(spaceId, mats, waterMat, siteDNA = null) {
     // Contemporary Minimalist Fair-Faced Concrete & Suspended Teak Water-Moon Pavilion (姚仁喜水月道场 + 镂空《金刚经》光影长廊)
     const concreteMat = new THREE.MeshStandardMaterial({ color: 0x9fa39e, roughness: 0.78, metalness: 0.04 });
     const teakMat = new THREE.MeshStandardMaterial({ color: 0x8b623f, roughness: 0.56, metalness: 0.05 });
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdceae6, transparent: true, opacity: 0.22, roughness: 0.08, transmission: 0.45 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdceae6, transparent: true, opacity: 0.24, roughness: 0.08, metalness: 0.12, clearcoat: 0.9 });
     // Suspended Floating Teak-Wood Upper Box (无柱透明大殿上方悬浮木盒)
     const floatingBox = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.35, 7.6), teakMat);
     floatingBox.position.set(0, 6.25, 0.15);
