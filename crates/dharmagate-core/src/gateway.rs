@@ -168,6 +168,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/feedback", get(list_feedback).post(submit_feedback))
         .route("/api/asr/transcribe", post(transcribe_local_asr))
         .route("/ws/zen-room", get(ws_zen_room))
+        .layer(axum::extract::DefaultBodyLimit::max(32 * 1024 * 1024))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
 

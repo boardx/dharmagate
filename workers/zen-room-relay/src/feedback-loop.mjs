@@ -215,7 +215,7 @@ export async function runAutoCloseSweep(sql, env, forceId = '') {
       feedback_id: item.id,
       kind: 'auto_closed',
       title: `⏰ 反馈已自动关闭：${item.title}`,
-      body: `您反馈的问题已发布新版本满 3 天且未收到异议，系统已自动结单并关闭对应 GitHub Issue${item.github_issue_number ? ` #${item.github_issue_number}` : ''}。如仍有任何体验问题，随时欢迎再次反馈！`,
+      body: `您反馈的问题已发布新版本满 3 天且未收到异议，系统已自动结单。如仍有任何体验问题，随时欢迎再次反馈！`,
       action_required: 0,
     });
     closedIds.push(item.id);
@@ -310,7 +310,7 @@ export async function handleFeedbackLoopRequest(request, url, sql, env) {
         feedback_id: id,
         kind: 'confirmed_closed',
         title: `🎉 感谢确认！反馈已圆满关闭：${item.title}`,
-        body: `对应 GitHub Issue${item.github_issue_number ? ` #${item.github_issue_number}` : ''} 已同步关闭，感恩您共同打磨达摩之门！`,
+        body: `感谢您的确认，该反馈已圆满关闭，感恩您共同打磨达摩之门！`,
         action_required: 0,
       });
       return jsonResp({ ok: true, status: 'closed_confirmed', id });
@@ -330,7 +330,7 @@ export async function handleFeedbackLoopRequest(request, url, sql, env) {
         feedback_id: id,
         kind: 'reopened',
         title: `🔁 已重新为您加急排期：${item.title}`,
-        body: `我们已将您的补充说明同步至开发队列${item.github_issue_number ? `（GitHub #${item.github_issue_number}）` : ''}，修复发布后将再次通知您确认！`,
+        body: `我们已收到您的补充说明并重新加急排期，修复发布后将再次通知您确认！`,
         action_required: 0,
       });
       return jsonResp({ ok: true, status: 'github_queued', id });
@@ -465,7 +465,7 @@ export async function handleFeedbackLoopRequest(request, url, sql, env) {
         feedback_id: id,
         kind: 'approved_github',
         title: `🚀 您的反馈已确认立项：${item.title}`,
-        body: `管理员已审核通过并推送至 GitHub 开发队列${ghNum ? `（Issue #${ghNum} · 标签：user feedback）` : ''}，后台研发 Agent 将周期性自动开发并在发布后通知您确认！${admin_note ? `\n管理员备注：${admin_note}` : ''}`,
+        body: `产品团队已审核通过并立项排入开发计划，开发完成发布后将第一时间通知您体验确认！${admin_note ? `\n回复说明：${admin_note}` : ''}`,
         action_required: 0,
       });
       return jsonResp({ ok: true, status: 'github_queued', github_issue_number: ghNum, github_issue_url: ghUrl, github_warning: ghError });
@@ -494,7 +494,7 @@ export async function handleFeedbackLoopRequest(request, url, sql, env) {
         feedback_id: id,
         kind: 'merged',
         title: `🔗 您的反馈已合并至同类需求：${item.title}`,
-        body: `您的反馈已与「${target.title}」合并统一推进${target.github_issue_number ? `（GitHub Issue #${target.github_issue_number}）` : ''}，进展将同步通知您。${admin_note ? `\n说明：${admin_note}` : ''}`,
+        body: `您的反馈已与「${target.title}」合并统一推进，后续进展将同步通知您。${admin_note ? `\n说明：${admin_note}` : ''}`,
         action_required: 0,
       });
       return jsonResp({ ok: true, status: 'merged', merged_into_id: target_id });
