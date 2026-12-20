@@ -240,7 +240,7 @@ export async function handleFeedbackLoopRequest(request, url, sql, env) {
     const category = String(body.category || '功能建议').trim().slice(0, 32);
     const priority = String(body.priority || 'P2 中').trim().slice(0, 20);
     const current_tab = String(body.current_tab || 'home').trim().slice(0, 32);
-    const app_version = String(body.app_version || '1.5.7').trim().slice(0, 20);
+    const app_version = String(body.app_version || '1.5.8').trim().slice(0, 20);
     const structured_requirement = String(body.structured_requirement || raw_text).trim();
 
     // Sanitize up to 4 attachments (each <= 2MB base64 dataUrl)
