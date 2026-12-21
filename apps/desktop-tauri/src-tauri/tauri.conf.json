@@ -28,10 +28,13 @@
     "active": true,
     "category": "Education",
     "shortDescription": "DharmaGate Local-First Zen 3D & Grounded Dharma AI Desktop Client",
-    "targets": ["dmg"],
+    "targets": [
+      "dmg"
+    ],
     "icon": [
       "icons/icon.png",
-      "icons/icon.icns"
+      "icons/icon.icns",
+      "icons/icon.ico"
     ],
     "macOS": {
       "minimumSystemVersion": "12.0",

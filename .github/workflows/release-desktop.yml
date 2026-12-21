@@ -17,12 +17,14 @@ permissions:
 jobs:
   build-macos:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: macos-14
             arch: aarch64
             target: aarch64-apple-darwin
-          - os: macos-13
+          # macos-13 runner 已下线（任务会无限排队）；在 Apple Silicon runner 上交叉编译 x86_64
+          - os: macos-14
             arch: x86_64
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
@@ -106,6 +108,7 @@ jobs:
 
   publish-release:
     needs: [build-macos, build-windows]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -119,3 +122,38 @@ jobs:
           name: DharmaGate ${{ github.event.inputs.version || github.ref_name }}
           generate_release_notes: true
           files: release-assets/*
+
+  upload-oss:
+    # 发布到阿里云 OSS 下载。需在仓库 Secrets 配置：OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET / OSS_BUCKET / OSS_ENDPOINT（可选 OSS_PREFIX）
+    needs: [build-macos, build-windows]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+      OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+      OSS_BUCKET: ${{ secrets.OSS_BUCKET }}
+      OSS_ENDPOINT: ${{ secrets.OSS_ENDPOINT }}
+      OSS_PREFIX: ${{ secrets.OSS_PREFIX }}
+      TAG: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Upload installers to Aliyun OSS
+        if: ${{ env.OSS_ACCESS_KEY_ID != '' && env.OSS_BUCKET != '' }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://gosspublic.alicdn.com/ossutil/install.sh | sudo bash
+          PREFIX="${OSS_PREFIX:-dharmagate/desktop}"
+          ls -la release-assets
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+          for f in release-assets/*; do
+            name=$(basename "$f")
+            ossutil cp -f "$f" "oss://${OSS_BUCKET}/${PREFIX}/${TAG}/${name}" -e "${OSS_ENDPOINT}" -i "${OSS_ACCESS_KEY_ID}" -k "${OSS_ACCESS_KEY_SECRET}"
+            ossutil cp -f "$f" "oss://${OSS_BUCKET}/${PREFIX}/latest/${name//${TAG}/latest}" -e "${OSS_ENDPOINT}" -i "${OSS_ACCESS_KEY_ID}" -k "${OSS_ACCESS_KEY_SECRET}"
+          done
+          echo "OSS: https://${OSS_BUCKET}.${OSS_ENDPOINT#https://}/${PREFIX}/${TAG}/"
+      - name: OSS not configured
+        if: ${{ env.OSS_ACCESS_KEY_ID == '' || env.OSS_BUCKET == '' }}
+        run: echo "::warning::OSS secrets not set; skipped OSS upload."
