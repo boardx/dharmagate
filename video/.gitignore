@@ -8,3 +8,4 @@ build3/
 film/
 tts2/
 __pycache__/
+*.log
