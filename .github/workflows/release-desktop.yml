@@ -20,11 +20,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             arch: aarch64
             target: aarch64-apple-darwin
-          # macos-13 runner 已下线（任务会无限排队）；在 Apple Silicon runner 上交叉编译 x86_64
-          - os: macos-14
+          # macos-13/14 runner 已下线；在 Apple Silicon macos-15 上交叉编译 x86_64
+          - os: macos-15
             arch: x86_64
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
