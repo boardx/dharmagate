@@ -1,0 +1,10 @@
+# 生成产物不入 Git（按仓库 STORAGE_PLAN：大体积媒体走 Release 附件）
+*.mp4
+*.mp3
+*.wav
+build/
+build2/
+build3/
+film/
+tts2/
+__pycache__/
